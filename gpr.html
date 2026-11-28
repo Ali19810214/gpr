@@ -3098,10 +3098,12 @@ function koseler(){return [[0,0],[H()-1,0],[H()-1,N()-1],[0,N()-1]].map(([x,y])=
 const karoOnbellek={};
 function cizHarita(){const cv=$('harita');if(!cv)return;const W=cv.clientWidth||340,Hh=260;cv.width=W*devicePixelRatio;cv.height=Hh*devicePixelRatio;const g=cv.getContext('2d');g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   g.fillStyle='#0e151d';g.fillRect(0,0,W,Hh);if(!konum){g.fillStyle='#8da0b3';g.font='13px system-ui';g.fillText('Konum alınınca uydu haritası burada görünür',12,Hh/2);return;}
-  const z=19,n=2**z,la=konum.lat*Math.PI/180;
-  // görünüm: alan ekranın ~%55'ini kaplasın, en az 10 m genişlik (karolar büyütülür)
-  const aM=(parseFloat($('aralik').value)||30)/100*Math.max(H(),N()),gorM=Math.max(10,aM*1.9),mpp19=156543.03*Math.cos(la)/n,sc=Math.min(8,(mpp19*Math.min(W,Hh))/gorM),T=256*sc;
-  const mrk=noktaKonum((H()-1)/2,(N()-1)/2),lx=(mrk[1]+180)/360*n,ML=mrk[0]*Math.PI/180,ly=(1-Math.log(Math.tan(ML)+1/Math.cos(ML))/Math.PI)/2*n;
+  const la=konum.lat*Math.PI/180;
+  const aM=(parseFloat($('aralik').value)||30)/100*Math.max(H(),N()),gorM=Math.max(10,aM*1.9);
+  if(haritaZ==null)haritaZ=Math.min(22,Math.log2(156543.03*Math.cos(la)*Math.min(W,Hh)/gorM)); // ilk görünüm: alan ekrana sığsın
+  const z=Math.max(3,Math.min(19,Math.round(haritaZ))),n=2**z,sc=2**(haritaZ-z),T=256*sc,mpp19=156543.03*Math.cos(la)/n;
+  const mrk=noktaKonum((H()-1)/2,(N()-1)/2),ML=mrk[0]*Math.PI/180;
+  const lx=(mrk[1]+180)/360*n-haritaKay[0]/T,ly=(1-Math.log(Math.tan(ML)+1/Math.cos(ML))/Math.PI)/2*n-haritaKay[1]/T;
   const px=(lat,lon)=>{const L=lat*Math.PI/180;return [W/2+((lon+180)/360*n-lx)*T,Hh/2+((1-Math.log(Math.tan(L)+1/Math.cos(L))/Math.PI)/2*n-ly)*T];};
   const tx0=Math.floor(lx-W/2/T)-1,tx1=Math.floor(lx+W/2/T)+1,ty0=Math.floor(ly-Hh/2/T)-1,ty1=Math.floor(ly+Hh/2/T)+1;
   for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++){const k=z+'/'+ty+'/'+tx;let im=karoOnbellek[k];
@@ -3114,7 +3116,7 @@ function cizHarita(){const cv=$('harita');if(!cv)return;const W=cv.clientWidth||
   const vs=noktalar.map(p=>p.ham),lo=Math.min(...vs),hi=Math.max(...vs);
   noktalar.forEach(p=>{const [la2,lo2]=noktaKonum(p.x,p.y);const q=px(la2,lo2);g.fillStyle=`rgb(${renk(p.ham,lo,hi)})`;g.beginPath();g.arc(q[0],q[1],Math.max(3,Math.min(9,(parseFloat($('aralik').value)||30)/100/(mpp19/sc)*0.4)),0,7);g.fill();});
   const b=px(konum.lat,konum.lon);g.fillStyle='#e4572e';g.beginPath();g.arc(b[0],b[1],6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
-  const m1=1/(mpp19/sc);g.fillStyle='#fff';g.fillRect(10,Hh-28,m1,4);g.font='11px system-ui';g.fillText('1 m',12+m1,Hh-23);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,Hh-16,W,16);g.fillStyle='#ddd';g.font='10px system-ui';g.fillText('Uydu: Esri, Maxar, Earthstar Geographics · kırmızı = başlangıç köşesi · sarı = çekim alanı',4,Hh-4);}
+  const ppm=1/(mpp19/sc);let olc=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000].find(v=>v*ppm>=60)||10000;g.fillStyle='#fff';g.fillRect(10,Hh-28,olc*ppm,4);g.font='11px system-ui';g.fillText(olc>=1000?(olc/1000)+' km':olc+' m',14+olc*ppm,Hh-23);g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,Hh-16,W,16);g.fillStyle='#ddd';g.font='10px system-ui';g.fillText('Uydu: Esri, Maxar, Earthstar Geographics · kırmızı = başlangıç köşesi · sarı = çekim alanı',4,Hh-4);}
 function xmlK(s){return String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));}
 function kmlYap(){if(!konum)return null;const ad=dosyaAdi('').trim();const K=koseler();const ring=[...K,K[0]].map(c=>`${c[1].toFixed(7)},${c[0].toFixed(7)},0`).join(' ');
   let pts='';if(noktalar.length){const vs=noktalar.map(p=>p.ham/16),ort=vs.reduce((a,b)=>a+b,0)/vs.length;
@@ -3141,6 +3143,22 @@ function koordCoz(t){t=String(t||'').replace(/,(?=\d)/g,m=>m); // ondalık virg�
 $('koordBtn').onclick=()=>{const c=koordCoz($('koordGir').value);if(!c||Math.abs(c[0])>90||Math.abs(c[1])>180){$('konumBilgi').textContent='Koordinat anlaşılamadı. Örnek: 41.311081, 69.240562';return;}
   konum={lat:c[0],lon:c[1],acc:5,alt:null,t:Date.now(),elle:true};konumYaz();konus('Konum kaydedildi');};
 $('gmapBtn').onclick=()=>window.open('https://www.google.com/maps','_blank');
+
+let haritaZ=null,haritaKay=[0,0];
+(()=>{const cv=$('harita');if(!cv)return;cv.style.touchAction='none';const P=new Map();let d0=0,z0=0,k0=[0,0],m0=null;
+  const yak=(f)=>{haritaZ=Math.max(3,Math.min(23,(haritaZ??18)+f));cizHarita();};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){m0=[e.clientX,e.clientY];k0=[...haritaKay];}
+    if(P.size===2){const [a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=haritaZ??18;k0=[...haritaKay];}});
+  cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===1&&m0){haritaKay=[k0[0]+e.clientX-m0[0],k0[1]+e.clientY-m0[1]];cizHarita();}
+    else if(P.size===2&&d0>0){const [a,b]=[...P.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);const f=Math.log2(d/d0);haritaZ=Math.max(3,Math.min(23,z0+f));haritaKay=[k0[0]*2**f,k0[1]*2**f];cizHarita();}});
+  const bit=e=>{P.delete(e.pointerId);if(P.size<2)d0=0;if(P.size===1){const [a]=[...P.values()];m0=a;k0=[...haritaKay];}if(!P.size)m0=null;};
+  cv.addEventListener('pointerup',bit);cv.addEventListener('pointercancel',bit);
+  cv.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?0.5:-0.5;haritaKay=haritaKay.map(v=>v*2**f);yak(f);},{passive:false});
+  cv.addEventListener('dblclick',()=>{haritaKay=haritaKay.map(v=>v*2);yak(1);});
+  const kutu=document.createElement('div');kutu.style.cssText='display:flex;gap:8px;margin-top:6px';
+  [['＋',()=>{haritaKay=haritaKay.map(v=>v*2);yak(1);}],['－',()=>{haritaKay=haritaKay.map(v=>v/2);yak(-1);}],['⌖ Alana dön',()=>{haritaZ=null;haritaKay=[0,0];cizHarita();}]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.className=$('kmlBtn').className;b.disabled=false;b.onclick=f;kutu.appendChild(b);});
+  cv.after(kutu);})();
 $('konumBtn').onclick=()=>konumAl(false);$('pusulaBtn').onclick=pusulaAl;
 $('kmlBtn').onclick=()=>{const k=kmlYap();if(k)indir(dosyaAdi('.kml').replace(' .kml','.kml'),k);};
 $('haritaAcBtn').onclick=()=>{if(konum)window.open(`https://www.google.com/maps/search/?api=1&query=${konum.lat},${konum.lon}`,'_blank');};
