@@ -233,7 +233,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
         <option value="5">5 · sol alt, dikey, yukarı</option><option value="6">6 · sağ alt, dikey, yukarı</option>
         <option value="7">7 · sol üst, dikey, aşağı</option><option value="8">8 · sağ üst, dikey, aşağı</option></select></div>
       <div><label>Önündeki yön</label><select id="rhOn"><option value="G">Güney</option><option value="K">Kuzey</option><option value="D">Doğu</option><option value="B">Batı</option><option value="">Bilmiyorum</option></select></div>
-      <div><label>Aralık (cm) — nokta ve hat arası</label><input id="rhAralik" inputmode="decimal" value="30"></div>
+      <div><label id="rhAralikEt">Aralık (cm) — nokta ve hat arası</label><input id="rhAralik" inputmode="decimal" value="30"></div>
       <div><label>Hat uzunluğu (m)</label><input id="rhBoy" inputmode="decimal" value="3"></div>
       <div><label>Kaç metre ilerleyeceksin (m)</label><input id="rhIleri" inputmode="decimal" value="3"></div>
       <div><label>Hat sayısı (otomatik)</label><input id="rhHat" inputmode="numeric" value="10"></div>
@@ -2737,13 +2737,21 @@ document.querySelector('#altmenu button[data-git="anlat"]').addEventListener("cl
 // ================================================================ SESLI CEKIM REHBERI
 const RH = { hat: 0, nokta: 0, zaman: null, son: "" };
 function rhAyar() { const mod = $("rhMod").value, nn = Math.max(1, Math.round(sayiOku($("rhNokta").value) || 10));
+  const gpr = $("rhCihaz").value === "gpr";
+  if (gpr) return { cihaz: "gpr", kart: +$("rhKart").value, on: $("rhOn").value, nh: Math.max(1, parseInt($("rhHat").value) || 1), nn: 0, ar: (sayiOku($("rhAralik").value) || 30) / 100,
+    boy: sayiOku($("rhBoy").value) || 0, mod: "hat", sure: 0, zemin: $("rhZemin").value };
   return { cihaz: $("rhCihaz").value, kart: +$("rhKart").value, on: $("rhOn").value, nh: Math.max(1, parseInt($("rhHat").value) || 1), nn, ar: (sayiOku($("rhAralik").value) || 30) / 100,
     boy: sayiOku($("rhBoy").value) || 0, mod, sure: mod === "oto" ? Math.max(0.5, sayiOku($("rhSure").value) || 1.5) : 0, zemin: $("rhZemin").value }; }
 // alandan hesap: nokta = hat uzunlugu / aralik, hat = ilerleme / aralik (3 m, 30 cm -> 10 x 10 = 100)
 function rhHesapla() { const ar = (sayiOku($("rhAralik").value) || 30) / 100, boy = sayiOku($("rhBoy").value), il = sayiOku($("rhIleri").value);
   if (boy > 0) $("rhNokta").value = String(Math.max(1, Math.round(boy / ar)));
   if (il > 0) $("rhHat").value = String(Math.max(1, Math.round(il / ar)));
-  const a = rhAyar(); $("rhToplam").textContent = `${a.nh} hat × ${a.nn} nokta = toplam ${a.nh * a.nn} nokta (sinyal) · alan ≈ ${sayiS(a.nn * a.ar, 1)} × ${sayiS(a.nh * a.ar, 1)} m`; rhCiz(); }
+  const a = rhAyar(); $("rhToplam").textContent = a.cihaz === "gpr" ? `${a.nh} hat × ${sayiS(a.boy, 1)} m · hatlar arası ${Math.round(a.ar * 100)} cm · alan ≈ ${sayiS(a.boy, 1)} × ${sayiS((a.nh - 1) * a.ar, 1)} m (nokta yok, GPR sürekli kaydeder)` : `${a.nh} hat × ${a.nn} nokta = toplam ${a.nh * a.nn} nokta (sinyal) · alan ≈ ${sayiS(a.nn * a.ar, 1)} × ${sayiS(a.nh * a.ar, 1)} m`; rhCiz(); }
+function rhCihazUI() { const gpr = $("rhCihaz").value === "gpr";
+  ["rhNokta", "rhMod", "rhSure"].forEach(id => { const d = $(id).closest("div"); if (d) d.style.display = gpr ? "none" : ""; });
+  const nb = $("rhNoktaBtn").closest(".satir"); if (nb) nb.style.display = gpr ? "none" : "";
+  $("rhAralikEt").textContent = gpr ? "Hatlar arası (cm)" : "Aralık (cm) — nokta ve hat arası";
+  $("rhSonraki").textContent = gpr ? "⏭ Hat bitti → sonraki hat" : "⏭ Hat bitti / sonraki"; rhHesapla(); }
 function rhYon(k, hat) { // hattin yuruyus yonu, kart resmine gore (sol/sag/yukari/asagi)
   const tek = hat % 2 === 1;
   if (k <= 4) { const ilk = (k === 1 || k === 3) ? "sağ" : "sol"; return tek ? ilk : (ilk === "sağ" ? "sol" : "sağ"); }
@@ -2775,7 +2783,7 @@ function rhCiz() {
   c.fillStyle = "#5fd3e6"; c.font = "bold 12px system-ui"; c.textAlign = "center"; const yon = { G: "GÜNEY", K: "KUZEY", D: "DOĞU", B: "BATI" }[a.on]; c.fillText(`▲ ÖNÜN${yon ? ": " + yon : ""}`, W / 2, 16);
 }
 function rhSoyle(t) { RH.son = t; $("rehberDurum").textContent = t; konus(t); }
-function rhDurumYaz() { const a = rhAyar(), top = (RH.hat - 1) * a.nn + RH.nokta; $("rhNoktaBtn").textContent = `📍 Nokta ${Math.min(RH.nokta + 1, a.nn)}/${a.nn}`;
+function rhDurumYaz() { const a = rhAyar(); if (a.cihaz === "gpr") { $("rhToplam").textContent = `Hat ${Math.min(RH.hat, a.nh)}/${a.nh} · ${sayiS(a.boy, 1)} m · bitince "Hat bitti"`; return; } const top = (RH.hat - 1) * a.nn + RH.nokta; $("rhNoktaBtn").textContent = `📍 Nokta ${Math.min(RH.nokta + 1, a.nn)}/${a.nn}`;
   $("rhToplam").textContent = `Hat ${Math.min(RH.hat, a.nh)}/${a.nh} · bu hatta ${RH.nokta}/${a.nn} nokta · toplam ${Math.max(0, top)}/${a.nh * a.nn}`; }
 function rhNoktaAt() { // bir nokta alindi: sayiyi soyle; hattin son noktasiysa yeni hatti anlat
   const a = rhAyar();
@@ -2784,37 +2792,38 @@ function rhNoktaAt() { // bir nokta alindi: sayiyi soyle; hattin son noktasiysa 
   RH.nokta++; bip(RH.nokta === a.nn ? 1400 : 1000, 90); rhCiz(); rhDurumYaz();
   if (RH.nokta >= a.nn) { clearInterval(RH.zaman);
     if (RH.hat >= a.nh) { konus(`${RH.nokta}. Son hat bitti.`, () => rhBitir()); return; }
-    rhSonraki(`${RH.nokta}. Hat bitti. `); return; } // bosluk yok: sonraki hat hemen baslar
+    RH.otoGecis = Date.now(); rhSonraki(`${RH.nokta}. Hat bitti. `); return; } // bosluk yok: sonraki hat hemen baslar
   konus(String(RH.nokta)); }
 function rhNoktaSay() { clearInterval(RH.zaman); const a = rhAyar(); if (a.mod !== "oto") return;
   RH.zaman = setInterval(() => { if (RH.nokta >= a.nn) { clearInterval(RH.zaman); return; } rhNoktaAt(); }, a.sure * 1000); }
 function rhSonraki(onEk) { const a = rhAyar(); clearInterval(RH.zaman);
   if (RH.hat >= a.nh) { rhBitir(); return; }
   RH.hat++; RH.nokta = 0; rhCiz(); rhDurumYaz();
-  const ek = a.mod === "elle" ? ` ${a.nn} nokta var, her noktada nokta düğmesine bas.` : a.mod === "oto" ? ` ${a.nn} nokta, ben sayacağım.` : "";
-  RH.son = rhCumle(a, RH.hat, RH.hat === 1).replace(" Her bip sesinde bir nokta.", "").replace(" Hat bitince sonraki düğmesine bas.", "") + ek; $("rehberDurum").textContent = RH.son;
+  const ek = a.cihaz === "gpr" ? (RH.hat === 1 ? "" : " Kaydı başlat, sonuna kadar sürükle.") : a.mod === "elle" ? ` ${a.nn} nokta var, her noktada nokta düğmesine bas.` : a.mod === "oto" ? ` ${a.nn} nokta, ben sayacağım.` : "";
+  RH.son = rhCumle(a, RH.hat, RH.hat === 1).replace(" Her bip sesinde bir nokta.", "").replace(" Hat bitince sonraki düğmesine bas.", a.cihaz === "gpr" && RH.hat === 1 ? " Kaydı başlat, sonuna kadar sürükle, hat bitince Hat bitti düğmesine bas." : "") + ek; $("rehberDurum").textContent = RH.son;
   const ben = RH.hat; konus((typeof onEk === "string" ? onEk : "") + RH.son, () => { if (a.mod === "oto" && RH.hat === ben && RH.nokta === 0) setTimeout(rhNoktaSay, 600); }); }
 function rhBitir() { clearInterval(RH.zaman); const a = rhAyar();
   if (a.cihaz === "gr4") { $("gr4Kart").value = String(a.kart); $("gr4On").value = a.on; $("gr4Nokta").value = String(a.ar); $("gr4Hat").value = String(a.ar); }
-  else { $("aralik").value = String(a.ar); $("desen").value = a.kart <= 4 || a.kart >= 5 ? "zigzag" : "oto"; if (a.nn) $("uzunluk").value = String(a.nn); }
+  else { $("aralik").value = String(a.ar); $("desen").value = a.kart <= 4 || a.kart >= 5 ? "zigzag" : "oto"; if (a.boy) $("uzunluk").value = String(a.boy); }
   const ZM = { toprak_kuru: ["KURU TOPRAK", "1", "duz"], toprak_nemli: ["NEMLI TOPRAK", "2", "duz"], toprak_islak: ["ISLAK TOPRAK", "3", "duz"], kum: ["KUM", "4", "duz"], beton: ["BETON", "5", "beton"], asfalt: ["ASFALT", "5", "beton"], tas: ["TASLIK", "6", "tas"], cim: ["CIM", "1", "cim"], hali: ["HALI", "1", "hali"] }[a.zemin] || ["", "", ""];
   if (a.cihaz === "gpr") { if (ZM[1]) $("zemin").value = ZM[1]; if (ZM[2]) $("yuzey").value = ZM[2]; }
   const ad = $("rhAd").value.trim(); $("cekimAdi").value = `${new Date().toLocaleDateString("tr-TR")} ${ad} ${a.cihaz === "gr4" ? "GR4" : "GPR"} KART ${a.kart} ${a.nh} HAT ${a.cihaz === "gpr" ? (a.boy || a.nn) + " M" : a.nn + " NOKTA"} ${Math.round(a.ar * 100)} CM ${ZM[0]}`.replace(/\s+/g, " ").trim();
   ayarKaydet(); try { filtreDoldur(); } catch (e) {}
   ["rhSonraki", "rhTekrar", "rhBitir", "rhNoktaBtn"].forEach(id => ($(id).disabled = true)); $("rhBasla").disabled = false;
-  rhSoyle(`Çekim bitti. Toplam ${a.nh * a.nn} nokta. Kart ${a.kart}, ${a.nh} hat, aralık ${Math.round(a.ar * 100)} santim ve yüzey analize kaydedildi. Dosyaları seçip analiz et.`); RH.hat = a.nh + 1; rhCiz(); }
+  rhSoyle(a.cihaz === "gpr" ? `Çekim bitti. ${a.nh} hat, her hat ${sayiS(a.boy, 1)} metre, hatlar arası ${Math.round(a.ar * 100)} santim ve yüzey analize kaydedildi. SGY dosyalarını seçip analiz et.` : `Çekim bitti. Toplam ${a.nh * a.nn} nokta. Kart ${a.kart}, ${a.nh} hat, aralık ${Math.round(a.ar * 100)} santim ve yüzey analize kaydedildi. Dosyaları seçip analiz et.`); RH.hat = a.nh + 1; rhCiz(); }
 $("rhBasla").addEventListener("click", () => { rhHesapla(); const a = rhAyar(); RH.hat = 0; RH.nokta = 0; ["rhSonraki", "rhTekrar", "rhBitir"].forEach(id => ($(id).disabled = false)); $("rhNoktaBtn").disabled = a.mod !== "elle"; $("rhBasla").disabled = true;
   const bas = { 1: "sol alt", 2: "sağ alt", 3: "sol üst", 4: "sağ üst", 5: "sol alt", 6: "sağ alt", 7: "sol üst", 8: "sağ üst" }[a.kart];
   const zad = $("rhZemin").selectedOptions[0].textContent.toLowerCase();
-  RH.son = `Çekim başlıyor. Kart ${a.kart}. ${a.nh} hat, her hatta ${a.nn} nokta, toplam ${a.nh * a.nn} nokta. Aralık ${Math.round(a.ar * 100)} santim. Yüzey: ${zad}. Başlangıç: ${bas} köşe. Hazır olunca cihazı başlat.`;
+  RH.son = a.cihaz === "gpr" ? `Çekim başlıyor. Kart ${a.kart}. ${a.nh} hat, her hat ${sayiS(a.boy, 1)} metre, hatlar arası ${Math.round(a.ar * 100)} santim. Yüzey: ${zad}. Başlangıç: ${bas} köşe. Her hatta GPR kaydını başlat, sonuna kadar sabit hızla sürükle, hat bitince Hat bitti düğmesine bas.` : `Çekim başlıyor. Kart ${a.kart}. ${a.nh} hat, her hatta ${a.nn} nokta, toplam ${a.nh * a.nn} nokta. Aralık ${Math.round(a.ar * 100)} santim. Yüzey: ${zad}. Başlangıç: ${bas} köşe. Hazır olunca cihazı başlat.`;
   $("rehberDurum").textContent = RH.son; konus(RH.son, () => { RH.basT = setTimeout(() => { if (!RH.hat) rhSonraki(); }, 400); }); });
 $("rhNoktaBtn").addEventListener("click", rhNoktaAt);
 ["rhAralik", "rhBoy", "rhIleri"].forEach(id => $(id).addEventListener("input", rhHesapla));
 ["rhHat", "rhNokta"].forEach(id => $(id).addEventListener("input", () => { const a = rhAyar(); $("rhToplam").textContent = `${a.nh} hat × ${a.nn} nokta = toplam ${a.nh * a.nn} nokta (sinyal)`; rhCiz(); }));
-$("rhSonraki").addEventListener("click", () => { clearInterval(RH.zaman); const a = rhAyar(); if (RH.hat >= a.nh) rhBitir(); else rhSonraki(); });
+$("rhSonraki").addEventListener("click", () => { clearInterval(RH.zaman); const a = rhAyar(); if (a.cihaz === "gr4" && RH.nokta === 0 && RH.otoGecis && Date.now() - RH.otoGecis < 3000) { konus("Bu hat zaten başladı."); return; } if (RH.hat >= a.nh) rhBitir(); else rhSonraki(); });
 $("rhTekrar").addEventListener("click", () => konus(RH.son || "Henüz bir şey söylenmedi."));
 $("rhBitir").addEventListener("click", rhBitir);
 ["rhCihaz", "rhKart", "rhOn", "rhHat", "rhNokta"].forEach(id => $(id).addEventListener("change", rhCiz));
+$("rhCihaz").addEventListener("change", rhCihazUI); setTimeout(rhCihazUI, 0);
 $("rehberDet").addEventListener("toggle", () => setTimeout(rhHesapla, 0));
 
 function raporButonu() {
