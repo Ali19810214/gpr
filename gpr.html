@@ -88,6 +88,19 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 #gcKart #gc_durum{font-size:12px;padding:4px 9px;border-radius:12px;background:#333;color:#fff;white-space:nowrap}
 #gcKart #gc_durum.bagli{background:#2bb673}#gcKart #gc_durum.hata{background:#e4572e}
 </style>
+<link rel="manifest" href="manifest.json">
+<style>#pwaCubuk{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99;display:none;gap:8px;align-items:center;background:#0b1622;border:1px solid #2f9bff;border-radius:12px;padding:10px 12px;color:#e6eef6;font:14px system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5)}#pwaCubuk span{flex:1}#pwaCubuk button{border:0;border-radius:9px;padding:10px 12px;font-weight:700;font-size:14px;background:#1f9d55;color:#fff}#pwaCubuk button.k{background:#2a3342}</style>
+<script>
+(()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
+ let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: en yeni sürüm açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
+  goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
+ addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
+ window.pwaYukle=()=>{if(istek){istek.prompt();}else if(matchMedia("(display-mode: standalone)").matches){goster("✅ Zaten yüklü, buradan açtın.");}else{goster("Chrome ⋮ menüsü → \"Uygulamayı yükle\" (ya da \"Ana ekrana ekle\").");}};
+})();
+</script>
 </head>
 <body>
 <header>
