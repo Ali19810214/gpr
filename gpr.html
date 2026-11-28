@@ -98,6 +98,498 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 </header>
 <main>
 
+<!-- ===================== GPR CANLI ÇEKİM (Tork, USB kablo) ===================== -->
+<style>
+#gpKart .gpk-ust{display:flex;align-items:center;gap:10px}
+#gpKart .gpk-ust h2{flex:1;margin:0}
+#gpKart button.gpk-ac{width:100%;margin-top:8px;border:0;border-radius:10px;padding:14px;font-size:17px;font-weight:700;background:#1f6feb;color:#fff}
+#gpTam{position:fixed;inset:0;z-index:60;display:none;background:#0d1520;color:#e6eef6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#gpTam.acik{display:grid;grid-template-columns:58px 1fr 30%;grid-template-rows:32px 1fr 70px;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#gpTam .gp-ust{grid-column:2/3;position:relative;font-size:12px;color:#b9c7d6}
+#gpTam .gp-ust span{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap}
+#gpTam .gp-ust b{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:14px;color:#fff;background:#0d1520;padding:0 6px}
+#gpTam .gp-sagust{grid-column:3/4;display:flex;align-items:center;gap:6px;font-size:12px;justify-content:flex-end;overflow:hidden}
+#gpTam .gp-sagust i{font-style:normal;padding:2px 8px;border-radius:9px;background:#26313f;white-space:nowrap}
+#gpTam .gp-sagust i.ok{background:#1f9d55;color:#fff}#gpTam .gp-sagust i.kirmizi{background:#d73a49;color:#fff}
+#gpTam .gp-sol{grid-column:1/2;grid-row:1/3;background:#111b27;border-radius:8px;position:relative;font-size:11px;overflow:hidden}
+#gpTam .gp-sol div{position:absolute;left:4px;right:4px;transform:translateY(-50%);display:flex;justify-content:space-between;color:#cfe0f0}
+#gpTam .gp-sol div em{font-style:normal;color:#7f93a8}
+#gpTam .gp-orta{grid-column:2/3;grid-row:2/3;position:relative;border-radius:12px;overflow:hidden;background:#000;border:1px solid #2a3a4d}
+#gpTam .gp-orta canvas{position:absolute;inset:0;width:100%;height:100%}
+#gpTam .gp-orta .gp-x{position:absolute;left:8px;top:6px;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px;font-size:12px;color:#ddd}
+#gpTam .gp-orta .gp-yuz{position:absolute;right:8px;bottom:8px;display:flex;gap:10px}
+#gpTam .gp-orta .gp-yuz button{width:54px;height:54px;border-radius:50%;border:2px solid #5fd3e6;background:rgba(20,32,46,.85);color:#5fd3e6;font-size:22px}
+#gpTam .gp-sag{grid-column:3/4;grid-row:2/3;background:#111b27;border-radius:12px;position:relative;overflow:hidden;border:1px solid #2a3a4d}
+#gpTam .gp-sag canvas{position:absolute;inset:0;width:100%;height:100%}
+#gpTam .gp-alt{grid-column:1/3;grid-row:3/4;display:flex;gap:8px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#gpTam .gp-alt::-webkit-scrollbar{display:none}
+#gpTam .gp-yuv{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:4px solid #2b7f8f;background:#eef3f7;color:#1f6f86;font-size:21px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0}
+#gpTam .gp-yuv.yesil{border-color:#2fbf71;color:#2fbf71}#gpTam .gp-yuv.mor{border-color:#6e6bd6;color:#7c6be0}#gpTam .gp-yuv.kahve{border-color:#a8864f;color:#b38a43}#gpTam .gp-yuv.mavi{border-color:#4f86d6;color:#2b5fb0;font-size:19px}
+#gpTam .gp-yuv:disabled{opacity:.4}
+#gpTam .gp-kayit{flex:0 0 auto;height:52px;padding:0 14px;border-radius:16px;border:4px solid #e05a5a;background:#22232c;color:#ff6b6b;font-size:19px;font-weight:800;display:flex;align-items:center;gap:8px}
+#gpTam .gp-kayit.on{background:#d73a49;color:#fff;animation:gpYan 1s infinite}
+@keyframes gpYan{50%{opacity:.6}}
+#gpTam .gp-ayarlar{grid-column:3/4;grid-row:3/4;display:flex;gap:6px}
+#gpTam .gp-dg{flex:1;background:#111b27;border:1px solid #2a3a4d;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;min-width:0}
+#gpTam .gp-dg button{width:38px;height:38px;border-radius:50%;border:3px solid #444f5e;background:#1b2531;font-size:22px;font-weight:800;color:#ff6b6b;padding:0;flex:0 0 auto}
+#gpTam .gp-dg button.arti{border-color:#2fbf71;color:#2fbf71}
+#gpTam .gp-dg div{text-align:center;font-size:11px;color:#b9c7d6;line-height:1.25;min-width:0}
+#gpTam .gp-dg div b{display:block;font-size:18px;color:#fff;white-space:nowrap}
+#gpTam .gp-ub{border:0;border-radius:8px;padding:3px 10px;font-size:14px;background:#2a3342;color:#fff;white-space:nowrap}
+#gpTam .gp-pen{position:absolute;z-index:3;left:70px;right:28%;bottom:82px;max-height:75%;overflow:auto;background:#152131;border:1px solid #2f9bff;border-radius:12px;padding:10px;display:none;font-size:14px}
+#gpTam .gp-pen.acik{display:block}
+#gpTam .gp-pen h3{margin:0 0 8px;font-size:14px;color:#5fd3e6}
+#gpTam .gp-pen .gp-sec{display:flex;flex-wrap:wrap;gap:6px}
+#gpTam .gp-pen .gp-sec button{border:1px solid #3a4b60;background:#1c2a3b;color:#e6eef6;border-radius:9px;padding:9px 10px;font-size:13px}
+#gpTam .gp-pen .gp-sec button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+#gpTam .gp-pen label{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+#gpTam .gp-pen input[type=number],#gpTam .gp-pen input[type=text]{width:90px;background:#0d1520;color:#fff;border:1px solid #3a4b60;border-radius:7px;padding:6px}
+#gpTam .gp-pen .gp-not{font-size:12px;color:#8da0b3;margin-top:6px}
+#gpTam .gp-pen .gp-kapat{float:right;border:0;background:#2a3342;color:#fff;border-radius:8px;padding:4px 10px}
+#gpTam .gp-mesaj{position:absolute;z-index:4;left:50%;top:44px;transform:translateX(-50%);background:rgba(15,25,38,.95);border:1px solid #5fd3e6;border-radius:10px;padding:8px 14px;font-size:14px;display:none;max-width:70%;text-align:center}
+#gpTam .gp-dikey{display:none;position:absolute;inset:0;z-index:9;background:#0d1520;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:18px}
+@media (orientation:portrait){#gpTam.acik .gp-dikey{display:flex}}
+</style>
+
+<section class="kart" id="gpKart">
+  <div class="gpk-ust"><span style="font-size:28px">📡</span><h2>GPR CANLI ÇEKİM (Tork · USB kablo)</h2></div>
+  <div class="ipucu">Tork GPR'ı telefona OTG kabloyla tak, aç → tam ekran canlı radargram: kazanç eğrisi, sinyal genliği, filtreler, renk, zemin (derinlik ekseni), KAYIT. Her KAYIT bir hat olur (y1, y2…), SGY kaydedilir, tek tuşla analize gider.</div>
+  <button class="gpk-ac" id="gpAcBtn">📡 Canlı çekimi aç (yatay ekran)</button>
+  <div class="ipucu" id="gpSonDurum"></div>
+</section>
+
+<div id="gpTam">
+  <div class="gp-dikey">📱↻<br>Telefonu yan çevir (yatay)</div>
+  <div class="gp-ust" id="gp_ust"></div>
+  <div class="gp-sagust"><button class="gp-ub" id="gp_baglan" title="Cihaza bağlan">🔌 Bağlan</button><i id="gp_bag">bağlı değil</i><button class="gp-ub" id="gp_hatlar" title="Hatlar ve ayarlar">≡ <span id="gp_hat">hat</span></button><button class="gp-ub" id="gp_kapat">✕</button></div>
+  <div class="gp-sol" id="gp_sol"></div>
+  <div class="gp-orta"><canvas id="gp_cv"></canvas><span class="gp-x" id="gp_x">×1,0</span>
+    <div class="gp-yuz"><button id="gp_paylas" title="Kaydet / paylaş">⇪</button><button id="gp_analiz" title="Analiz et">📊</button></div></div>
+  <div class="gp-sag"><canvas id="gp_egri"></canvas></div>
+  <div class="gp-alt">
+    <button class="gp-yuv" id="gp_dosya" title="Kayıtlı SGY aç">📁</button>
+    <button class="gp-yuv yesil" id="gp_oynat" title="Canlı izle / oynat">▶</button>
+    <button class="gp-kayit" id="gp_kayit">● KAYIT</button>
+    <button class="gp-yuv" id="gp_yenile" title="Arka planı sıfırla / ekranı temizle">⟳</button>
+    <button class="gp-yuv mavi" id="gp_pencere" title="Zaman penceresi (ns)">150</button>
+    <button class="gp-yuv" id="gp_filtre" title="Filtreler">☰</button>
+    <button class="gp-yuv mor" id="gp_palet" title="Renk">🎨</button>
+    <button class="gp-yuv kahve" id="gp_zemin" title="Zemin / toprak">⛰</button>
+  </div>
+  <div class="gp-ayarlar">
+    <div class="gp-dg"><button id="gp_kazEksi">−</button><div>Kazanç<b id="gp_kazV">×1,0</b></div><button class="arti" id="gp_kazArti">+</button></div>
+    <div class="gp-dg"><button id="gp_genEksi">−</button><div>Sinyal Genliği<b id="gp_genV">125</b></div><button class="arti" id="gp_genArti">+</button></div>
+  </div>
+  <div class="gp-mesaj" id="gp_mesaj"></div>
+  <div class="gp-pen" id="gp_pen"></div>
+  <input type="file" id="gp_dosyaInp" accept=".sgy,.segy,.SGY" multiple style="display:none">
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const NS = 572, PAKET = 581, SYNC = [0x76, 0x30, 0x30, 0x78]; // "v00x"
+const ZEMINLER = [ // ad, hız m/ns, ana programdaki zemin kodu, yüzey kodu
+  ["Kuru toprak", 0.12, "1", "duz"], ["Nemli toprak", 0.09, "2", "duz"], ["Islak / killi toprak", 0.07, "3", "duz"],
+  ["Kuru kum", 0.15, "4", "duz"], ["Beton", 0.11, "5", "beton"], ["Asfalt", 0.12, "5", "beton"],
+  ["Taşlık / kaya", 0.11, "6", "tas"], ["Çim / ot", 0.10, "2", "cim"], ["Halı / tahta", 0.12, "1", "hali"], ["Hava (test)", 0.30, "", "hava"]];
+const PALETLER = ["Gri", "Ters gri", "Rainbow 2", "Sıcak", "Mavi-Kırmızı", "Sepya", "Yeşil ekran"];
+const PENCERELER = { 75: "777777", 150: "111111" }; // Tork GPR Pro 4.1 programından çıkarılan komutlar
+const A = { // ayarlar (kalıcı)
+  kaz: 1, gen: 125, egri: [0.4, 0.9, 1.4, 2.0, 2.6], pencere: 150, palet: 0, zemin: 0, vElle: 0,
+  fArka: true, fDewow: true, fSifir: true, fZarf: false, fYumus: false, ustKes: 0,
+  aralik: 40, boy: 5, izMetre: 100, desen: "zigzag", ad: "", ozelKomut: ""
+};
+try { Object.assign(A, JSON.parse(localStorage.getItem("gpCanliAyar") || "{}")); } catch (e) {}
+const kaydetAyar = () => { try { localStorage.setItem("gpCanliAyar", JSON.stringify(A)); } catch (e) {} };
+
+// ---------------- durum
+const D = { port: null, usb: null, okuyucu: null, yazici: null, bagli: false, akis: false, kayit: false, tip: "",
+  buf: new Uint8Array(0), ham: [], hatlar: [], aktif: null, mod: "canli", oynatI: 0, oynatT: null, t0: 40, sayac: 0, hiz: 0, sonSay: 0, sonZ: 0,
+  arka: null, kilit: null };
+const mesaj = (t, sn) => { const m = $("gp_mesaj"); m.textContent = t; m.style.display = "block"; clearTimeout(mesaj.t); mesaj.t = setTimeout(() => (m.style.display = "none"), (sn || 3) * 1000); };
+const soyle = t => { try { if (typeof konus === "function") konus(t); } catch (e) {} };
+const hiz = () => A.vElle > 0 ? A.vElle : ZEMINLER[A.zemin][1];
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------------- paletler
+function lut(i) {
+  const L = new Uint8Array(256 * 3), k = (a, b, t) => a + (b - a) * t;
+  const dur = s => (t) => { for (let j = 1; j < s.length; j++) if (t <= s[j][0]) { const u = (t - s[j - 1][0]) / (s[j][0] - s[j - 1][0]); return [0, 1, 2].map(c => k(s[j - 1][1][c], s[j][1][c], u)); } return s[s.length - 1][1]; };
+  const f = [
+    t => [t * 255, t * 255, t * 255], t => [(1 - t) * 255, (1 - t) * 255, (1 - t) * 255],
+    dur([[0, [20, 0, 90]], [.18, [0, 60, 255]], [.36, [0, 220, 255]], [.5, [20, 230, 60]], [.64, [255, 240, 0]], [.82, [255, 110, 0]], [1, [200, 0, 0]]]),
+    dur([[0, [0, 0, 0]], [.35, [140, 0, 0]], [.65, [255, 120, 0]], [.85, [255, 230, 60]], [1, [255, 255, 255]]]),
+    dur([[0, [0, 30, 160]], [.5, [245, 245, 245]], [1, [190, 0, 0]]]),
+    dur([[0, [30, 15, 5]], [.5, [170, 120, 70]], [1, [255, 245, 220]]]),
+    dur([[0, [0, 10, 0]], [.5, [0, 140, 40]], [1, [190, 255, 190]]])][i] || (t => [t * 255, t * 255, t * 255]);
+  for (let j = 0; j < 256; j++) { const c = f(j / 255); L[3 * j] = c[0]; L[3 * j + 1] = c[1]; L[3 * j + 2] = c[2]; }
+  return L;
+}
+let LUT = lut(A.palet);
+
+// ---------------- iz işleme (canlı, iz iz)
+function egriKatsayi() { // 5 noktalı kazanç eğrisi -> her örnek için çarpan
+  const g = new Float32Array(NS), t0 = A.fSifir ? D.t0 : 0;
+  for (let i = 0; i < NS; i++) {
+    const u = Math.max(0, (i - t0) / Math.max(1, NS - 1 - t0)) * 4, a = Math.min(3, Math.floor(u)), r = u - a;
+    g[i] = (A.egri[a] * (1 - r) + A.egri[a + 1] * r) * A.kaz;
+    if (i < t0 + A.ustKes * NS / A.pencere) g[i] = 0;
+  }
+  return g;
+}
+let G = egriKatsayi();
+function onIsle(ham) { // ham Uint8Array(572) -> merkezlenmiş + dewow
+  const x = new Float32Array(NS); for (let i = 0; i < NS; i++) x[i] = ham[i] - 128;
+  if (A.fDewow) { const w = 15, y = new Float32Array(NS); let s = 0; const c = new Float32Array(NS + 1);
+    for (let i = 0; i < NS; i++) c[i + 1] = c[i] + x[i];
+    for (let i = 0; i < NS; i++) { const a = Math.max(0, i - w), b = Math.min(NS, i + w + 1); y[i] = x[i] - (c[b] - c[a]) / (b - a); } return y; }
+  return x;
+}
+function arkaHazirla(izler) { // dosya: bütün hattın ortalaması; canlı: ilk izlerden başla
+  if (!A.fArka || !izler.length) { D.arka = null; return; }
+  const n = izler.length, a = new Float32Array(NS); for (const iz of izler) { const y = onIsle(iz); for (let i = 0; i < NS; i++) a[i] += y[i] / n; } D.arka = a;
+}
+function isle(ham, arkaGuncelle) { // -> ekran için işlenmiş iz
+  const x = onIsle(ham);
+  if (A.fArka) { if (!D.arka) D.arka = Float32Array.from(x); const a = 1 / 48;
+    for (let i = 0; i < NS; i++) { const m = D.arka[i]; if (arkaGuncelle && D.mod === "canli") D.arka[i] = m + a * (x[i] - m); x[i] -= m; } }
+  for (let i = 0; i < NS; i++) x[i] *= G[i];
+  if (A.fZarf) { const y = new Float32Array(NS); for (let i = 0; i < NS; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - 3); j <= Math.min(NS - 1, i + 3); j++) { s += Math.abs(x[j]); n++; } y[i] = s / n * 1.6; } x.set(y); }
+  return x;
+}
+function sifirBul(izler) { // ilk güçlü dalga (doğrudan dalga) -> zaman sıfırı
+  if (!izler.length) return D.t0; const n = Math.min(izler.length, 40), o = new Float32Array(NS);
+  for (let k = izler.length - n; k < izler.length; k++) for (let i = 0; i < NS; i++) o[i] += Math.abs(izler[k][i] - 128) / n;
+  let mx = 0; for (let i = 0; i < NS * 0.5; i++) mx = Math.max(mx, o[i]);
+  for (let i = 0; i < NS * 0.5; i++) if (o[i] >= 0.5 * mx) { let j = i; while (j + 1 < NS && o[j + 1] >= o[j]) j++; return Math.max(0, j); }
+  return D.t0;
+}
+
+// ---------------- çizim
+const cv = $("gp_cv"), ctx = cv.getContext("2d");
+let goruntu = null, kolonlar = [], kolonSay = 600; // ekran tamponu (kayan)
+function boyutla() {
+  const r = cv.getBoundingClientRect(); if (!r.width) return; const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const e = $("gp_egri"), r2 = e.getBoundingClientRect(); e.width = Math.round(r2.width * dpr); e.height = Math.round(r2.height * dpr);
+  kolonSay = Math.max(200, Math.min(1400, Math.round(r.width))); yenidenCiz(); eksenler(); egriCiz();
+}
+function renk(v) { const k = Math.max(3, (256 - A.gen) / 2); return Math.max(0, Math.min(255, Math.round(A.fZarf ? v * 255 / k : 128 + v * 127 / k))); }
+function kolonYaz(img, x, iz) { const W = img.width, d = img.data;
+  for (let i = 0; i < NS; i++) { const c = renk(iz[i]) * 3, p = 4 * (i * W + x); d[p] = LUT[c]; d[p + 1] = LUT[c + 1]; d[p + 2] = LUT[c + 2]; d[p + 3] = 255; } }
+function yenidenCiz() { // tüm görüntüyü ham izlerden yeniden işle
+  G = egriKatsayi(); const izler = D.mod === "canli" ? D.ham.slice(-kolonSay) : (D.aktif ? D.aktif.izler : []);
+  const W = D.mod === "canli" ? kolonSay : Math.max(1, izler.length);
+  goruntu = new ImageData(W, NS); arkaHazirla(D.mod === "canli" ? izler.slice(0, 200) : izler);
+  const bas = W - izler.length;
+  for (let k = 0; k < izler.length; k++) { let y = isle(izler[k], true); if (A.fYumus && k > 0) { const p = isle(izler[k - 1], false); y = y.map((v, i) => (v + p[i]) / 2); } kolonYaz(goruntu, D.mod === "canli" ? bas + k : k, y); }
+  ekranaBas();
+}
+function iziEkle(ham) {
+  if (!goruntu || goruntu.width !== kolonSay) { yenidenCiz(); return; }
+  const W = goruntu.width, d = goruntu.data; d.copyWithin(0, 4); // bir sütun sola kaydır (satır sonları da kaydırılır, son sütun yeniden yazılır)
+  kolonYaz(goruntu, W - 1, isle(ham, true));
+  if (!iziEkle.r) { iziEkle.r = 1; requestAnimationFrame(() => { iziEkle.r = 0; ekranaBas(); eksenler(); egriCiz(); }); }
+}
+const tampon = document.createElement("canvas");
+function ekranaBas() {
+  if (!goruntu) return; tampon.width = goruntu.width; tampon.height = NS; tampon.getContext("2d").putImageData(goruntu, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(tampon, 0, 0, tampon.width, NS, 0, 0, cv.width, cv.height);
+  if (D.mod === "dosya" && D.aktif) { const x = (D.oynatI + 0.5) / Math.max(1, D.aktif.izler.length) * cv.width; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cv.height); ctx.stroke(); }
+  if (A.fSifir) { const y = D.t0 / NS * cv.height; ctx.strokeStyle = "rgba(95,211,230,.6)"; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cv.width, y); ctx.stroke(); ctx.setLineDash([]); }
+}
+function eksenler() {
+  const v = hiz(), dt = A.pencere / NS, t0 = A.fSifir ? D.t0 : 0, sol = $("gp_sol"); let h = "";
+  for (let k = 0; k <= 10; k++) { const i = t0 + (NS - 1 - t0) * k / 10, tns = (i - t0) * dt, dm = v * tns / 2;
+    h += `<div style="top:${(i / NS * 100).toFixed(2)}%"><span>${dm.toFixed(1).replace(".", ",")}m</span><em>${Math.round(tns)}ns</em></div>`; }
+  sol.innerHTML = h;
+  const ust = $("gp_ust"); let N, m0 = 0, L;
+  if (D.mod === "dosya" && D.aktif) { N = D.aktif.izler.length; L = D.aktif.boy || N / A.izMetre; }
+  else { N = D.ham.length; const g = Math.min(N, kolonSay); m0 = Math.max(0, N - g) / A.izMetre; L = kolonSay / A.izMetre; }
+  let u = ""; for (let k = 0; k <= 4; k++) u += `<span style="left:${k * 25}%">${(m0 + L * k / 4).toFixed(1).replace(".", ",")}m</span>`;
+  const cur = D.mod === "dosya" ? D.oynatI + 1 : N; u += `<b>İz ${cur}/${N}${D.kayit ? " ● " + (D.kayitIz || 0) : ""}</b>`; ust.innerHTML = u;
+  $("gp_x").textContent = "×" + A.kaz.toFixed(1).replace(".", ",") + " · " + v + " m/ns" + (D.hiz ? " · " + D.hiz + " iz/sn" : "");
+}
+// ---- sağ panel: 5 noktalı kazanç eğrisi + canlı iz çizgisi
+const ec = $("gp_egri"), ex = ec.getContext("2d");
+function egriCiz() {
+  const W = ec.width, H = ec.height; if (!W) return; ex.clearRect(0, 0, W, H);
+  const m = 12 * (devicePixelRatio || 1), bw = W - 2 * m, maxG = 5;
+  ex.strokeStyle = "#1e2c3c"; ex.lineWidth = 1; for (let k = 1; k < 6; k++) { const x = m + bw * k / 6; ex.beginPath(); ex.moveTo(x, 0); ex.lineTo(x, H); ex.stroke(); }
+  for (let k = 0; k < 5; k++) { const y = H * (0.08 + 0.84 * k / 4), t = Math.min(1, A.egri[k] / maxG), h = Math.max(10, H * 0.055);
+    ex.fillStyle = "#4b4560"; ex.beginPath(); ex.roundRect(m, y - h / 2, bw, h, h / 2); ex.fill();
+    ex.fillStyle = "#3fd0e6"; ex.beginPath(); ex.roundRect(m, y - h / 2, Math.max(h, bw * t), h, h / 2); ex.fill();
+    ex.fillStyle = "#fff"; ex.font = `${Math.round(h * 0.75)}px system-ui`; ex.textAlign = "right"; ex.fillText("×" + A.egri[k].toFixed(1), W - m - 4, y + h * 0.28); }
+  const izler = D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham, iz = D.mod === "dosya" ? izler[D.oynatI] : izler[izler.length - 1];
+  if (iz) { const y = isle(iz, false); let mx = 1; for (const v of y) mx = Math.max(mx, Math.abs(v)); mx = Math.max(mx, (256 - A.gen) / 2);
+    ex.strokeStyle = "#fff"; ex.lineWidth = 1.5 * (devicePixelRatio || 1); ex.beginPath();
+    for (let i = 0; i < NS; i++) { const px = W / 2 + y[i] / mx * W * 0.42, py = i / NS * H; i ? ex.lineTo(px, py) : ex.moveTo(px, py); } ex.stroke(); }
+}
+let egriSurukle = -1;
+const egriDokun = e => { const r = ec.getBoundingClientRect(), yy = (e.clientY - r.top) / r.height, xx = (e.clientX - r.left - 12) / (r.width - 24);
+  if (egriSurukle < 0) egriSurukle = Math.max(0, Math.min(4, Math.round((yy - 0.08) / 0.84 * 4)));
+  A.egri[egriSurukle] = Math.round(Math.max(0, Math.min(1, xx)) * 50) / 10; G = egriKatsayi(); kaydetAyar(); egriCiz(); tekrarCizGecikmeli(); };
+ec.addEventListener("pointerdown", e => { egriSurukle = -1; ec.setPointerCapture(e.pointerId); egriDokun(e); });
+ec.addEventListener("pointermove", e => { if (e.buttons) egriDokun(e); });
+ec.addEventListener("pointerup", () => (egriSurukle = -1));
+let tcg = null; const tekrarCizGecikmeli = () => { clearTimeout(tcg); tcg = setTimeout(() => { yenidenCiz(); eksenler(); }, 120); };
+// dosya modunda radargrama dokununca izi seç
+cv.addEventListener("pointerdown", e => { if (D.mod !== "dosya" || !D.aktif) return; const r = cv.getBoundingClientRect(); D.oynatI = Math.max(0, Math.min(D.aktif.izler.length - 1, Math.floor((e.clientX - r.left) / r.width * D.aktif.izler.length))); ekranaBas(); eksenler(); egriCiz(); });
+
+// ---------------- bağlantı: bilgisayarda Web Serial, telefonda WebUSB (CH340)
+async function ch340Ac(dev) {
+  await dev.open(); if (dev.configuration === null) await dev.selectConfiguration(1);
+  const itf = dev.configuration.interfaces[0]; await dev.claimInterface(itf.interfaceNumber);
+  let epIn = 2, epOut = 2; for (const e of itf.alternate.endpoints) { if (e.type === "bulk" && e.direction === "in") epIn = e.endpointNumber; if (e.type === "bulk" && e.direction === "out") epOut = e.endpointNumber; }
+  const out = (r, v, i) => dev.controlTransferOut({ requestType: "vendor", recipient: "device", request: r, value: v, index: i });
+  const inn = (r, v, i) => dev.controlTransferIn({ requestType: "vendor", recipient: "device", request: r, value: v, index: i }, 2);
+  // CH340/CH341 başlatma (Linux ch341 / usb-serial-for-android ile aynı sıra), 115200 8N1
+  try { await inn(0x5f, 0, 0); } catch (e) {}
+  await out(0xa1, 0, 0);
+  const baud = async b => { let f = Math.floor(1532620800 / b), d = 3; while (f > 0xfff0 && d > 0) { f >>= 3; d--; } f = 0x10000 - f; d |= 0x80;
+    await out(0x9a, 0x1312, (f & 0xff00) | d); await out(0x9a, 0x0f2c, f & 0xff); };
+  await baud(115200);
+  try { await inn(0x95, 0x2518, 0); } catch (e) {}
+  await out(0x9a, 0x2518, 0x00c3); // LCR: alıcı+verici açık, 8 bit, parite yok, 1 stop
+  try { await inn(0x95, 0x0706, 0); } catch (e) {}
+  await out(0xa1, 0x501f, 0xd90a); await baud(115200);
+  await out(0xa4, ~((1 << 5) | (1 << 6)) & 0xffff, 0); // DTR + RTS
+  return { epIn, epOut, itf: itf.interfaceNumber };
+}
+async function baglan() {
+  try {
+    if (navigator.serial && !/Android/i.test(navigator.userAgent)) {
+      const p = await navigator.serial.requestPort(); await p.open({ baudRate: 115200, bufferSize: 65536 });
+      D.port = p; D.tip = "seri"; D.yazici = p.writable.getWriter(); D.bagli = true; okuSeri();
+    } else if (navigator.usb) {
+      const dev = await navigator.usb.requestDevice({ filters: [{ vendorId: 0x1a86 }] });
+      D.usb = dev; D.usbEp = await ch340Ac(dev); D.tip = "usb"; D.bagli = true; okuUsb();
+    } else if (navigator.serial) {
+      const p = await navigator.serial.requestPort(); await p.open({ baudRate: 115200, bufferSize: 65536 });
+      D.port = p; D.tip = "seri"; D.yazici = p.writable.getWriter(); D.bagli = true; okuSeri();
+    } else { mesaj("Bu tarayıcı USB cihaza bağlanamıyor. Telefonda Chrome kullan.", 6); return; }
+    durumYaz(); await gonder("v\r"); await bekle(150); await pencereAyarla(A.pencere, true);
+    mesaj("Tork GPR bağlandı (" + (D.tip === "usb" ? "USB-OTG" : "seri port") + ")"); soyle("Cihaz bağlandı");
+    try { if (navigator.wakeLock) D.kilit = await navigator.wakeLock.request("screen"); } catch (e) {}
+  } catch (e) { if (e && e.name === "NotFoundError") mesaj("Cihaz seçilmedi. Kablo takılı ve cihaz açık mı?", 5); else mesaj("Bağlanamadı: " + (e.message || e), 7); durumYaz(); }
+}
+async function kes() { try { if (D.akis) await gonder("STOP\n"); } catch (e) {} D.akis = false; D.bagli = false;
+  try { if (D.okuyucu) await D.okuyucu.cancel(); } catch (e) {} try { if (D.yazici) D.yazici.releaseLock(); } catch (e) {} try { if (D.port) await D.port.close(); } catch (e) {}
+  try { if (D.usb) await D.usb.close(); } catch (e) {} D.port = D.usb = D.okuyucu = D.yazici = null; durumYaz(); }
+async function gonder(t) { const b = new TextEncoder().encode(t);
+  if (D.tip === "usb" && D.usb) await D.usb.transferOut(D.usbEp.epOut, b); else if (D.yazici) await D.yazici.write(b); }
+async function okuSeri() { while (D.port && D.port.readable && D.bagli) { D.okuyucu = D.port.readable.getReader();
+  try { for (;;) { const { value, done } = await D.okuyucu.read(); if (done) break; if (value) baytGeldi(value); } } catch (e) { if (D.bagli) mesaj("Okuma hatası: " + e.message, 5); } finally { try { D.okuyucu.releaseLock(); } catch (e) {} } } }
+async function okuUsb() { while (D.usb && D.bagli) { try { const r = await D.usb.transferIn(D.usbEp.epIn, 4096); if (r.data && r.data.byteLength) baytGeldi(new Uint8Array(r.data.buffer, r.data.byteOffset, r.data.byteLength)); }
+  catch (e) { if (D.bagli) { mesaj("USB bağlantısı koptu: " + e.message, 6); soyle("Bağlantı koptu"); D.bagli = false; D.akis = false; durumYaz(); } break; } } }
+if (navigator.usb) navigator.usb.addEventListener("disconnect", e => { if (D.usb && e.device === D.usb) { D.bagli = false; D.akis = false; D.usb = null; durumYaz(); mesaj("Kablo çıkarıldı / cihaz kapandı", 5); soyle("Bağlantı koptu"); if (D.kayit) kayitBitir(); } });
+function baytGeldi(v) { // tampona ekle, "v00x" ile başlayan 581 baytlık paketleri ayıkla
+  const b = new Uint8Array(D.buf.length + v.length); b.set(D.buf); b.set(v, D.buf.length); let i = 0;
+  while (i + PAKET <= b.length) {
+    if (b[i] === SYNC[0] && b[i + 1] === SYNC[1] && b[i + 2] === SYNC[2] && b[i + 3] === SYNC[3]) { izGeldi(b.slice(i + PAKET - NS, i + PAKET)); i += PAKET; }
+    else { let j = i + 1; while (j < b.length && b[j] !== SYNC[0]) j++; i = j; }
+  }
+  D.buf = b.slice(i); if (D.buf.length > 8192) D.buf = D.buf.slice(-PAKET);
+}
+function izGeldi(iz) {
+  D.sayac++; const t = performance.now(); if (t - D.sonZ > 1000) { D.hiz = Math.round((D.sayac - D.sonSay) * 1000 / (t - D.sonZ || 1)); D.sonSay = D.sayac; D.sonZ = t; }
+  if (!D.akis) return; D.ham.push(iz); if (D.ham.length > 20000) D.ham.splice(0, D.ham.length - 20000);
+  if (D.kayit) { D.kayitIzler.push(iz); D.kayitIz = D.kayitIzler.length; }
+  if (A.fSifir && (D.ham.length === 30 || D.ham.length % 300 === 0)) { const t0 = sifirBul(D.ham); if (Math.abs(t0 - D.t0) > 2) { D.t0 = t0; G = egriKatsayi(); } }
+  if (D.mod === "canli") iziEkle(iz);
+}
+async function pencereAyarla(p, sessiz) {
+  A.pencere = p; kaydetAyar(); $("gp_pencere").textContent = p; G = egriKatsayi(); eksenler();
+  if (!D.bagli) return; const akis = D.akis; if (akis) { await gonder("STOP\n"); await bekle(60); }
+  const k = A.ozelKomut && !PENCERELER[p] ? A.ozelKomut : PENCERELER[p];
+  if (k) { await gonder(k); await bekle(40); await gonder("444444"); }
+  if (akis) { await bekle(60); await gonder("START\n"); }
+  if (!sessiz) mesaj(`Pencere ${p} ns`);
+}
+async function akisBaslat() { if (!D.bagli) { mesaj("Önce 🔌 ile cihaza bağlan", 4); return false; } if (!D.akis) { await gonder("START\n"); D.akis = true; } D.mod = "canli"; D.aktif = null; yenidenCiz(); durumYaz(); return true; }
+async function akisDurdur() { if (D.akis && D.bagli) { try { await gonder("STOP\n"); } catch (e) {} } D.akis = false; durumYaz(); }
+
+// ---------------- kayıt (her KAYIT = bir hat)
+async function kayitBasla() {
+  if (!(await akisBaslat())) return; D.kayit = true; D.kayitIzler = []; D.kayitIz = 0;
+  const n = D.hatlar.length + 1; $("gp_kayit").classList.add("on"); $("gp_kayit").textContent = "■ DURDUR y" + n; bip(1200, 120); soyle(n + ". hat kayıt");
+  durumYaz();
+}
+function kayitBitir() {
+  D.kayit = false; $("gp_kayit").classList.remove("on"); $("gp_kayit").textContent = "● KAYIT"; const iz = D.kayitIzler || [];
+  if (iz.length < 5) { mesaj("Hat çok kısa, kaydedilmedi"); durumYaz(); return; }
+  const n = D.hatlar.length + 1, h = { ad: "y" + n, izler: iz, boy: A.boy || 0, pencere: A.pencere, t: Date.now(), t0: D.t0 };
+  if (!h.boy) h.boy = iz.length / A.izMetre; else A.izMetre = Math.round(iz.length / h.boy);
+  D.hatlar.push(h); D.kayitIzler = []; kaydetAyar(); bip(800, 200); soyle(`${n}. hat kaydedildi, ${iz.length} iz`);
+  mesaj(`y${n} kaydedildi · ${iz.length} iz · ${h.boy.toFixed(1)} m`); durumYaz(); sakla();
+}
+// son çekimi telefona sakla (IndexedDB), sayfa kapansa da kaybolmasın
+function idb() { return new Promise((ok, no) => { const r = indexedDB.open("gpCanli", 1); r.onupgradeneeded = () => r.result.createObjectStore("c"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+async function sakla() { try { const db = await idb(); const tx = db.transaction("c", "readwrite");
+  tx.objectStore("c").put({ t: Date.now(), A: { aralik: A.aralik, desen: A.desen, ad: A.ad, zemin: A.zemin, pencere: A.pencere }, hatlar: D.hatlar.map(h => ({ ...h, izler: h.izler.map(x => x.buffer.slice(x.byteOffset, x.byteOffset + NS)) })) }, "son"); } catch (e) {} }
+async function geriYukle() { try { const db = await idb(); const v = await new Promise(ok => { const r = db.transaction("c").objectStore("c").get("son"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
+  return v; } catch (e) { return null; } }
+
+// ---------------- SGY yazma (Tork ile aynı düzen: 3600 bayt başlık, iz başına 240 + 572×int16)
+function sgyYap(h, hatNo) {
+  const n = h.izler.length, buf = new ArrayBuffer(3600 + n * (240 + NS * 2)), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const dtPs = Math.round(h.pencere / NS * 1000), dx = (h.boy || n / A.izMetre) / Math.max(1, n - 1), y = (hatNo - 1) * (A.aralik / 100);
+  const satir = [`GPR OTOMATIK CANLI CEKIM  TORK GPR  ${new Date(h.t).toLocaleString("tr-TR")}`, `HAT ${h.ad}  IZ ${n}  ORNEK ${NS}  PENCERE ${h.pencere} NS`,
+    `HAT UZUNLUGU ${(h.boy || 0).toFixed(2)} M  HATLAR ARASI ${(A.aralik / 100).toFixed(2)} M  DESEN ${A.desen.toUpperCase()}`,
+    `ZEMIN ${ZEMINLER[A.zemin][0].toUpperCase()}  HIZ ${hiz()} M/NS  CEKIM ${(A.ad || "").toUpperCase()}`];
+  satir.forEach((s, k) => { const t = ("C" + String(k + 1).padStart(2, " ") + " " + s).slice(0, 80).padEnd(80, " "); for (let j = 0; j < 80; j++) u8[k * 80 + j] = t.charCodeAt(j) < 128 ? t.charCodeAt(j) : 32; });
+  for (let k = satir.length; k < 40; k++) { const t = ("C" + String(k + 1).padStart(2, " ")).padEnd(80, " "); for (let j = 0; j < 80; j++) u8[k * 80 + j] = t.charCodeAt(j); }
+  dv.setInt16(3212, 1); dv.setUint16(3216, dtPs); dv.setUint16(3220, NS); dv.setInt16(3224, 3); dv.setInt16(3254, 1);
+  for (let j = 0; j < n; j++) { const o = 3600 + j * (240 + NS * 2);
+    dv.setInt32(o, j + 1); dv.setInt32(o + 4, j + 1); dv.setInt32(o + 8, hatNo); dv.setInt16(o + 70, -1000);
+    dv.setInt32(o + 72, Math.round(j * dx * 1000)); dv.setInt32(o + 76, Math.round(y * 1000)); dv.setUint16(o + 114, NS); dv.setUint16(o + 116, dtPs);
+    const iz = h.izler[j]; for (let i = 0; i < NS; i++) dv.setInt16(o + 240 + 2 * i, (iz[i] - 128) * 128); }
+  return buf;
+}
+const dosyaAdi = h => `${new Date(h.t).toISOString().slice(0, 10)}_${String(new Date(h.t).getHours()).padStart(2, "0")}.${String(new Date(h.t).getMinutes()).padStart(2, "0")}_${(A.ad || "GPR").replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g, "_")}_${h.ad}_${h.pencere}ns.sgy`;
+async function paylas() {
+  if (!D.hatlar.length) { mesaj("Henüz kayıtlı hat yok. KAYIT'a bas, yürü, DURDUR'a bas.", 5); return; }
+  const dosyalar = D.hatlar.map((h, k) => new File([sgyYap(h, k + 1)], dosyaAdi(h), { type: "application/octet-stream" }));
+  try { if (navigator.canShare && navigator.canShare({ files: dosyalar })) { await navigator.share({ files: dosyalar, title: "GPR çekimi" }); return; } } catch (e) { if (e.name === "AbortError") return; }
+  for (const f of dosyalar) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await bekle(400); }
+  mesaj(dosyalar.length + " SGY indirildi (İndirilenler)");
+}
+// ---------------- analiz: hatları ana programa ver
+async function analizeGonder() {
+  if (!D.hatlar.length) { mesaj("Analiz için önce en az bir hat kaydet.", 5); return; }
+  const g = id => document.getElementById(id), z = ZEMINLER[A.zemin];
+  const dosyalar = D.hatlar.map((h, k) => new File([sgyYap(h, k + 1)], dosyaAdi(h), { type: "application/octet-stream" }));
+  g("aralik").value = (A.aralik / 100).toFixed(2); const boylar = D.hatlar.map(h => h.boy).filter(x => x > 0);
+  if (boylar.length) g("uzunluk").value = (boylar.reduce((a, b) => a + b, 0) / boylar.length).toFixed(2);
+  g("desen").value = D.hatlar.length > 1 ? A.desen : "oto"; if (z[2]) g("zemin").value = z[2]; if (z[3] && g("yuzey").querySelector(`option[value="${z[3]}"]`)) g("yuzey").value = z[3];
+  g("cekimAdi").value = `${new Date().toLocaleDateString("tr-TR")} ${new Date().toTimeString().slice(0, 5)} ${A.ad || ""} GPR CANLI ${A.desen.toUpperCase()} ${D.hatlar.length} HAT ${(+g("uzunluk").value || 0).toFixed(1)} M ${A.aralik} CM ${z[0].toUpperCase()} ${A.pencere} NS`.replace(/\s+/g, " ").trim();
+  try { ayarKaydet(); } catch (e) {}
+  const inp = g("dosya"); let tamam = false;
+  try { const dt = new DataTransfer(); dosyalar.forEach(f => dt.items.add(f)); inp.files = dt.files; inp.dispatchEvent(new Event("change")); } catch (e) {}
+  for (let k = 0; k < 20; k++) { await bekle(100); if (typeof SECILEN !== "undefined" && SECILEN.length === dosyalar.length && SECILEN.every(x => x.tip === "gpr")) { tamam = true; break; } }
+  if (!tamam) { const liste = []; for (const f of dosyalar) liste.push({ ad: f.name, buf: await f.arrayBuffer(), tip: "gpr" }); SECILEN = liste;
+    const cip = g("cipler"); if (cip) cip.innerHTML = dosyalar.map(f => `<span class="cip gpr">${f.name} · GPR (canlı çekim)</span>`).join(""); g("analizBtn").disabled = false; }
+  kapat(); soyle("Analiz ediliyor"); for (let k = 0; k < 40 && g("analizBtn").disabled; k++) await bekle(100);
+  g("analizBtn").click(); setTimeout(() => { const s = g("sonuclar"); if (s) s.scrollIntoView({ behavior: "smooth" }); }, 700);
+}
+
+// ---------------- kayıtlı SGY açıp oynatma
+function sgyAc(buf, ad) {
+  const s = segyOku(buf, ad), [dt] = dtYorumla(s.bilgi), [L] = mesafeYorumla(s.bilgi);
+  let mx = 0; for (const t of s.traces) for (const v of t) mx = Math.max(mx, Math.abs(v)); const k = 127 / (mx || 1);
+  const izler = s.traces.map(t => { const r = new Uint8Array(s.ns === NS ? NS : NS); for (let i = 0; i < NS; i++) { const j = Math.min(s.ns - 1, Math.round(i * (s.ns - 1) / (NS - 1))); r[i] = Math.max(0, Math.min(255, Math.round(128 + t[j] * k))); } return r; });
+  const p = dt ? Math.round(dt * s.ns) : A.pencere; return { ad: ad.replace(/\.[^.]+$/, ""), izler, boy: L || 0, pencere: p, t: Date.now(), dosya: true };
+}
+$("gp_dosyaInp").addEventListener("change", async e => {
+  const fs = [...e.target.files]; if (!fs.length) return; await akisDurdur(); const yeni = [];
+  for (const f of fs) { try { yeni.push(sgyAc(await f.arrayBuffer(), f.name)); } catch (er) { mesaj(f.name + " okunamadı: " + er.message, 6); } }
+  if (!yeni.length) return; D.dosyaHatlar = yeni; hatGoster(0); e.target.value = "";
+});
+function hatGoster(k) {
+  const liste = D.dosyaHatlar && D.dosyaHatlar.length ? D.dosyaHatlar : D.hatlar; if (!liste[k]) return;
+  D.mod = "dosya"; D.aktif = liste[k]; D.aktifNo = k; D.oynatI = 0; A.pencere = D.aktif.pencere || A.pencere; $("gp_pencere").textContent = A.pencere;
+  D.t0 = D.aktif.t0 || sifirBul(D.aktif.izler); yenidenCiz(); eksenler(); egriCiz(); durumYaz(); mesaj(`${D.aktif.ad} · ${D.aktif.izler.length} iz`);
+}
+function oynat() {
+  if (D.mod === "dosya" && D.aktif) { if (D.oynatT) { clearInterval(D.oynatT); D.oynatT = null; $("gp_oynat").textContent = "▶"; return; }
+    $("gp_oynat").textContent = "❚❚"; if (D.oynatI >= D.aktif.izler.length - 1) D.oynatI = 0;
+    D.oynatT = setInterval(() => { D.oynatI = Math.min(D.aktif.izler.length - 1, D.oynatI + Math.max(1, Math.round(D.aktif.izler.length / 300)));
+      ekranaBas(); eksenler(); egriCiz(); if (D.oynatI >= D.aktif.izler.length - 1) { clearInterval(D.oynatT); D.oynatT = null; $("gp_oynat").textContent = "▶"; } }, 40); return; }
+  if (D.akis && !D.kayit) { akisDurdur(); } else akisBaslat();
+}
+
+// ---------------- paneller
+function panel(html) { const p = $("gp_pen"); if (p.classList.contains("acik") && p.dataset.h === html.slice(0, 40)) { p.classList.remove("acik"); return null; }
+  p.innerHTML = `<button class="gp-kapat">✕</button>` + html; p.dataset.h = html.slice(0, 40); p.classList.add("acik"); p.querySelector(".gp-kapat").onclick = () => p.classList.remove("acik"); return p; }
+function filtrePanel() {
+  const s = (k, ad, not) => `<label><input type="checkbox" data-k="${k}" ${A[k] ? "checked" : ""}> ${ad}${not ? ` <span class="gp-not">${not}</span>` : ""}</label>`;
+  const p = panel(`<h3>Filtreler (ekran için; SGY ham kaydedilir)</h3>${s("fArka", "Arka plan kaldır", "yatay bantları siler, hiperboller öne çıkar")}${s("fDewow", "Dewow", "düşük frekans kaymasını siler")}${s("fSifir", "Otomatik zaman sıfırı", "0 m = toprak yüzeyi")}${s("fZarf", "Zarf (parlak hedef)", "sinyal gücünü gösterir, metal daha belirgin")}${s("fYumus", "Yumuşat (2 iz)")}
+    <label>Üstü kes (doyan yüzey) <input type="number" id="gp_ustKes" min="0" max="40" step="1" value="${A.ustKes}"> ns</label>
+    <div class="gp-sec" style="margin-top:8px"><button id="gp_egriSif">Kazanç eğrisini sıfırla</button><button id="gp_egriOto">Otomatik kazanç eğrisi</button></div>`);
+  if (!p) return;
+  p.querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = () => { A[c.dataset.k] = c.checked; kaydetAyar(); if (c.dataset.k === "fSifir") D.t0 = sifirBul(D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham); yenidenCiz(); eksenler(); egriCiz(); });
+  $("gp_ustKes").oninput = e => { A.ustKes = Math.max(0, +e.target.value || 0); kaydetAyar(); tekrarCizGecikmeli(); };
+  $("gp_egriSif").onclick = () => { A.egri = [1, 1, 1, 1, 1]; kaydetAyar(); yenidenCiz(); egriCiz(); };
+  $("gp_egriOto").onclick = () => { otoEgri(); };
+}
+function otoEgri() { // her bantta ortalama genlik eşitlensin
+  const izler = (D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham).slice(-300); if (izler.length < 10) { mesaj("Önce biraz veri lazım"); return; }
+  const eski = A.egri.slice(), tk = A.kaz; A.egri = [1, 1, 1, 1, 1]; A.kaz = 1; G = egriKatsayi(); const t0 = A.fSifir ? D.t0 : 0, top = [0, 0, 0, 0, 0], say = [0, 0, 0, 0, 0];
+  for (const iz of izler) { const y = isle(iz, false); for (let i = t0; i < NS; i++) { const b = Math.min(4, Math.floor((i - t0) / (NS - t0) * 5)); top[b] += Math.abs(y[i]); say[b]++; } }
+  const ort = top.map((t, b) => t / Math.max(1, say[b])), hedef = ort[0] || 1;
+  A.egri = ort.map((o, b) => Math.round(Math.max(0.2, Math.min(5, (b === 0 ? 0.6 : 1) * hedef / Math.max(0.5, o))) * 10) / 10); A.kaz = tk;
+  kaydetAyar(); yenidenCiz(); egriCiz(); mesaj("Kazanç eğrisi: " + A.egri.map(v => "×" + v).join(" "));
+}
+function paletPanel() { const p = panel(`<h3>Renk</h3><div class="gp-sec">${PALETLER.map((n, i) => `<button data-i="${i}" class="${i === A.palet ? "on" : ""}">${n}</button>`).join("")}</div>`);
+  if (!p) return; p.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { A.palet = +b.dataset.i; LUT = lut(A.palet); kaydetAyar(); p.querySelectorAll("[data-i]").forEach(x => x.classList.toggle("on", x === b)); yenidenCiz(); }); }
+function zeminPanel() {
+  const p = panel(`<h3>Zemin / toprak — derinlik ekseni buna göre</h3><div class="gp-sec">${ZEMINLER.map((z, i) => `<button data-i="${i}" class="${i === A.zemin && !A.vElle ? "on" : ""}">${z[0]} · ${z[1]}</button>`).join("")}</div>
+    <label>Elle hız <input type="number" id="gp_vElle" step="0.005" min="0" max="0.3" value="${A.vElle || ""}" placeholder="m/ns"> m/ns <span class="gp-not">(boş = listeden)</span></label>
+    <div class="gp-not">Bilmiyorsan "Nemli toprak" seç; analizde hız hiperbollerden kendiliğinden ölçülür, kesin derinlik oradan çıkar.</div>`);
+  if (!p) return; p.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { A.zemin = +b.dataset.i; A.vElle = 0; $("gp_vElle").value = ""; kaydetAyar(); p.querySelectorAll("[data-i]").forEach(x => x.classList.toggle("on", x === b)); eksenler(); mesaj(ZEMINLER[A.zemin][0] + " · " + ZEMINLER[A.zemin][1] + " m/ns"); });
+  $("gp_vElle").oninput = e => { A.vElle = Math.max(0, Math.min(0.3, parseFloat(String(e.target.value).replace(",", ".")) || 0)); kaydetAyar(); eksenler(); };
+}
+function hatlarPanel() {
+  const liste = D.dosyaHatlar && D.dosyaHatlar.length && D.mod === "dosya" ? D.dosyaHatlar : D.hatlar;
+  const p = panel(`<h3>Çekim ayarları ve hatlar</h3>
+    <label>Çekim adı <input type="text" id="gp_ad" value="${(A.ad || "").replace(/"/g, "")}" placeholder="ör. Supa akşam" style="width:150px"></label>
+    <label>Hat uzunluğu <input type="number" id="gp_boy" step="0.5" min="0" value="${A.boy}"> m <span class="gp-not">(0 = iz sayısından)</span></label>
+    <label>Hatlar arası <input type="number" id="gp_aralik" step="5" min="5" value="${A.aralik}"> cm</label>
+    <label>Desen <select id="gp_desen"><option value="zigzag">Zigzag</option><option value="paralel">Paralel</option></select></label>
+    <label>İz / metre (canlı ekran ölçeği) <input type="number" id="gp_izm" step="5" min="10" value="${A.izMetre}"></label>
+    <label>Özel pencere komutu <input type="text" id="gp_ozel" value="${A.ozelKomut || ""}" placeholder="boş"> <span class="gp-not">(sadece denemek için)</span></label>
+    <div class="gp-sec" style="margin:8px 0">${liste.map((h, k) => `<button data-k="${k}" class="${D.aktif === h ? "on" : ""}">${h.ad} · ${h.izler.length} iz${h.boy ? " · " + h.boy.toFixed(1) + " m" : ""}</button>`).join("") || '<span class="gp-not">Henüz hat yok.</span>'}</div>
+    <div class="gp-sec"><button id="gp_canliyaDon">📡 Canlıya dön</button><button id="gp_sonSil">↶ Son hattı sil</button><button id="gp_yeniCekim">🆕 Yeni çekim (hatları temizle)</button><button id="gp_geri">↺ Son çekimi geri yükle</button><button id="gp_otoEgri">Otomatik kazanç eğrisi</button></div>
+    <div class="gp-not">Bağlantı: ${D.bagli ? (D.tip === "usb" ? "USB-OTG (CH340)" : "seri port") : "yok"} · gelen iz: ${D.sayac} · ${D.hiz || 0} iz/sn · zaman sıfırı ${D.t0}. örnek</div>`);
+  if (!p) return; $("gp_desen").value = A.desen;
+  const s = (id, k, f) => $(id).oninput = e => { A[k] = f(e.target.value); kaydetAyar(); eksenler(); };
+  s("gp_ad", "ad", v => v); s("gp_boy", "boy", v => Math.max(0, parseFloat(v) || 0)); s("gp_aralik", "aralik", v => Math.max(5, parseFloat(v) || 40));
+  s("gp_izm", "izMetre", v => Math.max(10, parseFloat(v) || 100)); s("gp_ozel", "ozelKomut", v => v.replace(/[^0-9A-Za-z]/g, "")); $("gp_desen").onchange = e => { A.desen = e.target.value; kaydetAyar(); };
+  p.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (liste !== D.dosyaHatlar) D.dosyaHatlar = null; hatGoster(+b.dataset.k); p.classList.remove("acik"); });
+  $("gp_canliyaDon").onclick = () => { D.mod = "canli"; D.aktif = null; D.dosyaHatlar = null; if (D.oynatT) { clearInterval(D.oynatT); D.oynatT = null; } $("gp_oynat").textContent = "▶"; yenidenCiz(); eksenler(); durumYaz(); p.classList.remove("acik"); };
+  $("gp_sonSil").onclick = () => { if (!D.hatlar.length) return; if (!confirm(D.hatlar[D.hatlar.length - 1].ad + " silinsin mi?")) return; D.hatlar.pop(); sakla(); durumYaz(); p.classList.remove("acik"); hatlarPanel(); };
+  $("gp_yeniCekim").onclick = () => { if (D.hatlar.length && !confirm(D.hatlar.length + " hat silinsin, yeni çekim başlasın mı? (Önce ⇪ ile kaydet)")) return; D.hatlar = []; D.ham = []; D.aktif = null; D.mod = "canli"; sakla(); yenidenCiz(); durumYaz(); p.classList.remove("acik"); };
+  $("gp_geri").onclick = async () => { const v = await geriYukle(); if (!v || !v.hatlar || !v.hatlar.length) { mesaj("Saklı çekim yok"); return; }
+    D.hatlar = v.hatlar.map(h => ({ ...h, izler: h.izler.map(b => new Uint8Array(b)) })); Object.assign(A, v.A || {}); mesaj(`${D.hatlar.length} hat geri yüklendi (${new Date(v.t).toLocaleString("tr-TR").slice(0, 16)})`); D.dosyaHatlar = null; hatGoster(D.hatlar.length - 1); p.classList.remove("acik"); };
+  $("gp_otoEgri").onclick = otoEgri;
+}
+function durumYaz() {
+  const b = $("gp_bag"); b.textContent = D.bagli ? (D.akis ? "● canlı " + (D.hiz || 0) + " iz/sn" : "bağlı") : "bağlı değil"; b.className = D.bagli ? (D.kayit ? "kirmizi" : "ok") : "";
+  $("gp_hat").textContent = D.mod === "dosya" && D.aktif ? "▶ " + D.aktif.ad : `${D.hatlar.length} hat`;
+  $("gp_baglan").textContent = D.bagli ? "⏏ Kes" : "🔌 Bağlan"; $("gp_oynat").textContent = D.mod === "dosya" ? (D.oynatT ? "❚❚" : "▶") : (D.akis ? "❚❚" : "▶");
+  $("gpSonDurum").textContent = D.hatlar.length ? `Bu oturumda ${D.hatlar.length} hat kaydedildi.` : "";
+}
+setInterval(() => { if ($("gpTam").classList.contains("acik")) { durumYaz(); if (D.mod === "canli") eksenler(); } }, 1000);
+
+// ---------------- düğmeler
+const degerYaz = () => { $("gp_kazV").textContent = "×" + A.kaz.toFixed(1).replace(".", ","); $("gp_genV").textContent = A.gen; };
+const kazDeg = d => { A.kaz = Math.round(Math.max(0.1, Math.min(8, A.kaz + d)) * 10) / 10; kaydetAyar(); degerYaz(); tekrarCizGecikmeli(); egriCiz(); };
+const genDeg = d => { A.gen = Math.max(5, Math.min(250, A.gen + d)); kaydetAyar(); degerYaz(); tekrarCizGecikmeli(); };
+const tekrarla = (id, f) => { let t = null; const el = $(id); el.addEventListener("pointerdown", e => { e.preventDefault(); f(); t = setInterval(f, 160); }); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => el.addEventListener(ev, () => clearInterval(t))); };
+tekrarla("gp_kazEksi", () => kazDeg(-0.1)); tekrarla("gp_kazArti", () => kazDeg(0.1)); tekrarla("gp_genEksi", () => genDeg(-5)); tekrarla("gp_genArti", () => genDeg(5));
+$("gp_baglan").onclick = () => (D.bagli ? kes() : baglan());
+$("gp_dosya").onclick = () => $("gp_dosyaInp").click();
+$("gp_oynat").onclick = oynat;
+$("gp_kayit").onclick = () => (D.kayit ? kayitBitir() : kayitBasla());
+$("gp_yenile").onclick = () => { D.arka = null; if (D.mod === "canli") { D.ham = D.ham.slice(-1); } D.t0 = sifirBul(D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham); yenidenCiz(); eksenler(); mesaj("Ekran ve arka plan sıfırlandı"); };
+$("gp_pencere").onclick = () => { const l = Object.keys(PENCERELER).map(Number), i = l.indexOf(+A.pencere); pencereAyarla(l[(i + 1) % l.length]); };
+$("gp_filtre").onclick = filtrePanel; $("gp_palet").onclick = paletPanel; $("gp_zemin").onclick = zeminPanel; $("gp_hatlar").onclick = hatlarPanel;
+$("gp_paylas").onclick = paylas; $("gp_analiz").onclick = analizeGonder;
+async function ac() { $("gpTam").classList.add("acik"); document.body.style.overflow = "hidden";
+  try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch (e) {}
+  try { await screen.orientation.lock("landscape"); } catch (e) {}
+  setTimeout(boyutla, 60); setTimeout(boyutla, 500); degerYaz(); durumYaz();
+  if (!D.bagli && !D.hatlar.length) mesaj(navigator.usb || navigator.serial ? "Kabloyu tak, cihazı aç, 🔌'ye bas" : "Bu tarayıcıda USB yok: telefonda Chrome ile aç", 6); }
+function kapat() { $("gpTam").classList.remove("acik"); document.body.style.overflow = ""; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} try { screen.orientation.unlock(); } catch (e) {} }
+$("gpAcBtn").onclick = ac; $("gp_kapat").onclick = kapat;
+addEventListener("resize", () => { if ($("gpTam").classList.contains("acik")) setTimeout(boyutla, 80); });
+window.GP_CANLI = { D, A, baytGeldi, sgyYap, hatGoster, ac, kapat }; // test için
+})();
+</script>
+<!-- ===================== /GPR CANLI ÇEKİM ===================== -->
+
 <section class="kart" id="gcKart">
   <div class="gc-ust"><img src="data:image/png;base64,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" style="width:34px;height:34px;border-radius:8px"><h2 style="flex:1;margin:0">GR-4 CANLI ÇEKİM (Bluetooth)</h2><span id="gc_durum">bağlı değil</span></div>
   <details id="gcDet"><summary>Aç: GR-4'e doğrudan bağlan, çek, bitince tek düğmeyle analiz et</summary>
