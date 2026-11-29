@@ -255,7 +255,6 @@ async function baglan(){
     await yaz(K_BILGI);await bekle(400);
     await yaz(K_3D);log('3D akış başlatıldı (4D04)');
     durum('bağlı','bagli');$('baglanBtn').disabled=true;$('kesBtn').disabled=false;$('baslaBtn').disabled=false;$('dedBtn').disabled=false;$('dengeBtn').disabled=false;$('pinBtn').disabled=false;$('bbBulBtn').disabled=false;$('bbBtn').disabled=false;
-    if(bbAcik){bbAcik=false;bobinBasla();}
     pil(s).catch(()=>{});
   }catch(e){durum('bağlanamadı','hata');log('Hata: '+e.message);
     if(!/cancel/i.test(e.message))uyar('Bağlanamadı: '+e.message+'<br>GR-4 açık mı? Orijinal uygulama/nRF Connect bağlıysa kapatıp tekrar deneyin.');}
@@ -525,7 +524,7 @@ function dedCiz(){
   if(dedIzV.length>1){h.strokeStyle='#f2b134';h.lineWidth=1.6;h.beginPath();dedIzV.forEach((v,j)=>{const x=j/(400-1)*W2,y=H2/2-Math.max(-1,Math.min(1,v/olcek))*(H2/2-4);j?h.lineTo(x,y):h.moveTo(x,y);});h.stroke();}
 }
 setInterval(dedCiz,120);
-$('dedBtn').onclick=dedBasla;$('dengeBtn').onclick=dedDengele;$('pinBtn').onclick=pinDegis;
+$('dedBtn').onclick=async()=>{if(bbAcik)await bobinBasla();dedBasla();};$('dengeBtn').onclick=dedDengele;$('pinBtn').onclick=async()=>{if(bbAcik)await bobinBasla();pinDegis();};
 // ===== BOBİN (PI dedektör) — 29.11.2026 =====
 // GR-4'ün bobin (Pulse Induction, 1 kHz) modu. Komut 4D-xx ile açılır; xx henüz kesin bilinmiyor (HCI kaydı yok),
 // bu yüzden "Bobin modunu bul" adayları tek tek dener, veri akıtan modu seçer ve telefona kaydeder.
@@ -544,6 +543,7 @@ function bbModListe(adaylar){
   if(adaylar&&adaylar.length)adaylar.forEach(a=>ekle(a.m,a.b,`4D-${hx(a.m)} (${a.n} paket/2 sn)`));
   else if(bbMod)ekle(bbMod,bbBas,`4D-${hx(bbMod)} (kayıtlı)`);
   else{const o=document.createElement('option');o.value='';o.textContent='— bulunmadı —';s.appendChild(o);}
+  if(!(adaylar||[]).some(x=>x.m===4))ekle(4,4,'4D-04 (sensörle aynı akış — cihaz bobini kendi tanıyorsa)');
   if(bbMod)s.value=bbMod+':'+bbBas;
 }
 function bbModKaydet(m,b){bbMod=m;bbBas=b;try{localStorage.setItem('gr4BobinMod',JSON.stringify({m,b}));}catch(e){}
@@ -587,7 +587,7 @@ async function bobinBul(){
   if(aday.length){aday.sort((a,b)=>b.n-a.n);bbModKaydet(aday[0].m,aday[0].b);bbModListe(aday);
     if(aday.length>1)$('bbDurum').textContent+=` Başka aday da var (${aday.slice(1).map(a=>'4D-'+hx(a.m)).join(', ')}); bobine metal yaklaştırınca sayı değişmiyorsa listeden diğerini seç.`;
     konus('Bobin modu bulundu');
-  }else{$('bbDurum').innerHTML='Hiçbir mod veri vermedi. Bobin takılı mı, cihazda bobin modu seçili mi? Kesin çözüm: G-Portal\'da bobin modunu açarken telefonda <b>Bluetooth HCI kaydı</b> al ve bana gönder; komutu oradan okuyup buraya koyarım.';
+  }else{$('bbDurum').innerHTML='Ayrı bir bobin modu veri vermedi. Cihaz bobini kendisi tanıyıp aynı akıştan gönderiyor olabilir: "Mod" listesinden <b>4D-04</b>\'ü seçip "Bobini başlat"a bas, bobine metal yaklaştır; sayı değişiyorsa doğru moddur. Bobin takılı mı, cihazda bobin modu seçili mi? Kesin çözüm: G-Portal\'da bobin modunu açarken telefonda <b>Bluetooth HCI kaydı</b> al ve bana gönder; komutu oradan okuyup buraya koyarım.';
     konus('Bobin modu bulunamadı');}
 }
 
