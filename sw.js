@@ -1,14 +1,16 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
 // İnternet varsa her açılışta en yeni sürüm sunucudan alınır (ağ önce), yoksa telefondaki kopya açılır.
 const KUTU = "gpr-otomatik";
-const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./manifest.json", "./simge-192.png", "./simge-512.png"];
+const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
+const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./manifest.json", "./simge-192.png", "./simge-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(KUTU).then(c => Promise.all(DOSYALAR.map(u => fetch(u, { cache: "no-store" }).then(r => r.ok && c.put(u, r)).catch(() => {})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin) return; // harita karoları vb. dokunma
+  if (e.request.method === "GET" && u.hostname === "server.arcgisonline.com" && /\/tile\//.test(u.pathname)) { e.respondWith(karoGetir(e.request)); return; }
+  if (e.request.method !== "GET" || u.origin !== location.origin) return; // başka siteler: dokunma
   e.respondWith((async () => {
     const c = await caches.open(KUTU), anahtar = u.pathname.endsWith("/") ? "./index.html" : e.request;
     const eski = await c.match(anahtar, { ignoreSearch: true });
@@ -31,3 +33,13 @@ self.addEventListener("fetch", e => {
     }
   })());
 });
+
+async function karoGetir(istek) {
+  const c = await caches.open(KARO), var_ = await c.match(istek.url);
+  if (var_) return var_;
+  try {
+    const r = await fetch(istek);
+    if (r && (r.ok || r.type === "cors") && r.type !== "opaque") { c.put(istek.url, r.clone()).then(async () => { if (Math.random() < 0.03) { const k = await c.keys(); for (let i = 0; i < k.length - 4000; i++) await c.delete(k[i]); } }).catch(() => {}); }
+    return r;
+  } catch (er) { return var_ || Response.error(); }
+}

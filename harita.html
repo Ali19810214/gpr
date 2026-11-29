@@ -1,0 +1,517 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Çekim Haritası</title>
+<meta name="theme-color" content="#0b1118">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--zemin:#0f1720;--kart:#16212c;--kart2:#1d2a37;--yazi:#e8eef4;--soluk:#8da0b3;--yesil:#1f9d55;--mavi:#1f6feb;--kirmizi:#e4572e;--sari:#f2b134}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--zemin);color:var(--yazi);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0b1118;position:sticky;top:0;z-index:20}
+header h1{font-size:17px;margin:0;flex:1}
+header a{color:#8fc1ff;text-decoration:none;font-size:14px}
+.surum{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:var(--yesil);color:#fff;font-size:12px;font-weight:700;vertical-align:middle}
+#kap{position:relative;height:56vh;min-height:300px;background:#0e151d;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#kap.tam{position:fixed;inset:0;height:auto;z-index:40}
+#cv{width:100%;height:100%;display:block}
+.hb{position:absolute;z-index:3;width:42px;height:42px;border-radius:10px;border:0;background:#fff;color:#111;font-size:22px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:0}
+#bZoomA{right:10px;top:10px}#bZoomE{right:10px;top:58px}#bTam{right:10px;top:106px;font-size:18px}
+#bBen{left:10px;bottom:34px;color:#1f6feb}
+#bKatman{left:10px;top:10px;width:auto;padding:0 10px;font-size:13px}
+#bilgi{position:absolute;left:60px;right:60px;bottom:34px;z-index:3;background:rgba(11,17,24,.88);border-radius:10px;padding:6px 10px;font-size:13px;display:none;line-height:1.35}
+#telif{position:absolute;right:4px;bottom:2px;z-index:2;font-size:9px;color:#ddd;text-shadow:0 0 3px #000}
+#arac{display:flex;gap:6px;align-items:center;padding:8px 10px;background:#0b1118;flex-wrap:wrap}
+#arac .sek{display:flex;border-radius:10px;overflow:hidden;border:1px solid #2a3a4a}
+#arac .sek button{border:0;border-radius:0;padding:8px 14px;background:#1d2a37;color:#cfd8e3;font-weight:700}
+#arac .sek button.on{background:var(--yesil);color:#fff}
+#arac label{font-size:12px;color:var(--soluk);display:flex;align-items:center;gap:6px;flex:1;min-width:150px}
+#arac input[type=range]{flex:1}
+#gps{font-size:12px;color:var(--soluk);padding:4px 10px}
+main{padding:10px}
+h2{font-size:15px;margin:6px 0 10px;letter-spacing:.3px}
+button{font:inherit}
+.btn{border:0;border-radius:10px;padding:10px 12px;background:#2a3a4a;color:#fff;font-weight:600;font-size:14px}
+.btn.yesil{background:var(--yesil)}.btn.mavi{background:var(--mavi)}.btn.kirmizi{background:#7a2a22}.btn.sari{background:var(--sari);color:#111}
+.satir{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.satir>.btn{flex:1 1 0;min-width:0}
+.tarama{background:var(--kart);border:1px solid #23313f;border-radius:14px;padding:10px;margin-bottom:10px}
+.tarama.sec{border-color:#2bb673;box-shadow:0 0 0 1px #2bb673 inset}
+.tarama .ust{display:flex;gap:10px;align-items:center}
+.tarama .kucuk{width:54px;height:54px;border-radius:8px;background:#0e151d;flex:0 0 54px;object-fit:cover}
+.tarama .ad{font-weight:700;word-break:break-word}
+.tarama .alt{font-size:12px;color:var(--soluk)}
+.tarama .durum{font-size:12px;margin-top:2px}
+.dugmeler{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.dugmeler button{border:0;border-radius:9px;padding:9px 4px;background:#24384b;color:#dfe9f3;font-size:13px;font-weight:600}
+.dugmeler button.on{background:var(--yesil);color:#fff}
+.dugmeler button.sil{background:#3a1f1c;color:#ffb4a6}
+.dugmeler button.yer{background:#3b3214;color:#ffe08a}
+.ipucu{font-size:12.5px;color:var(--soluk);line-height:1.4;margin:6px 0}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#111b25;border-top:2px solid var(--yesil);border-radius:16px 16px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow:auto;display:none;box-shadow:0 -6px 24px rgba(0,0,0,.6)}
+#panel.acik{display:block}
+#panel h3{margin:0 0 8px;font-size:16px}
+#panel label{display:block;font-size:12px;color:var(--soluk);margin:6px 0 3px}
+#panel input,#panel select,#panel textarea{width:100%;background:#0e151d;color:var(--yazi);border:1px solid #2a3a4a;border-radius:8px;padding:9px;font-size:15px}
+#panel textarea{min-height:110px;resize:vertical}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #23313f;padding:5px 4px;text-align:left}
+.bos{color:var(--soluk);text-align:center;padding:24px 10px;border:1px dashed #2a3a4a;border-radius:14px}
+#surumNot{font-size:13px;color:#cfd8e3}#surumNot li{margin:3px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:80;background:#0b1622;border:1px solid #2f9bff;color:#e6eef6;border-radius:10px;padding:9px 14px;font-size:14px;display:none;max-width:92vw;text-align:center}
+#pwaCubuk{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99;display:none;gap:8px;align-items:center;background:#0b1622;border:1px solid #2f9bff;border-radius:12px;padding:10px 12px;color:#e6eef6;font:14px system-ui,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,.5)}#pwaCubuk span{flex:1}#pwaCubuk button{border:0;border-radius:9px;padding:10px 12px;font-weight:700;font-size:14px;background:#1f9d55;color:#fff}#pwaCubuk button.k{background:#2a3342}
+</style>
+<script>
+(()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
+ const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 15 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+})();
+</script>
+</head>
+<body>
+<header>
+  <a href="index.html">← Menü</a>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 15</span></h1>
+  <a href="gpr.html">GPR OTOMATİK →</a>
+</header>
+
+<div id="kap">
+  <canvas id="cv"></canvas>
+  <button class="hb" id="bZoomA" title="Yakınlaştır">＋</button>
+  <button class="hb" id="bZoomE" title="Uzaklaştır">－</button>
+  <button class="hb" id="bTam" title="Tam ekran">⛶</button>
+  <button class="hb" id="bBen" title="Konumuma git">◎</button>
+  <button class="hb" id="bKatman">🛰 Uydu</button>
+  <div id="bilgi"></div>
+  <div id="telif">Uydu: Esri, Maxar, Earthstar Geographics</div>
+</div>
+<div id="arac">
+  <div class="sek"><button id="mHam" class="on">Ham</button><button id="mNet">Net</button></div>
+  <label>Saydamlık <input type="range" id="saydam" min="15" max="100" value="80"></label>
+  <button class="btn" id="bHepsi">⌖ Hepsi</button>
+</div>
+<div id="gps">📍 Konum bekleniyor… (Chrome konum iznini ver)</div>
+
+<main>
+  <h2>📁 TAMAMLANAN TARAMALAR <span id="sayi" style="color:var(--soluk)"></span></h2>
+  <div id="liste"></div>
+  <div class="satir">
+    <button class="btn mavi" id="bResim">🖼 Resim ekle (çekim ekranı)</button>
+    <button class="btn mavi" id="bCsv">📄 GR-4 CSV ekle</button>
+  </div>
+  <div class="satir">
+    <button class="btn" id="bKml">🌍 KML (hepsi)</button>
+    <button class="btn" id="bYedek">⬇ Yedekle</button>
+    <button class="btn" id="bYedekAc">⬆ Yedeği aç</button>
+  </div>
+  <div class="ipucu">GPR OTOMATİK'te bir çekimi analiz edince ya da GR-4 canlı çekimi bitince çekim buraya <b>kendiliğinden</b> gelir. Çekim başında GPS ve yön alındıysa tam yerine oturur; alınmadıysa listede <b>📍 Yerleştir</b>'e bas, haritada parmağınla taşı ve çevir. Telefon GPS'i 3–5 m şaşabilir: yeri gördüğün iz (duvar, ağaç, ip) ile düzeltebilirsin.<br>Liste bu telefonda saklanır. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolmasın diye ara sıra <b>⬇ Yedekle</b>.</div>
+  <details style="margin-top:10px"><summary style="color:var(--soluk)">Sürüm notları</summary>
+    <ul id="surumNot">
+      <li><b>Sürüm 15 (29.11.2026):</b> Çekim Haritası: uydu haritasında çekimlerin renkli 2D'si tam yerinde (Ham / Net), Tamamlanan Taramalar listesi (Ham PNG, Net PNG, Yorumlar, Sil), parmakla yerleştir/çevir, hedefe uzaklık ve yön, resim ve GR-4 CSV ekleme, KML, yedek. GPR canlı çekimde 1. hattın başında GPS + yön kendiliğinden alınır.</li>
+      <li><b>Sürüm 14 (29.11.2026):</b> GR-4 bobin (PI dedektör) kartı, Birleşik hedefler (GPR + GR-4).</li>
+      <li><b>28.11.2026:</b> GPR canlı çekim (Tork USB), GR-4 canlı çekim (Bluetooth), dedektör/pin, konum/KML, telefona yüklenebilir uygulama.</li>
+    </ul>
+  </details>
+</main>
+
+<div id="panel"></div>
+<div id="toast"></div>
+<input type="file" id="dosyaResim" accept="image/*" style="display:none">
+<input type="file" id="dosyaCsv" accept=".csv,.txt,.dat,text/csv,text/plain" style="display:none">
+<input type="file" id="dosyaYedek" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));
+const R2D=180/Math.PI,D2R=Math.PI/180;
+function toast(m,ms){const t=$("toast");t.innerHTML=m;t.style.display="block";clearTimeout(toast.z);toast.z=setTimeout(()=>t.style.display="none",ms||2600);}
+
+// ===================== VERİ (telefonda, IndexedDB) =====================
+const CH=(()=>{const DB="gprCekimHaritasi",S="taramalar";
+  const ac=()=>new Promise((ok,no)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(S))d.createObjectStore(S,{keyPath:"id"});};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+  const is=async(mod,f)=>{const d=await ac();return new Promise((ok,no)=>{const tx=d.transaction(S,mod),st=tx.objectStore(S);let s;const r=f(st);if(r)r.onsuccess=()=>{s=r.result;};tx.oncomplete=()=>{d.close();ok(s);};tx.onerror=()=>{d.close();no(tx.error);};});};
+  return{kaydet:k=>is("readwrite",s=>s.put(k)),al:id=>is("readonly",s=>s.get(id)),hepsi:()=>is("readonly",s=>s.getAll()),sil:id=>is("readwrite",s=>s.delete(id))};})();
+let KAY=[];            // bütün taramalar
+let SEC=null;          // seçili tarama id
+let MOD="ham";         // ham | net
+let HEDEF=null;        // seçili hedef {k, h}
+async function yukle(){try{KAY=(await CH.hepsi())||[];}catch(e){KAY=[];toast("Telefon belleği açılamadı: "+esc(e.message));}KAY.sort((a,b)=>(b.tarih||0)-(a.tarih||0));KAY.forEach(k=>{k._g={};});liste();ciz();}
+
+// ===================== RENKLER =====================
+const GOK=[[0,0,255],[0,160,255],[0,255,255],[0,200,90],[0,190,0],[150,220,0],[255,255,0],[255,140,0],[255,0,0]];
+function gokRenk(t){t=Math.min(1,Math.max(0,t));const f=t*(GOK.length-1),i=Math.floor(f),j=Math.min(GOK.length-1,i+1),u=f-i;return GOK[i].map((c,k)=>Math.round(c+(GOK[j][k]-c)*u));}
+function yuzde(arr,p){const a=arr.filter(Number.isFinite).sort((x,y)=>x-y);if(!a.length)return 0;const i=Math.min(a.length-1,Math.max(0,(a.length-1)*p/100));const lo=Math.floor(i),hi=Math.ceil(i);return a[lo]+(a[hi]-a[lo])*(i-lo);}
+function egimCikar(v,nx,ny){ // düz eğimi (kayma / büyük eğilim) çıkar → net
+  let n=0,sx=0,sy=0,sz=0,sxx=0,syy=0,sxy=0,sxz=0,syz=0;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const z=v[j*nx+i];if(!Number.isFinite(z))continue;n++;sx+=i;sy+=j;sz+=z;sxx+=i*i;syy+=j*j;sxy+=i*j;sxz+=i*z;syz+=j*z;}
+  if(n<3)return v.slice();
+  const A=[[sxx,sxy,sx],[sxy,syy,sy],[sx,sy,n]],B=[sxz,syz,sz];
+  const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const D=det(A);if(Math.abs(D)<1e-9){const m=sz/n;return v.map(z=>Number.isFinite(z)?z-m:NaN);}
+  const c=[0,1,2].map(k=>det(A.map((r,ri)=>r.map((x,ci)=>ci===k?B[ri]:x)))/D);
+  return v.map((z,q)=>{if(!Number.isFinite(z))return NaN;const i=q%nx,j=Math.floor(q/nx);return z-(c[0]*i+c[1]*j+c[2]);});}
+
+// tarama resmi (küçük tuval, sonra haritada yumuşak büyütülür)
+function resimAl(k,mod){
+  if(!k._g)k._g={};const anah=mod;if(k._g[anah])return k._g[anah];
+  if(k.tur==="resim"){if(!k._img){const im=new Image();im.onload=()=>{k._g={};ciz();liste();};im.src=k.resim;k._img=im;}
+    if(!k._img.complete||!k._img.naturalWidth)return null;return (k._g[anah]=k._img);}
+  const nx=k.nx,ny=k.ny;let v=mod==="net"?(k.net&&k.net.length===nx*ny?k.net:null):k.ham;
+  if(mod==="net"&&!v){if(!k._net)k._net=egimCikar(k.ham,nx,ny);v=k._net;}
+  const c=document.createElement("canvas");c.width=nx;c.height=ny;const g=c.getContext("2d"),im=g.createImageData(nx,ny);
+  if(mod==="net"){const lim=yuzde(v.map(Math.abs),99)||1;
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const z=v[j*nx+i],q=((ny-1-j)*nx+i)*4;if(!Number.isFinite(z)){im.data[q+3]=0;continue;}
+      const t=Math.max(-1,Math.min(1,z/lim)),a=Math.min(1,Math.abs(t)*1.7);
+      const col=t>=0?gokRenk(0.62+0.38*t):gokRenk(0.38+0.38*t); // + sarı→kırmızı, − camgöbeği→mavi
+      im.data[q]=col[0];im.data[q+1]=col[1];im.data[q+2]=col[2];im.data[q+3]=Math.round(255*Math.max(0.08,a));}}
+  else{const lo=yuzde(v,3),hi=yuzde(v,97);
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const z=v[j*nx+i],q=((ny-1-j)*nx+i)*4;if(!Number.isFinite(z)){im.data[q+3]=0;continue;}
+      const col=gokRenk(hi>lo?(z-lo)/(hi-lo):.5);im.data[q]=col[0];im.data[q+1]=col[1];im.data[q+2]=col[2];im.data[q+3]=255;}}
+  g.putImageData(im,0,0);
+  // küçük ızgarayı önceden yumuşak büyüt (10×10 gibi) — haritada kare kare görünmesin
+  const K=Math.max(1,Math.min(24,Math.ceil(160/Math.max(nx,ny))));
+  if(K>1){const c2=document.createElement("canvas");c2.width=nx*K;c2.height=ny*K;const g2=c2.getContext("2d");g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality="high";g2.drawImage(c,0,0,nx*K,ny*K);return (k._g[anah]=c2);}
+  return (k._g[anah]=c);}
+
+// ===================== HARİTA =====================
+const cv=$("cv"),ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1;
+let mer={lat:39.65,lon:66.96},Z=6;        // merkez ve yakınlık
+const ZMAX=23,ZMIN=2;
+let KATMAN="uydu";
+const KATMANLAR={uydu:{ad:"🛰 Uydu",url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/",max:19},
+  sokak:{ad:"🗺 Harita",url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/",max:19}};
+const ETIKET="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/";
+const wx=(lon,z)=>(lon+180)/360*256*2**z;
+const wy=(lat,z)=>{const L=Math.max(-85,Math.min(85,lat))*D2R;return (1-Math.log(Math.tan(L)+1/Math.cos(L))/Math.PI)/2*256*2**z;};
+const xlon=(x,z)=>x/(256*2**z)*360-180;
+const ylat=(y,z)=>{const n=Math.PI-2*Math.PI*y/(256*2**z);return R2D*Math.atan(0.5*(Math.exp(n)-Math.exp(-n)));};
+function px(lat,lon){return [W/2+wx(lon,Z)-wx(mer.lon,Z),H/2+wy(lat,Z)-wy(mer.lat,Z)];}
+function geo(x,y){return {lat:ylat(wy(mer.lat,Z)+y-H/2,Z),lon:xlon(wx(mer.lon,Z)+x-W/2,Z)};}
+function mpp(lat){return 156543.03392*Math.cos(lat*D2R)/2**Z;}   // metre / piksel
+function boyut(){const r=$("kap").getBoundingClientRect();DPR=window.devicePixelRatio||1;W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ciz();}
+addEventListener("resize",boyut);
+
+// karolar
+const KARO=new Map();
+function karo(url){let im=KARO.get(url);if(im)return im;
+  im=new Image();im.crossOrigin="anonymous";im.onload=()=>ciz();
+  im.onerror=()=>{if(!im._tekrar){im._tekrar=1;const i2=new Image();i2.onload=()=>ciz();i2.src=url;KARO.set(url,i2);}};
+  im.src=url;KARO.set(url,im);if(KARO.size>700){const ilk=KARO.keys().next().value;KARO.delete(ilk);}return im;}
+const hazir=im=>im&&im.complete&&im.naturalWidth>0;
+function karolariCiz(base,maxz){
+  const z=Math.max(1,Math.min(maxz,Math.round(Z))),s=2**(Z-z),T=256*s,n=2**z;
+  const cx=wx(mer.lon,z),cy=wy(mer.lat,z);
+  const x0=Math.floor((cx-W/2/s)/256),x1=Math.floor((cx+W/2/s)/256),y0=Math.max(0,Math.floor((cy-H/2/s)/256)),y1=Math.min(n-1,Math.floor((cy+H/2/s)/256));
+  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){const txx=((tx%n)+n)%n;const X=W/2+(tx*256-cx)*s,Y=H/2+(ty*256-cy)*s;
+    const im=karo(base+z+"/"+ty+"/"+txx);
+    if(hazir(im)){ctx.drawImage(im,X,Y,T+0.5,T+0.5);continue;}
+    for(let d=1;d<=4&&z-d>=1;d++){const pz=z-d,f=2**d,ptx=Math.floor(txx/f),pty=Math.floor(ty/f),pim=KARO.get(base+pz+"/"+pty+"/"+ptx);
+      if(hazir(pim)){const sw=256/f,sx=(txx%f)*sw,sy=(ty%f)*sw;ctx.drawImage(pim,sx,sy,sw,sw,X,Y,T+0.5,T+0.5);break;}}}}
+
+// tarama geometrisi: yerel (X sağa, Y ileri) metre → harita pikseli
+function eksen(k){const th=(k.aci||0)*D2R,m=mpp(k.konum.lat),bX=th+(k.ayna?-Math.PI/2:Math.PI/2);
+  return {O:px(k.konum.lat,k.konum.lon),ex:[Math.sin(bX)/m,-Math.cos(bX)/m],ey:[Math.sin(th)/m,-Math.cos(th)/m]};}
+function yerelPx(k,X,Y,E){E=E||eksen(k);return [E.O[0]+X*E.ex[0]+Y*E.ey[0],E.O[1]+X*E.ex[1]+Y*E.ey[1]];}
+function pxYerel(k,x,y){const E=eksen(k),dx=x-E.O[0],dy=y-E.O[1],d=E.ex[0]*E.ey[1]-E.ex[1]*E.ey[0];return [(dx*E.ey[1]-dy*E.ey[0])/d,(E.ex[0]*dy-E.ex[1]*dx)/d];}
+function yerelGeo(k,X,Y){const th=(k.aci||0)*D2R,r=k.ayna?-X:X,E=r*Math.cos(th)+Y*Math.sin(th),N=-r*Math.sin(th)+Y*Math.cos(th);
+  return {lat:k.konum.lat+N/111320,lon:k.konum.lon+E/(111320*Math.cos(k.konum.lat*D2R))};}
+function ofs(k){const u=k.u||[0,1];return Math.atan2(k.ayna?-u[0]:u[0],u[1])*R2D;}           // resim +Y ile 1. hat arasındaki açı
+function hatYonu(k){return (((k.aci||0)+ofs(k))%360+360)%360;}                                    // 1. hattın yürüdüğün yönü (derece)
+function hatYonuYap(k,H){k.aci=((H-ofs(k))%360+360)%360;}
+function koseler(k){return [[k.x0,k.y0],[k.x1,k.y0],[k.x1,k.y1],[k.x0,k.y1]];}
+
+function taramaCiz(k,E,alfa){
+  const im=resimAl(k,MOD);if(!im)return;const w=im.width||im.naturalWidth,h=im.height||im.naturalHeight,sx=(k.x1-k.x0)/w,sy=(k.y1-k.y0)/h;
+  const a=E.ex[0]*sx,b=E.ex[1]*sx,c=-E.ey[0]*sy,d=-E.ey[1]*sy,e=E.O[0]+k.x0*E.ex[0]+k.y1*E.ey[0],f=E.O[1]+k.x0*E.ex[1]+k.y1*E.ey[1];
+  ctx.save();ctx.globalAlpha=alfa;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.setTransform(DPR*a,DPR*b,DPR*c,DPR*d,DPR*e,DPR*f);ctx.drawImage(im,0,0);ctx.restore();}
+function cerceve(k,E,renk,kalin,kesik){const K=koseler(k).map(([X,Y])=>yerelPx(k,X,Y,E));ctx.save();ctx.strokeStyle=renk;ctx.lineWidth=kalin;if(kesik)ctx.setLineDash([7,5]);ctx.beginPath();K.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.restore();return K;}
+function hedefCiz(k,E){(k.hedefler||[]).forEach((h,i)=>{const [x,y]=yerelPx(k,h.X,h.Y,E);if(x<-30||y<-30||x>W+30||y>H+30)return;const sec=HEDEF&&HEDEF.k===k&&HEDEF.i===i;
+  ctx.save();ctx.lineWidth=sec?3:2;ctx.strokeStyle=sec?"#00e5ff":"#fff";ctx.fillStyle=h.renk||"#ff3b30";ctx.beginPath();ctx.arc(x,y,sec?9:7,0,7);ctx.fill();ctx.stroke();
+  if(Z>=18.5||sec){const t=(h.ad||("H"+(i+1)))+(Number.isFinite(h.d)?" "+h.d.toFixed(2)+" m":"");ctx.font="bold 12px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#000";ctx.strokeText(t,x+10,y-9);ctx.fillStyle="#fff";ctx.fillText(t,x+10,y-9);}
+  ctx.restore();});}
+
+let BEN=null,PUSULA=null;
+let cizBekliyor=false;
+function ciz(){if(cizBekliyor)return;cizBekliyor=true;requestAnimationFrame(()=>{cizBekliyor=false;cizHemen();});}
+function cizHemen(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle="#0e151d";ctx.fillRect(0,0,W,H);
+  const L=KATMANLAR[KATMAN];karolariCiz(L.url,L.max);if(KATMAN==="uydu"&&Z<16.5)karolariCiz(ETIKET,19);
+  const alfa=(+$("saydam").value||80)/100;
+  for(const k of KAY){if(!k.konum)continue;const E=eksen(k);const K=koseler(k).map(([X,Y])=>yerelPx(k,X,Y,E));
+    const xs=K.map(p=>p[0]),ys=K.map(p=>p[1]);if(Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H)continue;
+    const genis=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+    if(genis<14){ // çok uzaktan: küçük işaret
+      const cx=xs.reduce((a,b)=>a+b)/4,cy=ys.reduce((a,b)=>a+b)/4;ctx.save();ctx.fillStyle=k.id===SEC?"#2bb673":"#f2b134";ctx.strokeStyle="#000";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,7,0,7);ctx.fill();ctx.stroke();ctx.restore();continue;}
+    taramaCiz(k,E,YER&&YER.k===k?Math.min(alfa,0.7):alfa);
+    cerceve(k,E,k.id===SEC?"#2bb673":"rgba(255,255,255,.85)",k.id===SEC?3:1.5,YER&&YER.k===k);
+    // başlangıç köşesi
+    const b=yerelPx(k,0,0,E);ctx.save();ctx.fillStyle="#e4572e";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(b[0],b[1],4.5,0,7);ctx.fill();ctx.stroke();ctx.restore();
+    if(YER&&YER.k===k){const uu=k.u||[0,1],L=Math.max(0.6,Math.max(k.x1-k.x0,k.y1-k.y0)*0.35),u=yerelPx(k,uu[0]*L,uu[1]*L,E);ctx.save();ctx.strokeStyle="#ffeb3b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(u[0],u[1]);ctx.stroke();ctx.fillStyle="#ffeb3b";ctx.font="bold 13px system-ui";ctx.fillText("1. hat ↑",u[0]+6,u[1]);ctx.restore();}
+    hedefCiz(k,E);
+    if(genis>60&&Z>=17){const t=k.ad||"";ctx.save();ctx.font="bold 12px system-ui";const p=K[3];ctx.lineWidth=3;ctx.strokeStyle="#000";ctx.strokeText(t,p[0],p[1]-6);ctx.fillStyle="#fff";ctx.fillText(t,p[0],p[1]-6);ctx.restore();}}
+  // ben (mavi nokta)
+  if(BEN){const [x,y]=px(BEN.lat,BEN.lon),r=Math.max(8,BEN.acc/mpp(BEN.lat));ctx.save();
+    ctx.fillStyle="rgba(66,133,244,.15)";ctx.strokeStyle="rgba(66,133,244,.6)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.stroke();
+    if(PUSULA!=null){const a=PUSULA*D2R;ctx.fillStyle="rgba(66,133,244,.35)";ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,34,a-Math.PI/2-0.45,a-Math.PI/2+0.45);ctx.closePath();ctx.fill();}
+    ctx.fillStyle="#4285f4";ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();ctx.stroke();ctx.restore();}
+  // hedefe çizgi
+  if(HEDEF&&BEN&&HEDEF.k.konum){const g=hedefGeo();const a=px(BEN.lat,BEN.lon),b=px(g.lat,g.lon);ctx.save();ctx.strokeStyle="#00e5ff";ctx.setLineDash([6,5]);ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore();}
+  // ölçek
+  const m=mpp(mer.lat),olc=[0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000].find(v=>v/m>=70)||500000;
+  ctx.save();ctx.fillStyle="rgba(0,0,0,.5)";ctx.fillRect(8,H-22,olc/m+50,16);ctx.fillStyle="#fff";ctx.fillRect(12,H-16,olc/m,4);ctx.font="11px system-ui";ctx.fillText(olc>=1000?olc/1000+" km":olc+" m",16+olc/m,H-10);ctx.restore();
+  // kuzey
+  ctx.save();ctx.fillStyle="rgba(0,0,0,.45)";ctx.beginPath();ctx.arc(W-31,H-60,15,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 13px system-ui";ctx.textAlign="center";ctx.fillText("K",W-31,H-55);ctx.beginPath();ctx.moveTo(W-31,H-80);ctx.lineTo(W-36,H-70);ctx.lineTo(W-26,H-70);ctx.fill();ctx.restore();
+  bilgiYaz();
+}
+
+// ===================== DOKUNMA =====================
+const PTR=new Map();let jest=null,sonDokun=0;
+function zoomla(dz,x,y){const g0=geo(x,y);Z=Math.max(ZMIN,Math.min(ZMAX,Z+dz));const p=px(g0.lat,g0.lon);mer=geo(W/2+(p[0]-x),H/2+(p[1]-y));ciz();}
+cv.addEventListener("pointerdown",e=>{try{cv.setPointerCapture(e.pointerId);}catch(er){}PTR.set(e.pointerId,{x:e.offsetX,y:e.offsetY,x0:e.offsetX,y0:e.offsetY,t:performance.now()});jestBasla();});
+cv.addEventListener("pointermove",e=>{const p=PTR.get(e.pointerId);if(!p)return;p.x=e.offsetX;p.y=e.offsetY;jestDevam();});
+const birak=e=>{const p=PTR.get(e.pointerId);if(!p)return;PTR.delete(e.pointerId);
+  if(PTR.size===0&&jest&&!jest.coklu&&Math.hypot(p.x-p.x0,p.y-p.y0)<9&&performance.now()-p.t<450){const s=performance.now();if(s-sonDokun<320){zoomla(1,p.x,p.y);sonDokun=0;}else{sonDokun=s;dokundu(p.x,p.y);}}
+  jestBasla();};
+cv.addEventListener("pointerup",birak);cv.addEventListener("pointercancel",birak);
+cv.addEventListener("wheel",e=>{e.preventDefault();zoomla(-e.deltaY/300,e.offsetX,e.offsetY);},{passive:false});
+function jestBasla(){const ps=[...PTR.values()];if(!ps.length){jest=jest&&{...jest,bitti:true};return;}
+  const coklu=(jest&&!jest.bitti&&jest.coklu)||ps.length>1;
+  if(ps.length===1)jest={coklu,x:ps[0].x,y:ps[0].y,mer:{...mer},Z};
+  else{const [a,b]=ps;jest={coklu:true,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,ang:Math.atan2(b.y-a.y,b.x-a.x),Z,g:geo((a.x+b.x)/2,(a.y+b.y)/2),aci:YER?YER.k.aci:0};}
+  if(YER&&ps.length===1)jest.kon={...YER.k.konum};}
+function jestDevam(){const ps=[...PTR.values()];if(!jest||!ps.length)return;
+  if(ps.length===1&&jest.x!=null){const p=ps[0],dx=p.x-jest.x,dy=p.y-jest.y;
+    if(YER){const m=mpp(jest.kon.lat); // sürükle: tarama parmakla birlikte gider
+      YER.k.konum={...YER.k.konum};YER.k.konum.lat=jest.kon.lat+(-dy*m)/111320;YER.k.konum.lon=jest.kon.lon+(dx*m)/(111320*Math.cos(jest.kon.lat*D2R));yerPanelYaz();ciz();return;}
+    const a=wx(jest.mer.lon,Z)-dx,b=wy(jest.mer.lat,Z)-dy;mer={lat:ylat(b,Z),lon:xlon(a,Z)};ciz();}
+  else if(ps.length>=2&&jest.d){const [a,b]=ps,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,d=Math.hypot(a.x-b.x,a.y-b.y)||1;
+    Z=Math.max(ZMIN,Math.min(ZMAX,jest.Z+Math.log2(d/jest.d)));const p=px(jest.g.lat,jest.g.lon);mer=geo(W/2+(p[0]-mx),H/2+(p[1]-my));
+    if(YER){const ang=Math.atan2(b.y-a.y,b.x-a.x);YER.k.aci=((jest.aci+(ang-jest.ang)*R2D)%360+360)%360;yerPanelYaz();}
+    ciz();}}
+function dokundu(x,y){
+  // önce hedefler
+  let en=null,ed=22;for(const k of KAY){if(!k.konum)continue;const E=eksen(k);(k.hedefler||[]).forEach((h,i)=>{const [hx,hy]=yerelPx(k,h.X,h.Y,E),d=Math.hypot(hx-x,hy-y);if(d<ed){ed=d;en={k,i,h};}});}
+  if(en&&!YER){HEDEF=en;SEC=en.k.id;liste(true);ciz();return;}
+  for(const k of KAY){if(!k.konum)continue;const [X,Y]=pxYerel(k,x,y);if(X>=k.x0&&X<=k.x1&&Y>=k.y0&&Y<=k.y1){if(!YER){SEC=k.id;HEDEF=null;liste(true);ciz();}return;}}
+  if(!YER&&(SEC||HEDEF)){SEC=null;HEDEF=null;liste();ciz();}}
+
+$("bZoomA").onclick=()=>zoomla(1,W/2,H/2);$("bZoomE").onclick=()=>zoomla(-1,W/2,H/2);
+$("bTam").onclick=()=>{$("kap").classList.toggle("tam");boyut();};
+$("bBen").onclick=()=>{if(BEN){mer={lat:BEN.lat,lon:BEN.lon};if(Z<18)Z=19;ciz();}else{toast("Konum henüz yok. Telefonun konumu açık mı?");gpsBasla();}};
+$("bKatman").onclick=()=>{KATMAN=KATMAN==="uydu"?"sokak":"uydu";$("bKatman").textContent=KATMANLAR[KATMAN==="uydu"?"sokak":"uydu"].ad;ciz();};
+$("bKatman").textContent=KATMANLAR.sokak.ad;
+$("mHam").onclick=()=>{MOD="ham";$("mHam").classList.add("on");$("mNet").classList.remove("on");liste();ciz();};
+$("mNet").onclick=()=>{MOD="net";$("mNet").classList.add("on");$("mHam").classList.remove("on");liste();ciz();};
+$("saydam").oninput=ciz;
+$("bHepsi").onclick=()=>sigdir(KAY.filter(k=>k.konum));
+
+function sigdir(liste_){const ks=liste_.filter(k=>k&&k.konum);if(!ks.length){if(BEN){mer={lat:BEN.lat,lon:BEN.lon};Z=17;ciz();}return;}
+  let la0=90,la1=-90,lo0=180,lo1=-180;ks.forEach(k=>koseler(k).forEach(([X,Y])=>{const g=yerelGeo(k,X,Y);la0=Math.min(la0,g.lat);la1=Math.max(la1,g.lat);lo0=Math.min(lo0,g.lon);lo1=Math.max(lo1,g.lon);}));
+  mer={lat:(la0+la1)/2,lon:(lo0+lo1)/2};const z0=Z;Z=0;const dx=wx(lo1,0)-wx(lo0,0),dy=wy(la0,0)-wy(la1,0);
+  Z=Math.min(22.5,Math.log2(Math.min((W*0.75)/Math.max(dx,1e-12),(H*0.7)/Math.max(dy,1e-12))));if(!Number.isFinite(Z))Z=z0;ciz();}
+
+// ===================== GPS + PUSULA =====================
+let gpsId=null;
+function gpsBasla(){if(!navigator.geolocation){$("gps").textContent="Bu tarayıcıda konum yok.";return;}
+  if(gpsId!=null)return;
+  gpsId=navigator.geolocation.watchPosition(p=>{const ilk=!BEN;BEN={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,yon:p.coords.heading};
+    $("gps").textContent=`📍 ${BEN.lat.toFixed(6)}, ${BEN.lon.toFixed(6)} · ±${Math.round(BEN.acc)} m`+(PUSULA!=null?` · yönün ${Math.round(PUSULA)}°`:"");
+    if(ilk&&!KAY.some(k=>k.konum)&&!location.hash){mer={lat:BEN.lat,lon:BEN.lon};Z=18;}ciz();},
+   e=>{$("gps").innerHTML="📍 Konum alınamadı ("+esc(e.message)+"). Chrome → Site ayarları → Konum → İzin ver; telefonun Konum düğmesi açık olsun.";gpsId=null;},
+   {enableHighAccuracy:true,maximumAge:3000,timeout:30000});}
+function pusulaDinle(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=(360-e.alpha)%360;if(h!=null){PUSULA=h;if(BEN)ciz();}}
+addEventListener("deviceorientationabsolute",pusulaDinle);addEventListener("deviceorientation",pusulaDinle);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(gpsId!=null){navigator.geolocation.clearWatch(gpsId);gpsId=null;}}else gpsBasla();});
+
+// hedef bilgisi
+function hedefGeo(){return yerelGeo(HEDEF.k,HEDEF.h.X,HEDEF.h.Y);}
+function uzaklik(a,b){const R=6371000,p1=a.lat*D2R,p2=b.lat*D2R,dp=p2-p1,dl=(b.lon-a.lon)*D2R;const h=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function kerteriz(a,b){const p1=a.lat*D2R,p2=b.lat*D2R,dl=(b.lon-a.lon)*D2R;return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))*R2D+360)%360;}
+const YONAD=a=>["kuzey","kuzeydoğu","doğu","güneydoğu","güney","güneybatı","batı","kuzeybatı"][Math.round(a/45)%8];
+const OK=["⬆","↗","➡","↘","⬇","↙","⬅","↖"];
+function bilgiYaz(){const b=$("bilgi");
+  if(YER){b.style.display="none";return;}
+  if(HEDEF&&HEDEF.k.konum){const h=HEDEF.h,g=hedefGeo();let s=`🎯 <b>${esc(h.ad||"Hedef")}</b> · ${esc(HEDEF.k.ad||"")}`+(Number.isFinite(h.d)?` · derinlik <b>${h.d.toFixed(2)} m</b>`:"")+(h.not?`<br><span style="color:#b8c7d6">${esc(h.not)}</span>`:"");
+    if(BEN){const d=uzaklik(BEN,g),k=kerteriz(BEN,g);
+      s+=d<=Math.max(1.5,BEN.acc*0.6)?`<br>✅ <b>Hedefin üstündesin</b> (GPS ±${Math.round(BEN.acc)} m, kesin yer için dedektörle bak)`
+        :`<br>${PUSULA!=null?OK[Math.round(((k-PUSULA)+360)%360/45)%8]:OK[Math.round(k/45)%8]} <b>${d<100?d.toFixed(1):Math.round(d)} m</b> ${YONAD(k)} (${Math.round(k)}°) · GPS ±${Math.round(BEN.acc)} m`;}
+    b.innerHTML=s;b.style.display="block";return;}
+  if(SEC){const k=KAY.find(x=>x.id===SEC);if(k){b.innerHTML=`<b>${esc(k.ad)}</b><br>${esc(k.cihaz||"")} · ${olcuYaz(k)}`+(k.hedefler&&k.hedefler.length?` · ${k.hedefler.length} hedef (üstüne dokun)`:"");b.style.display="block";return;}}
+  b.style.display="none";}
+function olcuYaz(k){return `${(k.x1-k.x0).toFixed(1)} × ${(k.y1-k.y0).toFixed(1)} m`;}
+
+// ===================== LİSTE =====================
+function tarihYaz(t){if(!t)return "";const d=new Date(t);return d.toLocaleDateString("tr-TR")+" "+d.toTimeString().slice(0,8);}
+function kucukResim(k){try{const im=resimAl(k,"ham");if(!im)return "";if(im.tagName==="IMG")return k.resim;const c=document.createElement("canvas");c.width=108;c.height=108;const g=c.getContext("2d");g.fillStyle="#0e151d";g.fillRect(0,0,108,108);g.imageSmoothingEnabled=true;const w=im.width,h=im.height,s=Math.min(108/w,108/h);g.drawImage(im,(108-w*s)/2,(108-h*s)/2,w*s,h*s);return c.toDataURL();}catch(e){return "";}}
+function liste(kaydir){
+  $("sayi").textContent=KAY.length?"("+KAY.length+")":"";
+  if(!KAY.length){$("liste").innerHTML=`<div class="bos">Henüz çekim yok.<br>GPR OTOMATİK'te analiz ettiğin ya da GR-4 ile canlı çektiğin çekimler buraya gelir.<br>Ya da aşağıdan bir çekim ekranının resmini ekle.</div>`;return;}
+  $("liste").innerHTML=KAY.map(k=>`<div class="tarama${k.id===SEC?" sec":""}" data-id="${esc(k.id)}">
+    <div class="ust"><img class="kucuk" src="${kucukResim(k)}" alt=""><div style="flex:1;min-width:0">
+      <div class="ad">${esc(k.ad||"Çekim")}</div>
+      <div class="alt">${tarihYaz(k.tarih)} · ${esc(k.cihaz||"")} · ${olcuYaz(k)}${k.hedefler&&k.hedefler.length?` · ${k.hedefler.length} hedef`:""}</div>
+      <div class="durum">${k.konum?`<span style="color:#7ee2a8">📍 ${k.elle?"elle yerleştirildi":"GPS ile yerinde"}${k.konum.acc?` (±${Math.round(k.konum.acc)} m)`:""}</span>`:`<span style="color:#ffd27a">⚠ Haritada yeri yok → 📍 Yerleştir</span>`}${k.uyari&&!k.elle?`<br><span style="color:#ffd27a">${esc(k.uyari)}</span>`:""}</div></div></div>
+    <div class="dugmeler">
+      <button data-i="ham" class="${MOD==="ham"&&k.id===SEC?"on":""}">🗺 Ham</button><button data-i="net" class="${MOD==="net"&&k.id===SEC?"on":""}">🗺 Net</button><button data-i="hampng">⬇ Ham PNG</button>
+      <button data-i="netpng">⬇ Net PNG</button><button data-i="yorum">💬 Yorumlar${k.yorum?" ✓":""}</button><button data-i="sil" class="sil">🗑 Sil</button>
+      <button data-i="yer" class="yer">📍 ${k.konum?"Düzelt":"Yerleştir"}</button><button data-i="hedef">🎯 Hedefler</button><button data-i="gmap">↗ Google Maps</button>
+    </div></div>`).join("");
+  if(kaydir&&SEC){const e=document.querySelector(`.tarama[data-id="${CSS.escape(SEC)}"]`);if(e)e.scrollIntoView({behavior:"smooth",block:"nearest"});}}
+$("liste").addEventListener("click",async e=>{const b=e.target.closest("button[data-i]");const kart=e.target.closest(".tarama");if(!kart)return;const k=KAY.find(x=>x.id===kart.dataset.id);if(!k)return;
+  const i=b?b.dataset.i:"goster";
+  if(i==="ham"||i==="net"||i==="goster"){if(i!=="goster"){MOD=i;$("mHam").classList.toggle("on",i==="ham");$("mNet").classList.toggle("on",i==="net");}SEC=k.id;HEDEF=null;
+    if(k.konum){sigdir([k]);scrollTo({top:0,behavior:"smooth"});}else toast("Bu çekimin haritada yeri yok. 📍 Yerleştir'e bas.");liste();ciz();}
+  else if(i==="hampng"||i==="netpng")pngIndir(k,i==="hampng"?"ham":"net");
+  else if(i==="yorum")yorumPanel(k);
+  else if(i==="sil"){if(confirm(`"${k.ad}" silinsin mi? Geri alınamaz.`)){await CH.sil(k.id);KAY=KAY.filter(x=>x!==k);if(SEC===k.id)SEC=null;if(HEDEF&&HEDEF.k===k)HEDEF=null;liste();ciz();toast("Silindi");}}
+  else if(i==="yer")yerlestir(k);
+  else if(i==="hedef")hedefPanel(k);
+  else if(i==="gmap"){if(!k.konum){toast("Önce 📍 Yerleştir");return;}const g=yerelGeo(k,(k.x0+k.x1)/2,(k.y0+k.y1)/2);open(`https://www.google.com/maps/search/?api=1&query=${g.lat.toFixed(7)},${g.lon.toFixed(7)}`,"_blank");}});
+
+// ===================== PNG =====================
+function pngIndir(k,mod){
+  const im=resimAl(k,mod);if(!im){toast("Resim hazır değil, birazdan tekrar dene.");return;}
+  const genM=k.x1-k.x0,boyM=k.y1-k.y0,cw=900,olc=(cw-120)/Math.max(genM,1e-6),ch=Math.min(1600,Math.max(380,Math.round(boyM*olc)+170));
+  const ol=Math.min(olc,(ch-170)/Math.max(boyM,1e-6)),iw=genM*ol,ih=boyM*ol,ox=60+(cw-120-iw)/2,oy=70;
+  const c=document.createElement("canvas");c.width=cw;c.height=ch;const g=c.getContext("2d");
+  g.fillStyle="#0e151d";g.fillRect(0,0,cw,ch);g.fillStyle="#fff";g.font="bold 22px system-ui";g.fillText((k.ad||"Çekim")+"  ·  "+(mod==="ham"?"HAM":"NET"),20,34);
+  g.font="14px system-ui";g.fillStyle="#9fb0c2";g.fillText(`${tarihYaz(k.tarih)} · ${k.cihaz||""} · ${olcuYaz(k)}`+(k.konum?` · ${k.konum.lat.toFixed(6)}, ${k.konum.lon.toFixed(6)}`:""),20,56);
+  g.fillStyle="#000";g.fillRect(ox,oy,iw,ih);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,ox,oy,iw,ih);
+  g.strokeStyle="#fff";g.lineWidth=1;g.strokeRect(ox,oy,iw,ih);
+  const P=(X,Y)=>[ox+(X-k.x0)*ol,oy+(k.y1-Y)*ol];
+  const b=P(0,0);g.fillStyle="#e4572e";g.beginPath();g.arc(b[0],b[1],6,0,7);g.fill();
+  (k.hedefler||[]).forEach((h,i)=>{const [x,y]=P(h.X,h.Y);g.fillStyle=h.renk||"#ff3b30";g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.fill();g.stroke();
+    const t=(h.ad||"H"+(i+1))+(Number.isFinite(h.d)?" "+h.d.toFixed(2)+" m":"");g.font="bold 14px system-ui";g.lineWidth=4;g.strokeStyle="#000";g.strokeText(t,x+11,y-10);g.fillStyle="#fff";g.fillText(t,x+11,y-10);});
+  // eksen yazıları
+  g.fillStyle="#9fb0c2";g.font="13px system-ui";g.fillText(`${genM.toFixed(2)} m`,ox+iw/2-20,oy+ih+20);g.save();g.translate(ox-14,oy+ih/2+20);g.rotate(-Math.PI/2);g.fillText(`${boyM.toFixed(2)} m`,0,0);g.restore();
+  g.fillText("● kırmızı = başlangıç köşesi"+(k.konum?` · 1. hat yönü ${Math.round(hatYonu(k))}°`:""),20,ch-46);
+  if(k.konum){const th=(k.aci||0)*D2R,e=[k.ayna?-Math.cos(th):Math.cos(th),Math.sin(th)],n=[k.ayna?Math.sin(th):-Math.sin(th),Math.cos(th)]; // kuzeyin resimdeki yönü
+    const X=cw-40,Y=44,vx=n[0],vy=-n[1];g.save();g.strokeStyle="#fff";g.fillStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(X-vx*14,Y-vy*14);g.lineTo(X+vx*14,Y+vy*14);g.stroke();
+    g.beginPath();g.moveTo(X+vx*20,Y+vy*20);g.lineTo(X+vx*8-vy*7,Y+vy*8+vx*7);g.lineTo(X+vx*8+vy*7,Y+vy*8-vx*7);g.fill();g.font="bold 15px system-ui";g.textAlign="center";g.fillText("K",X+vx*30,Y+vy*30+5);g.restore();}
+  if(k.tur!=="resim"){const lx=20,ly=ch-30,lw=300;for(let i=0;i<lw;i++){const t=i/lw;const col=mod==="net"?gokRenk(t):gokRenk(t);g.fillStyle=`rgb(${col})`;g.fillRect(lx+i,ly,1,12);}g.fillStyle="#9fb0c2";g.font="12px system-ui";g.fillText(mod==="net"?"− (mavi)":"düşük",lx,ly-3);g.fillText(mod==="net"?"+ (kırmızı)":"yüksek",lx+lw-60,ly-3);
+    if(mod==="net")g.fillText("Net: düz eğim çıkarıldı, sakin yerler soluk",lx+lw+14,ly+10);}
+  c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=((k.ad||"cekim")+" "+mod.toUpperCase()+".png").replace(/[\\/:*?"<>|]+/g,"_");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);toast("⬇ "+esc(a.download)+" indirildi");},"image/png");}
+
+// ===================== PANELLER =====================
+function panelAc(html){const p=$("panel");p.innerHTML=html;p.classList.add("acik");}
+function panelKapat(){$("panel").classList.remove("acik");$("panel").innerHTML="";}
+function yorumPanel(k){
+  const ht=(k.hedefler||[]).map((h,i)=>`<tr><td><b>${esc(h.ad||"H"+(i+1))}</b></td><td>${Number.isFinite(h.d)?h.d.toFixed(2)+" m":"—"}</td><td>${esc(h.not||"")}</td></tr>`).join("");
+  panelAc(`<h3>💬 Yorumlar · ${esc(k.ad)}</h3>
+    ${k.ozet?`<div class="ipucu" style="white-space:pre-wrap;color:#cfd8e3">${esc(k.ozet)}</div>`:""}
+    ${ht?`<table><tr><th>Hedef</th><th>Derinlik</th><th>Not</th></tr>${ht}</table>`:""}
+    <label>Çekimin adı</label><input id="yAd" value="${esc(k.ad||"")}">
+    <label>Kendi notun (kazı sonucu, arazi sahibi, ne bulundu…)</label><textarea id="yNot" placeholder="örn. H1 kazıldı 60 cm'de demir boru çıktı">${esc(k.yorum||"")}</textarea>
+    <div class="satir"><button class="btn yesil" id="yKaydet">✔ Kaydet</button><button class="btn" id="yKapat">Kapat</button></div>`);
+  $("yKaydet").onclick=async()=>{k.yorum=$("yNot").value.trim();k.ad=$("yAd").value.trim()||k.ad;await kaydet(k);panelKapat();liste();toast("Not kaydedildi");};$("yKapat").onclick=panelKapat;}
+function hedefPanel(k){
+  if(!k.hedefler||!k.hedefler.length){toast("Bu çekimde hedef listesi yok.");return;}
+  panelAc(`<h3>🎯 Hedefler · ${esc(k.ad)}</h3><div class="ipucu">Birine bas: haritada gösterir, senden uzaklığını ve yönünü yazar. Yürüdükçe güncellenir.</div>
+    <table>${k.hedefler.map((h,i)=>`<tr data-h="${i}" style="cursor:pointer"><td><b>${esc(h.ad||"H"+(i+1))}</b></td><td>${Number.isFinite(h.d)?h.d.toFixed(2)+" m":"—"}</td><td>${esc(h.not||"")}</td><td>➜</td></tr>`).join("")}</table>
+    <div class="satir"><button class="btn" id="hKapat">Kapat</button></div>`);
+  $("panel").querySelectorAll("tr[data-h]").forEach(tr=>tr.onclick=()=>{const i=+tr.dataset.h;HEDEF={k,i,h:k.hedefler[i]};SEC=k.id;panelKapat();
+    if(k.konum){const g=hedefGeo();mer={lat:g.lat,lon:g.lon};if(Z<20)Z=21;}else toast("Önce çekimi haritaya yerleştir.");liste();ciz();scrollTo({top:0,behavior:"smooth"});});
+  $("hKapat").onclick=panelKapat;}
+
+// ===================== YERLEŞTİR =====================
+let YER=null;
+function yerlestir(k){
+  const yeni=!k.konum;YER={k,eski:k.konum?{konum:{...k.konum},aci:k.aci,ayna:k.ayna,x0:k.x0,x1:k.x1,y0:k.y0,y1:k.y1}:null};
+  SEC=k.id;HEDEF=null;
+  if(yeni){const c=BEN?{lat:BEN.lat,lon:BEN.lon,acc:BEN.acc}:geo(W/2,H/2);
+    // ortası ekranın ortasına gelsin
+    k.konum={lat:c.lat,lon:c.lon,acc:c.acc||0};hatYonuYap(k,PUSULA!=null?Math.round(PUSULA):hatYonu(k));
+    const g=yerelGeo(k,(k.x0+k.x1)/2,(k.y0+k.y1)/2);k.konum.lat+=c.lat-g.lat;k.konum.lon+=c.lon-g.lon;}
+  sigdir([k]);Z=Math.max(14,Z-0.6);ciz();scrollTo({top:0,behavior:"smooth"});
+  panelAc(`<h3>📍 Yerleştir · ${esc(k.ad)}</h3>
+    <div class="ipucu"><b>Tek parmakla sürükle</b> = çekimi taşı · <b>iki parmakla çevir</b> = döndür (ve yakınlaştır). Kırmızı nokta = başlangıç köşesi, sarı ok = 1. hattın yürüdüğün yönü.</div>
+    <div class="satir"><button class="btn mavi" id="yBen">📍 Şu an başlangıç köşesindeyim</button><button class="btn mavi" id="yPus">🧭 Telefon 1. hattın yönünde</button></div>
+    <label>1. hattın yönü (derece · 0 kuzey, 90 doğu, 180 güney, 270 batı)</label>
+    <div class="satir"><button class="btn" id="yA1">⟲ 5°</button><input id="yAci" type="number" inputmode="numeric" style="flex:1"><button class="btn" id="yA2">5° ⟳</button><button class="btn" id="yAyna">⇋ Ayna</button></div>
+    <input type="range" id="yAciR" min="0" max="359" style="width:100%">
+    ${k.tur==="resim"?`<div class="satir"><div style="flex:1"><label>Genişlik (m)</label><input id="yEn" type="number" step="0.1" inputmode="decimal"></div><div style="flex:1"><label>Boy (m)</label><input id="yBoy" type="number" step="0.1" inputmode="decimal"></div></div>`:""}
+    <div class="satir"><button class="btn yesil" id="yTamam">✔ Kaydet</button><button class="btn" id="yVaz">✕ Vazgeç</button></div>`);
+  yerPanelYaz();
+  $("yAci").oninput=()=>{hatYonuYap(k,+$("yAci").value||0);$("yAciR").value=Math.round(hatYonu(k));ciz();};
+  $("yAciR").oninput=()=>{hatYonuYap(k,+$("yAciR").value);$("yAci").value=Math.round(hatYonu(k));ciz();};
+  $("yA1").onclick=()=>{k.aci=((k.aci||0)-5+360)%360;yerPanelYaz();ciz();};$("yA2").onclick=()=>{k.aci=((k.aci||0)+5)%360;yerPanelYaz();ciz();};
+  $("yAyna").onclick=()=>{const H0=hatYonu(k);k.ayna=!k.ayna;hatYonuYap(k,H0);ciz();toast(k.ayna?"Ayna: açık (2. hat solda)":"Ayna: kapalı (2. hat sağda)");};
+  $("yBen").onclick=()=>{if(!BEN){toast("GPS konumu yok. Telefonun konumunu aç, Chrome'a izin ver.");gpsBasla();return;}k.konum={lat:BEN.lat,lon:BEN.lon,acc:BEN.acc};mer={lat:BEN.lat,lon:BEN.lon};ciz();toast(`Başlangıç köşesi = senin konumun (±${Math.round(BEN.acc)} m)`);};
+  $("yPus").onclick=async()=>{try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission();}catch(e){}
+    await new Promise(r=>setTimeout(r,500));if(PUSULA==null){toast("Pusula okunamadı; dereceyi elle yaz ya da iki parmakla çevir.");return;}hatYonuYap(k,Math.round(PUSULA));yerPanelYaz();ciz();toast("1. hattın yönü "+Math.round(PUSULA)+"°");};
+  if(k.tur==="resim"){$("yEn").value=(k.x1-k.x0).toFixed(2);$("yBoy").value=(k.y1-k.y0).toFixed(2);
+    const boy=()=>{const en=Math.max(0.1,+$("yEn").value||1),by=Math.max(0.1,+$("yBoy").value||1);k.x0=0;k.y0=0;k.x1=en;k.y1=by;ciz();};$("yEn").oninput=boy;$("yBoy").oninput=boy;}
+  $("yTamam").onclick=async()=>{k.elle=true;k.uyari="";YER=null;await kaydet(k);panelKapat();liste();ciz();toast("✔ Yeri kaydedildi");};
+  $("yVaz").onclick=()=>{const e=YER.eski;if(e){Object.assign(k,e);}else{k.konum=null;}YER=null;panelKapat();liste();ciz();};}
+function yerPanelYaz(){if(!YER)return;const a=Math.round(hatYonu(YER.k))%360;if($("yAci")&&document.activeElement!==$("yAci"))$("yAci").value=a;if($("yAciR"))$("yAciR").value=a;}
+
+// ===================== KAYDET =====================
+async function kaydet(k){const kopya={};for(const a in k)if(a[0]!=="_")kopya[a]=k[a];await CH.kaydet(kopya);}
+
+// ===================== RESİM / CSV EKLE =====================
+$("bResim").onclick=()=>$("dosyaResim").click();
+$("dosyaResim").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f);});
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+  const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  const en=5,boy=+(en*c.height/c.width).toFixed(2);
+  const k={id:"resim:"+Date.now(),ad:f.name.replace(/\.[^.]+$/,""),tarih:f.lastModified||Date.now(),cihaz:"Resim",tur:"resim",resim:c.toDataURL("image/jpeg",0.88),x0:0,y0:0,x1:en,y1:boy,konum:null,aci:0,ayna:false,hedefler:[],yorum:"",_g:{}};
+  KAY.unshift(k);await kaydet(k);liste();toast("Resim eklendi. Şimdi genişliğini/boyunu yaz ve yerine koy.",3500);yerlestir(k);};
+$("bCsv").onclick=()=>$("dosyaCsv").click();
+$("dosyaCsv").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const t=await f.text();
+  try{const k=csvOku(t,f.name);KAY.unshift(k);await kaydet(k);liste();
+    panelAc(`<h3>📄 ${esc(k.ad)}</h3><div class="ipucu">${k.nx} nokta × ${k.ny} hat okundu.</div>
+      <div class="satir"><div style="flex:1"><label>Nokta / hat aralığı (cm)</label><input id="cAr" type="number" value="30" inputmode="numeric"></div>
+      <div style="flex:1"><label>Başlangıç (G-Portal "Yön")</label><select id="cYon"><option value="sol">Sol (2. hat sağda)</option><option value="sag">Sağ (2. hat solda)</option></select></div></div>
+      <div class="satir"><button class="btn yesil" id="cTamam">Devam → haritaya yerleştir</button></div>`);
+    $("cTamam").onclick=async()=>{const a=(+$("cAr").value||30)/100;k.x0=-a/2;k.x1=(k.nx-1)*a+a/2;k.y0=-a/2;k.y1=(k.ny-1)*a+a/2;k.hedefler.forEach(h=>{h.X*=a;h.Y*=a;});
+      // CSV'de x = hat boyunca nokta, y = hat sırası → haritada Y = ileri olacak şekilde çevir
+      ceviriXY(k);k.ayna=$("cYon").value==="sag";await kaydet(k);panelKapat();k._g={};yerlestir(k);};}
+  catch(er){toast("CSV okunamadı: "+esc(er.message),4000);}};
+function csvOku(t,ad){const sat=t.replace(/\r/g,"").split("\n").filter(s=>s.trim());const ay=/;/.test(sat[0])&&!/,/.test(sat[0])?";":/\t/.test(sat[0])?"\t":",";
+  let bas=sat[0].split(ay).map(s=>s.trim().toLowerCase()),i0=1;if(!isNaN(parseFloat(bas[0]))){bas=["x","y","z","c"].slice(0,bas.length);i0=0;}
+  const ix=bas.indexOf("x"),iy=bas.indexOf("y"),ic=bas.indexOf("c")>=0?bas.indexOf("c"):bas.length-1;if(ix<0||iy<0)throw new Error("x, y sütunları yok");
+  const P=sat.slice(i0).map(s=>s.split(ay).map(Number)).filter(a=>Number.isFinite(a[ix])&&Number.isFinite(a[iy])&&Number.isFinite(a[ic]));
+  const xs=[...new Set(P.map(a=>a[ix]))].sort((a,b)=>a-b),ys=[...new Set(P.map(a=>a[iy]))].sort((a,b)=>a-b);if(xs.length<2||ys.length<2)throw new Error("en az 2×2 nokta gerekli");
+  const nx=xs.length,ny=ys.length,ham=new Array(nx*ny).fill(NaN);P.forEach(a=>{ham[ys.indexOf(a[iy])*nx+xs.indexOf(a[ix])]=a[ic];});
+  const net=egimCikar(ham,nx,ny);
+  // en güçlü birkaç noktayı hedef olarak işaretle (komşularından belirgin farklı olanlar)
+  const hedefler=[];const lim=yuzde(net.map(Math.abs),90);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const v=net[j*nx+i];if(!Number.isFinite(v)||Math.abs(v)<lim||Math.abs(v)<1e-9)continue;let tepe=true;
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const q=net[(j+dj)*nx+(i+di)];if(j+dj<0||j+dj>=ny||i+di<0||i+di>=nx||!Number.isFinite(q))continue;if(Math.abs(q)>Math.abs(v))tepe=false;}
+    if(tepe)hedefler.push({X:i,Y:j,ad:(v<0?"− ":"+ ")+String.fromCharCode(65+i)+(j+1),not:`değer ${ham[j*nx+i]}`,renk:v<0?"#2f80ff":"#ff3b30",_v:Math.abs(v)});}
+  hedefler.sort((a,b)=>b._v-a._v);hedefler.splice(6);hedefler.forEach(h=>delete h._v);
+  return {id:"csv:"+ad+":"+Date.now(),ad:ad.replace(/\.[^.]+$/,""),tarih:Date.now(),cihaz:"GR-4 (CSV)",tur:"izgara",nx,ny,ham,net,x0:-.5,x1:nx-.5,y0:-.5,y1:ny-.5,konum:null,aci:0,ayna:false,hedefler,yorum:"",_g:{}};}
+function ceviriXY(k){ // ızgarayı çevir: eski X (hat boyunca) → yeni Y (ileri), eski Y (hat sırası) → yeni X (sağa)
+  const nx=k.nx,ny=k.ny,tr=v=>{const o=new Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)o[i*ny+j]=v[j*nx+i];return o;};
+  k.ham=tr(k.ham);if(k.net)k.net=tr(k.net);k.nx=ny;k.ny=nx;[k.x0,k.x1,k.y0,k.y1]=[k.y0,k.y1,k.x0,k.x1];k.hedefler.forEach(h=>{[h.X,h.Y]=[h.Y,h.X];});}
+
+// ===================== KML / YEDEK =====================
+function indir(ad,veri,tip){const b=veri instanceof Blob?veri:new Blob([veri],{type:tip||"application/octet-stream"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
+const xk=s=>esc(s);
+$("bKml").onclick=()=>{const ks=KAY.filter(k=>k.konum);if(!ks.length){toast("Haritada yeri olan çekim yok.");return;}
+  const ic=ks.map(k=>{const K=koseler(k).map(([X,Y])=>yerelGeo(k,X,Y));const ring=[...K,K[0]].map(g=>`${g.lon.toFixed(7)},${g.lat.toFixed(7)},0`).join(" ");
+    const hs=(k.hedefler||[]).map((h,i)=>{const g=yerelGeo(k,h.X,h.Y);return `<Placemark><name>${xk(h.ad||"H"+(i+1))}</name><description>${xk((Number.isFinite(h.d)?"derinlik "+h.d.toFixed(2)+" m. ":"")+(h.not||""))}</description><Point><coordinates>${g.lon.toFixed(7)},${g.lat.toFixed(7)},0</coordinates></Point></Placemark>`;}).join("");
+    const b=yerelGeo(k,0,0);
+    return `<Folder><name>${xk(k.ad)}</name><Placemark><name>${xk(k.ad)}</name><description>${xk(tarihYaz(k.tarih)+" · "+(k.cihaz||"")+" · "+olcuYaz(k)+(k.yorum?" · "+k.yorum:""))}</description><Style><LineStyle><color>ff00ffff</color><width>2</width></LineStyle><PolyStyle><color>3300ffff</color></PolyStyle></Style><Polygon><outerBoundaryIs><LinearRing><coordinates>${ring}</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark><Placemark><name>başlangıç</name><Point><coordinates>${b.lon.toFixed(7)},${b.lat.toFixed(7)},0</coordinates></Point></Placemark>${hs}</Folder>`;}).join("");
+  indir("CEKIM_HARITASI_"+new Date().toISOString().slice(0,10)+".kml",`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Çekim haritası</name>${ic}</Document></kml>`,"application/vnd.google-earth.kml+xml");toast("KML indirildi");};
+$("bYedek").onclick=()=>{const veri=KAY.map(k=>{const o={};for(const a in k)if(a[0]!=="_")o[a]=k[a];return o;});
+  indir("CEKIM_HARITASI_YEDEK_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({tur:"gpr-cekim-haritasi",surum:15,t:Date.now(),taramalar:veri}),"application/json");toast("Yedek indirildi ("+veri.length+" çekim). Telegram Kayıtlı Mesajlar'a da at.",4000);};
+$("bYedekAc").onclick=()=>$("dosyaYedek").click();
+$("dosyaYedek").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const v=JSON.parse(await f.text());const ts=Array.isArray(v)?v:v.taramalar;if(!Array.isArray(ts))throw new Error("yedek dosyası değil");
+    let n=0;for(const k of ts){if(!k||!k.id)continue;const eski=KAY.find(x=>x.id===k.id);if(eski&&eski.yorum&&!k.yorum)k.yorum=eski.yorum;await CH.kaydet(k);n++;}
+    await yukle();toast(n+" çekim yedekten yüklendi");}catch(er){toast("Yedek açılamadı: "+esc(er.message),4000);}};
+
+// ===================== BAŞLAT =====================
+boyut();gpsBasla();
+yukle().then(()=>{const id=decodeURIComponent(location.hash.slice(1));const k=id&&KAY.find(x=>x.id===id);
+  if(k){SEC=k.id;liste(true);if(k.konum)sigdir([k]);else{toast("Bu çekimin yeri yok: haritada yerleştir.",3500);yerlestir(k);}}
+  else if(KAY.some(k=>k.konum))sigdir(KAY.filter(k=>k.konum));});
+// başka sayfa (GPR OTOMATİK) yeni çekim kaydedince listeyi yenile
+try{const bc=new BroadcastChannel("gprCekimHaritasi");bc.onmessage=()=>yukle();}catch(e){}
+setInterval(()=>{if(HEDEF)ciz();},1500);
+window.__harita={get KAY(){return KAY},CH,yerelGeo,eksen,koseler,csvOku,ceviriXY,get mer(){return mer},get Z(){return Z},set Z(v){Z=v},sigdir,ciz,yukle,get BEN(){return BEN},set BEN(v){BEN=v}};
+</script>
+</body></html>
