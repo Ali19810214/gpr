@@ -8,7 +8,7 @@ s = s.replace("<title>GR-4 CANLI ÇEKİM</title>", "<title>GR-4 DEDEKTÖR</title
 s = s.replace("<h1>GR-4 CANLI ÇEKİM<span", "<h1>GR-4 DEDEKTÖR<span", 1)
 assert "GR-4 DEDEKTÖR<span" in s
 import re as _re
-s, n = _re.subn(r'<div class="kart" id="dedYonlendir".*?</div>\n<style id="dedGizle">.*?</style>\n', '', s, flags=_re.S)
+s, n = _re.subn(r'<style id="dedGizle">.*?</style>\n', '', s, flags=_re.S)
 assert n == 1, n
 s = s.replace('<link rel="manifest" href="manifest.json">', '<link rel="manifest" href="dedektor.webmanifest">', 1)
 
