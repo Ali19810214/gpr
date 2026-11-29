@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 15 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 16 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 15</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 15 (29.11.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 16</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 16 (29.11.2026)</div>
   </div>
 </header>
 <main>
@@ -716,7 +716,7 @@ window.GP_CANLI = { D, A, baytGeldi, sgyYap, hatGoster, ac, kapat }; // test iç
   <h2>DEDEKTÖR · SENSÖR (3D sonda takılıyken: detektör + pinpoint)</h2>
   <div class="gc-satir">
     <button id="gc_dedBtn" class="gc-yesil" disabled>▶ Dedektörü başlat</button>
-    <button id="gc_dengeBtn" class="gc-ikinci" disabled>⚖ Dengele (zemin)</button>
+    <button id="gc_dengeBtn" class="gc-ikinci" disabled>⚖ Zemin öğren (3 sn)</button>
     <button id="gc_pinBtn" class="gc-ikinci" disabled>📌 Pin modu</button>
   </div>
   <canvas id="gc_dedGosterge" height="190"></canvas>
@@ -729,9 +729,17 @@ window.GP_CANLI = { D, A, baytGeldi, sgyYap, hatGoster, ac, kapat }; // test iç
   </div>
   <div class="gc-satir">
     <label>Ses<select id="gc_dedSes"><option value="1">Açık (+ ince, − kalın ton)</option><option value="0">Kapalı</option></select></label>
-    <label>Oto denge<select id="gc_dedOto"><option value="1">Açık (yavaş zemin takibi)</option><option value="0">Kapalı (sabit)</option></select></label>
+    <label>Zemin takibi<select id="gc_dedOto"><option value="akilli">Akıllı (sadece hedef yokken)</option><option value="surekli">Sürekli (eski)</option><option value="0">Kapalı (sabit)</option></select></label>
+    <label>Eşik<select id="gc_dedEsikMod"><option value="oto">Otomatik (zemin gürültüsüne göre)</option><option value="elle">Elle (sürgüden)</option></select></label>
   </div>
-  <div class="gc-not">Kullanım: cihazı temiz zeminin üstünde tut → "Dengele" → yavaşça gezdir. Ton yükseldikçe hedefe yaklaşıyorsun. En yüksek noktada (pin) kısa bip-bip. Oto denge açıkken zemin yavaş değişirse kendini ayarlar; hedefin üstünde uzun durursan onu da "zemin" sanmaya başlar, o yüzden hedefi bulunca kapat.</div>
+  <div id="gc_dedZemin" class="gc-not" style="text-align:center;font-weight:600">Zemin henüz öğrenilmedi. Dedektörü başlatınca kendiliğinden öğrenir.</div>
+  <div class="gc-satir">
+    <button id="gc_dedDerinBtn" class="gc-sari">📏 Derinlik ölç (kaldırma testi)</button>
+    <label>Kaldırma<select id="gc_dedKaldir"><option value="20">20 cm</option><option value="30" selected>30 cm</option><option value="50">50 cm</option></select></label>
+  </div>
+  <div id="gc_dedDerinSonuc" class="gc-not" style="text-align:center;font-weight:600"></div>
+  <div class="gc-not"><b>Tahmini derinlik nasıl ölçülür:</b> sinyalin en güçlü yerini bul (pin) → "Derinlik ölç" → program "yerde tut" der, 2 sn ölçer → "şimdi 30 cm kaldır" der, cihazı dümdüz yukarı kaldır ve sabit tut, 2 sn daha ölçer → derinliği sesli söyler. Demirin sinyali uzaklığın küpüyle azalır; yerdeki ve yukarıdaki sinyal oranından cismin merkezine olan derinlik hesaplanır. Tek parça cisim (kutu, kazan, top) için asıl sayı; boru/ray gibi uzun cisim için ikinci sayı geçerli. Bu bir <b>tahmindir</b> (±%30 olabilir); cismin büyüklüğünü söylemez.</div>
+  <div class="gc-not"><b>Zemin öğrenme (Sürüm 16):</b> Dedektörü başlatınca ilk 3 saniye zemini kendiliğinden öğrenir: cihazı metalsiz yerde, yere yakın ve aynı yükseklikte yavaşça gezdir. Program zeminin ortalamasını ve ne kadar oynadığını (gürültü) ölçer; eşik buna göre kendiliğinden ayarlanır (hassasiyet 10 → zayıf sinyal de öter, 1 → sadece güçlü). Öğrenirken yere küçük demir denk gelse bile ortanca kullanıldığı için zemin bozulmaz; çok fazla oynama olursa "başka yerde tekrar öğren" der. Akıllı zemin takibi, sadece hedef yokken zemini ve gürültüyü yavaşça günceller; hedefin üstünde dursan da onu zemin sanmaz. İstediğin an "Zemin öğren"e basıp yeniden öğretebilirsin.<br>Kullanım: cihazı temiz zeminin üstünde tut → "Zemin öğren" → yavaşça gezdir. Ton yükseldikçe hedefe yaklaşıyorsun. En yüksek noktada (pin) kısa bip-bip. "Sürekli" takip seçilirse (eski davranış) hedefin üstünde uzun durunca onu da zemin sanmaya başlar.</div>
 </div>
 <div class="gc-kart" id="gc_bbKart">
   <h2>BOBİN (PI dedektör · 1 kHz) — hassas / derin arama</h2>
@@ -4139,17 +4147,80 @@ function pinDegis(){pinAcik=!pinAcik;if(pinAcik){if(!dedAcik)dedBasla();$('dedOt
   $('pinBtn').textContent=pinAcik?'📌 Pin modu: AÇIK':'📌 Pin modu';$('pinBtn').className=$('pinBtn').className.replace(/\b(gc-)?(ikinci|sari)\b/,'$1'+(pinAcik?'sari':'ikinci'));
   konus(pinAcik?'Pin modu. Hedefin üstünde yavaşça gezdir, bip en hızlı yerde dur.':'Pin modu kapalı');}
 // ===== DEDEKTÖR =====
+let dedOgren=null, dedSigma=null, dedOgrenUyari='', dedSigma0=null, denge0=null, dedBozuk='', dedUyariT=0, dedKos=null, dedDerin=null;
 let dedAcik=false, denge=null, dedSon=0, dedIzV=[], dedTepe=0, dedTepeZ=0, actx=null, osc=null, kaz=null, sonBip=0;
 function dedSesHazir(){if(actx)return;try{actx=new (window.AudioContext||window.webkitAudioContext)();osc=actx.createOscillator();kaz=actx.createGain();osc.type='sine';kaz.gain.value=0;osc.connect(kaz);kaz.connect(actx.destination);osc.start();}catch(e){log('Ses açılamadı: '+e.message);}}
-function dedBasla(){if(!dedAcik){dedSesHazir();try{actx&&actx.resume();}catch(e){}dedAcik=true;if(sonDeger!=null)denge=sonDeger/16;dedIzV=[];dedTepe=0;
+function dedBasla(){if(!dedAcik){dedSesHazir();try{actx&&actx.resume();}catch(e){}dedAcik=true;denge=null;dedSigma=null;dedIzV=[];dedTepe=0;dedZeminOgren(true);
   $('dedBtn').textContent='■ Dedektörü durdur';$('dedBtn').className=$('dedBtn').className.replace(/\b(gc-)?yesil\b/,'$1tehlike');konus('Dedektör açık');}
   else{dedAcik=false;if(kaz)kaz.gain.value=0;$('dedBtn').textContent='▶ Dedektörü başlat';$('dedBtn').className=$('dedBtn').className.replace(/\b(gc-)?tehlike\b/,'$1yesil');}}
+// ===== ZEMİN ÖĞRENME (Sürüm 16) =====
+function dedZeminOgren(sessiz){dedDerin=null;dedOgren={t0:performance.now(),v:[]};dedTepe=0;if(kaz)kaz.gain.value=0;
+  $('dedZemin').textContent='Zemin öğreniliyor… cihazı metalsiz yerde yavaşça gezdir (3 sn)';$('dedZemin').style.color='#f2b134';
+  konus('Zemin öğreniliyor. Cihazı temiz yerde yavaşça gezdir.');}
+function dedOgrenBitir(){const v=dedOgren.v.slice().sort((a,b)=>a-b),med=v[Math.floor(v.length/2)];
+  const sap=v.map(x=>Math.abs(x-med)).sort((a,b)=>a-b),sg=Math.max(0.25,1.4826*sap[Math.floor(sap.length/2)]);
+  const uc=v.filter(x=>Math.abs(x-med)>5*sg).length/v.length;
+  denge=med;dedSigma=sg;dedOgren=null;dedTepe=0;dedSigma0=sg;denge0=med;dedBozuk='';dedKos=null;dedUyariT=performance.now();
+  dedOgrenUyari=uc>0.15?'Öğrenirken güçlü sapma vardı (yakında metal olabilir) → başka yerde tekrar öğret':sg>3?'Zemin çok hareketli (mineralli zemin, beton demiri ya da cihaz yüksekliği değişiyor) → eşik yükseltildi, cihazı sabit yükseklikte tut':'';
+  log(`Zemin öğrenildi: zemin ${med.toFixed(2)} · gürültü σ ${sg.toFixed(2)} · ${v.length} ölçüm${uc>0.15?' · uç değer %'+Math.round(uc*100):''}`);
+  const kal=uc>0.15?'zayıf':sg<=1?'iyi':sg<=3?'orta':'zayıf';
+  konus(uc>0.15?'Dengeleme bitti ama iyi olmadı. Yakında metal olabilir, başka yerde tekrar öğret.':
+    kal==='iyi'?'Dengeleme bitti, denge iyi. Arayabilirsin.':
+    kal==='orta'?'Dengeleme bitti, denge orta. Zemin biraz oynuyor, cihazı aynı yükseklikte tut.':
+    'Dengeleme bitti ama denge zayıf. Zemin çok hareketli, sadece güçlü sinyaller duyulur. Cihazı sabit yükseklikte tut ya da başka yerde tekrar öğret.');
+  dedOgrenUyari=(kal==='iyi'?'Denge İYİ':kal==='orta'?'Denge ORTA':'Denge ZAYIF')+(dedOgrenUyari?' — '+dedOgrenUyari:'');}
+// ===== ZEMİN BOZULMA UYARISI (Sürüm 16) =====
+function dedUyar(metin,ses){const t=performance.now();dedBozuk=metin;if(t-dedUyariT<25000)return;dedUyariT=t;log('⚠ '+metin);konus(ses);}
+function dedBozulmaBak(d,es){if(!dedSigma0||pinAcik)return;const t=performance.now();
+  // 1) gürültü öğrenilenin 2 katından fazla arttı
+  if(dedSigma>Math.max(1,2.2*dedSigma0))return dedUyar('Zemin değişti, oynama arttı → Zemin öğren\'e bas','Dikkat. Zemin değişti, denge bozuldu. Temiz yerde zemin öğrene bas.');
+  // 2) zemin seviyesi öğrenilenden çok kaydı
+  if(Math.abs(denge-denge0)>Math.max(5*dedSigma0,3))return dedUyar('Zemin seviyesi kaydı → Zemin öğren\'e bas','Dikkat. Zemin seviyesi kaydı. Temiz yerde zemin öğrene bas.');
+  // 3) sinyal uzun süre aynı yönde ve düz: hedef değil, denge bozuk (hedef gezdirirken tepe yapar)
+  if(Math.abs(d)>es){const sg=Math.sign(d);if(!dedKos||dedKos.sg!==sg)dedKos={sg,t0:t,mn:d,mx:d};else{dedKos.mn=Math.min(dedKos.mn,d);dedKos.mx=Math.max(dedKos.mx,d);}
+    const ort=(dedKos.mn+dedKos.mx)/2;
+    if(t-dedKos.t0>12000&&(dedKos.mx-dedKos.mn)<0.5*Math.abs(ort)){dedKos.t0=t;dedUyar('Sinyal 12 sn boyunca düz ve hep aynı → büyük ihtimalle denge bozuldu (ya da cihaz hedefin üstünde duruyor) → temiz yerde Zemin öğren','Dikkat. Sinyal hiç değişmiyor, denge bozulmuş olabilir. Hedefin üstünde değilsen temiz yerde zemin öğrene bas.');}}
+  else{dedKos=null;if(dedBozuk&&dedSigma<1.6*dedSigma0&&Math.abs(denge-denge0)<Math.max(3*dedSigma0,2))dedBozuk='';}}
+// ===== TAHMİNİ DERİNLİK: KALDIRMA TESTİ (Sürüm 16) =====
+// Demir (manyetik dipol): sinyal ~ 1/r^3 (uzun cisim ~1/r^2). Yerde A0, h kadar yukarıda A1 → r = h / ((A0/A1)^(1/n) - 1)
+function dedDerinBasla(){if(sonDeger==null){konus('Önce GR-4\'e bağlan.');uyar('Önce GR-4\'e bağlan.');return;}if(!dedAcik){dedBasla();uyar('Önce zemin öğrensin, sonra sinyalin üstünde tekrar bas.');return;}
+  if(dedOgren||denge==null){konus('Önce zemin öğrenmesi bitsin.');return;}
+  dedDerin={adim:1,t0:performance.now(),v:[],h:+$('dedKaldir').value};$('dedDerinSonuc').textContent='1/2: cihazı sinyalin en güçlü yerinde, yere yakın sabit tut…';$('dedDerinSonuc').style.color='#f2b134';
+  konus('Cihazı sinyalin en güçlü yerinde, yere yakın sabit tut.');}
+function dedDerinAdim(d){const D=dedDerin,t=performance.now()-D.t0,med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)];};
+  if(D.adim===1){if(t>1500)D.v.push(d);
+    if(t>3500){D.A0=med(D.v);const min=Math.max(3*(dedSigma||0.5),1);
+      if(Math.abs(D.A0)<min){dedDerin=null;dedDerinYaz('Sinyal çok zayıf (±'+Math.abs(D.A0).toFixed(1)+'), derinlik ölçülemedi. Sinyalin en güçlü yerinde dene.','Sinyal çok zayıf, derinlik ölçülemedi.');return;}
+      D.adim=2;D.t0=performance.now();D.v=[];$('dedDerinSonuc').textContent=`2/2: şimdi cihazı dümdüz ${D.h} cm yukarı kaldır ve sabit tut…`;konus(`Şimdi cihazı ${D.h} santim yukarı kaldır ve sabit tut.`);}
+    return;}
+  if(t>3000)D.v.push(d);
+  if(t>5000){const A0=D.A0,A1=med(D.v),h=D.h,sg=Math.max(0.3,(dedSigma||0.5)/Math.sqrt(Math.max(1,D.v.length/4)));dedDerin=null;
+    if(Math.sign(A1)!==Math.sign(A0)||Math.abs(A1)<sg)return dedDerinYaz(`Kaldırınca sinyal tamamen söndü (yerde ${A0.toFixed(1)}, yukarıda ${A1.toFixed(1)}) → cisim sığ ve küçük, yaklaşık ${Math.max(5,Math.round(h*0.4/5)*5)} cm'den az.`,`Cisim sığ ve küçük. Tahmini derinlik ${Math.max(5,Math.round(h*0.4/5)*5)} santimden az.`);
+    const r=A0/A1;if(r<=1.08)return dedDerinYaz(`Kaldırınca sinyal neredeyse hiç azalmadı (yerde ${A0.toFixed(1)}, yukarıda ${A1.toFixed(1)}) → ya çok derin ve büyük bir cisim ya da denge bozuk. Tahmin yapılamadı.`,'Kaldırınca sinyal azalmadı. Çok derin büyük bir cisim olabilir ya da denge bozuk. Tahmin yapılamadı, zemin öğrenip tekrar dene.');
+    const z=(n,a1,hh=h)=>Math.max(0,hh/(Math.pow(Math.abs(A0/a1),1/n)-1)-5); // sensör yerden ~5 cm yukarıda
+    const z3=z(3,A1),z2=z(2,A1),zA=z(3,A1+Math.sign(A1)*sg,h*1.15),zB=z(3,Math.abs(A1)>2*sg?A1-Math.sign(A1)*sg:A1*0.5,h*0.85); // kaldırma yüksekliği ±%15 elle şaşar
+    const yaz=c=>c>=100?(c/100).toFixed(1).replace('.',',')+' m':Math.round(c/5)*5+' cm',soy=c=>c>=100?(c/100).toFixed(1).replace('.',' virgül ')+' metre':Math.round(c/5)*5+' santim';
+    const lo=Math.min(zA,zB),hi=Math.max(zA,zB);
+    dedDerinYaz(`Tahmini derinlik ≈ ${yaz(z3)} (aralık ${yaz(lo)}–${yaz(hi)}) · uzun cisim (boru/ray) ise ≈ ${yaz(z2)} · yerde ${A0.toFixed(1)}, ${h} cm yukarıda ${A1.toFixed(1)}`,
+      `Tahmini derinlik yaklaşık ${soy(z3)}. Boru gibi uzun bir cisimse yaklaşık ${soy(z2)}.`,true);}}
+window.__ded=()=>({denge,dedSigma,dedSon,ogren:!!dedOgren,esik:dedEsikDeger()}); // test için
+function dedDerinYaz(metin,ses,iyi){$('dedDerinSonuc').textContent=metin;$('dedDerinSonuc').style.color=iyi?'#3fb97a':'#f2b134';log('📏 '+metin);konus(ses);}
+function dedEsikDeger(){if(pinAcik)return Math.max(1,dedSigma?1.5*dedSigma:1);
+  if($('dedEsikMod').value==='oto'&&dedSigma){const h=+$('dedHass').value;return (6-4*(h-1)/9)*dedSigma;}
+  return +$('dedEsik').value;}
 function dedDengele(){if(sonDeger!=null){denge=sonDeger/16;dedTepe=0;konus('Dengelendi');log('Zemin dengelendi: '+denge.toFixed(2));}}
 function dedGuncelle(ham){
-  if(!dedAcik)return;const v=ham/16;if(denge==null)denge=v;
-  if($('dedOto').value==='1')denge+= (v-denge)*0.004; // ~15 sn'lik yavaş takip
+  if(!dedAcik)return;const v=ham/16;
+  if(!dedOgren&&denge==null)dedZeminOgren(true);
+  if(dedOgren){dedOgren.v.push(v);dedSon=0;if(kaz)kaz.gain.setTargetAtTime(0,actx.currentTime,0.03);
+    if(performance.now()-dedOgren.t0>=3000&&dedOgren.v.length>=10)dedOgrenBitir();return;}
+  const tk=dedDerin?'0':$('dedOto').value,es0=dedEsikDeger();
+  if(tk==='surekli')denge+=(v-denge)*0.004; // ~15 sn'lik yavaş takip
+  else if(tk==='akilli'&&Math.abs(v-denge)<0.7*es0)denge+=(v-denge)*0.004; // hedef yokken: zemin yavaşça güncellenir
+  if(tk!=='0'&&dedSigma){const e=Math.min(Math.abs(v-denge),4*dedSigma);dedSigma=Math.max(0.25,Math.sqrt(0.998*dedSigma*dedSigma+0.002*e*e));} // gürültü takibi (uç değer kırpılır)
   const d=v-denge;dedSon=d;dedIzV.push(d);if(dedIzV.length>400)dedIzV.shift();
-  const esik=pinAcik?1:+$('dedEsik').value, olcek=pinAcik?6:120/(+$('dedHass').value), a=Math.abs(d);
+  if(dedDerin)dedDerinAdim(d);else dedBozulmaBak(d,es0);
+  const esik=es0, olcek=pinAcik?6:120/(+$('dedHass').value), a=Math.abs(d);
   // pin: tepe yakalama
   const simdi=performance.now();if(a>dedTepe){dedTepe=a;dedTepeZ=simdi;}else dedTepe*=0.995;
   if(kaz&&$('dedSes').value==='1'){
@@ -4166,17 +4237,20 @@ function dedCiz(){
   const cv=$('dedGosterge'),W=cv.clientWidth||340,Hh=190;cv.width=W*devicePixelRatio;cv.height=Hh*devicePixelRatio;const g=cv.getContext('2d');g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   const cx=W/2,cy=170,r=Math.min(W/2-20,150),olcek=120/(+$('dedHass').value),d=dedAcik?dedSon:0,t=Math.max(-1,Math.min(1,d/olcek));
   for(let k=0;k<60;k++){const u0=k/60,u1=(k+1)/60;const c=renk((u0+u1)/2,0,1);g.strokeStyle=`rgb(${c})`;g.lineWidth=18;g.beginPath();g.arc(cx,cy,r,Math.PI*(1+u0),Math.PI*(1+u1)+0.01,false);g.stroke();}
-  const eo=Math.min(1,(+$('dedEsik').value)/olcek);g.strokeStyle='rgba(20,20,20,.55)';g.lineWidth=20;g.beginPath();g.arc(cx,cy,r,Math.PI*(1.5-eo/2),Math.PI*(1.5+eo/2),false);g.stroke();
+  const eo=Math.min(1,dedEsikDeger()/olcek);g.strokeStyle='rgba(20,20,20,.55)';g.lineWidth=20;g.beginPath();g.arc(cx,cy,r,Math.PI*(1.5-eo/2),Math.PI*(1.5+eo/2),false);g.stroke();
   const an=Math.PI*(1+(t+1)/2);g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(an)*(r-14),cy+Math.sin(an)*(r-14));g.stroke();
   g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,7,0,7);g.fill();g.fillStyle='#8da0b3';g.font='12px system-ui';g.fillText('−',cx-r-4,cy+16);g.fillText('+',cx+r-4,cy+16);g.fillText('0',cx-3,cy-r-14);
-  $('dedSayi').textContent=dedAcik?((d>0?'+':'')+d.toFixed(1)):'—';$('dedSayi').style.color=!dedAcik?'':Math.abs(d)<=+$('dedEsik').value?'#8da0b3':d>0?'#ff6b4a':'#4aa3ff';
-  if(dedAcik&&denge!=null)$('dedAlt').textContent=`zemin ${denge.toFixed(1)} · anlık ${(sonDeger/16).toFixed(1)} · tepe ${dedTepe.toFixed(1)}`;
+  $('dedSayi').textContent=dedAcik?((d>0?'+':'')+d.toFixed(1)):'—';$('dedSayi').style.color=!dedAcik?'':Math.abs(d)<=dedEsikDeger()?'#8da0b3':d>0?'#ff6b4a':'#4aa3ff';
+  if(dedAcik&&denge!=null&&!dedOgren){$('dedAlt').textContent=`zemin ${denge.toFixed(1)} · anlık ${(sonDeger/16).toFixed(1)} · tepe ${dedTepe.toFixed(1)}`;
+    $('dedZemin').textContent=`Zemin ${denge.toFixed(1)} · gürültü σ ${dedSigma?dedSigma.toFixed(2):'—'} · eşik ±${dedEsikDeger().toFixed(1)}${$('dedEsikMod').value==='oto'&&dedSigma&&!pinAcik?' (otomatik)':''}`+(dedOgrenUyari?' · '+dedOgrenUyari:'')+(dedBozuk?' · ⚠ '+dedBozuk:'');
+    $('dedZemin').style.color=dedBozuk?'#ff6b4a':/İYİ/.test(dedOgrenUyari)?'#3fb97a':'#f2b134';}
+  else if(dedAcik&&dedOgren){const k=Math.max(0,3-(performance.now()-dedOgren.t0)/1000);$('dedAlt').textContent=`zemin öğreniliyor · ${k.toFixed(1)} sn · ${dedOgren.v.length} ölçüm`;}
   const c2=$('dedIz'),W2=c2.clientWidth||340,H2=90;c2.width=W2*devicePixelRatio;c2.height=H2*devicePixelRatio;const h=c2.getContext('2d');h.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
   h.strokeStyle='rgba(255,255,255,.25)';h.beginPath();h.moveTo(0,H2/2);h.lineTo(W2,H2/2);h.stroke();
   if(dedIzV.length>1){h.strokeStyle='#f2b134';h.lineWidth=1.6;h.beginPath();dedIzV.forEach((v,j)=>{const x=j/(400-1)*W2,y=H2/2-Math.max(-1,Math.min(1,v/olcek))*(H2/2-4);j?h.lineTo(x,y):h.moveTo(x,y);});h.stroke();}
 }
 setInterval(dedCiz,120);
-$('dedBtn').onclick=async()=>{if(bbAcik)await bobinBasla();dedBasla();};$('dengeBtn').onclick=dedDengele;$('pinBtn').onclick=async()=>{if(bbAcik)await bobinBasla();pinDegis();};
+$('dedBtn').onclick=async()=>{if(bbAcik)await bobinBasla();dedBasla();};$('dengeBtn').onclick=()=>{if(!dedAcik)dedBasla();else dedZeminOgren();};$('dedDerinBtn').onclick=dedDerinBasla;$('pinBtn').onclick=async()=>{if(bbAcik)await bobinBasla();pinDegis();};
 // ===== son çekimi telefonda sakla / geri yükle =====
 function sonKaydet(){try{localStorage.setItem('gr4SonCekim',JSON.stringify({t:Date.now(),konum,yonDer:$('yonDer').value,ayar:{h:H(),n:N(),a:$('aralik').value,z:$('zemin').value,yon:$('yon').value,yol:$('yol').value,ad:$('ad').value},
   noktalar,kimlik:cekimKimlik,akis:akis.map(a=>[Math.round(a.t-t0),a.dugme?1:0,a.ham])}));}catch(e){log('Telefona kaydedilemedi: '+e.message);}}
