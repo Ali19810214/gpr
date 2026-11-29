@@ -86,6 +86,24 @@ ek3d = """
 })();
 </script>
 </body>"""
+tani = """
+<script id="veriTaniJs">
+// ===== VERİ GÖSTERGESİ (Sürüm 19): cihazdan veri geliyor mu, ekranda ve sesli =====
+(function(){
+  const sat=document.createElement('div');sat.id='veriSat';sat.className='not';sat.style.cssText='text-align:center;font-weight:700;font-size:15px';
+  const bag=document.querySelector('.bagKart')||document.getElementById('baglanBtn').parentElement;bag.appendChild(sat);
+  let onceki=0,uyT=-1e9,bos=0,hex=b=>Array.from(b||[]).slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join(' ');
+  setInterval(()=>{const n=window.__pk||0,hz=n-onceki;onceki=n;const bagli=!document.getElementById('baglanBtn').disabled?false:true;
+    if(!bagli){sat.textContent='';return;}
+    const ham=(typeof sonDeger==='number')?(sonDeger/16).toFixed(1):'—';
+    sat.textContent=hz>0?`📶 veri geliyor: ${hz} paket/sn · anlık ${ham} · son paket [${hex(window.__pkSon)}]`:'⚠ GR-4\\'ten VERİ GELMİYOR';
+    sat.style.color=hz>0?'#3fb97a':'#ff6b4a';
+    const t=performance.now();bos=hz>0?0:bos+1;
+    if(bos>=3&&t-uyT>15000&&((typeof dedAcik!=='undefined'&&dedAcik)||(typeof bbAcik!=='undefined'&&bbAcik))){uyT=t;
+      konus('Dikkat. GR-4ten veri gelmiyor. Sensör takılı mı, cihaz açık mı? Bağlantıyı kesip yeniden bağlan.');try{log('⚠ veri gelmiyor (3D akış 4D04 başlatıldı ama paket yok)');}catch(e){}}},1000);
+})();
+</script>
+</body>"""
 js = """
 <script id="dedektorSayfasiJs">
 // ===== GR-4 DEDEKTÖR sayfası (Sürüm 17): sadece dedektör (sensör) ve bobin =====
@@ -123,6 +141,6 @@ js = """
 </script>
 </body>"""
 i = s.rfind("</body>")
-s = s[:i] + js.replace("</body>", "") + ek3d + s[i + len("</body>"):]
+s = s[:i] + js.replace("</body>", "") + ek3d.replace("</body>", "") + tani + s[i + len("</body>"):]
 (kok / "dedektor.html").write_text(s, encoding="utf-8")
 print("dedektor.html yazıldı", len(s))
