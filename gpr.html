@@ -2774,6 +2774,7 @@ $("analizBtn").addEventListener("click", async () => {
       else if (ayar.protonAyar === "kal") { const g = sayiOku(ayar.kalG), r = sayiOku(ayar.kalR); if (g && r) { kat = r / g; katNot = `kalibrasyon ${g} → ${r} m`; } }
       for (const s of pro) { const r = protonAnaliz(s.ad, s.A, kat, katNot); SON.proton.push(r); protonGoster(r); }
     }
+    try { birlesikKart(ayar); } catch (e) { console.error(e); kart("🎯 Birleşik hedefler (GPR + GR-4)").innerHTML += `<div class="uyari">Birleşik analiz yapılamadı: ${esc(e.message)}</div>`; }
     try { ucKart(ayar); } catch (e) { console.error(e); kart("4D / 5D görünüm").innerHTML += `<div class="uyari">3B görünüm açılamadı: ${esc(e.message)}</div>`; }
     raporButonu();
     $("altmenu").style.display = "flex";
@@ -2783,6 +2784,148 @@ $("analizBtn").addEventListener("click", async () => {
   } catch (e) { console.error(e); $("durum").textContent = "HATA: " + e.message; }
   btn.disabled = false;
 });
+
+// ------------------------------------------------------------------ BİRLEŞİK (GPR + GR-4) — 29.11.2026
+// Aynı saha, aynı başlangıç noktası: GPR'ın ilk izi = GR-4'ün ilk noktası. GPR hedefleri GR-4 haritasına taşınır,
+// iki cihazın aynı yerde gördüğü hedefler "güçlü" sayılır. Derinlik GPR'dan (metre).
+function gr4Konum(r, bx, by) { // GR-4 ham hücresinin (x: hat boyunca, y: hat sırası) son haritadaki yeri
+  if (!r.yon) return (bx < r.xs.length && by < r.ys.length) ? [r.xs[bx], r.ys[by]] : null;
+  const ad = gr4Hucre(bx, by);
+  for (let y = 0; y < r.yon.H.length; y++) { const x = r.yon.H[y].indexOf(ad); if (x >= 0) return [r.xs[x], r.ys[y]]; }
+  return null;
+}
+function gr4Eksen(r) { // başlangıç noktası, hat boyunca birim yön (u), sonraki hata doğru birim yön (w)
+  const p0 = gr4Konum(r, 0, 0), p1 = gr4Konum(r, 1, 0), q1 = gr4Konum(r, 0, 1);
+  if (!p0 || !p1 || !q1) return null;
+  const n = (a) => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+  return { p0, u: n([p1[0] - p0[0], p1[1] - p0[1]]), w: n([q1[0] - p0[0], q1[1] - p0[1]]) };
+}
+function gr4HucreAdi(r, X, Y) { // son haritada en yakın GR-4 hücresinin adı ve değerin gürültüye oranı
+  let bx = 0, by = 0, en = Infinity;
+  r.xs.forEach((x, i) => { const d = Math.abs(x - X); if (d < en) { en = d; bx = i; } });
+  en = Infinity; r.ys.forEach((y, j) => { const d = Math.abs(y - Y); if (d < en) { en = d; by = j; } });
+  const adi = r.yon ? r.yon.H[by][bx] : gr4Hucre(bx, by);
+  const icinde = X >= r.xs[0] - 0.5 * (r.xs[1] - r.xs[0] || 0.3) && X <= r.xs[r.xs.length - 1] + 0.5 * (r.xs[1] - r.xs[0] || 0.3)
+    && Y >= r.ys[0] - 0.5 * (r.ys[1] - r.ys[0] || 0.3) && Y <= r.ys[r.ys.length - 1] + 0.5 * (r.ys[1] - r.ys[0] || 0.3);
+  if (!r._z) { const d = r.S.flat(), m = median(d), mad = median(d.map(v => Math.abs(v - m))) * 1.4826 || 1e-9; r._z = { m, mad }; }
+  return { adi, icinde, zz: (r.S[by][bx] - r._z.m) / r._z.mad };
+}
+function birlesikHesap(g, r, o) {
+  const E = gr4Eksen(r); if (!E) return { hata: "GR-4 haritasında başlangıç noktası bulunamadı (en az 2×2 nokta gerekli)." };
+  const [a1, b1] = o.dik ? [E.w, E.u] : [E.u, E.w], bs = o.ters ? -1 : 1;
+  const tasi = (X, Y) => [E.p0[0] + X * a1[0] + bs * Y * b1[0] + o.dx, E.p0[1] + X * a1[1] + bs * Y * b1[1] + o.dy];
+  // GPR tarama alanı (dörtgen köşeleri, harita koordinatında)
+  const Lx = g.hacim ? g.hacim.xg[g.hacim.xg.length - 1] : Math.max(...g.hatlar.map(h => h.L));
+  const Ly = g.hacim ? g.hacim.yg[g.hacim.yg.length - 1] : Math.max(0, (g.hatlar.length - 1) * g.aralik);
+  const kose = [[0, 0], [Lx, 0], [Lx, Ly], [0, Ly]].map(([x, y]) => tasi(x, y));
+  const gprIcinde = (X, Y) => { // dörtgen içinde mi (yarım hat payı ile)
+    const pay = Math.max(0.2, g.aralik / 2); let ic = true;
+    for (let i = 0; i < 4; i++) { const [x1, y1] = kose[i], [x2, y2] = kose[(i + 1) % 4], l = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const s = ((x2 - x1) * (Y - y1) - (y2 - y1) * (X - x1)) / l, yon = ((kose[1][0] - kose[0][0]) * (kose[3][1] - kose[0][1]) - (kose[1][1] - kose[0][1]) * (kose[3][0] - kose[0][0])) >= 0 ? 1 : -1;
+      if (yon * s < -pay) ic = false; }
+    return ic; };
+  const dxG = r.xs.length > 1 ? r.xs[1] - r.xs[0] : 0.3;
+  const R = o.R > 0 ? o.R : Math.max(0.6, 1.5 * dxG, 1.5 * g.aralik);
+  const G = g.gruplar.map(h => { const [X, Y] = tasi(h.X, h.Y), hc = gr4HucreAdi(r, X, Y);
+    return { no: h.no, X, Y, d: h.d, z: h.z, tip: h.tip, olasilik: h.olasilik, hatlar: h.hatlar, hucre: hc.adi, gr4Ic: hc.icinde, gr4z: hc.zz }; });
+  const M = r.an.filter(a => a.tur !== "esikalti").map(a => ({ no: a.no, X: a.X, Y: a.Y, d: a.derinlik, derinSinir: a.derinSinir, z: a.z, isaret: a.isaret, dipol: a.dipol, hucre: a.hucre, tur: a.tur, gprIc: gprIcinde(a.X, a.Y) }));
+  // eşleştirme: her GPR hedefi için en yakın GR-4 hedefi (dipolde iki kutup da sayılır)
+  const guclu = [], kullanildi = new Set();
+  G.forEach(h => { const yak = M.map(m => ({ m, d: Math.hypot(m.X - h.X, m.Y - h.Y) })).filter(q => q.d <= R).sort((p, q) => p.d - q.d);
+    if (!yak.length) return; yak.forEach(q => kullanildi.add(q.m.no)); h.eslesti = yak.map(q => q.m);
+    const m = yak[0].m, dG = h.d, dM = isFinite(m.d) ? m.d : NaN;
+    let uyum = ""; if (isFinite(dM)) { const f = Math.abs(dG - dM); uyum = f <= Math.max(0.35, 0.3 * dG) ? "derinlikler uyuşuyor" : (m.derinSinir && dM >= dG ? "GR-4 derinliği üst sınır, uyumlu" : `derinlik farkı ${f.toFixed(2)} m (GPR esas alınır)`); }
+    const puan = Math.round(Math.min(95, 55 + 8 * Math.min(h.z, 4) + 6 * Math.min(m.z, 4) + (yak.length > 1 ? 4 : 0) + (uyum === "derinlikler uyuşuyor" ? 6 : 0) - 12 * yak[0].d / R));
+    guclu.push({ ...h, gr4: yak.map(q => `${q.m.no}${q.m.hucre ? " " + q.m.hucre : ""}${q.m.isaret > 0 ? " +" : " −"}`).join(", "), mesafe: yak[0].d, dGr4: dM, uyum, puan, metal: m.dipol || m.isaret !== 0 }); });
+  const sadeceGPR = G.filter(h => !h.eslesti);
+  const sadeceGR4 = M.filter(m => !kullanildi.has(m.no));
+  guclu.sort((a, b) => b.puan - a.puan);
+  return { guclu, sadeceGPR, sadeceGR4, kose, R, G, M };
+}
+function birlesikRenk(t) { // mavi → camgöbeği → yeşil → sarı → kırmızı
+  const c = [[30, 60, 200], [0, 180, 220], [40, 190, 80], [240, 220, 40], [230, 50, 40]], s = Math.max(0, Math.min(1, t)) * 4, i = Math.min(3, Math.floor(s)), f = s - i;
+  return c[i].map((v, k) => Math.round(v + (c[i + 1][k] - v) * f));
+}
+function birlesikKart(ayar) {
+  if (!SON.gpr || !SON.gr4.length) return;
+  const g = SON.gpr, k = kart("🎯 Birleşik hedefler (GPR + GR-4)");
+  $("sonuclar").prepend(k);
+  const on = ayar.gr4On || "";
+  k.innerHTML += `
+  <div class="ipucu">İki çekim aynı sahada ve <b>aynı başlangıç noktasından</b> yapılmış olmalı: GPR'ın 1. hattının başı = GR-4'ün ilk noktası. Program GPR hedeflerini GR-4 haritasına taşır. İki cihazın aynı yerde gördüğü hedef <b>güçlü</b> sayılır; derinlik GPR'dan (metre) verilir.</div>
+  <div class="izgara">
+    ${SON.gr4.length > 1 ? `<div><label>GR-4 dosyası</label><select id="bgDosya">${SON.gr4.map((r, i) => `<option value="${i}">${esc(r.ad)}</option>`).join("")}</select></div>` : ""}
+    <div><label>GPR hatları, GR-4 hatlarına göre</label><select id="bgYon"><option value="0">Aynı yönde yürüdüm</option><option value="1">Dik (çapraz) yürüdüm</option></select></div>
+    <div><label>GPR 2. hat hangi tarafta?</label><select id="bgTers"><option value="0">GR-4'ün 2. hattıyla aynı tarafta</option><option value="1">Ters tarafta</option></select></div>
+    <div><label>GPR'ı kaydır ${on ? "doğuya" : "sağa"} (m)</label><input id="bgDx" type="number" step="0.1" value="0" inputmode="decimal"></div>
+    <div><label>GPR'ı kaydır ${on ? "kuzeye" : "ileri"} (m)</label><input id="bgDy" type="number" step="0.1" value="0" inputmode="decimal"></div>
+    <div><label>Eşleşme yarıçapı (m, 0 = otomatik)</label><input id="bgR" type="number" step="0.1" min="0" value="0" inputmode="decimal"></div>
+  </div>
+  <div style="position:relative;margin-top:8px"><canvas id="bgHarita" style="width:100%;height:auto;border-radius:10px;background:#07090d;touch-action:pan-y"></canvas></div>
+  <div class="ipucu" id="bgLejant">Arka plan: GR-4 haritası (mavi düşük → kırmızı yüksek). Beyaz çerçeve: GPR'ın taradığı alan. ⭐ güçlü (iki cihaz) · ● sadece GPR · ▲ sadece GR-4.</div>
+  <div id="bgListe"></div>
+  <button class="btn ikincil" id="bgSes" style="margin-top:8px">🔊 Birleşik sonucu oku</button>`;
+  if (!document.getElementById("bgStil")) { const st = document.createElement("style"); st.id = "bgStil"; st.textContent = "tr.bgUst td{border-bottom:none}"; document.head.appendChild(st); }
+  let B = null;
+  const hesapla = () => {
+    const r = SON.gr4[$("bgDosya") ? +$("bgDosya").value : 0];
+    const o = { dik: $("bgYon").value === "1", ters: $("bgTers").value === "1", dx: +$("bgDx").value || 0, dy: +$("bgDy").value || 0, R: +$("bgR").value || 0 };
+    B = birlesikHesap(g, r, o); B.r = r; ciz(); liste(); };
+  const ciz = () => {
+    const cv = $("bgHarita"), r = B.r; if (B.hata) { cv.style.display = "none"; return; } cv.style.display = "";
+    const xs = [...r.xs, ...B.kose.map(q => q[0]), ...B.G.map(h => h.X)], ys = [...r.ys, ...B.kose.map(q => q[1]), ...B.G.map(h => h.Y)];
+    const x0 = Math.min(...xs) - 0.4, x1 = Math.max(...xs) + 0.4, y0 = Math.min(...ys) - 0.4, y1 = Math.max(...ys) + 0.4;
+    const W = Math.max(280, cv.clientWidth || 340), olc = (W - 20) / (x1 - x0), H = Math.min(900, Math.round((y1 - y0) * olc + 20));
+    cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; const c = cv.getContext("2d"); c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    const px = (X) => 10 + (X - x0) * olc, py = (Y) => H - 10 - (Y - y0) * olc;
+    // GR-4 hücreleri
+    const dxc = r.xs.length > 1 ? r.xs[1] - r.xs[0] : 0.3, dyc = r.ys.length > 1 ? r.ys[1] - r.ys[0] : 0.3;
+    const d = r.S.flat(), lo = percentile(d, 2), hi = percentile(d, 98);
+    r.S.forEach((row, iy) => row.forEach((v, ix) => { const [R_, G_, B_] = birlesikRenk((v - lo) / ((hi - lo) || 1)); c.fillStyle = `rgb(${R_},${G_},${B_})`;
+      c.fillRect(px(r.xs[ix] - dxc / 2), py(r.ys[iy] + dyc / 2), dxc * olc + 0.6, dyc * olc + 0.6); }));
+    // GPR alanı
+    c.strokeStyle = "#fff"; c.lineWidth = 2; c.setLineDash([6, 4]); c.beginPath(); B.kose.forEach(([X, Y], i) => i ? c.lineTo(px(X), py(Y)) : c.moveTo(px(X), py(Y))); c.closePath(); c.stroke(); c.setLineDash([]);
+    c.fillStyle = "#fff"; c.beginPath(); c.arc(px(B.kose[0][0]), py(B.kose[0][1]), 4, 0, 7); c.fill();
+    c.font = "bold 12px system-ui"; c.textBaseline = "middle";
+    const yazi = (t, X, Y, renk) => { c.lineWidth = 3; c.strokeStyle = "#000"; c.strokeText(t, px(X) + 9, py(Y) - 9); c.fillStyle = renk; c.fillText(t, px(X) + 9, py(Y) - 9); };
+    B.sadeceGR4.forEach(m => { c.fillStyle = "#ffd23f"; c.strokeStyle = "#000"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px(m.X), py(m.Y) - 7); c.lineTo(px(m.X) + 6, py(m.Y) + 5); c.lineTo(px(m.X) - 6, py(m.Y) + 5); c.closePath(); c.fill(); c.stroke(); yazi(m.no, m.X, m.Y, "#ffd23f"); });
+    B.sadeceGPR.forEach(h => { c.fillStyle = "#4fc3ff"; c.strokeStyle = "#000"; c.lineWidth = 1.5; c.beginPath(); c.arc(px(h.X), py(h.Y), 6, 0, 7); c.fill(); c.stroke(); yazi(h.no, h.X, h.Y, "#4fc3ff"); });
+    B.guclu.forEach(h => { const X = px(h.X), Y = py(h.Y); c.fillStyle = "#ff3b30"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 5 : 12; c.lineTo(X + rr * Math.cos(a), Y + rr * Math.sin(a)); } c.closePath(); c.fill(); c.stroke();
+      c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1; c.beginPath(); c.arc(X, Y, B.R * olc, 0, 7); c.stroke(); yazi(`${h.no} ${h.d.toFixed(2)} m`, h.X, h.Y, "#fff"); });
+    c.fillStyle = "#cfd8e3"; c.font = "11px system-ui"; c.fillText(r.yon && r.yon.yonlu ? "↑ Kuzey" : "↑ İleri", W - 60, 14);
+  };
+  const liste = () => {
+    if (B.hata) { $("bgListe").innerHTML = `<div class="uyari">${esc(B.hata)}</div>`; return; }
+    const ex = B.r.yon ? B.r.yon.ex : "X", ey = B.r.yon ? B.r.yon.ey : "Y";
+    const alt = (n, m) => `<tr><td colspan="${n}" style="white-space:normal;color:var(--soluk);font-size:12.5px;padding-top:0">${m}</td></tr>`;
+    const sat = (h) => `<tr class="bgUst"><td><b>${h.no}</b></td><td>${h.hucre || ""}</td><td>${ex} ${h.X.toFixed(2)}<br>${ey} ${h.Y.toFixed(2)}</td><td><b>${h.d.toFixed(2)} m</b></td>`;
+    let s = `<h2 style="margin-top:10px">⭐ Güçlü hedefler — iki cihaz da görüyor (${B.guclu.length})</h2>`;
+    s += B.guclu.length ? `<div class="tablo-kap"><table><tr><th>GPR</th><th>Hücre</th><th>Yer</th><th>Derinlik</th><th>Güven</th></tr>${B.guclu.map(h => `${sat(h)}<td><b>~%${h.puan}</b></td></tr>${alt(5, `GR-4: ${h.gr4} · ${h.uyum}`)}`).join("")}</table></div>`
+      : `<div class="ipucu">İki cihazın aynı yerde gördüğü hedef yok (eşleşme yarıçapı ${B.R.toFixed(2)} m). Başlangıç noktası ya da hat yönü yanlış seçildiyse yukarıdan düzelt; kaydırma ile de dene.</div>`;
+    s += `<h2 style="margin-top:10px">● Sadece GPR (${B.sadeceGPR.length})</h2>`;
+    s += B.sadeceGPR.length ? `<div class="tablo-kap"><table><tr><th>GPR</th><th>Hücre</th><th>Yer</th><th>Derinlik</th></tr>${B.sadeceGPR.map(h => `${sat(h)}</tr>${alt(4, `${h.gr4Ic ? (Math.abs(h.gr4z) < 2 ? `GR-4 burada sakin (${h.gr4z.toFixed(1)}σ): büyük ihtimalle demir değil; taş, boşluk, dolgu, plastik boru, demir dışı metal ya da GR-4'ün göremeyeceği kadar derin/küçük olabilir` : `GR-4 burada hafif sinyal (${h.gr4z.toFixed(1)}σ) ama hedef eşiğinin altında`) : "GR-4 bu noktayı taramamış"} · GPR tahmini: ${esc(h.tip || "")}`)}`).join("")}</table></div>` : `<div class="ipucu">Yok.</div>`;
+    s += `<h2 style="margin-top:10px">▲ Sadece GR-4 (${B.sadeceGR4.length})</h2>`;
+    s += B.sadeceGR4.length ? `<div class="tablo-kap"><table><tr><th>GR-4</th><th>Hücre</th><th>Yer</th><th>Kaba derinlik</th></tr>${B.sadeceGR4.map(m => `<tr class="bgUst"><td><b>${m.no}</b></td><td>${m.hucre || ""}</td><td>${ex} ${m.X.toFixed(2)}<br>${ey} ${m.Y.toFixed(2)}</td><td>${isFinite(m.d) ? (m.derinSinir ? "≤ " : "~") + m.d.toFixed(2) + " m" : "—"}</td></tr>${alt(4, `${m.gprIc ? "GPR burada hedef görmedi: yüzeydeki küçük demir, GPR'ın derinlik sınırının altında ya da nemli/killi toprakta GPR sinyali sönmüş olabilir" : "GPR bu noktayı taramamış"}${m.dipol ? " · çift kutup (metal)" : ""}`)}`).join("")}</table></div>` : `<div class="ipucu">Yok.</div>`;
+    s += `<div class="ipucu" style="margin-top:6px">Güven yüzdesi kural tabanlı kaba bir tahmindir, kesin değildir. Kazmadan önce güçlü hedefin üstünü GR-4 detektör/pinpoint ile bir daha kontrol et.</div>`;
+    $("bgListe").innerHTML = s;
+    RAPOR = RAPOR.filter(x => !String(x).startsWith("BİRLEŞİK"));
+    RAPOR.push(`BİRLEŞİK (GPR + GR-4 ${B.r.ad}) eşleşme yarıçapı ${B.R.toFixed(2)} m`);
+    B.guclu.forEach(h => RAPOR.push(`BİRLEŞİK GÜÇLÜ ${h.no} [${h.hucre}] ${ex}=${h.X.toFixed(2)} ${ey}=${h.Y.toFixed(2)} derinlik ${h.d.toFixed(2)} m · GR-4 ${h.gr4} · ${h.uyum} · ~%${h.puan}`));
+    B.sadeceGPR.forEach(h => RAPOR.push(`BİRLEŞİK SADECE-GPR ${h.no} [${h.hucre}] ${h.d.toFixed(2)} m${h.gr4Ic ? ` GR-4 ${h.gr4z.toFixed(1)}σ` : " (GR-4 alanı dışında)"}`));
+    B.sadeceGR4.forEach(m => RAPOR.push(`BİRLEŞİK SADECE-GR4 ${m.no} [${m.hucre}]${m.gprIc ? "" : " (GPR alanı dışında)"}`));
+  };
+  ["bgDosya", "bgYon", "bgTers", "bgDx", "bgDy", "bgR"].forEach(id => $(id) && $(id).addEventListener("change", hesapla));
+  window.addEventListener("resize", () => B && !B.hata && ciz());
+  $("bgSes").addEventListener("click", () => {
+    if (!B || B.hata) return;
+    const cumle = B.guclu.length
+      ? `İki cihazın birlikte gördüğü ${B.guclu.length} güçlü hedef var. ` + B.guclu.slice(0, 3).map(h => `${h.no}, hücre ${h.hucre}, derinlik ${h.d.toFixed(1).replace(".", " virgül ")} metre`).join(". ") + "."
+      : "İki cihazın aynı yerde gördüğü hedef yok.";
+    konus(cumle + ` Sadece GPR'da ${B.sadeceGPR.length}, sadece GR-4'te ${B.sadeceGR4.length} hedef var.`);
+  });
+  hesapla();
+}
 
 function kart(baslik) { const k = document.createElement("section"); k.className = "kart"; k.dataset.b = baslik; k.innerHTML = `<h2>${baslik}</h2>`; $("sonuclar").appendChild(k); return k; }
 
