@@ -59,6 +59,16 @@
           "sizes": "192x192"
         }
       ]
+    },
+    {
+      "name": "GR-4 Dedektör (sensör + bobin)",
+      "url": "./dedektor.html",
+      "icons": [
+        {
+          "src": "dedektor-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

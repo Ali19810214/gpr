@@ -2,7 +2,7 @@
 // İnternet varsa her açılışta en yeni sürüm sunucudan alınır (ağ önce), yoksa telefondaki kopya açılır.
 const KUTU = "gpr-otomatik";
 const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
-const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./manifest.json", "./simge-192.png", "./simge-512.png"];
+const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./dedektor.html", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(KUTU).then(c => Promise.all(DOSYALAR.map(u => fetch(u, { cache: "no-store" }).then(r => r.ok && c.put(u, r)).catch(() => {})))).then(() => self.skipWaiting()));
 });
