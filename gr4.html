@@ -131,7 +131,7 @@ canvas{width:100%;display:block;background:#0e151d;border-radius:8px}
 </div>
 
 <div class="kart" id="dedKart">
-  <h2>DEDEKTÖR (canlı arama)</h2>
+  <h2>DEDEKTÖR · SENSÖR (3D sonda takılıyken: detektör + pinpoint)</h2>
   <div class="satir">
     <button id="dedBtn" class="yesil" disabled>▶ Dedektörü başlat</button>
     <button id="dengeBtn" class="ikinci" disabled>⚖ Dengele (zemin)</button>
@@ -150,6 +150,37 @@ canvas{width:100%;display:block;background:#0e151d;border-radius:8px}
     <label>Oto denge<select id="dedOto"><option value="1">Açık (yavaş zemin takibi)</option><option value="0">Kapalı (sabit)</option></select></label>
   </div>
   <div class="not">Kullanım: cihazı temiz zeminin üstünde tut → "Dengele" → yavaşça gezdir. Ton yükseldikçe hedefe yaklaşıyorsun. En yüksek noktada (pin) kısa bip-bip. Oto denge açıkken zemin yavaş değişirse kendini ayarlar; hedefin üstünde uzun durursan onu da "zemin" sanmaya başlar, o yüzden hedefi bulunca kapat.</div>
+</div>
+<div class="kart" id="bbKart">
+  <h2>BOBİN (PI dedektör · 1 kHz) — hassas / derin arama</h2>
+  <div class="not" id="bbDurum">Bobin modu henüz bulunmadı. Bobini GR-4'e tak → bağlan → "Bobin modunu bul" (bir kez yeter, telefon hatırlar).</div>
+  <div class="satir">
+    <button id="bbBulBtn" class="ikinci" disabled>🔎 Bobin modunu bul</button>
+    <label>Mod<select id="bbModSec"><option value="">— bulunmadı —</option></select></label>
+  </div>
+  <div class="satir">
+    <button id="bbBtn" class="yesil" disabled>▶ Bobini başlat</button>
+    <button id="bbDengeBtn" class="ikinci" disabled>⚖ Dengele (zemin + gürültü)</button>
+    <button id="bbPinBtn" class="ikinci" disabled>📌 Pinpoint</button>
+  </div>
+  <canvas id="bbGosterge" height="120"></canvas>
+  <div id="bbSayi" style="font-size:40px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums">—</div>
+  <div id="bbAlt" class="not" style="text-align:center">fark · S/G (sinyal ÷ gürültü) · tepe · derinlik tahmini</div>
+  <canvas id="bbIz" height="90" style="margin-top:6px"></canvas>
+  <div class="satir">
+    <label>Hassasiyet<input id="bbHass" type="range" min="1" max="10" value="6"></label>
+    <label>Derinlik filtresi (yüksek = daha derin, daha yavaş gezdir)<input id="bbFiltre" type="range" min="1" max="10" value="5"></label>
+  </div>
+  <div class="satir">
+    <label>Ses<select id="bbSes"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+    <label>Oto zemin<select id="bbOto"><option value="1">Açık (sadece hedef yokken)</option><option value="0">Kapalı (sabit)</option></select></label>
+    <label>Sesli uyarı<select id="bbKonus"><option value="1">Açık ("hedef")</option><option value="0">Kapalı</option></select></label>
+  </div>
+  <div class="satir">
+    <button id="bbKalBtn" class="ikinci" disabled>📏 Derinlik kalibre et</button>
+    <button id="bbCsvBtn" class="ikinci" disabled>💾 Bobin kaydı CSV</button>
+  </div>
+  <div class="not">Kullanım: bobini metalsiz yerde, yerden 3–5 cm yukarıda sabit tut → "Dengele" (2 sn, gürültüyü de ölçer) → bobini yere paralel, yavaş ve eşit yükseklikte gezdir. Eşik, ölçülen gürültüye göre kendiliğinden ayarlanır; hassasiyeti artırınca daha zayıf (derin) sinyalleri de öter ama yanlış alarm artar. Derinlik filtresi yüksekken sinyalin ortalaması alınır: gürültü düşer, daha derin hedef duyulur, ama bobini yavaş gezdirmen gerekir. Hedefi bulunca "Pinpoint" ile en hızlı bip noktasını ara.<br>Derinlik tahmini için: bildiğin bir cismi (ör. kola kutusu) bildiğin derinliğe göm, üstünden geç, "Derinlik kalibre et"e bas ve derinliği yaz. Tahmin yalnızca <b>o boyuttaki</b> cisimler için anlamlıdır; büyük cisim daha derinde aynı sinyali verir.</div>
 </div>
 <div class="kart">
   <h2>4. KAYDET</h2>
@@ -223,7 +254,8 @@ async function baglan(){
     await kVeri.startNotifications();log('Bildirim açıldı');
     await yaz(K_BILGI);await bekle(400);
     await yaz(K_3D);log('3D akış başlatıldı (4D04)');
-    durum('bağlı','bagli');$('baglanBtn').disabled=true;$('kesBtn').disabled=false;$('baslaBtn').disabled=false;$('dedBtn').disabled=false;$('dengeBtn').disabled=false;$('pinBtn').disabled=false;
+    durum('bağlı','bagli');$('baglanBtn').disabled=true;$('kesBtn').disabled=false;$('baslaBtn').disabled=false;$('dedBtn').disabled=false;$('dengeBtn').disabled=false;$('pinBtn').disabled=false;$('bbBulBtn').disabled=false;$('bbBtn').disabled=false;
+    if(bbAcik){bbAcik=false;bobinBasla();}
     pil(s).catch(()=>{});
   }catch(e){durum('bağlanamadı','hata');log('Hata: '+e.message);
     if(!/cancel/i.test(e.message))uyar('Bağlanamadı: '+e.message+'<br>GR-4 açık mı? Orijinal uygulama/nRF Connect bağlıysa kapatıp tekrar deneyin.');}
@@ -232,12 +264,13 @@ async function pil(){try{const b=await sunucu.getPrimaryService('battery_service
 const bekle=ms=>new Promise(r=>setTimeout(r,ms));
 async function yaz(b){const a=new Uint8Array(b);if(kKomut.writeValueWithResponse)await kKomut.writeValueWithResponse(a);else await kKomut.writeValue(a);log('→ '+hex(a));}
 async function kes(){try{if(kKomut)await yaz(K_DUR);}catch(e){}try{cihaz&&cihaz.gatt.connected&&cihaz.gatt.disconnect();}catch(e){}koptu();}
-function koptu(){durum('bağlı değil');try{$('dedBtn').disabled=true;$('dengeBtn').disabled=true;$('pinBtn').disabled=true;if(pinAcik)pinDegis();if(dedAcik)dedBasla();}catch(e){}$('baglanBtn').disabled=false;$('kesBtn').disabled=true;$('baslaBtn').disabled=true;
+function koptu(){durum('bağlı değil');try{if(bbAcik){bbAcik=false;if(kaz)kaz.gain.value=0;$('bbBtn').textContent='▶ Bobini başlat';bbSinif('bbBtn','tehlike','yesil');}bbTarama=null;['bbBulBtn','bbBtn','bbDengeBtn','bbPinBtn','bbKalBtn'].forEach(i=>$(i).disabled=true);$('dedBtn').disabled=true;$('dengeBtn').disabled=true;$('pinBtn').disabled=true;if(pinAcik)pinDegis();if(dedAcik)dedBasla();}catch(e){}$('baglanBtn').disabled=false;$('kesBtn').disabled=true;$('baslaBtn').disabled=true;
   if(cekimde){log('BAĞLANTI KOPTU — çekim duraklatıldı, tekrar bağlanıp devam edebilirsiniz');konus('Bağlantı koptu');}}
 
 // ===== paket çözme: [0]=mod 04 | [1]=düğme 00/01 | [2..3]=ham, küçük-sonlu =====
 function paketGeldi(ev){
   const dv=ev.target.value;const b=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+  if(bobinPaket(b))return;
   if(b.length>=4&&b[0]===0x04){
     const ham=b[2]|(b[3]<<8), dugme=b[1]===1;
     const t=performance.now();
@@ -493,6 +526,159 @@ function dedCiz(){
 }
 setInterval(dedCiz,120);
 $('dedBtn').onclick=dedBasla;$('dengeBtn').onclick=dedDengele;$('pinBtn').onclick=pinDegis;
+// ===== BOBİN (PI dedektör) — 29.11.2026 =====
+// GR-4'ün bobin (Pulse Induction, 1 kHz) modu. Komut 4D-xx ile açılır; xx henüz kesin bilinmiyor (HCI kaydı yok),
+// bu yüzden "Bobin modunu bul" adayları tek tek dener, veri akıtan modu seçer ve telefona kaydeder.
+const BB_ADAY=[0x02,0x03,0x05,0x06,0x07,0x08];
+const hx=v=>v.toString(16).padStart(2,'0').toUpperCase();
+let bbMod=null, bbBas=null; // bbMod: komut baytı, bbBas: gelen paketin ilk baytı
+try{const v=JSON.parse(localStorage.getItem('gr4BobinMod')||'null');if(v&&v.m){bbMod=v.m;bbBas=v.b;}}catch(e){}
+let bbAcik=false, bbTarama=null, bbPin=false, bbHamSay=0, bbT0=0;
+let bbPen=[], bbFil=null, bbZemin=null, bbSigma=null, bbDenge=null;
+let bbSon=0, bbIz=[], bbTepe=0, bbKayit=[], bbKal=null, bbSonKonus=0, bbSonBip=0, bbPaketZ=[];
+try{bbKal=JSON.parse(localStorage.getItem('gr4BobinKal')||'null');}catch(e){}
+function bbSinif(id,eski,yeni){const e=$(id);e.className=e.className.replace(new RegExp('\\b(gc-)?'+eski+'\\b'),'$1'+yeni);}
+function bbModListe(adaylar){
+  const s=$('bbModSec');s.innerHTML='';
+  const ekle=(m,b,t)=>{const o=document.createElement('option');o.value=m+':'+b;o.textContent=t;s.appendChild(o);};
+  if(adaylar&&adaylar.length)adaylar.forEach(a=>ekle(a.m,a.b,`4D-${hx(a.m)} (${a.n} paket/2 sn)`));
+  else if(bbMod)ekle(bbMod,bbBas,`4D-${hx(bbMod)} (kayıtlı)`);
+  else{const o=document.createElement('option');o.value='';o.textContent='— bulunmadı —';s.appendChild(o);}
+  if(bbMod)s.value=bbMod+':'+bbBas;
+}
+function bbModKaydet(m,b){bbMod=m;bbBas=b;try{localStorage.setItem('gr4BobinMod',JSON.stringify({m,b}));}catch(e){}
+  $('bbDurum').textContent=`Bobin modu: 4D-${hx(m)} (paket başı ${hx(b)}). Hazır.`;}
+$('bbModSec').onchange=()=>{const v=$('bbModSec').value;if(!v)return;const [m,b]=v.split(':').map(Number);bbModKaydet(m,b);log('Bobin modu seçildi: 4D-'+hx(m));};
+
+// paketGeldi en başta bunu çağırır; true dönerse paket bobin tarafından işlendi
+function bobinPaket(b){
+  if(bbTarama){const s=new TextDecoder().decode(b);
+    if(/^ERR/.test(s)){bbTarama.err++;return true;}
+    if(b[0]===0x01&&b.length>8)return false; // cihaz bilgisi
+    if(b.length>=4&&bbTarama.p.length<400)bbTarama.p.push(Array.from(b));
+    return true;}
+  if(!bbAcik||bbBas==null||b.length<4||b[0]!==bbBas)return false;
+  if(bbHamSay<12)log('Bobin paketi: '+hex(b));
+  bbHamSay++;bobinIsle(b[2]|(b[3]<<8));return true;
+}
+
+async function bobinBul(){
+  if(!kKomut||!cihaz||!cihaz.gatt.connected){uyar('Önce GR-4\'e bağlanın.');return;}
+  if(!confirm('Bobini GR-4\'e takın ve bobini metalden uzak tutun.\nProgram birkaç mod komutunu sırayla deneyecek (toplam ~15 sn). Devam edilsin mi?'))return;
+  if(dedAcik)dedBasla();if(bbAcik)await bobinBasla();
+  $('bbBulBtn').disabled=true;const aday=[],rapor=[];
+  try{
+    await yaz(K_DUR);await bekle(500);
+    for(const m of BB_ADAY){
+      bbTarama={m,p:[],err:0};$('bbDurum').textContent=`Deneniyor: 4D-${hx(m)} …`;
+      await yaz([0x4D,m]);await bekle(2000);
+      const T=bbTarama;await yaz(K_DUR);await bekle(350);bbTarama=null;
+      const say={};T.p.forEach(p=>{if(p[0]!==0x04)say[p[0]]=(say[p[0]]||0)+1;});
+      const en=Object.entries(say).sort((a,b)=>b[1]-a[1])[0];
+      const ornek=en?T.p.find(p=>p[0]===+en[0]):null;
+      rapor.push(`4D-${hx(m)}: ${T.p.length} paket${T.err?' · ERR':''}${en?` · baş ${hx(+en[0])} ×${en[1]} · örnek ${hex(ornek)}`:''}`);
+      if(en&&en[1]>=5){const deg=T.p.filter(p=>p[0]===+en[0]).map(p=>p[2]|(p[3]<<8));
+        aday.push({m,b:+en[0],n:en[1],min:Math.min(...deg),max:Math.max(...deg)});}
+    }
+  }catch(e){log('Mod arama hatası: '+e.message);}
+  bbTarama=null;rapor.forEach(r=>log('Bobin arama · '+r));
+  try{await yaz(K_3D);}catch(e){}
+  $('bbBulBtn').disabled=false;
+  if(aday.length){aday.sort((a,b)=>b.n-a.n);bbModKaydet(aday[0].m,aday[0].b);bbModListe(aday);
+    if(aday.length>1)$('bbDurum').textContent+=` Başka aday da var (${aday.slice(1).map(a=>'4D-'+hx(a.m)).join(', ')}); bobine metal yaklaştırınca sayı değişmiyorsa listeden diğerini seç.`;
+    konus('Bobin modu bulundu');
+  }else{$('bbDurum').innerHTML='Hiçbir mod veri vermedi. Bobin takılı mı, cihazda bobin modu seçili mi? Kesin çözüm: G-Portal\'da bobin modunu açarken telefonda <b>Bluetooth HCI kaydı</b> al ve bana gönder; komutu oradan okuyup buraya koyarım.';
+    konus('Bobin modu bulunamadı');}
+}
+
+async function bobinBasla(){
+  if(!bbAcik){
+    if(bbMod==null){uyar('Önce "Bobin modunu bul" düğmesine basın (bir kez yeter, telefon hatırlar).');return;}
+    if(cekimde&&!confirm('3D çekim sürüyor. Bobin açılınca 3D veri durur. Devam edilsin mi?'))return;
+    if(dedAcik)dedBasla();if(pinAcik)pinDegis();
+    dedSesHazir();try{actx&&actx.resume();}catch(e){}
+    try{await yaz(K_DUR);await bekle(300);await yaz([0x4D,bbMod]);}catch(e){log('Bobin açılamadı: '+e.message);return;}
+    bbAcik=true;bbHamSay=0;bbPen=[];bbFil=null;bbZemin=null;bbIz=[];bbTepe=0;bbKayit=[];bbPaketZ=[];bbT0=performance.now();
+    $('bbBtn').textContent='■ Bobini durdur';bbSinif('bbBtn','yesil','tehlike');
+    ['bbDengeBtn','bbPinBtn','bbKalBtn','bbCsvBtn'].forEach(i=>$(i).disabled=false);
+    bbDengele();konus('Bobin açık. Bobini metalsiz yerde sabit tut, dengeleniyor.');
+  }else{
+    bbAcik=false;if(bbPin)bobinPin();if(kaz)kaz.gain.value=0;
+    $('bbBtn').textContent='▶ Bobini başlat';bbSinif('bbBtn','tehlike','yesil');
+    try{await yaz(K_DUR);await bekle(300);await yaz(K_3D);}catch(e){}
+    konus('Bobin kapalı');
+  }
+}
+function bbDengele(){if(!bbAcik)return;bbDenge={t0:performance.now(),v:[]};bbZemin=null;bbTepe=0;$('bbAlt').textContent='dengeleniyor… bobini sabit tut';}
+function bbEsik(){if(bbSigma==null)return 1e9;const k=6-0.45*((+$('bbHass').value)-1);return Math.max(0.5,k*bbSigma);} // hass 1→6σ … 10→2σ
+function bobinPin(){bbPin=!bbPin;$('bbPinBtn').textContent=bbPin?'📌 Pinpoint: AÇIK':'📌 Pinpoint';bbSinif('bbPinBtn',bbPin?'ikinci':'sari',bbPin?'sari':'ikinci');
+  if(bbPin){bbTepe=0;konus('Pinpoint. Hedefin üstünde yavaşça gezdir, bip en hızlı yerde dur.');}else konus('Pinpoint kapalı');}
+function bbDerinlik(a){if(!bbKal||!(a>0))return null;return bbKal.z*Math.pow(bbKal.A/a,1/6);} // küçük cisim: sinyal ~ 1/z^6
+function bobinIsle(ham){
+  const t=performance.now();bbPaketZ.push(t);while(bbPaketZ.length&&t-bbPaketZ[0]>2000)bbPaketZ.shift();
+  bbPen.push(ham);if(bbPen.length>5)bbPen.shift();
+  const med=[...bbPen].sort((a,b)=>a-b)[bbPen.length>>1];          // kıvılcım/sıçrama temizliği
+  const al=bbPin?0.5:0.75/(+$('bbFiltre').value);                    // ortalama: filtre arttıkça gürültü düşer
+  bbFil=bbFil==null?med:bbFil+(med-bbFil)*al;
+  if(bbDenge){bbDenge.v.push(bbFil);
+    if(t-bbDenge.t0>2000&&bbDenge.v.length>=8){const v=bbDenge.v.slice(Math.floor(bbDenge.v.length/4));
+      const o=v.reduce((s,x)=>s+x,0)/v.length,sd=Math.sqrt(v.reduce((s,x)=>s+(x-o)**2,0)/v.length);
+      bbZemin=o;bbSigma=Math.max(0.3,sd);bbDenge=null;log(`Bobin dengelendi: zemin ${o.toFixed(1)} · gürültü σ ${bbSigma.toFixed(2)}`);konus('Dengelendi');}
+    bbKayit.push([Math.round(t-bbT0),ham,+bbFil.toFixed(2),'']);return;}
+  if(bbZemin==null)return;
+  const esik=bbEsik();let d=bbFil-bbZemin;
+  if(!bbPin&&$('bbOto').value==='1'&&Math.abs(d)<esik*0.7)bbZemin+=(bbFil-bbZemin)*0.003; // hedef yokken yavaş zemin takibi
+  d=bbFil-bbZemin;bbSon=d;const a=Math.abs(d);
+  bbIz.push(d);if(bbIz.length>400)bbIz.shift();
+  if(a>bbTepe)bbTepe=a;else bbTepe*=0.999;
+  bbKayit.push([Math.round(t-bbT0),ham,+bbFil.toFixed(2),+d.toFixed(2)]);if(bbKayit.length>400000)bbKayit.shift();
+  const sg=a/bbSigma;
+  if($('bbKonus').value==='1'&&a>esik*1.5&&t-bbSonKonus>4000){bbSonKonus=t;const z=bbDerinlik(a);konus(z?`Hedef, yaklaşık ${Math.round(z)} santim`:'Hedef');}
+  if(!kaz||$('bbSes').value!=='1')return;
+  if(bbPin){const u=Math.min(1,Math.max(0,(a-esik*0.5)/(Math.max(bbTepe,esik)))),ara=u<=0?1e9:600-540*u;
+    osc.frequency.setTargetAtTime(700+900*u,actx.currentTime,0.01);
+    if(t-bbSonBip>ara){bbSonBip=t;kaz.gain.setValueAtTime(0.35,actx.currentTime);kaz.gain.setValueAtTime(0,actx.currentTime+0.05);}}
+  else if(a<=esik)kaz.gain.setTargetAtTime(0,actx.currentTime,0.03);
+  else{const u=Math.min(1,(sg-esik/bbSigma)/8);osc.frequency.setTargetAtTime((d>0?520:380)+u*1300,actx.currentTime,0.02);kaz.gain.setTargetAtTime(0.08+0.27*u,actx.currentTime,0.03);}
+}
+function bobinKalibre(){
+  if(!bbAcik||bbZemin==null){uyar('Önce bobini başlatıp dengeleyin.');return;}
+  if(bbTepe<bbEsik()){alert('Henüz belirgin bir sinyal yok. Bilinen cismin üstünden birkaç kez geçip hemen sonra bu düğmeye basın.');return;}
+  const z=parseFloat(prompt('Bilinen cismin derinliği kaç santim? (bobin altından cismin üstüne)','50'));
+  if(!(z>0))return;bbKal={A:bbTepe,z,t:Date.now()};try{localStorage.setItem('gr4BobinKal',JSON.stringify(bbKal));}catch(e){}
+  log(`Bobin derinlik kalibrasyonu: tepe ${bbTepe.toFixed(1)} = ${z} cm`);konus('Kalibre edildi');
+}
+function bobinCsv(){
+  if(!bbKayit.length){uyar('Bobin kaydı boş.');return;}
+  const m='zaman_ms,ham,filtreli,fark\n'+bbKayit.map(r=>r.join(',')).join('\n');
+  indir(dosyaAdi('BOBIN.csv').replace(/ GR4 .*BOBIN/,' GR4 BOBIN'),m);
+}
+function bobinCiz(){
+  const cv=$('bbGosterge');if(!cv)return;const W=cv.clientWidth||340,Hh=120;cv.width=W*devicePixelRatio;cv.height=Hh*devicePixelRatio;
+  const g=cv.getContext('2d');g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const es=bbEsik(),tam=Math.max(es*4,bbTepe*1.1,1),a=bbAcik&&bbZemin!=null?Math.abs(bbSon):0,u=Math.min(1,a/tam);
+  const x0=14,w=W-28,y=40,h=34;g.fillStyle='#1d2a37';g.fillRect(x0,y,w,h);
+  for(let k=0;k<80;k++){const v=k/80;if(v>u)break;g.fillStyle=`rgb(${renk(v,0,1)})`;g.fillRect(x0+v*w,y,w/80+0.5,h);}
+  const ex=x0+Math.min(1,es/tam)*w;g.strokeStyle='#fff';g.setLineDash([4,3]);g.beginPath();g.moveTo(ex,y-8);g.lineTo(ex,y+h+8);g.stroke();g.setLineDash([]);
+  const tx=x0+Math.min(1,bbTepe/tam)*w;g.fillStyle='#f2b134';g.fillRect(tx-1.5,y-6,3,h+12);
+  g.fillStyle='#8da0b3';g.font='12px system-ui';g.fillText('eşik',ex-12,y-12);g.fillText('tepe',Math.min(W-30,tx-12),y+h+22);
+  const hz=bbPaketZ.length>1?((bbPaketZ.length-1)/((bbPaketZ[bbPaketZ.length-1]-bbPaketZ[0])/1000)).toFixed(0):'0';
+  g.fillText(bbAcik?`veri ${hz} paket/sn`:'bobin kapalı',x0,18);
+  if(bbAcik&&bbSigma!=null)g.fillText(`gürültü σ ${bbSigma.toFixed(2)}`,W-110,18);
+  const sy=$('bbSayi');
+  if(!bbAcik||bbZemin==null){sy.textContent=bbAcik?'…':'—';sy.style.color='';}
+  else{sy.textContent=(bbSon>0?'+':'')+bbSon.toFixed(1);sy.style.color=a<=es?'#8da0b3':bbSon>0?'#ff6b4a':'#4aa3ff';
+    const z=a>es?bbDerinlik(a):null;
+    $('bbAlt').textContent=`S/G ${(a/bbSigma).toFixed(1)} · eşik ${es.toFixed(1)} · tepe ${bbTepe.toFixed(1)} · derinlik ${z?'~'+Math.round(z)+' cm':(bbKal?'—':'kalibre edilmedi')}`;}
+  const c2=$('bbIz'),W2=c2.clientWidth||340,H2=90;c2.width=W2*devicePixelRatio;c2.height=H2*devicePixelRatio;const q=c2.getContext('2d');q.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  q.strokeStyle='rgba(255,255,255,.25)';q.beginPath();q.moveTo(0,H2/2);q.lineTo(W2,H2/2);q.stroke();
+  if(bbSigma!=null&&isFinite(es)){q.strokeStyle='rgba(255,255,255,.12)';[1,-1].forEach(s=>{const yy=H2/2-s*Math.min(1,es/tam)*(H2/2-4);q.beginPath();q.moveTo(0,yy);q.lineTo(W2,yy);q.stroke();});}
+  if(bbIz.length>1){q.strokeStyle='#2bb673';q.lineWidth=1.6;q.beginPath();bbIz.forEach((v,j)=>{const x=j/399*W2,yy=H2/2-Math.max(-1,Math.min(1,v/tam))*(H2/2-4);j?q.lineTo(x,yy):q.moveTo(x,yy);});q.stroke();}
+}
+setInterval(bobinCiz,120);
+bbModListe();if(bbMod)$('bbDurum').textContent=`Bobin modu: 4D-${hx(bbMod)} (kayıtlı). Bağlan → "Bobini başlat".`;
+$('bbBulBtn').onclick=bobinBul;$('bbBtn').onclick=bobinBasla;$('bbDengeBtn').onclick=bbDengele;$('bbPinBtn').onclick=bobinPin;
+$('bbKalBtn').onclick=bobinKalibre;$('bbCsvBtn').onclick=bobinCsv;
 // ===== düğmeler =====
 $('baglanBtn').onclick=baglan;$('kesBtn').onclick=kes;$('baslaBtn').onclick=basla;
 $('noktaBtn').onclick=()=>noktaAt('ekran');$('geriBtn').onclick=geri;$('bitirBtn').onclick=()=>bitir(false);
