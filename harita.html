@@ -63,14 +63,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 29 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 30 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
 </head>
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 29</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 30</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -106,7 +106,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="ipucu">GPR OTOMATİK'te bir çekimi analiz edince ya da GR-4 canlı çekimi bitince çekim buraya <b>kendiliğinden</b> gelir. Çekim başında GPS ve yön alındıysa tam yerine oturur; alınmadıysa listede <b>📍 Yerleştir</b>'e bas, haritada parmağınla taşı ve çevir. Telefon GPS'i 3–5 m şaşabilir: yeri gördüğün iz (duvar, ağaç, ip) ile düzeltebilirsin.<br>Liste bu telefonda saklanır. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolmasın diye ara sıra <b>⬇ Yedekle</b>.</div>
   <details style="margin-top:10px"><summary style="color:var(--soluk)">Sürüm notları</summary>
     <ul id="surumNot">
-      <li><b>Sürüm 29 (30.11.2026):</b> Bobin ekranı: karar yazısı (DEMİRLİ / DEMİR DIŞI · ID) çubuğun üstünde tek satır ve büyük; köşedeki "demirli / demir dışı" yön yazıları küçüldü (önceki ekranda yazılar iç içe geçip karışık görünüyordu).</li>
+      <li><b>Sürüm 30 (30.11.2026):</b> Bobin: <b>🔇 DEMİRİ SUSTUR</b> düğmesi — açıkken demirli çıkan sinyalde ses ve konuşma yok (ekranda "demir (susturuldu)"), demir dışı her şeyde öter ve "Renkli metal" der; belirsiz sinyaller kaçmasın diye yine öter. Seçim telefonda hatırlanır.</li>
+<li><b>Sürüm 29 (30.11.2026):</b> Bobin ekranı: karar yazısı (DEMİRLİ / DEMİR DIŞI · ID) çubuğun üstünde tek satır ve büyük; köşedeki "demirli / demir dışı" yön yazıları küçüldü (önceki ekranda yazılar iç içe geçip karışık görünüyordu).</li>
 <li><b>Sürüm 28 (30.11.2026):</b> Bobin ayrımı: cihaz güç ~800'de doyuyor ve doymuşken ayrım bozuluyor (kola kutusu yakında "demirli" görünüyordu) → karar artık sadece doymamış ölçümlerden (güç 50-799), olay başına tek karar; yazı, çubuk, ses ve konuşma aynı karardan (çelişki bitti); karar çıkar çıkmaz söyler (daha erken); doyunca "ÇOK YAKIN — biraz uzaklaştır". Algılama sınırı 5'e indi (daha zayıf/uzak sinyaller).</li>
 <li><b>Sürüm 27 (30.11.2026):</b> İlk gerçek bobin denemesine göre: güç 0-1000 geliyormuş → ekranda 0-100; ayrım ve 🎯 koklatma artık ID = 100 × ferro / güç (oran) ile (ferro uzaklıkla büyüyor, oran büyümüyor); doymuş (990+) ölçümler katılmaz. Hata düzeltildi: bir sinyal bitmeden yeni sinyal başlamıyordu (hep "Demir" kalıyordu). Tür değişince hemen yeniden söyler. Ekranda ID gösterilir.</li>
 <li><b>Sürüm 26 (30.11.2026):</b> GR-4 DEDEKTÖR · Bobin: <b>G-Portal'ın "Gelişmiş Tarama"sı</b> — komutlar G-Portal 2.0.3'ün kendi kodundan çıkarıldı (başlat 4D 0B, kalibrasyon 52 0B 42, ayar 52 0B 41 kazanç/eşik/led; paket: güç 0-100 + ferro). DEMİRLİ / DEMİR DIŞI kararını cihaz veriyor; güç, ayrım çubuğu, ses, sesli "Demir / Renkli metal", Kalibrasyon, Kazanç/Eşik/Led. 🎯 Hedef öğret artık cihazın ferro (ID) değeriyle çalışıyor. "Deneysel" uyarısı kaldırıldı.</li>

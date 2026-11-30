@@ -16,6 +16,7 @@
   const p=document.createElement('div');p.id='ayrimPanel';
   p.innerHTML=
    '<div class="satir"><button id="ayrimBtn" class="yesil" style="flex:2;font-size:18px">▶ Bobin dedektörü başlat</button><button id="ayrimDengeBtn" class="ikinci" disabled>⚖ Kalibrasyon</button></div>'+
+   '<div class="satir"><button id="demirSusBtn" class="ikinci" style="flex:1;font-size:16px">🔊 Demir sesi: AÇIK</button></div>'+
    '<div id="ayrimId" style="text-align:center;font-weight:800;font-size:22px;min-height:30px;margin-top:6px">—</div>'+
    '<div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px"><span style="color:#ff6b4a">◀ demirli</span><span style="color:#f2b134">demir dışı ▶</span></div>'+
    '<div style="position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#5a1d16,#2a3440 50%,#5a4512);overflow:hidden">'+
@@ -31,6 +32,10 @@
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
   let acik=false,iz=[],olay=null,sonSoz=0,sonPk=0,ayarGitti=false;
+  // DEMİRİ SUSTUR (Sürüm 30): açıkken DEMİRLİ kararlı sinyalde ses yok, konuşma yok; demir dışında öter. Telefonda hatırlanır.
+  let demirSus=false;try{demirSus=localStorage.getItem('gr4DemirSus')==='1';}catch(e){}
+  function susYaz(){const b=$a('demirSusBtn');b.textContent=demirSus?'🔇 DEMİR SUSTURULDU — sadece demir dışı öter':'🔊 Demir sesi: AÇIK (her metal öter)';b.className=demirSus?'sari':'ikinci';b.style.flex='1';b.style.fontSize='16px';}
+  susYaz();$a('demirSusBtn').onclick=()=>{demirSus=!demirSus;try{localStorage.setItem('gr4DemirSus',demirSus?'1':'0');}catch(e){}susYaz();konus(demirSus?'Demir susturuldu.':'Demir sesi açık.');};
   const sus=ms=>new Promise(r=>setTimeout(r,ms));
   async function kal(){try{await yaz([0x52,0x0B,0x42]);}catch(e){}$a('ayrimDurum').textContent='Kalibrasyon yapıldı (toprak dengesi)';$a('ayrimDurum').style.color='#3fb97a';konus('Kalibrasyon yapıldı.');try{log('⭕ Kalibrasyon: 52 0B 42');}catch(e){}}
   async function ayarGonder(){const g=+$a('ayrimKazanc').value,t=+$a('ayrimEsik').value,l=+$a('ayrimLed').value;ayarGitti=true;
@@ -55,13 +60,14 @@
     iz.push(demir?-guc:renk?guc:0);if(iz.length>300)iz.shift();
     $a('ayrimGuc').textContent=guc;
     const cub=$a('ayrimCubuk'),w=Math.min(50,guc/2);
-    if(olay&&(demir||renk)){cub.style.width=w+'%';cub.style.left=demir?(50-w)+'%':'50%';cub.style.background=demir?'#ff6b4a':'#f2b134';
+    if(olay&&demir&&demirSus){cub.style.width=w+'%';cub.style.left=(50-w)+'%';cub.style.background='#5a3a36';$a('ayrimId').textContent='demir (susturuldu)';$a('ayrimId').style.color='#8da0b3';}
+    else if(olay&&(demir||renk)){cub.style.width=w+'%';cub.style.left=demir?(50-w)+'%':'50%';cub.style.background=demir?'#ff6b4a':'#f2b134';
       $a('ayrimId').textContent=(demir?'DEMİRLİ':'DEMİR DIŞI')+` · ID ${Math.round(k.m*100)}`+(doy?' · ÇOK YAKIN':'');$a('ayrimId').style.color=demir?'#ff6b4a':'#f2b134';}
     else if(olay){cub.style.width=w+'%';cub.style.left='50%';cub.style.background='#8da0b3';$a('ayrimId').textContent=doy?'ÇOK YAKIN — biraz uzaklaştır':(k?`belirsiz · ID ${Math.round(k.m*100)}`:'bakıyor…');$a('ayrimId').style.color='';}
     else{cub.style.width='0';$a('ayrimId').textContent='—';$a('ayrimId').style.color='';}
     // konuşma: karar çıkar çıkmaz (≥3 iyi ölçüm), olay başına bir kez; tür değişirse beklemeden
-    if(olay&&(demir||renk)&&!olay.soz&&$a('ayrimKonus').value==='1'){const t=performance.now();if(t-sonSoz>2000||tur!==window.__sonTur){olay.soz=true;sonSoz=t;window.__sonTur=tur;konus(tur);}}
-    try{if($a('ayrimSes').value==='1'&&kaz&&osc&&olay&&guc>0){const v=Math.min(0.5,0.1+guc/220),fr=demir?200+guc*3:renk?600+guc*6:400+guc*2;
+    if(olay&&(demir||renk)&&!(demir&&demirSus)&&!olay.soz&&$a('ayrimKonus').value==='1'){const t=performance.now();if(t-sonSoz>2000||tur!==window.__sonTur){olay.soz=true;sonSoz=t;window.__sonTur=tur;konus(tur);}}
+    try{if($a('ayrimSes').value==='1'&&kaz&&osc&&olay&&guc>0&&!(demirSus&&(demir||!k))){const v=Math.min(0.5,0.1+guc/220),fr=demir?200+guc*3:renk?600+guc*6:400+guc*2;
         kaz.gain.setTargetAtTime(v,actx.currentTime,0.03);osc.frequency.setTargetAtTime(fr,actx.currentTime,0.05);}
       else if(kaz)kaz.gain.setTargetAtTime(0,actx.currentTime,0.03);}catch(e){}
   }
