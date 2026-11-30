@@ -28,7 +28,7 @@
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Başlarken bobini metalsiz yerde / toprağın üstünde tut, kalibrasyon yapılır.</div>'+
    '<div id="ayrimHam" class="not" style="text-align:center;font-family:monospace;font-size:12px"></div>'+
    '<div class="satir ayarSatir"><label>Kazanç<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="60"></label><label>Eşik<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="20"></label><label>Led<input id="ayrimLed" type="range" min="0" max="100" step="20" value="100"></label></div>'+
-   '<div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Sesli söyle<select id="ayrimKonus"><option value="1">Demir / renkli metal de</option><option value="0">Söyleme</option></select></label><label>Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
+   '<div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label>Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
   let acik=false,iz=[],olay=null,sonSoz=0,sonPk=0,ayarGitti=false;
@@ -37,7 +37,15 @@
   function susYaz(){const b=$a('demirSusBtn');b.textContent=demirSus?'🔇 DEMİR SUSTURULDU — sadece demir dışı öter':'🔊 Demir sesi: AÇIK (her metal öter)';b.className=demirSus?'sari':'ikinci';b.style.flex='1';b.style.fontSize='16px';}
   susYaz();$a('demirSusBtn').onclick=()=>{demirSus=!demirSus;try{localStorage.setItem('gr4DemirSus',demirSus?'1':'0');}catch(e){}susYaz();konus(demirSus?'Demir susturuldu.':'Demir sesi açık.');};
   const sus=ms=>new Promise(r=>setTimeout(r,ms));
-  async function kal(){try{await yaz([0x52,0x0B,0x42]);}catch(e){}$a('ayrimDurum').textContent='Kalibrasyon yapıldı (toprak dengesi)';$a('ayrimDurum').style.color='#3fb97a';konus('Kalibrasyon yapıldı.');try{log('⭕ Kalibrasyon: 52 0B 42');}catch(e){}}
+  let idle=[];
+  async function kal(){try{await yaz([0x52,0x0B,0x42]);}catch(e){}try{log('⭕ Kalibrasyon: 52 0B 42');}catch(e){}
+    $a('ayrimDurum').textContent='Kalibrasyon… bobini metalsiz yerde sabit tut';$a('ayrimDurum').style.color='#f2b134';
+    idle=[];await sus(1600);const n=idle.length;
+    if(!n){$a('ayrimDurum').textContent='⚠ Bobin takılı değil ya da veri gelmiyor — kalibrasyon yapılamadı';$a('ayrimDurum').style.color='#ff6b4a';konus('Bobin takılı değil ya da veri gelmiyor. Kalibrasyon yapılamadı.');return false;}
+    const m=idle.slice().sort((a,b)=>a-b)[n>>1],sin=+$a('ayrimSoz').value*10;
+    if(m<sin*0.6){$a('ayrimDurum').textContent=`Kalibrasyon yapıldı · toprak ayarı tuttu (boşta güç ${m})`;$a('ayrimDurum').style.color='#3fb97a';konus('Kalibrasyon yapıldı. Toprak ayarı tuttu.');return true;}
+    $a('ayrimDurum').textContent=`⚠ Toprak ayarı tutmadı (boşta güç ${m}) — bobini metalsiz yere tut, tekrar Kalibrasyon`;$a('ayrimDurum').style.color='#ff6b4a';
+    konus('Toprak ayarı tutmadı. Bobini metalsiz yerde tutup tekrar kalibrasyon yap.');return false;}
   async function ayarGonder(){const g=+$a('ayrimKazanc').value,t=+$a('ayrimEsik').value,l=+$a('ayrimLed').value;ayarGitti=true;
     if(!acik)return;try{await yaz([0x52,0x0B,0x41,g,t,l]);log(`⭕ Ayar: kazanç ${g} · eşik ${t} · led ${l}`);}catch(e){}}
   ['ayrimKazanc','ayrimEsik','ayrimLed'].forEach(id=>$a(id).addEventListener('change',ayarGonder));
@@ -48,11 +56,14 @@
   const DOYMA=800,ENAZ=50;
   const ortanca=a=>{const t=a.slice().sort((x,y)=>x-y);return t[t.length>>1];};
   function karar(o){if(!o||o.length<3)return null;const m=ortanca(o);return {m,tur:m>0.03?'Demir':m<-0.02?'Renkli metal':'Belirsiz'};}
+  let ilkVeri=false,uzunT=0;
   function isle(btn,ham,ferro){
-    sonPk=performance.now();const guc=Math.min(100,Math.round(ham/10)),oran=ham>0?ferro/ham:0,doy=ham>=DOYMA;
+    sonPk=performance.now();idle.push(ham);if(idle.length>200)idle.shift();
+    if(!ilkVeri){ilkVeri=true;konus('Bobin bağlı, veri geliyor.');}const guc=Math.min(100,Math.round(ham/10)),oran=ham>0?ferro/ham:0,doy=ham>=DOYMA;
     $a('ayrimHam').textContent=`güç ${ham} · ferro ${ferro} · oran ${oran.toFixed(2)} · tuş ${btn}`+(doy?' · DOYDU':'');
     if(btn===1&&performance.now()-tusT>3000){tusT=performance.now();$a('ayrimDurum').textContent='Cihazın tuşuyla kalibrasyon';$a('ayrimDurum').style.color='#3fb97a';}
     const sinir=+$a('ayrimSoz').value*10;
+    if(olay&&performance.now()-olay.t0>7000&&performance.now()-uzunT>20000){uzunT=performance.now();$a('ayrimDurum').textContent='⚠ Toprak ayarı bozuldu (sinyal 7 sn sürüyor) — metalsiz yerde Kalibrasyon';$a('ayrimDurum').style.color='#ff6b4a';konus('Toprak ayarı bozuldu. Metalsiz yerde kalibrasyon yap.');}
     if(ham>=(olay?sinir*0.6:sinir)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
     else if(olay){const k=karar(olay.o);try{log(`⭕ ${k?k.tur:'belirsiz'}${k?' · ID '+Math.round(k.m*100):''} · en yüksek güç ${olay.g} · ${olay.o.length} iyi ölçüm`);}catch(e){}olay=null;}
     const k=olay?karar(olay.o):null;
@@ -84,13 +95,13 @@
     if(typeof kKomut==='undefined'||!kKomut||!cihaz||!cihaz.gatt.connected){uyar('Önce GR-4\'e bağlan.');konus('Önce GR-4e bağlan.');return;}
     try{if(dedAcik)dedBasla();if(bbAcik)await bobinBasla();}catch(e){}
     dedSesHazir();try{actx&&actx.resume();}catch(e){}
-    acik=true;iz=[];olay=null;$a('ayrimBtn').textContent='■ Durdur';$a('ayrimBtn').className=$a('ayrimBtn').className.replace(/\byesil\b/,'tehlike');$a('ayrimDengeBtn').disabled=false;
+    acik=true;iz=[];olay=null;ilkVeri=false;$a('ayrimBtn').textContent='■ Durdur';$a('ayrimBtn').className=$a('ayrimBtn').className.replace(/\byesil\b/,'tehlike');$a('ayrimDengeBtn').disabled=false;
     $a('ayrimDurum').textContent='Başlatılıyor… bobini metalsiz yerde tut';$a('ayrimDurum').style.color='#f2b134';
     try{await yaz([0x4D,0x0B]);}catch(e){}
     await sus(600);if(ayarGitti)await ayarGonder();
     await sus(300);await kal();
     sonPk=performance.now();let uy=0;
-    (async()=>{while(acik){await sus(1000);const t=performance.now();if(acik&&t-sonPk>3000&&t-uy>15000){uy=t;konus('Dikkat. Bobinden veri gelmiyor. Bobin takılı mı?');
+    (async()=>{while(acik){await sus(1000);const t=performance.now();if(acik&&t-sonPk>3000&&t-uy>15000){uy=t;konus(ilkVeri?'Dikkat. Bobinden veri kesildi. Bobin çıktı mı?':'Bobin takılı değil ya da veri gelmiyor.');
       $a('ayrimDurum').textContent='⚠ Bobinden veri gelmiyor — bobin takılı mı?';$a('ayrimDurum').style.color='#ff6b4a';try{await yaz([0x4D,0x0B]);}catch(e){}}}})();
   }
   $a('ayrimBtn').onclick=basla;$a('ayrimDengeBtn').onclick=kal;
