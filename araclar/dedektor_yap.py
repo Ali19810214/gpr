@@ -121,7 +121,9 @@ js = """
   function sec(s,ilk){try{localStorage.setItem('dedSekme',s);}catch(e){}
     ded.classList.toggle('gizliKart',s!=='sensor');bb.classList.toggle('gizliKart',s!=='bobin');
     sek.querySelectorAll('button[data-s]').forEach(b=>b.classList.toggle('acik',b.dataset.s===s));
+    window.DED_3D_YOK=(s==='bobin'); // bobin sekmesinde cihaz kendi dedektör modunda kalsın
     if(ilk)return;
+    try{if(s==='sensor'&&kKomut&&cihaz&&cihaz.gatt.connected)yaz(K_3D);}catch(e){}
     // sekme değişince öbür modu kapat
     try{if(s==='bobin'&&dedAcik)dedBasla();}catch(e){}
     try{if(s==='sensor'&&bbAcik)bobinBasla();}catch(e){}}
@@ -142,5 +144,8 @@ js = """
 </body>"""
 i = s.rfind("</body>")
 s = s[:i] + js.replace("</body>", "") + ek3d.replace("</body>", "") + tani + s[i + len("</body>"):]
+kesif = (kok / "araclar" / "kesif.js").read_text(encoding="utf-8")
+i = s.rfind("</body>")
+s = s[:i] + '<script id="kesifJs">\n' + kesif + '\n</script>\n' + s[i:]
 (kok / "dedektor.html").write_text(s, encoding="utf-8")
 print("dedektor.html yazıldı", len(s))
