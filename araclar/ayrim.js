@@ -27,8 +27,8 @@
      '<div style="text-align:center;min-width:86px"><div id="ayrimGuc" style="font-size:44px;font-weight:800;line-height:1">0</div><div class="not" style="margin:0">güç</div></div></div>'+
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Başlarken bobini metalsiz yerde / toprağın üstünde tut, kalibrasyon yapılır.</div>'+
    '<div id="ayrimHam" class="not" style="text-align:center;font-family:monospace;font-size:12px"></div>'+
-   '<div class="satir ayarSatir"><label>Kazanç<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="60"></label><label>Eşik<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="20"></label><label>Led<input id="ayrimLed" type="range" min="0" max="100" step="20" value="100"></label></div>'+
-   '<div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label>Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
+   '<div class="satir ayarSatir"><label>Kazanç<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="100"></label><label>Eşik<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="0"></label><label>Led<input id="ayrimLed" type="range" min="0" max="100" step="20" value="100"></label></div>'+
+   '<div class="satir ayarSatir"><label>Derinlik<select id="ayrimDerin"><option value="1">DERİN (kazanç tam, eşik oto)</option><option value="0">Normal (elle sınır)</option></select></label></div><div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label>Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
   let acik=false,iz=[],olay=null,sonSoz=0,sonPk=0,ayarGitti=false;
@@ -42,13 +42,21 @@
     $a('ayrimDurum').textContent='Kalibrasyon… bobini metalsiz yerde sabit tut';$a('ayrimDurum').style.color='#f2b134';
     idle=[];await sus(1600);const n=idle.length;
     if(!n){$a('ayrimDurum').textContent='⚠ Bobin takılı değil ya da veri gelmiyor — kalibrasyon yapılamadı';$a('ayrimDurum').style.color='#ff6b4a';konus('Bobin takılı değil ya da veri gelmiyor. Kalibrasyon yapılamadı.');return false;}
-    const m=idle.slice().sort((a,b)=>a-b)[n>>1],sin=+$a('ayrimSoz').value*10;
-    if(m<sin*0.6){$a('ayrimDurum').textContent=`Kalibrasyon yapıldı · toprak ayarı tuttu (boşta güç ${m})`;$a('ayrimDurum').style.color='#3fb97a';konus('Kalibrasyon yapıldı. Toprak ayarı tuttu.');return true;}
+    const so=idle.slice().sort((a,b)=>a-b),m=so[n>>1],p95=so[Math.min(n-1,Math.floor(n*0.95))],sin=+$a('ayrimSoz').value*10;
+    // oto eşik: boştaki gürültünün hemen üstü (en az 12 = ekranda ~1)
+    otoSinir=Math.max(12,Math.round(p95+Math.max(6,(p95-m)*1.5)));try{log(`⭕ Oto eşik ${otoSinir} (boşta orta ${m}, %95 ${p95})`);}catch(e){}
+    if(m<(derin()?Math.max(40,sin*0.6):sin*0.6)){$a('ayrimDurum').textContent=`Kalibrasyon yapıldı · toprak ayarı tuttu (boşta güç ${m}`+(derin()?` · derin eşik ${otoSinir}`:'')+')';$a('ayrimDurum').style.color='#3fb97a';konus('Kalibrasyon yapıldı. Toprak ayarı tuttu.');return true;}
     $a('ayrimDurum').textContent=`⚠ Toprak ayarı tutmadı (boşta güç ${m}) — bobini metalsiz yere tut, tekrar Kalibrasyon`;$a('ayrimDurum').style.color='#ff6b4a';
     konus('Toprak ayarı tutmadı. Bobini metalsiz yerde tutup tekrar kalibrasyon yap.');return false;}
   async function ayarGonder(){const g=+$a('ayrimKazanc').value,t=+$a('ayrimEsik').value,l=+$a('ayrimLed').value;ayarGitti=true;
     if(!acik)return;try{await yaz([0x52,0x0B,0x41,g,t,l]);log(`⭕ Ayar: kazanç ${g} · eşik ${t} · led ${l}`);}catch(e){}}
+  // Sürüm 35 DERİN: ayarlar telefonda saklanır ve HER başlatmada cihaza gönderilir (kazanç 100, eşik 0 varsayılan)
+  ['ayrimKazanc','ayrimEsik','ayrimLed','ayrimDerin','ayrimSoz'].forEach(id=>{try{const v=localStorage.getItem('gr4A_'+id);if(v!==null)$a(id).value=v;}catch(e){}
+    $a(id).addEventListener('change',()=>{try{localStorage.setItem('gr4A_'+id,$a(id).value);}catch(e){}});});
   ['ayrimKazanc','ayrimEsik','ayrimLed'].forEach(id=>$a(id).addEventListener('change',ayarGonder));
+  let otoSinir=0,yum=[];
+  const derin=()=>$a('ayrimDerin').value==='1';
+  const sinirAl=()=>derin()&&otoSinir?otoSinir:+$a('ayrimSoz').value*10;
   let tusT=0;
   // Sürüm 28 (gerçek deneme 30.11 16:36): güç ~800'ün üstünde DOYUYOR (825-842'de takılıyor) ve doymuşken ferro anlamsız
   //   (kola kutusu yakında +0,3…+0,9 "demirli" görünüyor). Karar = olayın DOYMAMIŞ (güç 50-799) ölçümlerinin oran ortancası;
@@ -64,12 +72,12 @@
     if(!ilkVeri){ilkVeri=true;konus('Bobin bağlı, veri geliyor.');}const guc=Math.min(100,Math.round(ham/10)),oran=ham>0?ferro/ham:0,doy=ham>=DOYMA;
     $a('ayrimHam').textContent=`güç ${ham} · ferro ${ferro} · oran ${oran.toFixed(2)} · tuş ${btn}`+(doy?' · DOYDU':'');
     if(btn===1&&performance.now()-tusT>3000){tusT=performance.now();$a('ayrimDurum').textContent='Cihazın tuşuyla kalibrasyon';$a('ayrimDurum').style.color='#3fb97a';}
-    const sinir=+$a('ayrimSoz').value*10;
+    const sinir=sinirAl();yum.push(ham);if(yum.length>3)yum.shift();const hy=derin()?yum.reduce((a,b)=>a+b,0)/yum.length:ham;
     if(olay){olay.h=olay.h||[];olay.h.push([performance.now(),ham]);while(olay.h.length&&performance.now()-olay.h[0][0]>5000)olay.h.shift();}
     // Sürüm 34: 'bozuldu' sadece sinyal 15 sn sürer VE son 5 sn DÜZ ise (kayma); elde gezdirilen metal düz olmaz. En sık 60 sn'de bir.
     const duz=olay&&olay.h&&olay.h.length>5&&(()=>{const v=olay.h.map(x=>x[1]),mx=Math.max(...v),mn=Math.min(...v),ort=v.reduce((a,b)=>a+b,0)/v.length;return mx-mn<Math.max(30,ort*0.25);})();
     if(olay&&duz&&performance.now()-olay.t0>15000&&performance.now()-uzunT>60000){uzunT=performance.now();$a('ayrimDurum').textContent='⚠ Toprak ayarı bozuldu (sinyal 15 sn düz duruyor — kayma) — metalsiz yerde Kalibrasyon';$a('ayrimDurum').style.color='#ff6b4a';konus('Toprak ayarı bozuldu. Metalsiz yerde kalibrasyon yap.');}
-    if(ham>=(olay?sinir*0.6:sinir)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
+    if(hy>=(olay?sinir*0.6:sinir)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
     else if(olay){const k=karar(olay.o);try{log(`⭕ ${k?k.tur:'belirsiz'}${k?' · ID '+Math.round(k.m*100):''} · en yüksek güç ${olay.g} · ${olay.o.length} iyi ölçüm`);}catch(e){}olay=null;}
     const k=olay?karar(olay.o):null;
     const tur=k?k.tur:null,demir=tur==='Demir',renk=tur==='Renkli metal';
@@ -103,7 +111,7 @@
     acik=true;iz=[];olay=null;ilkVeri=false;$a('ayrimBtn').textContent='■ Durdur';$a('ayrimBtn').className=$a('ayrimBtn').className.replace(/\byesil\b/,'tehlike');$a('ayrimDengeBtn').disabled=false;
     $a('ayrimDurum').textContent='Başlatılıyor… bobini metalsiz yerde tut';$a('ayrimDurum').style.color='#f2b134';
     try{await yaz([0x4D,0x0B]);}catch(e){}
-    await sus(600);if(ayarGitti)await ayarGonder();
+    await sus(600);await ayarGonder();
     await sus(300);await kal();
     sonPk=performance.now();let uy=0;
     (async()=>{while(acik){await sus(1000);const t=performance.now();if(acik&&t-sonPk>3000&&t-uy>15000){uy=t;konus(ilkVeri?'Dikkat. Bobinden veri kesildi. Bobin çıktı mı?':'Bobin takılı değil ya da veri gelmiyor.');
