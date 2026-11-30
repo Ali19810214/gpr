@@ -4,7 +4,7 @@
 (function(){
   const bb=document.getElementById('bbKart');if(!bb)return;
   const $h=id=>document.getElementById(id);
-  const SLOT=5,ANAHTAR='gr4Hedefler';
+  const SLOT=5,ANAHTAR='gr4Hedefler3';
   let hedefler=[];try{hedefler=JSON.parse(localStorage.getItem(ANAHTAR)||'[]');}catch(e){}
   while(hedefler.length<SLOT)hedefler.push(null);
   const kaydet=()=>{try{localStorage.setItem(ANAHTAR,JSON.stringify(hedefler));}catch(e){}};
@@ -28,32 +28,33 @@
     p.querySelectorAll('[data-og]').forEach(b=>b.onclick=()=>ogret(+b.dataset.og));
     p.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{if(confirm('Bu hedef silinsin mi?')){hedefler[+b.dataset.sil]=null;kaydet();liste();}});}
   // ---- veri: G-Portal Gelişmiş Tarama akışı (4D 0B) → [0x0B, tuş, güç LE16, ferro int16] ----
-  // Parmak izi = olayın en güçlü anlarındaki ferro değerinin ortancası (cihazın kendi demirli/demir dışı ölçüsü).
+  // Parmak izi (Sürüm 27) = ID = 100 × ferro / güç (oran). Gerçek denemede ferro güçle büyüyordu; oran uzaklıktan daha az etkilenir. 990+ güç (doyma) katılmaz.
   let acik=false,mod=null,ogr=null,sonPk=0,olay=null,sonSoz=0,ogrIdx=-1,ogrOrnek=[];
   const sus=ms=>new Promise(r=>setTimeout(r,ms));
-  const SINIR=()=>{const e=document.getElementById('ayrimSoz');return e?+e.value:15;};
+  const SINIR=()=>{const e=document.getElementById('ayrimSoz');return (e?+e.value:10)*10;}; // ham güç (0-1000)
   const eski=window.__pkDinle;
   window.__pkDinle=b=>{if(eski)eski(b);if(!acik||b.length<6||b[0]!==0x0B)return;let f=b[4]|(b[5]<<8);if(f>=0x8000)f-=0x10000;sonPk=performance.now();ornek(b[2]|(b[3]<<8),f);};
   const ortanca=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;};
-  function olayId(v){const en=v.slice().sort((x,y)=>y[0]-x[0]).slice(0,6);return ortanca(en.map(x=>x[1]));}
+  const idOf=x=>Math.round(100*x[1]/x[0]);
+  function olayId(v){const iyi=v.filter(x=>x[0]<990);const en=(iyi.length?iyi:v).slice().sort((x,y)=>y[0]-x[0]).slice(0,6);return ortanca(en.map(idOf));}
   function ornek(guc,ferro){
     if(mod==='ogret'&&ogr){if(guc>=SINIR()&&ferro!==0)ogrOrnek.push([guc,ferro]);const k=8-(performance.now()-ogr.t0)/1000;
-      $h('hedefAlt').textContent=`Öğreniyor · ${Math.max(0,k).toFixed(1)} sn · ${ogrOrnek.length} güçlü ölçüm · ferro ${ferro}`;if(k<=0)ogretBitir();return;}
+      $h('hedefAlt').textContent=`Öğreniyor · ${Math.max(0,k).toFixed(1)} sn · ${ogrOrnek.length} güçlü ölçüm · ID ${guc>0?Math.round(100*ferro/guc):0}`;if(k<=0)ogretBitir();return;}
     if(mod!=='ara')return;
     if(guc>=(olay?SINIR()*0.6:SINIR())&&ferro!==0){if(!olay)olay={t0:performance.now(),v:[],soz:false};olay.v.push([guc,ferro]);
       const id=olayId(olay.v);let best=null;
-      hedefler.forEach((h,i)=>{if(!h||h.bos||h.sec===false)return;if(Math.sign(id)!==Math.sign(h.aci))return;const f=Math.abs(id-h.aci);if(f<=h.tol&&(!best||f<best.f))best={i,f,h};});
-      if(best){$h('hedefDurum').textContent=`🎯 ${best.h.ad}  ${guc}`;$h('hedefDurum').style.color='#3fb97a';
-        try{if(kaz&&osc){kaz.gain.setTargetAtTime(Math.min(0.5,0.15+guc/250),actx.currentTime,0.03);osc.frequency.setTargetAtTime(500+guc*6,actx.currentTime,0.03);}}catch(e){}
+      hedefler.forEach((h,i)=>{if(!h||h.bos||h.sec===false)return;if(id===0||Math.sign(id)!==Math.sign(h.aci))return;const f=Math.abs(id-h.aci);if(f<=h.tol&&(!best||f<best.f))best={i,f,h};});
+      if(best){$h('hedefDurum').textContent=`🎯 ${best.h.ad}  ${Math.round(guc/10)}`;$h('hedefDurum').style.color='#3fb97a';
+        try{if(kaz&&osc){kaz.gain.setTargetAtTime(Math.min(0.5,0.15+guc/2500),actx.currentTime,0.03);osc.frequency.setTargetAtTime(500+guc*0.6,actx.currentTime,0.03);}}catch(e){}
         const t=performance.now();if(!olay.soz&&t-olay.t0>350&&t-sonSoz>2500){olay.soz=true;sonSoz=t;konus(best.h.ad);}}
       else{$h('hedefDurum').textContent=`başka metal (sessiz) · ID ${id}`;$h('hedefDurum').style.color='#8da0b3';try{if(kaz)kaz.gain.setTargetAtTime(0,actx.currentTime,0.03);}catch(e){}}
-      $h('hedefAlt').textContent=`ID ${id} · güç ${guc}`;window.__hedefSon={aci:id,eslesme:best?best.h.ad:null};
+      $h('hedefAlt').textContent=`ID ${id} · güç ${Math.round(guc/10)}`;window.__hedefSon={aci:id,eslesme:best?best.h.ad:null};
     }else{if(olay){olay=null;$h('hedefDurum').textContent='Arıyor…';$h('hedefDurum').style.color='#3fb97a';}try{if(kaz)kaz.gain.setTargetAtTime(0,actx.currentTime,0.03);}catch(e){}}
   }
   function ogretBitir(){const n=ogrOrnek.length;mod=null;ogr=null;
     if(n<5){$h('hedefDurum').textContent='Öğrenilemedi';$h('hedefDurum').style.color='#ff6b4a';konus('Öğrenilemedi. Hedef sinyal vermedi, daha yakından geçir.');}
-    else{const en=ogrOrnek.slice().sort((x,y)=>y[0]-x[0]).slice(0,Math.max(5,Math.ceil(n/2)));const id=ortanca(en.map(x=>x[1]));
-      const sap=ortanca(en.map(x=>Math.abs(x[1]-id)));const tol=Math.max(2,Math.abs(id)*0.25,1.5*1.4826*sap);
+    else{const iyi=ogrOrnek.filter(x=>x[0]<990);const en=(iyi.length>=5?iyi:ogrOrnek).slice().sort((x,y)=>y[0]-x[0]).slice(0,Math.max(5,Math.ceil(n/2)));const ids=en.map(idOf);const id=ortanca(ids);
+      const sap=ortanca(ids.map(x=>Math.abs(x-id)));const tol=Math.min(Math.max(4,Math.abs(id)*0.3,1.5*1.4826*sap),Math.max(6,Math.abs(id)*0.6));
       const h=hedefler[ogrIdx]||{ad:'Hedef '+(ogrIdx+1)};Object.assign(h,{aci:id,tol,n,bos:false,sec:true,tarih:new Date().toISOString().slice(0,10),tur:'ferro'});hedefler[ogrIdx]=h;kaydet();liste();
       const cak=hedefler.filter((x,i)=>x&&!x.bos&&i!==ogrIdx&&Math.sign(x.aci)===Math.sign(id)&&Math.abs(x.aci-id)<Math.max(x.tol,tol)).map(x=>x.ad);
       $h('hedefDurum').textContent=`✅ ${h.ad} öğrenildi`;$h('hedefDurum').style.color='#3fb97a';

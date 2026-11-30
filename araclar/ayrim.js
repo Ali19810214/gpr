@@ -5,6 +5,8 @@
 //   ayar    = 52 0B 41 kazanç eşik led   (her biri 0-100, 20'şer adım)
 //   cihazdan gelen paket: [0x0B, tuş, güç(2 bayt LE, 0-100), ferro(2 bayt LE, işaretli)]
 //   ferro > 0 → DEMİRLİ, ferro < 0 → DEMİR DIŞI, 0 → bilinmiyor (G-Portal'ın kendi kuralı)
+// Sürüm 27 (gerçek deneme 30.11 16:21): güç 0-1000 geliyor (ekranda /10 → 0-100); ferro güçle birlikte büyüyor →
+//   ayrım ölçüsü = oran = ferro / güç (dambıl +0,11…+0,15, kutu/kaşık −0,04…−0,13). 990+ güç = doyma, orana katılmaz.
 (function(){
   const bb=document.getElementById('bbKart');if(!bb)return;
   const $a=id=>document.getElementById(id);
@@ -24,7 +26,7 @@
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Başlarken bobini metalsiz yerde / toprağın üstünde tut, kalibrasyon yapılır.</div>'+
    '<div id="ayrimHam" class="not" style="text-align:center;font-family:monospace;font-size:12px"></div>'+
    '<div class="satir ayarSatir"><label>Kazanç<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="60"></label><label>Eşik<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="20"></label><label>Led<input id="ayrimLed" type="range" min="0" max="100" step="20" value="100"></label></div>'+
-   '<div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Sesli söyle<select id="ayrimKonus"><option value="1">Demir / renkli metal de</option><option value="0">Söyleme</option></select></label><label>Söyleme sınırı<input id="ayrimSoz" type="range" min="5" max="60" step="5" value="15"></label></div>'+
+   '<div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Sesli söyle<select id="ayrimKonus"><option value="1">Demir / renkli metal de</option><option value="0">Söyleme</option></select></label><label>Söyleme sınırı<input id="ayrimSoz" type="range" min="5" max="60" step="5" value="10"></label></div>'+
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
   let acik=false,iz=[],olay=null,sonSoz=0,sonPk=0,ayarGitti=false;
@@ -33,10 +35,12 @@
   async function ayarGonder(){const g=+$a('ayrimKazanc').value,t=+$a('ayrimEsik').value,l=+$a('ayrimLed').value;ayarGitti=true;
     if(!acik)return;try{await yaz([0x52,0x0B,0x41,g,t,l]);log(`⭕ Ayar: kazanç ${g} · eşik ${t} · led ${l}`);}catch(e){}}
   ['ayrimKazanc','ayrimEsik','ayrimLed'].forEach(id=>$a(id).addEventListener('change',ayarGonder));
-  function isle(btn,guc,ferro){
-    sonPk=performance.now();
-    $a('ayrimHam').textContent=`güç ${guc} · ferro ${ferro} · tuş ${btn}`;
-    if(btn===1){$a('ayrimDurum').textContent='Cihazın tuşuyla kalibrasyon';$a('ayrimDurum').style.color='#3fb97a';}
+  let tusT=0;
+  function isle(btn,ham,ferro){
+    sonPk=performance.now();const guc=Math.min(100,Math.round(ham/10)),oran=ham>0?ferro/ham:0;
+    $a('ayrimHam').textContent=`güç ${ham} · ferro ${ferro} · oran ${oran.toFixed(2)} · tuş ${btn}`;
+    if(btn===1&&performance.now()-tusT>3000){tusT=performance.now();$a('ayrimDurum').textContent='Cihazın tuşuyla kalibrasyon';$a('ayrimDurum').style.color='#3fb97a';}
+    if(Math.abs(oran)<0.02)ferro=0; // çok küçük oran = kararsız (bilinmiyor)
     iz.push(ferro>0?-guc:ferro<0?guc:0);if(iz.length>300)iz.shift();
     $a('ayrimGuc').textContent=guc;
     const cub=$a('ayrimCubuk'),w=Math.min(50,guc/2);
@@ -44,10 +48,10 @@
     if(guc>0&&ferro!==0){const demir=ferro>0;cub.style.width=w+'%';cub.style.left=demir?(50-w)+'%':'50%';cub.style.background=demir?'#ff6b4a':'#f2b134';
       $a('ayrimId').textContent=demir?'DEMİRLİ':'DEMİR DIŞI';$a('ayrimId').style.color=demir?'#ff6b4a':'#f2b134';}
     else{cub.style.width=guc?w+'%':'0';cub.style.left='50%';cub.style.background='#8da0b3';$a('ayrimId').textContent=guc?'bilinmiyor':'—';$a('ayrimId').style.color='';}
-    if(guc>=sinir&&ferro!==0){if(!olay)olay={t0:performance.now(),soz:false,f:[]};olay.f.push(ferro);
-      const t=performance.now();if(!olay.soz&&t-olay.t0>300&&$a('ayrimKonus').value==='1'&&t-sonSoz>2500){olay.soz=true;sonSoz=t;
-        const ort=olay.f.reduce((a,b)=>a+b,0);konus(ort>0?'Demir':'Renkli metal');}}
-    else if(guc<sinir*0.6&&olay){try{log(`⭕ ${olay.f.reduce((a,b)=>a+b,0)>0?'DEMİRLİ':'DEMİR DIŞI'} · ferro ${Math.min(...olay.f)}…${Math.max(...olay.f)}`);}catch(e){}olay=null;}
+    if(guc>=sinir&&ferro!==0){if(!olay)olay={t0:performance.now(),soz:false,f:[]};olay.f.push(ferro);if(ham<990&&ham>0)(olay.o=olay.o||[]).push(oran);
+      const t=performance.now(),tur=olay.f.reduce((a,b)=>a+b,0)>0?'Demir':'Renkli metal';if(!olay.soz&&t-olay.t0>300&&$a('ayrimKonus').value==='1'&&(t-sonSoz>2500||tur!==window.__sonTur)){olay.soz=true;sonSoz=t;window.__sonTur=tur;konus(tur);}
+      if(olay.o&&olay.o.length){const s=olay.o.slice().sort((a,b)=>a-b);$a('ayrimId').textContent+=` · ID ${Math.round(s[s.length>>1]*100)}`;}}
+    else if(guc<sinir*0.6&&olay){try{log(`⭕ ${olay.f.reduce((a,b)=>a+b,0)>0?'DEMİRLİ':'DEMİR DIŞI'} · ferro ${Math.min(...olay.f)}…${Math.max(...olay.f)}`+(olay.o&&olay.o.length?` · oran ${Math.min(...olay.o).toFixed(2)}…${Math.max(...olay.o).toFixed(2)}`:''));}catch(e){}olay=null;}
     try{if($a('ayrimSes').value==='1'&&kaz&&osc&&guc>0){const v=Math.min(0.5,0.1+guc/220),fr=ferro>0?200+guc*3:ferro<0?600+guc*6:400+guc*4;
         kaz.gain.setTargetAtTime(v,actx.currentTime,0.03);osc.frequency.setTargetAtTime(fr,actx.currentTime,0.05);}
       else if(kaz)kaz.gain.setTargetAtTime(0,actx.currentTime,0.03);}catch(e){}
