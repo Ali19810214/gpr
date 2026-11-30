@@ -16,6 +16,8 @@ css = """
 <style id="dedektorSayfasi">
 /* DEDEKTÖR sayfası: çekim kartları gizli, kaydırmadan sığsın */
 .gizliKart{display:none!important}
+/* Sürüm 33: eski bobin (4D05) araçları + keşif kaydı + Kayıt kartı kaldırıldı — gereksiz */
+#bbEskiDet,.kart:has(> #kayit){display:none!important}
 body:not(.yardim) #dedKart .not:not([id]), body:not(.yardim) #bbKart .not:not([id]){display:none}
 #sekme{display:flex;gap:8px;margin:8px 0}
 #sekme button{flex:1;font-size:17px;padding:12px 6px;border-radius:10px;border:2px solid #2f9be0;background:transparent;color:#e8eef4;font-weight:700}
