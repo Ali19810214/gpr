@@ -6,7 +6,8 @@
   const kutu=document.createElement('div');kutu.id='kesifKutu';kutu.style.cssText='margin:8px 0;padding:10px;border:2px solid #f2b134;border-radius:10px';
   kutu.innerHTML='<div style="font-weight:700;font-size:16px;text-align:center">🔬 BOBİN KEŞİF KAYDI (ayrım için)</div>'+
     '<div class="not" style="text-align:center">GR-4\'te <b>DEDEKTÖR → GELİŞMİŞ</b>\'i aç, bobin takılı olsun. Bir <b>demir</b> (çivi, anahtar) ve bir <b>renkli metal</b> (bakır, pirinç, para, alüminyum kutu) hazırla. Program sesle ne zaman ne geçireceğini söyler (~2 dk).</div>'+
-    '<div class="satir"><button id="kesifBtn" class="yesil">▶ Keşfi başlat</button><button id="kesifIndir" class="ikinci" disabled>💾 Kaydı telefona al</button></div>'+
+    '<div class="satir"><button id="kesif2Btn" class="sari">▶ KEŞİF 2 (yoklama)</button></div>'+
+    '<div class="satir"><button id="kesifBtn" class="ikinci">Keşif 1 (eski)</button><button id="kesifIndir" class="ikinci" disabled>💾 Kaydı telefona al</button></div>'+
     '<div id="kesifDurum" style="text-align:center;font-weight:700;font-size:20px;margin-top:6px"></div>'+
     '<div id="kesifCanli" class="not" style="text-align:center;font-family:monospace"></div>'+
     '<div id="kesifOzet" class="not" style="font-family:monospace;white-space:pre-wrap"></div>';
@@ -55,11 +56,40 @@
     try{localStorage.setItem('gr4KesifSon',JSON.stringify(kayit));}catch(e){}
     try{await yaz([0x4D,0x04]);}catch(e){}
   }
+  async function yokla(b,ms,sure){const son=performance.now()+sure*1000;while(performance.now()<son){if(dur)throw new Error('durduruldu');await kom(b);await sus(ms);}}
+  async function adimY(b,ad,metin,sn){if(dur)throw new Error('durduruldu');etiket=ad;kayit.adimlar.push([Math.round(performance.now()-kayit.t0),ad]);
+    $k('kesifDurum').textContent=metin;$k('kesifDurum').style.color=/DEMİR/.test(metin)?'#ff6b4a':/RENKLİ/.test(metin)?'#f2b134':'#3fb97a';
+    konus(metin.replace(/[^\wçğıöşüÇĞİÖŞÜ ,.]/g,''));await yokla(b,250,sn);}
+  async function basla2(){
+    if(calisiyor){dur=true;return;}
+    if(typeof kKomut==='undefined'||!kKomut||!cihaz||!cihaz.gatt.connected){uyar('Önce GR-4\'e bağlan (yukarıdaki BAĞLAN).');konus('Önce GR-4e bağlan.');return;}
+    try{if(dedAcik)dedBasla();if(bbAcik)await bobinBasla();}catch(e){}
+    calisiyor=true;dur=false;$k('kesif2Btn').textContent='■ Durdur';$k('kesifIndir').disabled=true;$k('kesifOzet').textContent='';
+    kayit={surum:21,tur:'yoklama',tarih:new Date().toISOString(),cihaz:($k('cihazBilgi')||{}).textContent||'',t0:performance.now(),p:[],adimlar:[],komutlar:[]};
+    try{
+      for(const m of [0x05,0x06]){const h='4D0'+m;
+        await adimY([0x4D,m],h+'-bos',`${h}. Bobini BOŞTA tut`,5);
+        await adimY([0x4D,m],h+'-demir','DEMİRİ bobine yaklaştır, uzaklaştır',7);
+        await adimY([0x4D,m],h+'-bos2','BOŞTA tut',3);
+        await adimY([0x4D,m],h+'-renkli','RENKLİ metali yaklaştır, uzaklaştır',7);
+        await kom([0x4D,0x00]);await sus(400);}
+      for(let m=0x0B;m<=0x14;m++){const h='4D'+m.toString(16).padStart(2,'0').toUpperCase();
+        await kom([0x4D,m]);await adim(h,`Deneme ${h}, bobini boşta tut`,1.5);await kom([0x4D,0x00]);await sus(300);}
+      $k('kesifDurum').textContent='✅ Bitti';$k('kesifDurum').style.color='#3fb97a';konus('Keşif bitti. Kaydı telefona al düğmesine bas ve dosyayı bana gönder.');
+    }catch(e){$k('kesifDurum').textContent='Durduruldu';log('Keşif 2: '+e.message);}
+    etiket='-';calisiyor=false;$k('kesif2Btn').textContent='▶ KEŞİF 2 (yoklama)';
+    const oz={};kayit.p.forEach(([t,e,h])=>{const k=e+' · baş '+h.slice(0,2);oz[k]=(oz[k]||0)+1;});
+    // her adımda değer aralığı (bayt 2-3)
+    const ar={};kayit.p.forEach(([t,e,h])=>{const b=h.split(' ').map(x=>parseInt(x,16));if(b.length>=4&&b[0]!==1){const v=b[2]|(b[3]<<8);const a=ar[e]||(ar[e]=[1e9,-1e9]);a[0]=Math.min(a[0],v);a[1]=Math.max(a[1],v);}});
+    kayit.ozet=oz;kayit.aralik=ar;
+    $k('kesifOzet').textContent=Object.entries(oz).map(([k,n])=>{const e=k.split(' · ')[0];const a=ar[e];return k+' ×'+n+(a?`  değer ${a[0]}–${a[1]}`:'');}).join('\n')||'Hiç paket gelmedi.';
+    $k('kesifIndir').disabled=false;try{localStorage.setItem('gr4KesifSon',JSON.stringify(kayit));}catch(e){}
+  }
   async function indir(){if(!kayit)return;const ad='GR4_KESIF_'+kayit.tarih.slice(0,16).replace(/[-:T]/g,'')+'.json';
     const blob=new Blob([JSON.stringify(kayit)],{type:'application/json'});
     const f=new File([blob],ad,{type:'application/json'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:ad});return;}}catch(e){if(/abort/i.test(e.name))return;}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
-  $k('kesifBtn').onclick=basla;$k('kesifIndir').onclick=indir;
+  $k('kesifBtn').onclick=basla;$k('kesif2Btn').onclick=basla2;$k('kesifIndir').onclick=indir;
   try{const s=localStorage.getItem('gr4KesifSon');if(s){kayit=JSON.parse(s);$k('kesifIndir').disabled=false;$k('kesifOzet').textContent='Son keşif: '+kayit.tarih.slice(0,16)+' · '+kayit.p.length+' paket';}}catch(e){}
 })();
