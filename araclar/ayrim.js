@@ -16,7 +16,8 @@
   const p=document.createElement('div');p.id='ayrimPanel';
   p.innerHTML=
    '<div class="satir"><button id="ayrimBtn" class="yesil" style="flex:2;font-size:18px">▶ Bobin dedektörü başlat</button><button id="ayrimDengeBtn" class="ikinci" disabled>⚖ Kalibrasyon</button></div>'+
-   '<div style="display:flex;justify-content:space-between;font-weight:700;margin-top:6px"><span style="color:#ff6b4a">◀ DEMİRLİ</span><span id="ayrimId" style="font-size:16px">—</span><span style="color:#f2b134">DEMİR DIŞI ▶</span></div>'+
+   '<div id="ayrimId" style="text-align:center;font-weight:800;font-size:22px;min-height:30px;margin-top:6px">—</div>'+
+   '<div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px"><span style="color:#ff6b4a">◀ demirli</span><span style="color:#f2b134">demir dışı ▶</span></div>'+
    '<div style="position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#5a1d16,#2a3440 50%,#5a4512);overflow:hidden">'+
      '<div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#8da0b3"></div>'+
      '<div id="ayrimCubuk" style="position:absolute;top:3px;bottom:3px;left:50%;width:0;border-radius:12px;background:#ff6b4a"></div></div>'+
