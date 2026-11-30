@@ -53,7 +53,9 @@
   // Sürüm 28 (gerçek deneme 30.11 16:36): güç ~800'ün üstünde DOYUYOR (825-842'de takılıyor) ve doymuşken ferro anlamsız
   //   (kola kutusu yakında +0,3…+0,9 "demirli" görünüyor). Karar = olayın DOYMAMIŞ (güç 50-799) ölçümlerinin oran ortancası;
   //   etiket, çubuk, ses ve konuşma hepsi AYNI karardan. Doyunca "ÇOK YAKIN" yazar.
-  const DOYMA=800,ENAZ=50;
+  // Sürüm 32 (video 25601): dambıl uzakta güç 114 · ferro −12 · oran −0,11 → cihaz ZAYIF sinyalde demiri de EKSİ veriyor (kutu uzakta da −0,11).
+  //   Güç 250 altındaki ölçümler türe KATILMAZ; sadece zayıf sinyal varsa 'ZAYIF — tür için yaklaştır' yazar, demir sustur bunu susturmaz.
+  const DOYMA=800,ENAZ=250;
   const ortanca=a=>{const t=a.slice().sort((x,y)=>x-y);return t[t.length>>1];};
   function karar(o){if(!o||o.length<3)return null;const m=ortanca(o);return {m,tur:m>0.03?'Demir':m<-0.02?'Renkli metal':'Belirsiz'};}
   let ilkVeri=false,uzunT=0;
@@ -74,7 +76,7 @@
     if(olay&&demir&&demirSus){cub.style.width=w+'%';cub.style.left=(50-w)+'%';cub.style.background='#5a3a36';$a('ayrimId').textContent='demir (susturuldu)';$a('ayrimId').style.color='#8da0b3';}
     else if(olay&&(demir||renk)){cub.style.width=w+'%';cub.style.left=demir?(50-w)+'%':'50%';cub.style.background=demir?'#ff6b4a':'#f2b134';
       $a('ayrimId').textContent=(demir?'DEMİRLİ':'DEMİR DIŞI')+` · ID ${Math.round(k.m*100)}`+(doy?' · ÇOK YAKIN':'');$a('ayrimId').style.color=demir?'#ff6b4a':'#f2b134';}
-    else if(olay){cub.style.width=w+'%';cub.style.left='50%';cub.style.background='#8da0b3';$a('ayrimId').textContent=doy?'ÇOK YAKIN — biraz uzaklaştır':(k?`belirsiz · ID ${Math.round(k.m*100)}`:'bakıyor…');$a('ayrimId').style.color='';}
+    else if(olay){cub.style.width=w+'%';cub.style.left='50%';cub.style.background='#8da0b3';$a('ayrimId').textContent=doy?'ÇOK YAKIN — biraz uzaklaştır':(k?`belirsiz · ID ${Math.round(k.m*100)}`:(olay.g<ENAZ?'ZAYIF — tür için yaklaştır':'bakıyor…'));$a('ayrimId').style.color='';}
     else{cub.style.width='0';$a('ayrimId').textContent='—';$a('ayrimId').style.color='';}
     // konuşma: karar çıkar çıkmaz (≥3 iyi ölçüm), olay başına bir kez; tür değişirse beklemeden
     if(olay&&(demir||renk)&&!(demir&&demirSus)&&!olay.soz&&$a('ayrimKonus').value==='1'){const t=performance.now();if(t-sonSoz>2000||tur!==window.__sonTur){olay.soz=true;sonSoz=t;window.__sonTur=tur;konus(tur);}}
