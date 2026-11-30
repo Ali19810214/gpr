@@ -58,14 +58,17 @@
   const DOYMA=800,ENAZ=250;
   const ortanca=a=>{const t=a.slice().sort((x,y)=>x-y);return t[t.length>>1];};
   function karar(o){if(!o||o.length<3)return null;const m=ortanca(o);return {m,tur:m>0.03?'Demir':m<-0.02?'Renkli metal':'Belirsiz'};}
-  let ilkVeri=false,uzunT=0;
+  let ilkVeri=false,uzunT=-1e9;
   function isle(btn,ham,ferro){
     sonPk=performance.now();idle.push(ham);if(idle.length>200)idle.shift();
     if(!ilkVeri){ilkVeri=true;konus('Bobin bağlı, veri geliyor.');}const guc=Math.min(100,Math.round(ham/10)),oran=ham>0?ferro/ham:0,doy=ham>=DOYMA;
     $a('ayrimHam').textContent=`güç ${ham} · ferro ${ferro} · oran ${oran.toFixed(2)} · tuş ${btn}`+(doy?' · DOYDU':'');
     if(btn===1&&performance.now()-tusT>3000){tusT=performance.now();$a('ayrimDurum').textContent='Cihazın tuşuyla kalibrasyon';$a('ayrimDurum').style.color='#3fb97a';}
     const sinir=+$a('ayrimSoz').value*10;
-    if(olay&&performance.now()-olay.t0>7000&&performance.now()-uzunT>20000){uzunT=performance.now();$a('ayrimDurum').textContent='⚠ Toprak ayarı bozuldu (sinyal 7 sn sürüyor) — metalsiz yerde Kalibrasyon';$a('ayrimDurum').style.color='#ff6b4a';konus('Toprak ayarı bozuldu. Metalsiz yerde kalibrasyon yap.');}
+    if(olay){olay.h=olay.h||[];olay.h.push([performance.now(),ham]);while(olay.h.length&&performance.now()-olay.h[0][0]>5000)olay.h.shift();}
+    // Sürüm 34: 'bozuldu' sadece sinyal 15 sn sürer VE son 5 sn DÜZ ise (kayma); elde gezdirilen metal düz olmaz. En sık 60 sn'de bir.
+    const duz=olay&&olay.h&&olay.h.length>5&&(()=>{const v=olay.h.map(x=>x[1]),mx=Math.max(...v),mn=Math.min(...v),ort=v.reduce((a,b)=>a+b,0)/v.length;return mx-mn<Math.max(30,ort*0.25);})();
+    if(olay&&duz&&performance.now()-olay.t0>15000&&performance.now()-uzunT>60000){uzunT=performance.now();$a('ayrimDurum').textContent='⚠ Toprak ayarı bozuldu (sinyal 15 sn düz duruyor — kayma) — metalsiz yerde Kalibrasyon';$a('ayrimDurum').style.color='#ff6b4a';konus('Toprak ayarı bozuldu. Metalsiz yerde kalibrasyon yap.');}
     if(ham>=(olay?sinir*0.6:sinir)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
     else if(olay){const k=karar(olay.o);try{log(`⭕ ${k?k.tur:'belirsiz'}${k?' · ID '+Math.round(k.m*100):''} · en yüksek güç ${olay.g} · ${olay.o.length} iyi ölçüm`);}catch(e){}olay=null;}
     const k=olay?karar(olay.o):null;
