@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 37 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 38 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 37</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 36 (30.11.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 38</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 38 (30.11.2026)</div>
   </div>
 </header>
 <main>
@@ -3289,6 +3289,8 @@ function protonGoster(r) {
 
 
 // ------------------------------------------------------------------ 4D / 5D
+/* Sürüm 38: 4D/5D görüntüsü ekranın üstünde sabit kalır; aşağıdaki sürgüleri oynatırken değişimi görürsün. 📌 ile aç/kapat. */
+window.ucPinDeg = function (b) { const s = document.getElementById("ucSabit"), k = document.getElementById("ucKutu"); if (!s || !k) return; const acik = s.style.position !== "sticky"; s.style.position = acik ? "sticky" : "static"; k.style.height = acik ? "44vh" : "62vh"; b.textContent = acik ? "📌 Görüntü sabit" : "📌 Sabitle"; dispatchEvent(new Event("resize")); try { const S = window.S3AKTIF; if (S && S.ciz) S.ciz(); } catch (e) {} };
 function ucKart(ayar) {
   if (!SON.gpr && !SON.gr4.length && !SON.proton.length) return;
   const k = kart("4D / 5D görünüm");
@@ -3297,14 +3299,15 @@ function ucKart(ayar) {
     SON.proton.length && `<option value="proton">Proton noktaları</option>`, SON.gr4.some(r => r.hacim) && `<option value="gr4hacim">GR-4 sözde derinlik hacmi (yukarı uzanım)</option>`, `<option value="yok">Sadece hedefler</option>`].filter(Boolean).join("");
   k.innerHTML += `
   <div class="ipucu">Tek parmakla döndür, iki parmakla yakınlaştır (bilgisayarda fare tekerleği).</div>
-  <div style="position:relative;height:62vh;max-height:640px;min-height:320px;margin-top:6px;border-radius:10px;overflow:hidden;background:#07090d">
+  <div id="ucSabit" style="position:sticky;top:0;z-index:6;background:var(--kart);padding:2px 0 4px"><div id="ucKutu" style="position:relative;height:44vh;max-height:640px;min-height:240px;margin-top:6px;border-radius:10px;overflow:hidden;background:#07090d">
     <canvas id="uc" style="position:absolute;inset:0;width:100%;height:100%;border-radius:0"></canvas>
     <canvas id="ucYazi" style="position:absolute;inset:0;width:100%;height:100%;background:transparent;border-radius:0;touch-action:none"></canvas>
   </div>
   <div class="sekme" style="margin-top:8px">
     <button class="btn ikincil" data-g="3b">3B</button><button class="btn ikincil" data-g="ust">Üstten</button>
     <button class="btn ikincil" data-g="yan">Yandan</button><button class="btn ikincil" data-g="on">Önden</button>
-    <button class="btn ikincil" id="ucOynat">▶ Derinlik animasyonu</button><button class="btn ikincil" id="ucDon">⟳ Döndür</button>
+    <button class="btn ikincil" id="ucOynat">▶ Derinlik animasyonu</button><button class="btn ikincil" id="ucDon">⟳ Döndür</button><button class="btn ikincil" id="ucPin" onclick="ucPinDeg(this)">📌 Görüntü sabit</button>
+  </div>
   </div>
   <div class="izgara">
     <div><label>Görünüm türü</label><select id="ucMod"><option value="yuzey">Yüzey + kesit (Voxler gibi)</option><option value="nokta">Nokta bulutu (parlak)</option></select></div>
