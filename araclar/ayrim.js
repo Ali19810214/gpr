@@ -11,6 +11,7 @@
   bb.appendChild(det);
   const p=document.createElement('div');p.id='ayrimPanel';
   p.innerHTML=
+   '<div style="background:#5a1d16;border:1px solid #ff6b4a;border-radius:8px;padding:6px;font-size:13px;font-weight:700;text-align:center;margin-bottom:6px">⚠ DENEYSEL: GR-4 telefona bağlanınca kendi dedektör modundan çıkıyor (ekranında "Telefona bağlandı"). Bobin değeri metale çok zayıf tepki veriyor ve kendi kendine kayıyor. Ayrım için şimdilik GR-4\'ün kendi ekranını kullan.</div>'+
    '<div class="satir"><button id="ayrimBtn" class="yesil" style="flex:2;font-size:18px">▶ Bobin dedektörü başlat</button><button id="ayrimDengeBtn" class="ikinci" disabled>⚖ Dengele</button></div>'+
    '<div style="display:flex;justify-content:space-between;font-weight:700;margin-top:6px"><span style="color:#ff6b4a">◀ DEMİR</span><span id="ayrimId" style="font-size:15px">—</span><span style="color:#f2b134">RENKLİ ▶</span></div>'+
    '<div style="position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#5a1d16,#2a3440 50%,#5a4512);overflow:hidden">'+
