@@ -146,6 +146,7 @@ i = s.rfind("</body>")
 s = s[:i] + js.replace("</body>", "") + ek3d.replace("</body>", "") + tani + s[i + len("</body>"):]
 kesif = (kok / "araclar" / "kesif.js").read_text(encoding="utf-8")
 i = s.rfind("</body>")
-s = s[:i] + '<script id="kesifJs">\n' + kesif + '\n</script>\n' + s[i:]
+ayrim = (kok / "araclar" / "ayrim.js").read_text(encoding="utf-8")
+s = s[:i] + '<script id="kesifJs">\n' + kesif + '\n</script>\n<script id="ayrimJs">\n' + ayrim + '\n</script>\n' + s[i:]
 (kok / "dedektor.html").write_text(s, encoding="utf-8")
 print("dedektor.html yazıldı", len(s))
