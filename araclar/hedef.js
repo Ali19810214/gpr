@@ -30,7 +30,7 @@
     p.querySelectorAll('[data-og]').forEach(b=>b.onclick=()=>ogret(+b.dataset.og));
     p.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{if(confirm('Bu hedef silinsin mi?')){hedefler[+b.dataset.sil]=null;kaydet();liste();}});}
   // ---- veri: 4D06 yoklama, A/B ayırma ----
-  let acik=false,mod=null,tA=null,tB=null,sA=1.5,sB=1.5,ogr=null,sonA=null,sira=0,sonPk=0,olay=null,sonSoz=0,ogrIdx=-1,ogrOrnek=[],denge=null;
+  let vA=0,vB=0,acik=false,mod=null,tA=null,tB=null,sA=1.5,sB=1.5,ogr=null,sonA=null,sira=0,sonPk=0,olay=null,sonSoz=0,ogrIdx=-1,ogrOrnek=[],denge=null;
   const sus=ms=>new Promise(r=>setTimeout(r,ms));
   const eski=window.__pkDinle;
   window.__pkDinle=b=>{if(eski)eski(b);if(!acik||b.length<4||b[0]!==0x06)return;const t=performance.now();
@@ -38,15 +38,16 @@
     sonPk=t;const v=b[2]|(b[3]<<8);if(sira%2===0)sonA=v;else if(sonA!=null)cift(sonA,v);sira++;};
   function cift(a,b){
     if(denge){denge.a.push(a);denge.b.push(b);if(performance.now()-denge.t0>3000&&denge.a.length>=12){const m=x=>{const s=x.slice(-Math.max(8,x.length>>1)).sort((p,q)=>p-q);return s[s.length>>1];};
-        const md=(x,mm)=>Math.max(1,1.4826*m(x.map(v=>Math.abs(v-mm))));tA=m(denge.a);tB=m(denge.b);sA=md(denge.a,tA);sB=md(denge.b,tB);denge=null;
+        const md=(x,mm)=>Math.max(1,1.4826*m(x.map(v=>Math.abs(v-mm))));tA=m(denge.a);tB=m(denge.b);vA=vB=0;sA=md(denge.a,tA);sB=md(denge.b,tB);denge=null;
         $h('hedefAlt').textContent=`Dengelendi · A ${tA} B ${tB} · gürültü ±${Math.max(sA,sB).toFixed(1)}`;
         if(mod==='ogret'){$h('hedefDurum').textContent='Şimdi GEÇİR';$h('hedefDurum').style.color='#f2b134';konus('Şimdi hedefi bobinin üstünden birkaç kez geçir.');ogr={t0:performance.now()};}
         else{$h('hedefDurum').textContent='Arıyor…';$h('hedefDurum').style.color='#3fb97a';konus('Dengeleme bitti. Arıyor.');}}
       return;}
     if(tA==null)return;
-    const dA=a-tA,dB=b-tB,g=Math.hypot(dA,dB),es=Math.max(6,4*Math.max(sA,sB));
-    if(g<0.6*es){tA+=(a-tA)*0.01;tB+=(b-tB)*0.01;}
+    const pA=tA+vA,pB=tB+vB,dA=a-pA,dB=b-pB,g=Math.hypot(dA,dB),es=Math.max(6,4*Math.max(sA,sB));
+    {const y=g<0.6*es,al=y?0.06:0,be=y?0.003:0;tA=pA+al*dA;vA+=be*dA;tB=pB+al*dB;vB+=be*dB;} // hareket modu: taban + eğim takibi (değer kendi kendine kayabiliyor)
     const aci=Math.atan2(dB,dA)*180/Math.PI;
+    if(mod==='ara'&&olay&&performance.now()-olay.t0>4000){tA=a;tB=b;vA=vB=0;olay=null;konus('Denge kaydı, yeniden dengelendi.');return;} // 4 sn'den uzun = kayma
     if(mod==='ogret'&&ogr){if(g>es)ogrOrnek.push([dA,dB,g]);const k=8-(performance.now()-ogr.t0)/1000;$h('hedefAlt').textContent=`Öğreniyor · ${Math.max(0,k).toFixed(1)} sn · ${ogrOrnek.length} güçlü ölçüm`;
       if(k<=0)ogretBitir();return;}
     if(mod!=='ara')return;

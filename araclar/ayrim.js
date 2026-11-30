@@ -21,25 +21,29 @@
      '<div style="text-align:center;min-width:86px"><div id="ayrimGuc" style="font-size:44px;font-weight:800;line-height:1">0</div><div class="not" style="margin:0">güç</div></div></div>'+
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Bobini metalsiz yerde tut, 3 sn dengeler.</div>'+
    '<div class="satir ayarSatir"><label>Hassasiyet<input id="ayrimHass" type="range" min="1" max="10" value="6"></label><label>Ses<select id="ayrimSes"><option value="1">Açık (demir kalın, renkli ince)</option><option value="0">Kapalı</option></select></label><label>Sesli söyle<select id="ayrimKonus"><option value="1">Demir / renkli metal de</option><option value="0">Söyleme</option></select></label></div>'+
-   '<div class="not" style="font-size:12px">Ayrım, GR-4 bobininden 4D05 ile okunan değerin <b>yönüne</b> göre: düşerse DEMİR (kırmızı), yükselirse RENKLİ (sarı). Bıçak ve alüminyum kutuyla bulundu; altın, bakır, büyük/derin hedeflerde henüz denenmedi — ilk sahada cihazın kendi ekranıyla karşılaştır.</div>';
+   '<div class="not" style="font-size:12px"><b>Not:</b> GR-4 bu değeri kendi kendine kayabiliyor; program hedef yokken kaymayı izler, 4 sn’den uzun süren sinyali kayma sayıp yeniden dengeler. Bobini ya da hedefi hareket ettirerek dene. Ayrım, GR-4 bobininden 4D05 ile okunan değerin <b>yönüne</b> göre: düşerse DEMİR (kırmızı), yükselirse RENKLİ (sarı). Bıçak ve alüminyum kutuyla bulundu; altın, bakır, büyük/derin hedeflerde henüz denenmedi — ilk sahada cihazın kendi ekranıyla karşılaştır.</div>';
   bb.insertBefore(p,det);
-  let acik=false,dongu=null,taban=null,sig=null,ogren=null,iz=[],tepe=0,olay=null,sonSoz=0,sonPk=0;
+  let hiz=0,acik=false,dongu=null,taban=null,sig=null,ogren=null,iz=[],tepe=0,olay=null,sonSoz=0,sonPk=0;
   const sus=ms=>new Promise(r=>setTimeout(r,ms));
   function esik(){const h=+$a('ayrimHass').value;return Math.max(5,(6-4*(h-1)/9)*(sig||2));}
   function dengele(){ogren={t0:performance.now(),v:[]};taban=null;tepe=0;$a('ayrimDurum').textContent='Dengeleniyor… bobini metalsiz yerde sabit tut (3 sn)';$a('ayrimDurum').style.color='#f2b134';}
   function isle(v){
     if(ogren){ogren.v.push(v);if(performance.now()-ogren.t0>3000&&ogren.v.length>=15){const s=ogren.v.slice(-Math.max(10,ogren.v.length>>1)).sort((a,b)=>a-b),m=s[s.length>>1]; // son yarı: başlangıçtaki kıpırtı karışmasın
-        const sap=s.map(x=>Math.abs(x-m)).sort((a,b)=>a-b);taban=m;sig=Math.max(1,1.4826*sap[sap.length>>1]);ogren=null;
+        const sap=s.map(x=>Math.abs(x-m)).sort((a,b)=>a-b);taban=m;sig=Math.max(1,1.4826*sap[sap.length>>1]);ogren=null;hiz=0;
         $a('ayrimDurum').textContent=`Dengelendi: taban ${m} · gürültü ±${sig.toFixed(1)} · eşik ±${esik().toFixed(0)}`;$a('ayrimDurum').style.color='#3fb97a';
         konus(sig<4?'Dengeleme bitti, denge iyi. Arayabilirsin.':'Dengeleme bitti ama oynama fazla. Bobini sabit tut.');}
       return;}
     if(taban==null)return dengele();
-    const d=v-taban,es=esik();
-    if(Math.abs(d)<0.6*es){taban+=(v-taban)*0.01;const e=Math.min(Math.abs(d),4*sig);sig=Math.max(1,Math.sqrt(0.995*sig*sig+0.005*e*e));} // hedef yokken yavaş zemin takibi
+    const tahmin=taban+(hiz||0),d=v-tahmin,es=esik();
+    // HAREKET MODU (Sürüm 24): cihazın değeri kendi kendine yüzlerce birim kayabiliyor (30.11 denemesi: 1066→1839).
+    // Taban her zaman takip eder (~1,5 sn); hedef ancak bobin ya da hedef hareket edince görünür (gerçek dedektörler gibi).
+    // alfa-beta takip: taban + eğim; düzgün kayma (rampa) da sıfır hatayla izlenir
+    {const hedefYok=Math.abs(d)<0.6*es,al=hedefYok?0.06:0,be=hedefYok?0.003:0;taban=tahmin+al*d;hiz=(hiz||0)+be*d;}
+    if(Math.abs(d)<0.6*es){const e=Math.min(Math.abs(d),4*sig);sig=Math.max(1,Math.sqrt(0.995*sig*sig+0.005*e*e));} // hedef yokken yavaş zemin takibi
     iz.push(d);if(iz.length>300)iz.shift();
-    // düz kayma: 3 sn boyunca eşiğin dışında ve hiç oynamıyorsa hedef değil, denge kaymıştır → kendiliğinden yeniden dengele
-    const son=iz.slice(-75);if(son.length>=75&&son.every(x=>Math.abs(x)>es&&Math.sign(x)===Math.sign(d))){const o=son.reduce((a,b)=>a+b,0)/75,sp=Math.sqrt(son.reduce((a,b)=>a+(b-o)**2,0)/75);
-      if(sp<Math.max(2,sig)){taban=v;iz=iz.map(()=>0);olay=null;try{log('⭕ Denge kaymıştı, kendiliğinden yeniden dengelendi (taban '+v+')');}catch(e){}
+    // 4 sn'den uzun süren 'hedef' = denge kaymıştır (cihaz değeri kendi kendine kayabiliyor) → kendiliğinden yeniden dengele
+    const son=iz.slice(-100);if(son.length>=100&&son.every(x=>Math.abs(x)>0.7*es)){
+      {taban=v;hiz=0;iz=iz.map(()=>0);olay=null;try{log('⭕ Denge kaymıştı, kendiliğinden yeniden dengelendi (taban '+v+')');}catch(e){}
         const t=performance.now();if(t-sonSoz>2500){sonSoz=t;konus('Denge kaydı, yeniden dengelendi.');}return;}}
     const guc=Math.min(99,Math.round(Math.max(0,Math.abs(d)-es)/(es*3)*99+(Math.abs(d)>es?8:0)));
     $a('ayrimGuc').textContent=Math.abs(d)>(olay?0.7*es:es)?Math.max(1,guc):0;

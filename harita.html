@@ -63,14 +63,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 23 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 24 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
 </head>
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 23</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 24</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -106,7 +106,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="ipucu">GPR OTOMATİK'te bir çekimi analiz edince ya da GR-4 canlı çekimi bitince çekim buraya <b>kendiliğinden</b> gelir. Çekim başında GPS ve yön alındıysa tam yerine oturur; alınmadıysa listede <b>📍 Yerleştir</b>'e bas, haritada parmağınla taşı ve çevir. Telefon GPS'i 3–5 m şaşabilir: yeri gördüğün iz (duvar, ağaç, ip) ile düzeltebilirsin.<br>Liste bu telefonda saklanır. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolmasın diye ara sıra <b>⬇ Yedekle</b>.</div>
   <details style="margin-top:10px"><summary style="color:var(--soluk)">Sürüm notları</summary>
     <ul id="surumNot">
-      <li><b>Sürüm 23 (30.11.2026):</b> GR-4 DEDEKTÖR · Bobin: <b>🎯 HEDEF ÖĞRET → SADECE ONU ARA</b>: 5 hedef yeri; hedefe ad ver, bobinden geçirerek öğret (iki bobin kanalının oranı = açı, parmak izi); aramada sadece işaretli hedeflerde öter ve adını söyler, diğer metallerde susar; benzer hedef öğretilince "karışabilir" uyarısı. Hedefler telefonda kalır.</li>
+      <li><b>Sürüm 24 (30.11.2026):</b> Bobin dedektörü ve hedef arama: GR-4 değeri kendi kendine yüzlerce birim kayabildiği için (1066→1839 görüldü) taban artık eğimiyle birlikte izleniyor; 4 sn'den uzun süren sinyal kayma sayılıp kendiliğinden yeniden dengeleniyor ("DEMİR 99" / "RENKLİ 99" takılı kalma hatası düzeltildi).</li>
+<li><b>Sürüm 23 (30.11.2026):</b> GR-4 DEDEKTÖR · Bobin: <b>🎯 HEDEF ÖĞRET → SADECE ONU ARA</b>: 5 hedef yeri; hedefe ad ver, bobinden geçirerek öğret (iki bobin kanalının oranı = açı, parmak izi); aramada sadece işaretli hedeflerde öter ve adını söyler, diğer metallerde susar; benzer hedef öğretilince "karışabilir" uyarısı. Hedefler telefonda kalır.</li>
 <li><b>Sürüm 22 (30.11.2026):</b> GR-4 DEDEKTÖR · Bobin: <b>DEMİR / RENKLİ METAL AYRIMI</b> çalışıyor (keşif kaydından bulundu: 4D05 bobin değeri; demir değeri düşürür, renkli metal yükseltir). Ayrım çubuğu (sol kırmızı DEMİR, sağ sarı RENKLİ), güç 0-99, iz grafiği, demir kalın / renkli ince ses, sesli "Demir" / "Renkli metal", 3 sn dengeleme, kayma olunca kendiliğinden yeniden dengeleme. Keşif ve eski bobin araçları "🔧 Araçlar" altında.</li>
 <li><b>Sürüm 21 (30.11.2026):</b> GR-4 DEDEKTÖR · Bobin: ▶ KEŞİF 2 (yoklama) — 4D05 ve 4D06 komutunu saniyede 4 kez gönderip bobin değerini sürekli alır (boş / demir / renkli), 4D0B–4D14 komutlarını da dener; özette her adımın değer aralığı görünür.</li>
 <li><b>Sürüm 20 (30.11.2026):</b> GR-4 DEDEKTÖR · Bobin sekmesi: 🔬 BOBİN KEŞİF KAYDI — GR-4 kendi DEDEKTÖR (Gelişmiş) modundayken sesli rehberle demir/renkli metal geçirtir, Bluetooth'tan gelen her paketi kaydeder, "💾 Kaydı telefona al" ile dosya olarak paylaşılır (nRF Connect gerekmez). Bobin sekmesinde bağlanınca cihaza 3D akış komutu gönderilmez, cihaz kendi modunda kalır.</li>
