@@ -63,14 +63,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 35 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 36 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
 </head>
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 35</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 36</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -106,7 +106,8 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="ipucu">GPR OTOMATİK'te bir çekimi analiz edince ya da GR-4 canlı çekimi bitince çekim buraya <b>kendiliğinden</b> gelir. Çekim başında GPS ve yön alındıysa tam yerine oturur; alınmadıysa listede <b>📍 Yerleştir</b>'e bas, haritada parmağınla taşı ve çevir. Telefon GPS'i 3–5 m şaşabilir: yeri gördüğün iz (duvar, ağaç, ip) ile düzeltebilirsin.<br>Liste bu telefonda saklanır. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolmasın diye ara sıra <b>⬇ Yedekle</b>.</div>
   <details style="margin-top:10px"><summary style="color:var(--soluk)">Sürüm notları</summary>
     <ul id="surumNot">
-      <li><b>Sürüm 35 (30.11.2026):</b> Bobin DERİN mod (varsayılan): her başlatmada cihaza kazanç 100 · eşik 0 gönderilir; kalibrasyonda boştaki gürültü ölçülüp algılama eşiği onun hemen üstüne kendiliğinden kurulur (eski sabit eşik 50 yerine ~12-20); sinyal 3 ölçüm ortalamasıyla yumuşatılır, tek sıçramalar ötmez. ⚙ içinden "Normal (elle sınır)" seçilebilir. Ayarlar telefonda saklanır.</li>
+      <li><b>Sürüm 36 (30.11.2026):</b> Bobin ⚙ ayarları sadeleşti: DERİN modda Kazanç / Eşik / Algılama sınırı gizli (program en derin ayarı kendisi yapar, kazanç 100 · eşik 0 zorla gider). Normal modda görünürler ve her birinin ne işe yaradığı yazar. Led kaldırıldı (sadece cihazın ışığı, algılamaya etkisi yok).</li>
+<li><b>Sürüm 35 (30.11.2026):</b> Bobin DERİN mod (varsayılan): her başlatmada cihaza kazanç 100 · eşik 0 gönderilir; kalibrasyonda boştaki gürültü ölçülüp algılama eşiği onun hemen üstüne kendiliğinden kurulur (eski sabit eşik 50 yerine ~12-20); sinyal 3 ölçüm ortalamasıyla yumuşatılır, tek sıçramalar ötmez. ⚙ içinden "Normal (elle sınır)" seçilebilir. Ayarlar telefonda saklanır.</li>
 <li><b>Sürüm 34 (30.11.2026):</b> "Toprak ayarı bozuldu" uyarısı artık çok sık çıkmaz: sadece sinyal 15 sn sürer VE düz durursa (gerçek kayma) söyler, en sık dakikada bir. Elde gezdirilen / yaklaştırılan metal bu uyarıyı vermez.</li>
 <li><b>Sürüm 33 (30.11.2026):</b> Dedektör / Bobin sekmesinin altındaki gereksiz eski bölümler kaldırıldı: eski "Bobin modunu bul / Bobini başlat / Dengele / Derinlik kalibre / Bobin kaydı CSV", keşif kaydı ve Kayıt kutusu. Sadece bobin dedektörü ve hedef öğret kaldı.</li>
 <li><b>Sürüm 32 (30.11.2026):</b> Zayıf sinyalde (güç 25 altı) tür kararı verilmez: cihaz uzaktaki demiri de (dambıl güç 11 · ferro −12) "demir dışı" gönderiyor. Artık "ZAYIF — tür için yaklaştır" yazar; DEMİRLİ / DEMİR DIŞI sadece güç 25-80 arasında söylenir. Demir sustur zayıf sinyali susturmaz.</li>

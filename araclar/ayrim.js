@@ -27,8 +27,8 @@
      '<div style="text-align:center;min-width:86px"><div id="ayrimGuc" style="font-size:44px;font-weight:800;line-height:1">0</div><div class="not" style="margin:0">güç</div></div></div>'+
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Başlarken bobini metalsiz yerde / toprağın üstünde tut, kalibrasyon yapılır.</div>'+
    '<div id="ayrimHam" class="not" style="text-align:center;font-family:monospace;font-size:12px"></div>'+
-   '<div class="satir ayarSatir"><label>Kazanç<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="100"></label><label>Eşik<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="0"></label><label>Led<input id="ayrimLed" type="range" min="0" max="100" step="20" value="100"></label></div>'+
-   '<div class="satir ayarSatir"><label>Derinlik<select id="ayrimDerin"><option value="1">DERİN (kazanç tam, eşik oto)</option><option value="0">Normal (elle sınır)</option></select></label></div><div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label>Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
+   '<div class="satir ayarSatir" id="ayrimCihazAyar"><label>Kazanç (cihaz hassasiyeti)<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="100"></label><label>Eşik (cihazın kendi alt sınırı)<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="0"></label><input id="ayrimLed" type="hidden" value="100"></div>'+
+   '<div class="satir ayarSatir"><label>Derinlik<select id="ayrimDerin"><option value="1">DERİN (kazanç tam, eşik oto)</option><option value="0">Normal (elle sınır)</option></select></label></div><div class="satir ayarSatir"><div id="ayrimAyarNot" class="not" style="font-size:13px;margin:0"></div></div><div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label id="ayrimSozEt">Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
   let acik=false,iz=[],olay=null,sonSoz=0,sonPk=0,ayarGitti=false;
@@ -48,12 +48,17 @@
     if(m<(derin()?Math.max(40,sin*0.6):sin*0.6)){$a('ayrimDurum').textContent=`Kalibrasyon yapıldı · toprak ayarı tuttu (boşta güç ${m}`+(derin()?` · derin eşik ${otoSinir}`:'')+')';$a('ayrimDurum').style.color='#3fb97a';konus('Kalibrasyon yapıldı. Toprak ayarı tuttu.');return true;}
     $a('ayrimDurum').textContent=`⚠ Toprak ayarı tutmadı (boşta güç ${m}) — bobini metalsiz yere tut, tekrar Kalibrasyon`;$a('ayrimDurum').style.color='#ff6b4a';
     konus('Toprak ayarı tutmadı. Bobini metalsiz yerde tutup tekrar kalibrasyon yap.');return false;}
-  async function ayarGonder(){const g=+$a('ayrimKazanc').value,t=+$a('ayrimEsik').value,l=+$a('ayrimLed').value;ayarGitti=true;
+  async function ayarGonder(){const dr=$a('ayrimDerin').value==='1',g=dr?100:+$a('ayrimKazanc').value,t=dr?0:+$a('ayrimEsik').value,l=100;ayarGitti=true;
     if(!acik)return;try{await yaz([0x52,0x0B,0x41,g,t,l]);log(`⭕ Ayar: kazanç ${g} · eşik ${t} · led ${l}`);}catch(e){}}
   // Sürüm 35 DERİN: ayarlar telefonda saklanır ve HER başlatmada cihaza gönderilir (kazanç 100, eşik 0 varsayılan)
   ['ayrimKazanc','ayrimEsik','ayrimLed','ayrimDerin','ayrimSoz'].forEach(id=>{try{const v=localStorage.getItem('gr4A_'+id);if(v!==null)$a(id).value=v;}catch(e){}
     $a(id).addEventListener('change',()=>{try{localStorage.setItem('gr4A_'+id,$a(id).value);}catch(e){}});});
   ['ayrimKazanc','ayrimEsik','ayrimLed'].forEach(id=>$a(id).addEventListener('change',ayarGonder));
+  // Sürüm 36: ayarlar sadeleşti. DERİN'de kazanç/eşik/sınır gizli (program en derine kendisi ayarlar); Normal'de görünür. Led = cihazın ışığı, algılamaya etkisi yok → kaldırıldı (100 gider).
+  function ayarGorunum(){const d=$a('ayrimDerin').value==='1';$a('ayrimCihazAyar').style.display=d?'none':'';$a('ayrimSozEt').style.display=d?'none':'';
+    $a('ayrimAyarNot').innerHTML=d?'<b>DERİN</b>: kazanç en yüksek, eşikler kalibrasyonda kendiliğinden kurulur. Ayarlanacak bir şey yok.'
+      :'<b>Normal</b>: <b>Kazanç</b> yüksek = daha derin ama daha çok parazit. <b>Eşik</b> = cihazın zayıf sinyali kestiği yer (düşük = daha derin). <b>Algılama sınırı</b> = programın ötmeye başladığı güç (düşük = daha derin, fazla düşükse boşta öter). Değişiklik bobin çalışırken cihaza gider.';}
+  $a('ayrimDerin').addEventListener('change',()=>{ayarGorunum();ayarGonder();});ayarGorunum();
   let otoSinir=0,yum=[];
   const derin=()=>$a('ayrimDerin').value==='1';
   const sinirAl=()=>derin()&&otoSinir?otoSinir:+$a('ayrimSoz').value*10;
