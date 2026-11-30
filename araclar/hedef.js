@@ -31,12 +31,12 @@
   // Parmak izi (Sürüm 27) = ID = 100 × ferro / güç (oran). Gerçek denemede ferro güçle büyüyordu; oran uzaklıktan daha az etkilenir. 990+ güç (doyma) katılmaz.
   let acik=false,mod=null,ogr=null,sonPk=0,olay=null,sonSoz=0,ogrIdx=-1,ogrOrnek=[];
   const sus=ms=>new Promise(r=>setTimeout(r,ms));
-  const SINIR=()=>{const e=document.getElementById('ayrimSoz');return (e?+e.value:10)*10;}; // ham güç (0-1000)
+  const SINIR=()=>{const e=document.getElementById('ayrimSoz');return (e?+e.value:5)*10;}; // ham güç (0-1000)
   const eski=window.__pkDinle;
   window.__pkDinle=b=>{if(eski)eski(b);if(!acik||b.length<6||b[0]!==0x0B)return;let f=b[4]|(b[5]<<8);if(f>=0x8000)f-=0x10000;sonPk=performance.now();ornek(b[2]|(b[3]<<8),f);};
   const ortanca=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;};
   const idOf=x=>Math.round(100*x[1]/x[0]);
-  function olayId(v){const iyi=v.filter(x=>x[0]<990);const en=(iyi.length?iyi:v).slice().sort((x,y)=>y[0]-x[0]).slice(0,6);return ortanca(en.map(idOf));}
+  function olayId(v){const iyi=v.filter(x=>x[0]<800&&x[0]>=50);const en=(iyi.length?iyi:v).slice().sort((x,y)=>y[0]-x[0]).slice(0,6);return ortanca(en.map(idOf));}
   function ornek(guc,ferro){
     if(mod==='ogret'&&ogr){if(guc>=SINIR()&&ferro!==0)ogrOrnek.push([guc,ferro]);const k=8-(performance.now()-ogr.t0)/1000;
       $h('hedefAlt').textContent=`Öğreniyor · ${Math.max(0,k).toFixed(1)} sn · ${ogrOrnek.length} güçlü ölçüm · ID ${guc>0?Math.round(100*ferro/guc):0}`;if(k<=0)ogretBitir();return;}
@@ -53,7 +53,7 @@
   }
   function ogretBitir(){const n=ogrOrnek.length;mod=null;ogr=null;
     if(n<5){$h('hedefDurum').textContent='Öğrenilemedi';$h('hedefDurum').style.color='#ff6b4a';konus('Öğrenilemedi. Hedef sinyal vermedi, daha yakından geçir.');}
-    else{const iyi=ogrOrnek.filter(x=>x[0]<990);const en=(iyi.length>=5?iyi:ogrOrnek).slice().sort((x,y)=>y[0]-x[0]).slice(0,Math.max(5,Math.ceil(n/2)));const ids=en.map(idOf);const id=ortanca(ids);
+    else{const iyi=ogrOrnek.filter(x=>x[0]<800&&x[0]>=50);const en=(iyi.length>=5?iyi:ogrOrnek).slice().sort((x,y)=>y[0]-x[0]).slice(0,Math.max(5,Math.ceil(n/2)));const ids=en.map(idOf);const id=ortanca(ids);
       const sap=ortanca(ids.map(x=>Math.abs(x-id)));const tol=Math.min(Math.max(4,Math.abs(id)*0.3,1.5*1.4826*sap),Math.max(6,Math.abs(id)*0.6));
       const h=hedefler[ogrIdx]||{ad:'Hedef '+(ogrIdx+1)};Object.assign(h,{aci:id,tol,n,bos:false,sec:true,tarih:new Date().toISOString().slice(0,10),tur:'ferro'});hedefler[ogrIdx]=h;kaydet();liste();
       const cak=hedefler.filter((x,i)=>x&&!x.bos&&i!==ogrIdx&&Math.sign(x.aci)===Math.sign(id)&&Math.abs(x.aci-id)<Math.max(x.tol,tol)).map(x=>x.ad);
