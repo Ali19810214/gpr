@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.0</title>
+<title>PROTON TELEFON · Sürüm 2.1</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.0</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.1</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -164,6 +164,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <button class="mb" id="mBaglan"><span class="ik">ᛒ</span><div>Bağlan<small>Proton'u Bluetooth'tan seç (önce telefonda eşle)</small></div></button>
   <button class="mb" id="mOto"><span class="ik">↻</span><div>Otomatik Bağlan: <span id="otoYazi">Açık</span><small>Açılışta son cihaza kendisi bağlanır</small></div></button>
   <button class="mb" id="mKes"><span class="ik">✕</span><div>Bağlantıyı Kes</div></button>
+  <button class="mb" id="mBagTest"><span class="ik">🔎</span><div>Bağlantı Testi<small>Neden bağlanmıyor? Tarayıcı, simge, izin, veri</small></div></button>
   <div class="bas">Kayıt</div>
   <button class="mb" id="mYeni"><span class="ik">＋</span><div>Yeni<small>Ekranı temizle, yeni tarama</small></div></button>
   <button class="mb" id="mAc"><span class="ik">📂</span><div>Aç<small>Telefondaki kayıtlar · dosyadan aç</small></div></button>
@@ -258,7 +259,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.0";
+const SURUM = "2.1";
 const EKRAN_KAT = Math.min(devicePixelRatio || 1, 1.6);
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
@@ -806,13 +807,13 @@ async function okumaDongusu(port) {
           while (true) {
             const {value, done} = await OKUYUCU.read(); if (done) break;
             buf += dec.decode(value, {stream: true});
-            let i; while ((i = buf.indexOf("\n")) >= 0) { const satir = buf.slice(0, i); buf = buf.slice(i + 1); satirGeldi(satir); }
+            let i; while ((i = buf.indexOf("\n")) >= 0) { const satir = buf.slice(0, i); buf = buf.slice(i + 1); SATIR_SAY++; satirGeldi(satir); }
             if (buf.length > 8000) buf = "";
           }
         } finally { try { OKUYUCU.releaseLock(); } catch (e) {} OKUYUCU = null; }
       }
     } catch (e) {
-      deneme++; const neden = e && e.name === "InvalidStateError" ? "port açık kalmış" : e && e.name === "NetworkError" ? "cihaz cevap vermiyor / başka yerde bağlı" : (e && e.name) || "";
+      deneme++; SON_HATA = (e && (e.name + " " + (e.message || ""))) || "?"; const neden = e && e.name === "InvalidStateError" ? "port açık kalmış" : e && e.name === "NetworkError" ? "cihaz cevap vermiyor / başka yerde bağlı" : (e && e.name) || "";
       bagDurum(deneme === 1 ? `Koptu / bağlanamadı (${neden}) – tekrar deneniyor` : `Bağlanamıyor (${deneme}. deneme · ${neden})`, false);
       if (deneme === 5) uyar("Bağlanamıyor: diğer Proton sekmelerini ve bilgisayardaki programı kapat, Proton'u kapatıp aç. Program denemeye devam ediyor.", 10);
       if (e && e.name === "InvalidStateError") { try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (x) {} }
@@ -830,8 +831,50 @@ async function otoBaglan() {
   if (!AY.oto || !("serial" in navigator)) return;
   try { const pl = await navigator.serial.getPorts(); if (pl.length) baglan(pl[pl.length - 1]); } catch (e) {}
 }
+// ---- 2.1: nereden açıldı? (simge / Chrome sekmesi / Samsung Internet) ----
+function ortamBilgi() {
+  const ua = navigator.userAgent, cm = ua.match(/Chrome\/(\d+)/);
+  const simge = (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: minimal-ui)").matches)) || navigator.standalone === true;
+  let tar = /SamsungBrowser/.test(ua) ? "Samsung Internet" : /EdgA|Edg\//.test(ua) ? "Edge" : /OPR|Opera/.test(ua) ? "Opera" : /Firefox/.test(ua) ? "Firefox" : /YaBrowser/.test(ua) ? "Yandex" : cm ? "Chrome" : "bilinmeyen tarayıcı";
+  return {simge, tar, surumC: cm ? +cm[1] : 0, seri: "serial" in navigator, android: /Android/.test(ua)};
+}
+function chromedaAc() {
+  const u = location.href.replace(/^https?:\/\//, "");
+  location.href = "intent://" + u + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(location.href) + ";end";
+}
 function serialYok() {
-  uyar("Bu tarayıcı Bluetooth seri bağlantıyı desteklemiyor. Android'de Chrome (137 veya yeni) ile ve https site adresinden aç.", 8);
+  const o = ortamBilgi();
+  const neden = o.tar !== "Chrome" ? `Program şu an <b>${o.tar}</b> içinde açık. Bu tarayıcı Proton'a Bluetooth ile bağlanamaz.`
+    : o.surumC && o.surumC < 137 ? `Chrome sürümü eski (<b>${o.surumC}</b>). Play Store'dan Chrome'u güncelle.`
+    : `Bu pencerede Bluetooth seri bağlantı yok${o.simge ? " (simgeden açılan pencere)" : ""}.`;
+  bagPencere(`<b>Bağlanamaz</b><br>${neden}<br><br>Çözüm: aşağıdaki düğmeyle <b>Chrome'da aç</b>. Simge Samsung Internet'e bağlıysa: simgeyi sil, Chrome'da bu sayfayı aç → ⋮ → <b>Ana ekrana ekle / Uygulamayı yükle</b>.`, true);
+}
+function bagPencere(html, chromeDug) {
+  let d = $("bagPen"); if (!d) { d = document.createElement("div"); d.id = "bagPen"; d.style.cssText = "position:fixed;left:10px;right:10px;top:60px;z-index:99;background:#0e2246;color:#fff;border:1px solid #3b7;border-radius:12px;padding:14px;font-size:15px;line-height:1.45;max-height:80vh;overflow:auto;box-shadow:0 6px 30px #000a"; document.body.appendChild(d); }
+  d.innerHTML = html + `<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${chromeDug ? '<button id="bpChrome" style="padding:10px 14px;background:#2a7;color:#fff;border:0;border-radius:8px;font-size:15px">Chrome\'da aç</button>' : ""}<button id="bpKapat" style="padding:10px 14px;background:#345;color:#fff;border:0;border-radius:8px;font-size:15px">Kapat</button></div>`;
+  d.style.display = "block";
+  $("bpKapat").onclick = () => d.style.display = "none";
+  if (chromeDug) $("bpChrome").onclick = chromedaAc;
+}
+let SATIR_SAY = 0, SON_HATA = "";
+async function baglantiTesti() {
+  const o = ortamBilgi(); let izinli = "?";
+  try { izinli = o.seri ? (await navigator.serial.getPorts()).length : 0; } catch (e) { izinli = "hata: " + e.name; }
+  const n0 = SATIR_SAY; await new Promise(r => setTimeout(r, 2000)); const hz = (SATIR_SAY - n0) / 2;
+  const iyi = t => `<span style="color:#5f5">✔ ${t}</span>`, kot = t => `<span style="color:#f77">✘ ${t}</span>`;
+  const sat = [
+    `Program sürümü: <b>${SURUM}</b>`,
+    `Nereden açıldı: <b>${o.simge ? "Ana ekrandaki simge (uygulama penceresi)" : "Tarayıcı sekmesi"}</b>`,
+    o.tar === "Chrome" ? iyi("Tarayıcı: Chrome " + o.surumC) : kot("Tarayıcı: " + o.tar + " (Chrome olmalı)"),
+    o.seri ? iyi("Bluetooth seri bağlantı destekleniyor") : kot("Bluetooth seri bağlantı YOK bu pencerede"),
+    location.protocol === "https:" ? iyi("Güvenli adres (https)") : kot("Adres https değil: " + location.protocol),
+    typeof izinli === "number" ? (izinli > 0 ? iyi("İzin verilmiş cihaz: " + izinli) : kot("İzin verilmiş cihaz yok → Menü › Bağlan ile Proton'u seç")) : kot("Cihaz listesi: " + izinli),
+    PORT ? (SERI_OK ? iyi("Bağlı") : kot("Port seçili ama bağlı değil: " + $("bagDurum").textContent)) : kot("Şu an bağlı değil"),
+    hz > 0 ? iyi(`Veri geliyor: saniyede ${hz.toFixed(0)} satır`) : kot("Veri gelmiyor (cihazda Manyetik Sensör ekranı açık mı?)"),
+    SON_HATA ? `Son hata: <b>${SON_HATA}</b>` : "Son hata: yok",
+    `Diğer Proton pencereleri: ${BK ? "açılan yeni pencere bağlanınca eskisi cihazı bırakır" : "haberleşme yok"}`
+  ];
+  bagPencere("<b>Bağlantı Testi</b><br>" + sat.join("<br>") + (o.seri ? "" : "<br><br>Bu pencerede bağlanamazsın: <b>Chrome'da aç</b>'a bas."), !o.seri || o.tar !== "Chrome");
 }
 // veri gelmiyor bekçisi
 setInterval(() => { if (SERI_OK && performance.now() / 1000 - sonVeriT > 4 && IS.son) { bagDurum("Bağlı · VERİ GELMİYOR (cihazda Manyetik Sensör ekranı açık mı?)", false); SERI_OK = true; } }, 1500);
@@ -1064,7 +1107,7 @@ $("yan").addEventListener("click", e => { if (e.target.closest(".mb") && !e.targ
 $("basBtn").onclick = () => CEKIM ? cekimDurdur() : cekimBaslat();
 $("kayBtn").onclick = kaydetAc; $("sifBtn").onclick = () => sifirla();
 $("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC && !TVREC && !AY.kameraArka) arDur(); ciz(true); });
-$("mBaglan").onclick = () => baglan(); $("mKes").onclick = baglantiKes;
+$("mBaglan").onclick = () => baglan(); $("mKes").onclick = baglantiKes; $("mBagTest").onclick = () => { menu(false); baglantiTesti(); };
 $("mOto").onclick = () => { AY.oto = AY.oto ? 0 : 1; yaz("proton_ayar", AY); $("otoYazi").textContent = AY.oto ? "Açık" : "Kapalı"; };
 $("mYeni").onclick = yeni; $("mAc").onclick = acListe; $("mKaydet").onclick = kaydetAc;
 $("mInt").onclick = () => { intYaz(); pAc("pInt"); };
@@ -1410,6 +1453,19 @@ $("tabloSifir").onclick = () => { if (confirm("Öğretilen değerler silinsin mi
 $("mEgitim").onclick = () => egitimAc(0);
 $("mYukle").onclick = async () => { if (kurIstem) { kurIstem.prompt(); kurIstem = null; } else uyar("Chrome menüsü ⋮ → “Ana ekrana ekle” / “Uygulamayı yükle”. Simge: PROTON", 6); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && !TVREC && !VREC) arDur(); else if (EKRAN === "ekAr") arBaslat(); });
+// 2.1: arka planda unutulan pencere cihazı tutmasın. 45 sn gizli kalırsa cihazı bırakır; geri gelince kendisi tekrar bağlanır.
+let GIZLI_Z = null, GIZLIDE_BIRAKTI = false;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { clearTimeout(GIZLI_Z); GIZLI_Z = setTimeout(() => { if (document.hidden && PORT && !TVREC && !VREC) { GIZLIDE_BIRAKTI = true; baglantiKes(); } }, 45000); }
+  else { clearTimeout(GIZLI_Z); if (GIZLIDE_BIRAKTI) { GIZLIDE_BIRAKTI = false; setTimeout(otoBaglan, 500); } }
+});
+// 2.1: site güncellenince açık pencere eski sürümde kalmasın (eski sürüm cihazı tutup yenisini bağlatmıyordu)
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  if (!e.data || e.data.tip !== "guncellendi") return;
+  if (!SERI_OK && !TVREC && !VREC) location.reload(); else uyar("Yeni sürüm hazır: taramayı bitirince programı kapatıp aç.", 8);
+});
+// 2.1: açılışta tarayıcı uygun değilse hemen söyle
+setTimeout(() => { const o = ortamBilgi(); if (o.android && !o.seri) serialYok(); }, 1200);
 konumOto();
 
 // ================= CİHAZDAN GELEN HER SATIR (Manyetik / Termal / FSD / Hareket Radarı / Tüm Sensörler) =================
