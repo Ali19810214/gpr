@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 1.8</title>
+<title>PROTON TELEFON · Sürüm 1.9</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.8</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.9</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -130,7 +130,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
     <div id="h3Liste"><button id="h3Incele">Veriyi İncele</button><button id="h3MaksK" style="background:#b71c1c">+MAKS</button><button id="h3MaksM" style="background:#1546b8">−MAKS</button><button id="h3Izgara">Izgara: açık</button><button id="h3Kucuk">− boyut</button><button id="h3Buyuk">+ boyut</button></div>
     <div class="altDug"><button data-h3="l">◀</button><button data-h3="u">▲</button><button data-h3="d">▼</button><button data-h3="r">▶</button><button data-h3="-">−</button><button data-h3="+">+</button><button data-h3="o">⟲</button></div>
   </div>
-  <div class="ekran" id="ekAr"><video id="arVideo" playsinline muted autoplay></video><canvas id="arC"></canvas>
+  <div class="ekran" id="ekAr"><video id="arVideo" playsinline muted autoplay></video><video id="tVid" playsinline muted autoplay style="position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"></video><canvas id="arC"></canvas>
     <div class="ustDug"><button id="arAc" class="yesil">📷 Kamerayı aç</button><button id="arYm">Yön ◀</button><button id="arYp">Yön ▶</button><button id="arFm">Görüş −</button><button id="arFp">Görüş +</button></div>
     <div class="altDug"><button id="arOn" style="background:#1d6b4a">📸 Önünü çek</button><button id="arZemin" style="background:#1d6b4a">📸 Zemini çek</button><button id="arFotoS">Fotoğraf: 0</button><button id="arVideo2" style="background:#8b1a1a">⏺ Video kaydet</button></div>
   </div>
@@ -229,6 +229,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 <!-- Ayarlar -->
 <div class="pen" id="pAyar"><div class="kutu"><button class="kapat">✕</button><h3>Gelişmiş Ayarlar</h3>
   <div class="satir"><label>Ortam</label><div class="sec" id="aOrtam"><button data-v="Dış">Dış mekân</button><button data-v="İç">İç mekân</button></div></div>
+  <div class="satir"><label>Taramada önü video çek</label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Gündüz / Gece</label><div class="sec" id="aGece"><button data-v="0">Gündüz</button><button data-v="1">Gece</button></div></div>
   <div class="satir"><label>Cihaz yüksekliği (m)</label><input type="number" id="aYuk" step="0.1" min="0.3" max="3"></div>
   <div class="satir"><label>Sesli komut</label><div class="sec" id="aSes"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
@@ -254,7 +255,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.8";
+const SURUM = "1.9";
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
 // Alfa'daki kalibrasyon.json'dan (20.11.2026 TAM AYAR + pusula ayarı)
@@ -265,7 +266,7 @@ const VARSAYILAN_KAL = {
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
-const VARSAYILAN_AYAR = {gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
+const VARSAYILAN_AYAR = {taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
@@ -353,7 +354,7 @@ function isle(t, p) {
   const a = acilar(p), gyro = Math.hypot(p[3], p[4], p[5]);
   const ham = {}, temiz = {}, hamd = {}, doymus = [];
   if (p.length === 15) for (const k of KAN) { const v = p[k - 1]; ham[k] = v; temiz[k] = IS.hazir ? v - model(k, p) : 0; hamd[k] = IS.hazir ? v - IS.ofsetHam[k] : 0; if (Math.abs(v) >= DOYMA) doymus.push(k); }
-  if (IS.kalib && p.length === 15) IS.kalib.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]);
+  if (IS.kalib && p.length === 15) IS.kalib.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]); if (IS.kalib) (IS.kalibGyro = IS.kalibGyro || []).push(gyro);
   const s = {t, p, egim: a.egim, yana: a.yana, yon: a.yon, ham_yon: a.ham, gyro, temiz, hamd, doymus, manyetik: p.length === 15};
   s.uzaklik = s.egim < -1 ? AY.yuk / Math.tan(rad(-s.egim)) : null;
   return s;
@@ -626,13 +627,14 @@ function raporCiz() {
   if (s && !s.manyetik) ok("Cihazda MANYETİK kapalı", false);
   ok(IS.hazir ? `Sıfır alındı (${Math.round((Date.now() - IS.sifirT) / 60000)} dk önce)` : "Sıfır alınmadı", IS.hazir && Date.now() - IS.sifirT < 600000);
   ok(KAL.pusula_tablo ? "Pusula ayarı var" : "Pusula ayarı yok", !!KAL.pusula_tablo);
+  if (IS.hazir && !DENEME) { const gm = Math.max(...aktifK().map(k => IS.gurultu[k])); if (gm > 300) ok(`Gürültü çok yüksek (${gm.toFixed(0)}) – cihaz sabitken Sıfırla`, false); }
   if (s) { const ic = AY.ortam === "İç", egOk = s.egim >= -35 && s.egim <= 25; ok(egOk ? "EĞİM DOĞRU" : "EĞİM YANLIŞ", egOk); }
   if (s && s.gyro > SALLANMA) ok("YAVAŞ / sallanıyor", false);
   if (s && s.doymus && s.doymus.length) ok(`Sensör doydu S${s.doymus.join(",S")}`, false);
   ok(GPS ? `GPS ±${Math.round(GPS.acc)} m` : "GPS yok", !!GPS && GPS.acc < 30);
   ok(CEVRIMDISI ? "İnternetsiz açılır (telefonda kayıtlı)" : "İnternetsiz kayıt yok (bir kez internetle aç)", CEVRIMDISI);
   const hepsi = sat.every(x => x.includes('"t"'));
-  $("rapor").innerHTML = `<b>KAYIT RAPORU</b> ${hepsi ? '<span class="t">TAMAM</span>' : '<span class="h">!</span>'}` + (RAPOR_KUCUK ? "" : "<br>" + sat.join("<br>")) + (CEKIM ? `<br><b>${VERI.length}</b> ölçüm · geçiş ${GECIS + 1}` : "");
+  $("rapor").innerHTML = `<b>KAYIT RAPORU</b> ${hepsi ? '<span class="t">TAMAM</span>' : '<span class="h">!</span>'}` + (RAPOR_KUCUK ? "" : "<br>" + sat.join("<br>")) + (CEKIM ? `<br><b>${VERI.length}</b> ölçüm · geçiş ${GECIS + 1}${TVREC ? ' · <span class="h">● video</span>' : ""}` : "");
   $("durumSatir").textContent = `${AKTIF_KAYIT || "yeni tarama"} · ${AY.ortam} mekân · yükseklik ${AY.yuk} m · eşik ${esik()} · kanallar ${aktifK().map(k => "S" + k).join(",")}`;
 }
 
@@ -647,7 +649,7 @@ let sabitBas = null;
 function otoSifir(s) {
   if (IS.kalib || !s.manyetik) return;
   const gerek = !IS.hazir; if (!gerek) return;
-  if (s.gyro < SALLANMA * 0.5) { if (sabitBas === null) sabitBas = s.t; else if (s.t - sabitBas > 2) { sabitBas = null; sifirla(true); } } else sabitBas = null;
+  if (s.gyro < SALLANMA * 0.4) { if (sabitBas === null) sabitBas = s.t; else if (s.t - sabitBas > 2) { sabitBas = null; sifirla(true); } } else sabitBas = null;
 }
 function sifirla(sessiz = false, tur = "sifir", sn = 2) {
   if (!IS.son && !DENEME) { uyar("Önce Proton'a bağlan"); return; }
@@ -665,7 +667,9 @@ function lstsq4(X, y, wts) {      // en küçük kareler (normal denklem, Gauss)
   return A.map((r, i) => r[n] / (r[i] || 1e-12));
 }
 function kalibBitir(ogren) {
-  const v = IS.kalib || []; IS.kalib = null;
+  const v = IS.kalib || []; IS.kalib = null; const gy = IS.kalibGyro || []; IS.kalibGyro = null;
+  // SIFIRLA sırasında cihaz sallandıysa sıfır kabul edilmez (Test5: sallanırken alındı, gürültü 10 kat çıktı, hassasiyet düştü)
+  if (!ogren && !DENEME && gy.length >= 15 && med(gy) > SALLANMA * 0.6) { uyar("Sıfır ALINMADI: cihaz sallandı. Cihazı 2 sn kıpırdatmadan tut, tekrar Sıfırla.", 6); soyle("Cihaz sallandı. Sabit tut, tekrar sıfırla."); bip("uzun"); return; }
   if (DENEME) { IS.hazir = true; IS.sifirT = Date.now(); buyuk("SIFIR ALINDI", 1.2); bip("iyi"); return; }
   if (v.length < 15) { uyar("Yeterli veri yok (cihazda MANYETİK açık mı?)"); return; }
   const eg = v.map(r => r[3]), ya = v.map(r => r[4]);
@@ -716,8 +720,10 @@ function cekimBaslat() {
   CEKIM = true; CEKIM_BAS = Date.now(); GOR.oto = true;
   $("basBtn").textContent = "■ Taramayı Durdur"; $("basBtn").className = "kirmizi";
   ekranAcikTut(true); konumAl(); soyle("Çekim başladı. Soldan sağa yavaşça tara."); bip("iyi");
+  if (AY.taramaVideo !== 0) taramaVideoBaslat();          // önünü video olarak çek (kamera)
 }
 function cekimDurdur() {
+  taramaVideoDurdur();
   CEKIM = false; $("basBtn").textContent = "▶ Taramayı Başlat"; $("basBtn").className = "yesil"; ekranAcikTut(false);
   if (AY.yb) { yonBagimsiz(); if (YB_HAZIR) hucreleriYenidenKur(); }
   KUREDATA = null; ciz(true); sonucYaz();
@@ -753,10 +759,17 @@ async function baglan(port) {
   try {
     if (!port) port = await navigator.serial.requestPort();
   } catch (e) { if (e.name !== "NotFoundError") uyar("Seçilmedi: " + e.message, 5); return; }
-  DENEME_DUR(); KES = false; PORT = port; okumaDongusu(port);
+  if (PORT === port && DONGU_VAR) return;                 // aynı cihaz için ikinci döngü açılmasın
+  DENEME_DUR(); KES = false; PORT = port;
+  try { BK && BK.postMessage({tip: "birak", id: SAYFA_ID}); } catch (e) {}   // başka Proton sekmesi cihazı tutuyorsa bıraksın
+  await new Promise(ok => setTimeout(ok, 700));
+  okumaDongusu(port);
 }
+// Cihaz aynı anda tek yere bağlanır: yeni açılan sekme bağlanınca eskisi bırakır
+const SAYFA_ID = Math.random().toString(36).slice(2); let BK = null, DONGU_VAR = false;
+try { BK = new BroadcastChannel("proton_baglanti"); BK.onmessage = e => { if (e.data && e.data.tip === "birak" && e.data.id !== SAYFA_ID && PORT) { baglantiKes(); bagDurum("Başka Proton sekmesi bağlandı", false); } }; } catch (e) {}
 async function okumaDongusu(port) {
-  let deneme = 0;
+  let deneme = 0; DONGU_VAR = true;
   while (!KES && PORT === port) {
     try {
       bagDurum("Bağlanıyor…", false);
@@ -775,13 +788,17 @@ async function okumaDongusu(port) {
         } finally { try { OKUYUCU.releaseLock(); } catch (e) {} OKUYUCU = null; }
       }
     } catch (e) {
-      deneme++; bagDurum(deneme === 1 ? "Koptu / bağlanamadı – tekrar deneniyor" : `Bağlanamıyor (${deneme}. deneme)`, false);
+      deneme++; const neden = e && e.name === "InvalidStateError" ? "port açık kalmış" : e && e.name === "NetworkError" ? "cihaz cevap vermiyor / başka yerde bağlı" : (e && e.name) || "";
+      bagDurum(deneme === 1 ? `Koptu / bağlanamadı (${neden}) – tekrar deneniyor` : `Bağlanamıyor (${deneme}. deneme · ${neden})`, false);
+      if (deneme === 5) uyar("Bağlanamıyor: diğer Proton sekmelerini ve bilgisayardaki programı kapat, Proton'u kapatıp aç. Program denemeye devam ediyor.", 10);
+      if (e && e.name === "InvalidStateError") { try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (x) {} }
       if (deneme === 1) { soyle("Bağlantı koptu", "kop", 5); bip("uzun"); }
     }
     try { await port.close(); } catch (e) {}
     if (KES) break;
     await new Promise(r => setTimeout(r, 2000));
   }
+  DONGU_VAR = false;
   if (KES) bagDurum("Bağlı değil", false);
 }
 async function baglantiKes() { KES = true; try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (e) {} try { if (PORT) await PORT.close(); } catch (e) {} PORT = null; bagDurum("Bağlı değil", false); }
@@ -907,7 +924,7 @@ Düzeltmeler    : kayma ${AY.kayma ? "açık" : "kapalı"} · yöne bağımsız 
 Eşik           : ${esik()} kat · bulunan yer: ${SON_AN.length}
 Kalibrasyon    : TAM AYAR ${KAL.tarih || "-"} · pusula ayarı ${KAL.pusula_tablo ? "var" : "yok"}
 Not            : ${not || "-"}
-Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_YER_VIDEO_${i + 1}.webm (${v.sure.toFixed(0)} sn, ${v.saat})`).join(", ") : "yok"} · çekim animasyonu: 6_CEKIM_ANIMASYON.webm
+Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_${v.tur || "YER"}_VIDEO_${i + 1}.webm (${v.sure.toFixed(0)} sn, ${v.saat})`).join(", ") : "yok"} · çekim animasyonu: 6_CEKIM_ANIMASYON.webm
 Yer fotoğrafı  : ${FOTOLAR.length ? FOTOLAR.map((f, i) => `5_YER_${f.tur}_${i + 1}.jpg (telefon ${f.yon.toFixed(0)}° ${YON_UZUN[yonAdi(f.yon)]}, eğim ${f.egim.toFixed(0)}°, ${f.saat}${f.gps ? `, ${f.gps.lat.toFixed(6)},${f.gps.lon.toFixed(6)} ±${Math.round(f.gps.acc)} m` : ""})`).join("\n                 ") : "yok"}
 ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ – GERÇEK ÖLÇÜM DEĞİL !!!\n" : ""}`;
   const dosyalar = dosyalarHazirla(isim, bilgi);
@@ -918,7 +935,7 @@ ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ –
   dosyalar.push({ad: "ham_veri_cihazdan.txt", veri: new TextEncoder().encode(HAM.map(x => `${x[0].toFixed(3)}\t${x[1]}`).join("\n"))});
   if (TER.kayit.length) dosyalar.push({ad: "termal_cekim.csv", veri: new TextEncoder().encode("zaman;yon;egim;merkez;" + Array.from({length: 64}, (_, i) => "p" + (i + 1)).join(";") + "\n" + TER.kayit.map(f => [f.t.toFixed(3), f.yon === null ? "" : f.yon.toFixed(1), f.egim === null ? "" : f.egim.toFixed(1), f.merkez.toFixed(2), ...f.g.map(x => x.toFixed(2))].join(";")).join("\n"))});
   if (VERI.length > 20) { uyar("Çekim animasyonu hazırlanıyor…", 8); try { const v = await animasyonVideo(); if (v) dosyalar.push({ad: "6_CEKIM_ANIMASYON.webm", veri: new Uint8Array(await v.arrayBuffer())}); } catch (e) {} }
-  for (let i = 0; i < VIDEOLAR.length; i++) dosyalar.push({ad: `7_YER_VIDEO_${i + 1}.webm`, veri: new Uint8Array(await VIDEOLAR[i].blob.arrayBuffer())});
+  for (let i = 0; i < VIDEOLAR.length; i++) dosyalar.push({ad: `7_${VIDEOLAR[i].tur || "YER"}_VIDEO_${i + 1}.webm`, veri: new Uint8Array(await VIDEOLAR[i].blob.arrayBuffer())});
   for (let i = 0; i < FOTOLAR.length; i++) dosyalar.push({ad: `5_YER_${FOTOLAR[i].tur}_${i + 1}.jpg`, veri: new Uint8Array(await FOTOLAR[i].blob.arrayBuffer())});
   const blob = zipYap(dosyalar);
   try { await dbYaz({ad, tarih: d.toISOString(), olcum: VERI.length, yon: kSecYon, ortam: kSecOrtam, gps: GPS, zip: blob}); } catch (e) { uyar("Telefona yazılamadı: " + e.message, 5); }
@@ -1020,7 +1037,7 @@ $("menuBtn").onclick = () => menu(true); $("perde").onclick = () => menu(false);
 $("yan").addEventListener("click", e => { if (e.target.closest(".mb") && !e.target.closest("label")) menu(false); });
 $("basBtn").onclick = () => CEKIM ? cekimDurdur() : cekimBaslat();
 $("kayBtn").onclick = kaydetAc; $("sifBtn").onclick = () => sifirla();
-$("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC) arDur(); ciz(true); });
+$("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC && !TVREC) arDur(); ciz(true); });
 $("mBaglan").onclick = () => baglan(); $("mKes").onclick = baglantiKes;
 $("mOto").onclick = () => { AY.oto = AY.oto ? 0 : 1; yaz("proton_ayar", AY); $("otoYazi").textContent = AY.oto ? "Açık" : "Kapalı"; };
 $("mYeni").onclick = yeni; $("mAc").onclick = acListe; $("mKaydet").onclick = kaydetAc;
@@ -1048,6 +1065,7 @@ $("iSifirla").onclick = () => { AY.esik = AY.ortam === "İç" ? 6 : 4; AY.guc = 
 // ayarlar
 function ayarYaz() {
   secKur("aOrtam", AY.ortam, v => { AY.ortam = v; AY.esik = v === "İç" ? 6 : 4; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aTVid", AY.taramaVideo === 0 ? 0 : 1, v => { AY.taramaVideo = +v; yaz("proton_ayar", AY); });
   secKur("aGece", AY.gece, v => { AY.gece = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSes", AY.ses, v => { AY.ses = +v; yaz("proton_ayar", AY); });
   secKur("aGos", AY.gosterim, v => { AY.gosterim = v; yaz("proton_ayar", AY); hucreleriYenidenKur(); KUREDATA = null; ciz(true); sonucYaz(); });
@@ -1361,7 +1379,7 @@ $("mTablo").onclick = () => { tabloYaz(); pAc("pTablo"); };
 $("tabloSifir").onclick = () => { if (confirm("Öğretilen değerler silinsin mi?")) { AY.tablo = {}; yaz("proton_ayar", AY); tabloYaz(); } };
 $("mEgitim").onclick = () => egitimAc(0);
 $("mYukle").onclick = async () => { if (kurIstem) { kurIstem.prompt(); kurIstem = null; } else uyar("Chrome menüsü ⋮ → “Ana ekrana ekle” / “Uygulamayı yükle”. Simge: PROTON", 6); };
-document.addEventListener("visibilitychange", () => { if (document.hidden) arDur(); else if (EKRAN === "ekAr") arBaslat(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && !TVREC && !VREC) arDur(); else if (EKRAN === "ekAr") arBaslat(); });
 konumOto();
 
 // ================= CİHAZDAN GELEN HER SATIR (Manyetik / Termal / FSD / Hareket Radarı / Tüm Sensörler) =================
@@ -1534,6 +1552,28 @@ function arVideoBaslat() {
   rec.start(1000); VREC = rec; $("arVideo2").textContent = "■ Videoyu durdur"; soyle("Video kaydı başladı"); bip("iyi");
 }
 $("arVideo2").onclick = () => { if (VREC) { VREC.stop(); VREC = null; } else arVideoBaslat(); };
+
+
+// ================= TARAMA SIRASINDA ÖNÜ VİDEO ÇEK (otomatik) =================
+let TVREC = null;
+async function taramaVideoBaslat() {
+  try {
+    if (!window.MediaRecorder) return;
+    if (!AKIS) { await arBaslat(); if (!AKIS) { uyar("Kamera açılamadı: video çekilmiyor (tarama devam ediyor)", 4); return; } }
+    const v = $("tVid"); v.srcObject = AKIS; try { await v.play(); } catch (e) {}
+    for (let i = 0; i < 30 && !v.videoWidth; i++) await new Promise(ok => setTimeout(ok, 100));
+    if (!v.videoWidth || !CEKIM) return;
+    const c = document.createElement("canvas"), olc = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * olc); c.height = Math.round(v.videoHeight * olc);
+    c.getBoundingClientRect = () => ({width: c.width / devicePixelRatio, height: c.height / devicePixelRatio});
+    const tip = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(c.captureStream(15), {mimeType: tip, videoBitsPerSecond: 1500000}), parca = [], bas = performance.now(), d = new Date();
+    rec.ondataavailable = e => e.data.size && parca.push(e.data);
+    const z = setInterval(() => { const ctx = c.getContext("2d"); ctx.drawImage(v, 0, 0, c.width, c.height); arCiz(c, `TARAMA ${((performance.now() - bas) / 1000).toFixed(0)} sn · ${VERI.length} ölçüm`); }, 66);
+    rec.onstop = () => { clearInterval(z); VIDEOLAR.push({tur: "ON_TARAMA", blob: new Blob(parca, {type: "video/webm"}), sure: (performance.now() - bas) / 1000, saat: `${iki(d.getHours())}:${iki(d.getMinutes())}`}); $("arVideo2").textContent = `⏺ Video kaydet (${VIDEOLAR.length})`; if (!VREC && EKRAN !== "ekAr") arDur(); };
+    rec.start(1000); TVREC = rec; uyar("● Önün video olarak çekiliyor", 2);
+  } catch (e) { uyar("Video çekilemedi: " + e.message, 4); }
+}
+function taramaVideoDurdur() { if (TVREC) { try { TVREC.stop(); } catch (e) {} TVREC = null; } }
 
 </script>
 </body>
