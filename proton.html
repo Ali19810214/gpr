@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.6</title>
+<title>PROTON TELEFON · Sürüm 2.7</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -16,7 +16,7 @@ button.yesil{background:var(--yesil);color:#05261a;font-weight:700}
 button.kirmizi{background:#c62828;color:#fff;font-weight:700}
 #ust{height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#081227;border-bottom:1px solid #1d355f}
 #ust b{font-size:16px;letter-spacing:.5px;white-space:nowrap}#ust .surum{white-space:nowrap}#ust .surum{color:var(--yesil);font-size:12px}
-#bagDurum{margin-left:auto;font-size:12px;padding:4px 8px;border-radius:8px;background:#3a1b1b;color:#ffb4b4;white-space:nowrap}
+#bagDurum{margin-left:auto;font-size:13px;font-weight:700;padding:6px 10px;border:0;cursor:pointer;border-radius:8px;background:#3a1b1b;color:#ffb4b4;white-space:nowrap}
 #bagDurum.ok{background:#0f3b2b;color:var(--yesil)}
 #menuBtn{padding:6px 10px;font-size:20px;background:transparent}
 #pusula{height:30px;position:relative;overflow:hidden;background:linear-gradient(#0f2a55,#0b1d3c);border-bottom:1px solid #1d355f}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.6</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.7</span><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -156,7 +156,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 <div id="durumSatir"></div>
 <div id="alt">
   <div id="komut"><button id="basBtn" class="yesil">▶ Taramayı Başlat</button><button id="kayBtn">💾 Kaydet</button><button id="sifBtn">⊙ Sıfırla</button></div>
-  <div id="sekmeler"><button data-ek="ekKure" class="aktif">◉ Küre</button><button data-ek="ekKure3">🌐 3D Küre</button><button data-ek="ekSonar">◠ Sonar</button><button data-ek="ekH3">⛰ 3D Harita</button><button data-ek="ekTer">🌡 Termal</button><button data-ek="ekAr">📷 AR</button><button data-ek="ekSonuc">☰ Sonuç</button><button data-ek="ekMag">🧲 Manyetometre</button><button data-ek="ekHam">⌨ Ham Veri</button></div>
+  <div id="sekmeler"><button data-ek="ekKure" class="aktif">◉ Küre</button><button data-ek="ekKure3">🌐 3D Küre</button><button data-ek="ekSonar">◠ Sonar</button><button data-ek="ekH3">⛰ 3D Harita</button><button data-ek="ekTer">🌡 Termal</button><button data-ek="ekAr">📷 AR</button><button data-ek="ekSonuc">☰ Sonuç</button><button data-ek="ekHam">⌨ Ham Veri</button></div>
 </div>
 <div id="uyari"></div>
 
@@ -164,7 +164,6 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 <div id="yan">
   <div class="bas">Cihaz</div>
   <button class="mb" id="mBaglan"><span class="ik">ᛒ</span><div>Bağlan<small>Proton'u Bluetooth'tan seç (önce telefonda eşle)</small></div></button>
-  <button class="mb" id="mOto"><span class="ik">↻</span><div>Otomatik Bağlan: <span id="otoYazi">Açık</span><small>Açılışta son cihaza kendisi bağlanır</small></div></button>
   <button class="mb" id="mKes"><span class="ik">✕</span><div>Bağlantıyı Kes</div></button>
   <button class="mb" id="mBagTest"><span class="ik">🔎</span><div>Bağlantı Testi<small>Neden bağlanmıyor? Tarayıcı, simge, izin, veri</small></div></button>
   <div class="bas">Kayıt</div>
@@ -262,7 +261,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.6";
+const SURUM = "2.7";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -786,7 +785,7 @@ function sonucYaz() {
 
 // ================= BLUETOOTH (Web Serial, klasik Bluetooth SPP) =================
 let PORT = null, OKUYUCU = null, KES = false;
-function bagDurum(t, ok) { const b = $("bagDurum"); b.textContent = t; b.className = ok ? "ok" : ""; SERI_OK = ok; }
+function bagDurum(t, ok) { const b = $("bagDurum"); b.textContent = (!ok && /^(Bağlı değil|Bağlanamadı|Koptu)/.test(t)) ? "ᛒ Bağlan · " + t : t; b.className = ok ? "ok" : ""; SERI_OK = ok; }
 async function baglan(port) {
   if (!("serial" in navigator)) { serialYok(); return; }
   try {
@@ -801,13 +800,14 @@ async function baglan(port) {
 // Cihaz aynı anda tek yere bağlanır: yeni açılan sekme bağlanınca eskisi bırakır
 const SAYFA_ID = Math.random().toString(36).slice(2); let BK = null, DONGU_VAR = false;
 try { BK = new BroadcastChannel("proton_baglanti"); BK.onmessage = e => { if (e.data && e.data.tip === "birak" && e.data.id !== SAYFA_ID && PORT) { baglantiKes(); bagDurum("Başka Proton sekmesi bağlandı", false); } }; } catch (e) {}
+let SERI_OK_ONCE = false;
 async function okumaDongusu(port) {
-  let deneme = 0; DONGU_VAR = true;
+  let deneme = 0; DONGU_VAR = true; SERI_OK_ONCE = false;
   while (!KES && PORT === port) {
     try {
       bagDurum("Bağlanıyor…", false);
       await port.open({baudRate: HIZ, bufferSize: 16384});
-      bagDurum("Bağlı · Proton", true); deneme = 0; soyle("Bağlandı", "bag", 3); bip("iyi");
+      bagDurum("Bağlı · Proton", true); deneme = 0; SERI_OK_ONCE = true; soyle("Bağlandı", "bag", 3); bip("iyi");
       const dec = new TextDecoder(); let buf = "";
       while (port.readable && !KES) {
         OKUYUCU = port.readable.getReader();
@@ -822,13 +822,14 @@ async function okumaDongusu(port) {
       }
     } catch (e) {
       deneme++; SON_HATA = (e && (e.name + " " + (e.message || ""))) || "?"; const neden = e && e.name === "InvalidStateError" ? "port açık kalmış" : e && e.name === "NetworkError" ? "cihaz cevap vermiyor / başka yerde bağlı" : (e && e.name) || "";
-      bagDurum(deneme === 1 ? `Koptu / bağlanamadı (${neden}) – tekrar deneniyor` : `Bağlanamıyor (${deneme}. deneme · ${neden})`, false);
-      if (deneme === 5) uyar("Bağlanamıyor: diğer Proton sekmelerini ve bilgisayardaki programı kapat, Proton'u kapatıp aç. Program denemeye devam ediyor.", 10);
+      bagDurum(deneme === 1 ? `Koptu / bağlanamadı (${neden})` : `Bağlanamıyor (${deneme}. deneme · ${neden})`, false);
+      if (false) uyar("Bağlanamıyor: diğer Proton sekmelerini ve bilgisayardaki programı kapat, Proton'u kapatıp aç. Program denemeye devam ediyor.", 10);
       if (e && e.name === "InvalidStateError") { try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (x) {} }
       if (deneme === 1) { soyle("Bağlantı koptu", "kop", 5); bip("uzun"); }
     }
     try { await port.close(); } catch (e) {}
     if (KES) break;
+    if (deneme > 0) { bagDurum(SERI_OK_ONCE ? "Koptu – tekrar bağlanmak için bas" : "Bağlanamadı – cihaz açık mı? Tekrar bas", false); SERI_OK = false; break; }   // 2.7: kendiliğinden yeniden deneme yok
     await new Promise(r => setTimeout(r, 2000));
   }
   DONGU_VAR = false;
@@ -836,6 +837,7 @@ async function okumaDongusu(port) {
 }
 async function baglantiKes() { KES = true; try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (e) {} try { if (PORT) await PORT.close(); } catch (e) {} PORT = null; bagDurum("Bağlı değil", false); }
 async function otoBaglan() {
+  return;   // 2.7: kendiliğinden bağlanma kapatıldı, sadece Bağlan düğmesi
   if (!AY.oto || !("serial" in navigator)) return;
   try { const pl = await navigator.serial.getPorts(); if (pl.length) baglan(pl[pl.length - 1]); } catch (e) {}
 }
@@ -1119,7 +1121,11 @@ $("basBtn").onclick = () => CEKIM ? cekimDurdur() : cekimBaslat();
 $("kayBtn").onclick = kaydetAc; $("sifBtn").onclick = () => sifirla();
 $("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC && !TVREC && !AY.kameraArka) arDur(); ciz(true); });
 $("mBaglan").onclick = () => baglan(); $("mKes").onclick = baglantiKes; $("mBagTest").onclick = () => { menu(false); baglantiTesti(); };
-$("mOto").onclick = () => { AY.oto = AY.oto ? 0 : 1; yaz("proton_ayar", AY); $("otoYazi").textContent = AY.oto ? "Açık" : "Kapalı"; };
+// 2.7: üstteki düğme: bağlı değilse bağlanır (izinli cihaz varsa seçmeden ona), bağlıysa bir şey yapmaz
+$("bagDurum").onclick = async () => { if (SERI_OK || DONGU_VAR) { uyar("Bağlı. Kesmek için Menü › Bağlantıyı Kes", 3); return; }
+  if (!("serial" in navigator)) { serialYok(); return; }
+  let pl = []; try { pl = await navigator.serial.getPorts(); } catch (e) {}
+  baglan(pl.length ? pl[pl.length - 1] : undefined); };
 $("mYeni").onclick = yeni; $("mAc").onclick = acListe; $("mKaydet").onclick = kaydetAc;
 $("mInt").onclick = () => { intYaz(); pAc("pInt"); };
 $("mSif").onclick = () => sifirla(); $("mTam").onclick = () => sifirla(false, "tam", 12);
@@ -1185,9 +1191,9 @@ $("sonBakis").onclick = () => { SON.takip = !SON.takip; $("sonBakis").textConten
   const bit = e => { if (basXY && dok.size === 1 && Math.hypot(e.clientX - basXY[0], e.clientY - basXY[1]) < 8 && performance.now() - basXY[2] < 500) noktaSec(c, e); dok.delete(e.pointerId); }; c.addEventListener("pointerup", bit); c.addEventListener("pointercancel", e => dok.delete(e.pointerId)); })();
 addEventListener("resize", () => ciz(true));
 $("rapor").onclick = () => { RAPOR_KUCUK = !RAPOR_KUCUK; raporCiz(); };
-if ("serial" in navigator) navigator.serial.addEventListener("connect", e => { if (AY.oto && !PORT) baglan(e.target); });
+// 2.7: kendiliğinden bağlanma YOK (kullanıcı isteği): sadece Bağlan'a basınca
 if (window.speechSynthesis) speechSynthesis.getVoices();
-$("otoYazi").textContent = AY.oto ? "Açık" : "Kapalı";
+
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { CEVRIMDISI = true; }).catch(() => {});
 if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Deneme modu ve kayıt açma çalışır.", 7), 800);
 // ================= DEĞER TABLOSU (Tepe Göz) + ÖĞRET =================
@@ -1468,7 +1474,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && !TV
 let GIZLI_Z = null, GIZLIDE_BIRAKTI = false;
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { clearTimeout(GIZLI_Z); GIZLI_Z = setTimeout(() => { if (document.hidden && PORT && !TVREC && !VREC) { GIZLIDE_BIRAKTI = true; baglantiKes(); } }, 45000); }
-  else { clearTimeout(GIZLI_Z); if (GIZLIDE_BIRAKTI) { GIZLIDE_BIRAKTI = false; setTimeout(otoBaglan, 500); } }
+  else { clearTimeout(GIZLI_Z); if (GIZLIDE_BIRAKTI) { GIZLIDE_BIRAKTI = false; bagDurum("Bağlı değil (arka plandayken bırakıldı)", false); } }
 });
 // 2.1: site güncellenince açık pencere eski sürümde kalmasın (eski sürüm cihazı tutup yenisini bağlatmıyordu)
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
