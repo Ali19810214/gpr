@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 1.6</title>
+<title>PROTON TELEFON · Sürüm 1.7</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.6</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.7</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -253,7 +253,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.6";
+const SURUM = "1.7";
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
 // Alfa'daki kalibrasyon.json'dan (20.11.2026 TAM AYAR + pusula ayarı)
@@ -558,7 +558,7 @@ function nisangah() {
   let hv = null;                     // ortadaki 1° hücre ya da hemen yanındakiler (±1°)
   for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hucreDeger(h.v) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
   const uz = el < -1 ? AY.yuk / Math.tan(rad(-el)) : null;
-  $("nisan").innerHTML = `Yön <b>${a}° ${yonAdi(a)}</b> · Eğim <b>${el.toFixed(0)}°</b><br>Uzaklık (IMU) <b>${uz ? uz.toFixed(1) + " m" : (el >= 0 ? "ufkun üstü" : "—")}</b><br>Cihaz uzaklık (sütun 12) <b>${IS.son && IS.son.p.length === 15 ? IS.son.p[11] : "—"}</b><br>Değer <b>${hv === null ? "taranmadı" : (hv > 0 ? "+" : "") + hv.toFixed(1) + " kat"}</b>${hv === null ? "" : "<br>Tablo <b>" + tabloSayi(hv).toFixed(0) + "</b> · " + tabloAd(hv)}`;
+  $("nisan").innerHTML = `Yön <b>${a}° ${yonAdi(a)}</b> · Eğim <b>${el.toFixed(0)}°</b><br>Uzaklık (IMU) <b>${uz ? uz.toFixed(1) + " m" : (el >= 0 ? "ufkun üstü" : "—")}</b><br>Sütun 12 (cihazın ham sayısı) <b>${IS.son && IS.son.p.length === 15 ? IS.son.p[11] : "—"}</b><br>Değer <b>${hv === null ? "taranmadı" : (hv > 0 ? "+" : "") + hv.toFixed(1) + " kat"}</b>${hv === null ? "" : "<br>Tablo <b>" + tabloSayi(hv).toFixed(0) + "</b> · " + tabloAd(hv)}`;
 }
 
 // ================= SONAR =================
@@ -569,12 +569,12 @@ function sonarCiz(cv, kayit = false) {
   if (!KUREDATA) kureHesap();
   const ileri = (SON.takip && IS.son ? IS.son.yon : (GOR.merkez ?? merkezBul())) + SON.don;
   const pts = []; let enUz = 0;
-  for (const h of HUC.values()) { if (h.e >= -1) continue; const d = AY.yuk / Math.tan(rad(-h.e)); const v = hucreDeger(h.v) / gMax(); pts.push([h.a, d, v]); if (d <= 50) enUz = Math.max(enUz, d); }
+  for (const h of HUC.values()) { const d = h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : 1e9; const v = hucreDeger(h.v) / gMax(); pts.push([h.a, d, v]); if (d <= 50) enUz = Math.max(enUz, d); }
   const menzil = SON.menzil || ([5, 10, 15, 20, 30, 50].find(m => m >= Math.max(5, enUz * 1.1)) || 50);
   $("sonMenzil").textContent = `Menzil: ${menzil} m${SON.menzil ? "" : " (oto)"}`;
   const cx = Wc / 2, cy = Hc - 30 * k, R = Math.min(Wc / 2 - 10 * k, Hc - 50 * k), olc = R / menzil;
-  for (const [a, d, v] of pts) {
-    if (d > menzil) continue; const rel = rad(fark(a, ileri)); if (Math.abs(rel) > Math.PI / 2 + 0.3) continue;
+  for (let [a, d, v] of pts) {
+    const uzakta = d > menzil; if (uzakta) d = menzil * 0.98; const rel = rad(fark(a, ileri)); if (Math.abs(rel) > Math.PI / 2 + 0.3) continue;
     const x = cx + Math.sin(rel) * d * olc, y = cy - Math.cos(rel) * d * olc, E = esik();
     const al = kis((Math.abs(v) - 0.4 * E) / (0.8 * E), 0, 1); if (al <= 0 && ((pts.length > 400) && (Math.round(a * 7 + d * 13) % 11 > SON.yog))) continue;
     const c = al > 0 ? jet(0.5 + 0.5 * kis(v / AY.guc, -1, 1)) : [60, 140, 40];
@@ -589,7 +589,7 @@ function sonarCiz(cv, kayit = false) {
     ctx.fillStyle = a.isaret > 0 ? "#ff2020" : "#2a6bff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(x, y, 8 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(12 * k)}px system-ui`; ctx.fillText(String(i + 1), x + 10 * k, y - 6 * k); });
   ctx.fillStyle = "#3df5a8"; ctx.beginPath(); ctx.moveTo(cx, cy - 10 * k); ctx.lineTo(cx - 8 * k, cy + 6 * k); ctx.lineTo(cx + 8 * k, cy + 6 * k); ctx.fill();
   ctx.fillStyle = "#8ea3c2"; ctx.font = `${Math.round(11 * k)}px system-ui`;
-  ctx.fillText(`Sen buradasın · önün ${YON_UZUN[yonAdi(ileri)]}`, 8 * k, 66 * k); 
+  ctx.fillText(`Sen buradasın · önün ${YON_UZUN[yonAdi(ileri)]} · dış halka = menzilden uzak / ufuk (düz tutuş)`, 8 * k, 66 * k); 
   if (kayit) { ctx.fillStyle = "#fff"; ctx.font = "bold 22px system-ui"; ctx.fillText(`PROTON TELEFON ${SURUM} · SONAR`, 12, 28); }
 }
 
@@ -1157,7 +1157,7 @@ function h3Ciz(cv, kayit = false) {
   if (H3.yaw === null || (!kayit && GOR.oto && !H3.dokundu)) H3.yaw = GOR.merkez ?? merkezBul();
   ctx.fillStyle = AY.gece ? "#020611" : "#07142c"; ctx.fillRect(0, 0, Wc, Hc);
   let enUz = 0; const pts = [];
-  for (const h of HUC.values()) { if (h.e >= -1) continue; const dd = AY.yuk / Math.tan(rad(-h.e)); const v = hucreDeger(h.v) / gMax(); pts.push([h.a, dd, v]); if (dd <= 50) enUz = Math.max(enUz, dd); }
+  for (const h of HUC.values()) { const dd = h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : 1e9; const v = hucreDeger(h.v) / gMax(); pts.push([h.a, dd, v]); if (dd <= 50) enUz = Math.max(enUz, dd); }
   SON_AN.forEach(a => { if (a.uzaklik) enUz = Math.max(enUz, a.uzaklik); });
   const menzil = [5, 10, 15, 20, 30, 50].find(m => m >= Math.max(5, enUz * 1.15)) || 50;
   const y = rad(H3.yaw), p = rad(H3.pitch), olc = Math.min(Wc, Hc) * 0.42 / menzil * H3.zoom, cx = Wc / 2, cy = Hc * 0.58;
@@ -1173,7 +1173,7 @@ function h3Ciz(cv, kayit = false) {
   }
   // taranan zemin noktaları
   const E = esik();
-  const ciz = pts.filter(q => q[1] <= menzil).map(([a, dd, v]) => { const q = P(dd * Math.sin(rad(a)), dd * Math.cos(rad(a)), cana(dd)); return [q, v]; }).sort((a, b) => b[0][2] - a[0][2]);
+  const ciz = pts.map(([a, dd, v]) => [a, Math.min(dd, menzil * 0.98), v]).map(([a, dd, v]) => { const q = P(dd * Math.sin(rad(a)), dd * Math.cos(rad(a)), cana(dd)); return [q, v]; }).sort((a, b) => b[0][2] - a[0][2]);
   for (const [q, v] of ciz) { const al = kis((Math.abs(v) - 0.4 * E) / (0.8 * E), 0, 1), c = al > 0 ? jet(0.5 + 0.5 * kis(v / AY.guc, -1, 1)) : [60, 150, 50]; ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al > 0 ? 0.4 + 0.6 * al : 0.3})`; ctx.fillRect(q[0] - 2 * k, q[1] - 2 * k, 4 * k, 4 * k); }
   // sen
   const sen = P(0, 0, 0); ctx.fillStyle = "#3df5a8"; ctx.beginPath(); ctx.arc(sen[0], sen[1], 6 * k, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(11 * k)}px system-ui`; ctx.fillText("SEN", sen[0] + 8 * k, sen[1] + 4 * k);
@@ -1272,7 +1272,7 @@ function arCiz(cv = $("arC"), foto = null) {
     for (let a = 0; a < 360; a += 45) { const p = Pp(dirV(a, 0)); if (p) { ctx.fillStyle = a === 0 ? "#ff6b6b" : "#fff"; ctx.fillText(yonAdi(a), p[0], p[1] - 6 * k); } }
     // eğim halkaları (yerde uzaklık)
     ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.fillStyle = "rgba(61,245,168,.9)";
-    for (const e of [-5, -10, -20, -30]) { const p = Pp(dirV(t.yon, e)); if (p) ctx.fillText(`${(AY.yuk / Math.tan(rad(-e))).toFixed(1)} m`, p[0] + 60 * k, p[1]); }
+    if (AY.ortam !== "İç") for (const e of [-5, -10, -20, -30]) { const p = Pp(dirV(t.yon, e)); if (p) ctx.fillText(`${(AY.yuk / Math.tan(rad(-e))).toFixed(1)} m`, p[0] + 60 * k, p[1]); }
     // hedefler
     SON_AN.forEach((an, i) => { const p = Pp(dirV(an.yon, an.egim)); if (!p) return; const r = (12 + Math.min(an.kat, 20)) * k;
       ctx.strokeStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke();
