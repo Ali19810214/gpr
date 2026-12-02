@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.5</title>
+<title>PROTON TELEFON · Sürüm 2.6</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.5</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.6</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -142,6 +142,8 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
     <div id="tAlt"><button id="tSif">SIFIRLA</button><button id="tGor">Canlı Termal</button><button id="tCek" class="yesil">ÇEKİM YAP</button><span id="tDurum"></span></div>
     <div style="color:#fff;font-size:12px;padding:0 10px">HAREKET İZİ (yön × eğim, merkez sıcaklık)</div><canvas id="tIz"></canvas>
   </div></div>
+  <div class="ekran" id="ekMag"><canvas id="magC" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
+    <div style="position:absolute;right:8px;top:8px;display:flex;gap:6px;z-index:2"><button id="magTepe">Tepe: sıfırla</button><button id="magSesB">🔈 Ses: kapalı</button></div></div>
   <div class="ekran" id="ekHam"><div id="hamIc">
     <div>Mod: <b id="hamMod">—</b> · satır uzunluğu <b id="hamN">—</b> sayı · <b id="hamHz">0</b> satır/sn · toplam <b id="hamTop">0</b></div>
     <div id="hamSon">cihazdan veri bekleniyor…</div>
@@ -154,7 +156,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 <div id="durumSatir"></div>
 <div id="alt">
   <div id="komut"><button id="basBtn" class="yesil">▶ Taramayı Başlat</button><button id="kayBtn">💾 Kaydet</button><button id="sifBtn">⊙ Sıfırla</button></div>
-  <div id="sekmeler"><button data-ek="ekKure" class="aktif">◉ Küre</button><button data-ek="ekKure3">🌐 3D Küre</button><button data-ek="ekSonar">◠ Sonar</button><button data-ek="ekH3">⛰ 3D Harita</button><button data-ek="ekTer">🌡 Termal</button><button data-ek="ekAr">📷 AR</button><button data-ek="ekSonuc">☰ Sonuç</button><button data-ek="ekHam">⌨ Ham Veri</button></div>
+  <div id="sekmeler"><button data-ek="ekKure" class="aktif">◉ Küre</button><button data-ek="ekKure3">🌐 3D Küre</button><button data-ek="ekSonar">◠ Sonar</button><button data-ek="ekH3">⛰ 3D Harita</button><button data-ek="ekTer">🌡 Termal</button><button data-ek="ekAr">📷 AR</button><button data-ek="ekSonuc">☰ Sonuç</button><button data-ek="ekMag">🧲 Manyetometre</button><button data-ek="ekHam">⌨ Ham Veri</button></div>
 </div>
 <div id="uyari"></div>
 
@@ -232,6 +234,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <div class="satir"><label>Ortam</label><div class="sec" id="aOrtam"><button data-v="Dış">Dış mekân</button><button data-v="İç">İç mekân</button></div></div>
   <div class="satir"><label>Tarama bitince (orijinal gibi)</label><div class="sec" id="aOrj"><button data-v="1">Tam doldur + halkalar</button><button data-v="0">Sadece taranan</button></div></div>
   <div class="satir"><label>Küre arka planı</label><div class="sec" id="aKam"><button data-v="0">Gökyüzü/toprak</button><button data-v="1">Kamera görüntüsü</button></div></div>
+  <div class="satir"><label>Renk ölçeği</label><div class="sec" id="aRenk"><button data-v="orj">Orijinal gibi (en güçlüye göre)</button><button data-v="olcu">Gürültüye göre (eşik)</button></div></div>
   <div class="satir"><label>Zemin</label><div class="sec" id="aZem"><button data-v="Hava">Hava</button><button data-v="Toprak">Toprak</button><button data-v="Mil">Mil</button><button data-v="Kum">Kum</button><button data-v="Beton">Beton</button><button data-v="Tuzlu">Tuzlu</button><button data-v="Taş">Taş</button></div></div>
   <div class="satir"><label>Taramada önü video çek</label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Gündüz / Gece</label><div class="sec" id="aGece"><button data-v="0">Gündüz</button><button data-v="1">Gece</button></div></div>
@@ -259,7 +262,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.5";
+const SURUM = "2.6";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -274,7 +277,7 @@ const VARSAYILAN_KAL = {
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
-const VARSAYILAN_AYAR = {orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
+const VARSAYILAN_AYAR = {renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
@@ -496,11 +499,13 @@ function arkaHazirla() {
   return ARKA;
 }
 function kureResmi() {
-  const dolu = doluMu(), anahtar = `${AY.yum}|${AY.guc}|${AY.gece}|${AY.ortam}|${AY.gosterim}|${esik()}|${aktifK().join()}|${dolu}`;
+  const dolu = doluMu(), anahtar = `${AY.renk}|${AY.yum}|${AY.guc}|${AY.gece}|${AY.ortam}|${AY.gosterim}|${esik()}|${aktifK().join()}|${dolu}`;
   if (KR_ON.D && KR_ON.huc === HUC && KR_ON.say === HUC_SAY && KR_ON.anahtar === anahtar) { KUREDATA = KR_ON.D; return KR_ON.D; }
   KUREDATA = null;
   const D = kureHesap(), A = arkaHazirla(), ctx = off.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
-  const E = esik(); let lim = AY.guc; if (D.list.length) lim = Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98));
+  const E = esik(); let lim = AY.guc;
+  if (D.list.length) lim = AY.renk === "olcu" ? Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98))
+    : Math.max(2, pct(D.list.map(x => Math.abs(x[1])), 99.5));   // 2.6 orijinal gibi: en güçlü ölçüm en uç renk (gürültünün 2 katından az germez)
   const cov = D.cov, Vk = dolu ? doluHesap(D) : D.Vk, olc = 127.5 / lim; D.lim = lim;
   for (let y = 0; y < H; y++) { const sat = (H - 1 - y) * W; for (let x = 0; x < W; x++) {
     const i = y * W + x, o = (sat + x) * 4, cv = cov[i]; let r = A[i * 3], g = A[i * 3 + 1], b = A[i * 3 + 2];
@@ -1097,10 +1102,11 @@ function ciz(zorla) {
   else if (EKRAN === "ekSonar") { const c = $("sonarC"); boyutla(c); if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); kureHesap(); if (HARITA) haritaCiz(c); else sonarCiz(c); }
   else if (EKRAN === "ekTer") termalCiz();
   else if (EKRAN === "ekHam") hamCiz();
+  else if (EKRAN === "ekMag") magCiz();
   else if (EKRAN === "ekKure3") { const c = $("kure3C"); boyutla(c); if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); kure3Ciz(c); }
   else if (EKRAN === "ekH3") { const c = $("h3C"); boyutla(c); if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); h3Ciz(c); }
 }
-function dongu() { ciz(false); if (EKRAN === "ekAr") arCiz(); if ((EKRAN === "ekKure3" && K3.don) || (EKRAN === "ekH3" && H3.incele)) animAdim(); requestAnimationFrame(dongu); }
+function dongu() { if (EKRAN === "ekMag" && performance.now() - (magCiz.t || 0) > 90) { magCiz.t = performance.now(); magCiz(); } else ciz(false); if (EKRAN === "ekAr") arCiz(); if ((EKRAN === "ekKure3" && K3.don) || (EKRAN === "ekH3" && H3.incele)) animAdim(); requestAnimationFrame(dongu); }
 
 // ================= ARAYÜZ =================
 function pAc(id) { $(id).classList.add("acik"); }
@@ -1142,6 +1148,7 @@ function ayarYaz() {
   secKur("aOrj", AY.orijinal === 0 ? 0 : 1, v => { AY.orijinal = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aKam", AY.kameraArka ? 1 : 0, v => { AY.kameraArka = +v; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); });
   secKur("aZem", AY.zemin || "Hava", v => { AY.zemin = v; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aRenk", AY.renk || "orj", v => { AY.renk = v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aTVid", AY.taramaVideo === 0 ? 0 : 1, v => { AY.taramaVideo = +v; yaz("proton_ayar", AY); });
   secKur("aGece", AY.gece, v => { AY.gece = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSes", AY.ses, v => { AY.ses = +v; yaz("proton_ayar", AY); });
@@ -1785,6 +1792,8 @@ function cetvelCiz(ctx, Wc, Hc, D, kk) {                // soldaki sayılı renk
   for (let i = 0; i < h; i++) { const t = 1 - i / h, j = Math.round(t * 255) * 3; ctx.fillStyle = `rgb(${JET_LUT[j]},${JET_LUT[j + 1]},${JET_LUT[j + 2]})`; ctx.fillRect(x, y0 + i, w, 1); }
   ctx.fillStyle = "#fff"; ctx.font = `${Math.round(9 * kk)}px system-ui`; ctx.textAlign = "left";
   for (let k = 0; k <= 8; k++) { const t = k / 8, y = y0 + t * h, deger = (1 - 2 * t) * lim * g; ctx.fillRect(x + w, y, 4 * kk, 1); ctx.fillText(Math.round(deger), x + w + 6 * kk, y + 3 * kk); }
+  ctx.fillStyle = AY.renk === "olcu" ? "#cfe0ff" : "#ffd27a"; ctx.font = `bold ${Math.round(9 * kk)}px system-ui`;
+  ctx.fillText(AY.renk === "olcu" ? `renk: gürültüye göre · uç = ${lim.toFixed(1)} kat` : `renk: orijinal gibi · en kırmızı = ${lim.toFixed(1)} kat (eşik ${esik()})`, x, y0 - 12 * kk);
 }
 let SECIM = null;
 function noktaSec(c, e) {
@@ -1833,6 +1842,50 @@ async function kameraArkaAyarla() { if (AY.kameraArka) { if (!AKIS) await arBasl
 let kamZ = null; function kamArkaDongu() { clearInterval(kamZ); if (AY.kameraArka) kamZ = setInterval(() => { if (EKRAN === "ekKure") ciz(true); }, 150); }
 $("kamBtn").onclick = () => { AY.kameraArka = AY.kameraArka ? 0 : 1; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); uyar(AY.kameraArka ? "Küre arkasında kamera görüntüsü" : "Kamera arka plan kapalı", 2); };
 if (AY.kameraArka) setTimeout(kameraArkaAyarla, 1500);
+
+// ================= 2.6 MANYETOMETRE (cihaz ne ölçüyorsa canlı: tüpler + pusula alanı, grafik, ses) =================
+let MAG_TEPE = 0, MAG_OSC = null, MAG_GAIN = null;
+function magSes(kat) {
+  if (!AY.magSes) { if (MAG_GAIN) MAG_GAIN.gain.value = 0; return; }
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (!MAG_OSC) { MAG_OSC = AC.createOscillator(); MAG_GAIN = AC.createGain(); MAG_OSC.connect(MAG_GAIN); MAG_GAIN.connect(AC.destination); MAG_OSC.start(); }
+    const a = Math.min(Math.abs(kat), 12); MAG_OSC.frequency.value = 220 + a * 90; MAG_GAIN.gain.value = a < 1.5 ? 0 : 0.05 + Math.min(a / 12, 1) * 0.15; } catch (e) {}
+}
+function magCiz() {
+  const cv = $("magC"); boyutla(cv); const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, kk = Wc / 420;
+  ctx.fillStyle = "#06102a"; ctx.fillRect(0, 0, Wc, Hc); ctx.textAlign = "left";
+  const s = IS.son; ctx.fillStyle = "#fff"; ctx.font = `bold ${16 * kk | 0}px system-ui`; ctx.fillText("MANYETOMETRE", 10 * kk, 24 * kk);
+  if (!s || !s.manyetik) { ctx.font = `${13 * kk | 0}px system-ui`; ctx.fillStyle = "#9fb3c8"; ctx.fillText(SERI_OK ? "Manyetik veri yok (cihazda Manyetik Sensör ekranı açık mı?)" : "Önce Bağlan", 10 * kk, 60 * kk); magSes(0); return; }
+  const hazir = IS.hazir, kat = hazir ? s.kat : 0;
+  if (Math.abs(kat) > Math.abs(MAG_TEPE)) MAG_TEPE = kat;
+  // büyük sayı
+  const renk = Math.abs(kat) >= esik() ? "#ff4b4b" : Math.abs(kat) >= esik() / 2 ? "#ffb020" : "#3cf09a";
+  ctx.fillStyle = renk; ctx.font = `bold ${64 * kk | 0}px system-ui`; ctx.fillText((kat > 0 ? "+" : "") + kat.toFixed(1), 10 * kk, 100 * kk);
+  ctx.font = `${13 * kk | 0}px system-ui`; ctx.fillStyle = "#cfe0ff";
+  ctx.fillText(hazir ? `kat (gürültünün katı) · değer ${Math.round(s.v)} · tepe ${(MAG_TEPE > 0 ? "+" : "") + MAG_TEPE.toFixed(1)} · eşik ${esik()}` : "Sıfır alınmadı: cihazı sabit tut → ⊙ Sıfırla", 10 * kk, 122 * kk);
+  // pusula alanı (sütun 7-9) büyüklüğü
+  const mo = KAL.mag_ofset || [0, 0, 0], B = Math.hypot(s.p[6] - mo[0], s.p[7] - mo[1], s.p[8] - mo[2]);
+  if (magCiz.B0 == null || !hazir) magCiz.B0 = B;
+  ctx.fillText(`Pusula alanı |B| ${B.toFixed(0)} · sıfırdan fark ${(B - magCiz.B0 >= 0 ? "+" : "") + (B - magCiz.B0).toFixed(0)} · yön ${Math.round(s.yon)}° · eğim ${s.egim.toFixed(0)}°`, 10 * kk, 142 * kk);
+  // tüp çubukları
+  const kan = aktifK(), y0 = 160 * kk, bh = 22 * kk;
+  kan.forEach((k, i) => { const src = (AY.kayma && s.duz) ? s.duz : s.temiz, v = hazir ? (src[k] || 0) / (IS.gurultu[k] || 100) : 0, y = y0 + i * (bh + 6 * kk), xm = Wc / 2;
+    ctx.fillStyle = "#13305a"; ctx.fillRect(60 * kk, y, Wc - 70 * kk, bh); ctx.fillStyle = Math.abs(v) >= esik() ? "#ff4b4b" : Math.abs(v) >= esik() / 2 ? "#ffb020" : "#3cf09a";
+    const L = kis(v / 12, -1, 1) * (Wc / 2 - 40 * kk); ctx.fillRect(Math.min(xm, xm + L), y + 3 * kk, Math.abs(L), bh - 6 * kk);
+    ctx.fillStyle = "#fff"; ctx.fillRect(xm, y, 1, bh); ctx.font = `bold ${12 * kk | 0}px system-ui`; ctx.fillText("S" + k, 10 * kk, y + 16 * kk); ctx.textAlign = "right"; ctx.fillText((v > 0 ? "+" : "") + v.toFixed(1), Wc - 14 * kk, y + 16 * kk); ctx.textAlign = "left"; });
+  // son 20 sn grafik
+  const gy = y0 + kan.length * (bh + 6 * kk) + 14 * kk, gh = Hc - gy - 16 * kk; if (gh < 40) return;
+  ctx.strokeStyle = "#1d355f"; ctx.strokeRect(10 * kk, gy, Wc - 20 * kk, gh);
+  const son = CANLI.filter(x => x.manyetik && x.t >= s.t - 20), lim = Math.max(esik() * 1.5, ...son.map(x => Math.abs(x.kat || 0)));
+  const ym = gy + gh / 2, sy = (gh / 2 - 4) / lim; ctx.fillStyle = "#9fb3c8"; ctx.font = `${10 * kk | 0}px system-ui`; ctx.fillText(`son 20 sn · ±${lim.toFixed(0)} kat · kesikli = eşik`, 14 * kk, gy + 12 * kk);
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = "#ff4b4b88"; for (const e of [esik(), -esik()]) { ctx.beginPath(); ctx.moveTo(10 * kk, ym - e * sy); ctx.lineTo(Wc - 10 * kk, ym - e * sy); ctx.stroke(); } ctx.setLineDash([]);
+  ctx.strokeStyle = "#3cf09a"; ctx.lineWidth = 2 * kk; ctx.beginPath();
+  son.forEach((x, i) => { const px = 10 * kk + (x.t - (s.t - 20)) / 20 * (Wc - 20 * kk), py = ym - (x.kat || 0) * sy; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.stroke(); ctx.lineWidth = 1;
+  magSes(kat);
+}
+$("magSesB").textContent = AY.magSes ? "🔊 Ses: açık" : "🔈 Ses: kapalı";
+$("magTepe").onclick = () => { MAG_TEPE = 0; magCiz.B0 = null; };
+$("magSesB").onclick = () => { AY.magSes = AY.magSes ? 0 : 1; yaz("proton_ayar", AY); $("magSesB").textContent = AY.magSes ? "🔊 Ses: açık" : "🔈 Ses: kapalı"; if (!AY.magSes) magSes(0); };
+document.querySelectorAll("#sekmeler button").forEach(b => b.addEventListener("click", () => { if (b.dataset.ek !== "ekMag") magSes(0); }));
 
 // 2.2: program ancak bütün parçaları yüklendikten sonra başlar (önceden çizim erken başlayıp hata verince
 // "Cannot access 'HAM' before initialization" çıkıyor, bağlantı sürekli kopuyordu)
