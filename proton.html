@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.8</title>
+<title>PROTON TELEFON · Sürüm 2.9</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.8</span><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.9</span><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -261,7 +261,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.8";
+const SURUM = "2.9";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1479,7 +1479,7 @@ document.addEventListener("visibilitychange", () => {
 // 2.1: site güncellenince açık pencere eski sürümde kalmasın (eski sürüm cihazı tutup yenisini bağlatmıyordu)
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
   if (!e.data || e.data.tip !== "guncellendi") return;
-  if (!SERI_OK && !TVREC && !VREC && !CEKIM) location.reload(); else surumKontrol();
+  surumKontrol();   // 2.9: program kendi kendine yenilenmez (dokununca başa dönüyordu); sadece GÜNCELLE düğmesi çıkar
 });
 // 2.4: SÜRÜM KONTROLÜ – sitedeki sürüm telefondakinden yeniyse üstte düğme çıkar (eski sürümde takılı kalmasın)
 let SITE_SURUM = "?";
@@ -1497,9 +1497,10 @@ async function surumKontrol() {
 }
 async function guncelle() {
   if (CEKIM) { uyar("Önce taramayı durdur", 4); return; }
-  try { const c = await caches.open("gpr-otomatik"); const t = await fetch("proton.html?_=" + Date.now(), {cache: "no-store"}); if (t.ok) await c.put("proton.html", t); } catch (e) {}
   try { const k = await navigator.serviceWorker.getRegistration(); if (k) await k.update(); } catch (e) {}
-  location.replace("proton.html?g=" + Date.now());
+  try { const c = await caches.open("gpr-otomatik"), u = new URL("proton.html", location.href), t = await fetch(u.pathname + "?_=" + Date.now(), {cache: "no-store"});
+    if (t.ok) { for (const k of await c.keys()) if (new URL(k.url).pathname === u.pathname) await c.delete(k); await c.put(u.origin + u.pathname, t); } } catch (e) {}
+  location.replace("proton.html");   // 2.9: adrese ek yok, telefonda tek kopya kalır
 }
 setTimeout(surumKontrol, 2500); setInterval(surumKontrol, 5 * 60000);
 addEventListener("online", surumKontrol); document.addEventListener("visibilitychange", () => { if (!document.hidden) surumKontrol(); });
