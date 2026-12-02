@@ -63,14 +63,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 42 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 43 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
 </head>
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 42</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 43</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -106,7 +106,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="ipucu">GPR OTOMATİK'te bir çekimi analiz edince ya da GR-4 canlı çekimi bitince çekim buraya <b>kendiliğinden</b> gelir. Çekim başında GPS ve yön alındıysa tam yerine oturur; alınmadıysa listede <b>📍 Yerleştir</b>'e bas, haritada parmağınla taşı ve çevir. Telefon GPS'i 3–5 m şaşabilir: yeri gördüğün iz (duvar, ağaç, ip) ile düzeltebilirsin.<br>Liste bu telefonda saklanır. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolmasın diye ara sıra <b>⬇ Yedekle</b>.</div>
   <details style="margin-top:10px"><summary style="color:var(--soluk)">Sürüm notları</summary>
     <ul id="surumNot">
-      <li><b>Sürüm 42 (02.12.2026):</b> GR-4 CANLI ÇEKİM'e <b>📂 CSV aç (G-Portal)</b>: G-Portal'da yaptığın çekimin CSV dosyasını aç → aynı ısı haritası, <b>📱 AR</b> ile yere ser, <b>📸</b> ile kaydet. Değerler dosyadakinin aynısı (c × 16), hiçbir şey uydurulmaz.</li><li><b>Sürüm 41 (02.12.2026):</b> GR-4 CANLI ÇEKİM AR: yere serilen resim artık içerideki ısı haritasının <b>birebir aynısı</b> (aynı renkler, aynı yumuşak geçiş, aynı çizgiler). <b>📸 Kaydet</b>: kamera görüntüsü + ızgara + bilgi yazısı PNG olarak İndirilenler'e kaydedilir. <b>◐</b> ile saydamlık (100 / 85 / 60 / 40). Hat sonunda sesli "Sağa/Sola dön, 30 santim geç" komutu da siteye eklendi.</li><li><b>Sürüm 40 (02.12.2026):</b> GR-4 DEDEKTÖR'e 📱 AR Tarama eklendi.</li><li><b>Sürüm 38 (30.11.2026):</b> 4D/5D görüntüsü sürgüleri oynatırken ekranda sabit kalır.</li>
+      <li><b>Sürüm 43 (02.12.2026):</b> AR <b>📸 Kaydet</b> artık iki resim kaydeder: <b>1) SADECE YER</b> (kamera + ölçülen alanın sarı çerçevesi, renk yok, zemin açık görünür) ve <b>2) ısı haritalı</b> hali. Dosya adları …YER.png ve …AR.png.</li><li><b>Sürüm 42 (02.12.2026):</b> GR-4 CANLI ÇEKİM'e <b>📂 CSV aç (G-Portal)</b>: G-Portal'da yaptığın çekimin CSV dosyasını aç → aynı ısı haritası, <b>📱 AR</b> ile yere ser, <b>📸</b> ile kaydet. Değerler dosyadakinin aynısı (c × 16), hiçbir şey uydurulmaz.</li><li><b>Sürüm 41 (02.12.2026):</b> GR-4 CANLI ÇEKİM AR: yere serilen resim artık içerideki ısı haritasının <b>birebir aynısı</b> (aynı renkler, aynı yumuşak geçiş, aynı çizgiler). <b>📸 Kaydet</b>: kamera görüntüsü + ızgara + bilgi yazısı PNG olarak İndirilenler'e kaydedilir. <b>◐</b> ile saydamlık (100 / 85 / 60 / 40). Hat sonunda sesli "Sağa/Sola dön, 30 santim geç" komutu da siteye eklendi.</li><li><b>Sürüm 40 (02.12.2026):</b> GR-4 DEDEKTÖR'e 📱 AR Tarama eklendi.</li><li><b>Sürüm 38 (30.11.2026):</b> 4D/5D görüntüsü sürgüleri oynatırken ekranda sabit kalır.</li>
       <li><b>Sürüm 37 (30.11.2026):</b> GPR canlı çekimde çift ekran: 150/75 (büyütme) ve 150⇄75 (sırayla gerçek 75 ns).</li>
       <li><b>Sürüm 36 (30.11.2026):</b> Bobin ⚙ ayarları sadeleşti: DERİN modda Kazanç / Eşik / Algılama sınırı gizli (program en derin ayarı kendisi yapar, kazanç 100 · eşik 0 zorla gider). Normal modda görünürler ve her birinin ne işe yaradığı yazar. Led kaldırıldı (sadece cihazın ışığı, algılamaya etkisi yok).</li>
 <li><b>Sürüm 35 (30.11.2026):</b> Bobin DERİN mod (varsayılan): her başlatmada cihaza kazanç 100 · eşik 0 gönderilir; kalibrasyonda boştaki gürültü ölçülüp algılama eşiği onun hemen üstüne kendiliğinden kurulur (eski sabit eşik 50 yerine ~12-20); sinyal 3 ölçüm ortalamasıyla yumuşatılır, tek sıçramalar ötmez. ⚙ içinden "Normal (elle sınır)" seçilebilir. Ayarlar telefonda saklanır.</li>
