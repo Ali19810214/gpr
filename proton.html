@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 1.4</title>
+<title>PROTON TELEFON · Sürüm 1.5</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.4</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.5</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -231,6 +231,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <div class="satir"><label>Gündüz / Gece</label><div class="sec" id="aGece"><button data-v="0">Gündüz</button><button data-v="1">Gece</button></div></div>
   <div class="satir"><label>Cihaz yüksekliği (m)</label><input type="number" id="aYuk" step="0.1" min="0.3" max="3"></div>
   <div class="satir"><label>Sesli komut</label><div class="sec" id="aSes"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+  <div class="satir"><label>Gösterim</label><div class="sec" id="aGos"><button data-v="duz">Düzeltilmiş</button><button data-v="ham">Cihaz (ham)</button></div></div>
   <div class="satir"><label>Kaymayı düzelt</label><div class="sec" id="aKayma"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Yöne bağımsız (durunca)</label><div class="sec" id="aYb"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Tüp sensörleri</label><div class="sec" id="aKanal"><button data-v="10">S10</button><button data-v="13">S13</button><button data-v="14">S14</button><button data-v="15">S15</button></div></div>
@@ -252,14 +253,14 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.4";
+const SURUM = "1.5";
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
 // Alfa'daki kalibrasyon.json'dan (20.11.2026 TAM AYAR + pusula ayarı)
 const VARSAYILAN_KAL = {
   katsayi: {10: [6.6699813834506045, 115.89736878410477, 10.360455850747336], 13: [0.36789313097218956, 1.4650956268851223, 0.41643401051616313],
             14: [0.02357015674152632, -0.15318613218391988, -0.06639928133159517], 15: [4.438221735370725, 97.09072676271992, 31.723463208375584]},
-  tarih: "2026-11-20T23:38:57", yon_ofset: 0, yon_ters: false, egim_ters: true, egim_ofset: -17.426834679517086,
+  tarih: "2026-11-20T23:38:57", yon_ofset: 0, yon_ters: false, egim_ters: true, egim_ofset: 0,   // cihazın kendi eğimi (sütun 12 ile aynı referans): düz tutunca 0°
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
@@ -267,6 +268,8 @@ const VARSAYILAN_AYAR = {gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dı�
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
+if (Math.abs((KAL.egim_ofset || 0) + 17.4268) < 0.01) { KAL.egim_ofset = 0; yaz("proton_kal", KAL); }   // eski laptop düzeltmesi kaldırıldı (1.5)
+if (!AY.gos15) { AY.gosterim = "duz"; AY.gos15 = 1; yaz("proton_ayar", AY); }
 
 // ================= yardımcılar =================
 const $ = id => document.getElementById(id);
@@ -331,14 +334,14 @@ function acilar(p) {
 }
 
 // ================= İŞLEME =================
-const IS = {ofset: {10: 0, 13: 0, 14: 0, 15: 0}, gurultu: {10: 150, 13: 150, 14: 150, 15: 150}, hazir: false, sifirT: 0, satir: 0, hatali: 0, son: null, kalib: null, kalibTur: null};
+const IS = {ofsetHam: {10: 0, 13: 0, 14: 0, 15: 0}, gurHam: {10: 150, 13: 150, 14: 150, 15: 150}, ofset: {10: 0, 13: 0, 14: 0, 15: 0}, gurultu: {10: 150, 13: 150, 14: 150, 15: 150}, hazir: false, sifirT: 0, satir: 0, hatali: 0, son: null, kalib: null, kalibTur: null};
 let VERI = [];          // bu çekimin ölçümleri
 let CANLI = [];         // son ölçümler (çekim dışı da)
 let CEKIM = false, CEKIM_BAS = 0, GECIS = 0, sonYonYon = 0, yonBirikim = 0, sonYonDeg = null;
 let TABAN = {10: 0, 13: 0, 14: 0, 15: 0}, tabanT = 0;
 let YB_HAZIR = false;
 const aktifK = () => KAN.filter(k => AY.aktif[k]);
-function gMax() { const a = aktifK(); return a.length ? Math.max(...a.map(k => IS.gurultu[k])) : 150; }
+function gMax() { const a = aktifK(), G = AY.gosterim === "ham" ? IS.gurHam : IS.gurultu; return a.length ? Math.max(...a.map(k => G[k])) : 150; }
 function model(k, p) { const c = KAL.katsayi[k]; return IS.ofset[k] + c[0] * p[6] + c[1] * p[7] + c[2] * p[8]; }
 function coz(satir) {
   const par = satir.trim().split(","); if (par.length !== 15 && par.length !== 12) return null;
@@ -347,10 +350,10 @@ function coz(satir) {
 function isle(t, p) {
   IS.satir++;
   const a = acilar(p), gyro = Math.hypot(p[3], p[4], p[5]);
-  const ham = {}, temiz = {}, doymus = [];
-  if (p.length === 15) for (const k of KAN) { const v = p[k - 1]; ham[k] = v; temiz[k] = IS.hazir ? v - model(k, p) : 0; if (Math.abs(v) >= DOYMA) doymus.push(k); }
+  const ham = {}, temiz = {}, hamd = {}, doymus = [];
+  if (p.length === 15) for (const k of KAN) { const v = p[k - 1]; ham[k] = v; temiz[k] = IS.hazir ? v - model(k, p) : 0; hamd[k] = IS.hazir ? v - IS.ofsetHam[k] : 0; if (Math.abs(v) >= DOYMA) doymus.push(k); }
   if (IS.kalib && p.length === 15) IS.kalib.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]);
-  const s = {t, p, egim: a.egim, yana: a.yana, yon: a.yon, ham_yon: a.ham, gyro, temiz, doymus, manyetik: p.length === 15};
+  const s = {t, p, egim: a.egim, yana: a.yana, yon: a.yon, ham_yon: a.ham, gyro, temiz, hamd, doymus, manyetik: p.length === 15};
   s.uzaklik = s.egim < -1 ? AY.yuk / Math.tan(rad(-s.egim)) : null;
   return s;
 }
@@ -365,7 +368,7 @@ function kaymaGuncelle() {           // son 20 sn'nin SAKİN ölçümlerinin ort
   }
 }
 function deger(s) {                  // en güçlü aktif tüpün değeri (işaretiyle)
-  const src = (AY.yb && YB_HAZIR && s.yb) ? s.yb : (AY.kayma && s.duz ? s.duz : s.temiz);
+  const src = AY.gosterim === "ham" ? (s.hamd || s.temiz) : (AY.yb && YB_HAZIR && s.yb) ? s.yb : (AY.kayma && s.duz ? s.duz : s.temiz);   // ham: cihazın değeri − sıfır, başka işlem yok
   let en = 0; for (const k of aktifK()) if (src[k] !== undefined && Math.abs(src[k]) > Math.abs(en)) en = src[k];
   return en;
 }
@@ -432,12 +435,13 @@ function kureHesap() {
   const V = new Float32Array(W * H); for (let i = 0; i < V.length; i++) V[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0;
   // yöne göre yavaş değişen geniş renk çıkarılır (pusula / Dünya alanı) -> sadece yerel lekeler (PROTON_CEKIM 'Küre: ELIC')
   const wv = bulanik(val, 12), ww = bulanik(w, 12);
-  const Vk = new Float32Array(W * H); for (let i = 0; i < V.length; i++) Vk[i] = V[i] - (ww[i] > 1e-4 ? wv[i] / ww[i] : 0);   // iç mekânda binanın genel demir seviyesi de bununla çıkar
+  const Vk = new Float32Array(W * H); const genis = AY.gosterim !== "ham"; for (let i = 0; i < V.length; i++) Vk[i] = V[i] - (genis && ww[i] > 1e-4 ? wv[i] / ww[i] : 0);   // iç mekânda binanın genel demir seviyesi de bununla çıkar
   const cov = bulanik(w, 2.2);
   KUREDATA = {V, Vk, cov, w, list, g};
   return KUREDATA;
 }
 function anomaliler() {
+  if (AY.gosterim === "ham") return [];   // ham görünümde çevirme etkisi de içinde: yer listesi çıkarılmaz
   if (!KUREDATA) kureHesap();
   const E = esik(), L = KUREDATA.list.slice().sort((a, b) => b[2] - a[2]), sec = [];
   const icTaban = AY.ortam === "İç" && L.length ? med(L.map(x => x[2])) : 0;
@@ -460,14 +464,15 @@ function esik() { return AY.esik || (AY.ortam === "İç" ? 6 : 4); }
 function jet(t) { t = kis(t, 0, 1); const r = kis(1.5 - Math.abs(4 * t - 3), 0, 1), g = kis(1.5 - Math.abs(4 * t - 2), 0, 1), b = kis(1.5 - Math.abs(4 * t - 1), 0, 1); return [r * 255, g * 255, b * 255]; }
 
 // ================= KÜRE ÇİZİMİ =================
-const GOR = {merkez: null, el: -12, yuk: 70, oto: true};
+const GOR = {merkez: null, el: 0, yuk: 70, oto: true};
 const off = document.createElement("canvas"); off.width = W * 2; off.height = H;
 let gurultuDoku = null;
 function dokuHazirla() { gurultuDoku = new Float32Array(W * H); let s = 7; for (let i = 0; i < W * H; i++) { s = (s * 16807) % 2147483647; gurultuDoku[i] = (s / 2147483647 - 0.5); } gurultuDoku = bulanik(gurultuDoku, 2.5); }
 function kureResmi() {
   if (!gurultuDoku) dokuHazirla();
   const D = kureHesap(), ctx = off.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
-  const ic = AY.ortam === "İç", E = esik(), lim = AY.guc;
+  const ic = AY.ortam === "İç", E = esik(), hamG = AY.gosterim === "ham";
+  let lim = AY.guc; if (D.list.length) lim = Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98));   // ham: renk ölçeği taranan değerlere göre (orijinal gibi)
   for (let y = 0; y < H; y++) {
     const el = y - 90;
     for (let x = 0; x < W; x++) {
@@ -479,7 +484,7 @@ function kureResmi() {
       else { r = 0.30 + 0.06 * dk; g = 0.55 + 0.06 * dk; b = 0.12 + 0.024 * dk; }
       const cov = D.cov[i];
       if (cov < 0.02) { r *= 0.62; g *= 0.62; b *= 0.62; }       // taranmayan yer koyu: tahminle boyanmaz
-      const vk = D.Vk[i], al = kis((Math.abs(vk) - 0.4 * E) / (0.8 * E), 0, 1) * kis(cov / 0.12, 0, 1) * 0.95;
+      const vk = D.Vk[i], al = true ? kis(cov / 0.12, 0, 1) * 0.97 : kis((Math.abs(vk) - 0.4 * E) / (0.8 * E), 0, 1) * kis(cov / 0.12, 0, 1) * 0.95;   // ham: taranan her yer boyanır
       if (al > 0) { const c = jet(0.5 + 0.5 * kis(vk / lim, -1, 1)); r = r * 255 * (1 - al) + c[0] * al; g = g * 255 * (1 - al) + c[1] * al; b = b * 255 * (1 - al) + c[2] * al; d[o] = r; d[o + 1] = g; d[o + 2] = b; }
       else { d[o] = r * 255; d[o + 1] = g * 255; d[o + 2] = b * 255; }
       d[o + 3] = 255;
@@ -616,7 +621,7 @@ function raporCiz() {
   if (s && !s.manyetik) ok("Cihazda MANYETİK kapalı", false);
   ok(IS.hazir ? `Sıfır alındı (${Math.round((Date.now() - IS.sifirT) / 60000)} dk önce)` : "Sıfır alınmadı", IS.hazir && Date.now() - IS.sifirT < 600000);
   ok(KAL.pusula_tablo ? "Pusula ayarı var" : "Pusula ayarı yok", !!KAL.pusula_tablo);
-  if (s) { const ic = AY.ortam === "İç", egOk = ic ? (s.egim >= -60 && s.egim <= 30) : (s.egim >= -45 && s.egim <= -5); ok(egOk ? "EĞİM DOĞRU" : "EĞİM YANLIŞ", egOk); }
+  if (s) { const ic = AY.ortam === "İç", egOk = s.egim >= -35 && s.egim <= 25; ok(egOk ? "EĞİM DOĞRU" : "EĞİM YANLIŞ", egOk); }
   if (s && s.gyro > SALLANMA) ok("YAVAŞ / sallanıyor", false);
   if (s && s.doymus && s.doymus.length) ok(`Sensör doydu S${s.doymus.join(",S")}`, false);
   ok(GPS ? `GPS ±${Math.round(GPS.acc)} m` : "GPS yok", !!GPS && GPS.acc < 30);
@@ -630,8 +635,6 @@ function raporCiz() {
 function rehber(s) {
   const ic = AY.ortam === "İç";
   if (s.gyro > SALLANMA * 1.3) { soyle("Yavaş", "yavas", 4); buyuk("YAVAŞ", 1); }
-  else if (!ic && s.egim > -3) soyle("Aşağı eğ", "egim", 6);
-  else if (!ic && s.egim < -50) soyle("Yukarı kaldır", "egim", 6);
 }
 
 // ================= OTOMATİK SIFIR =================
@@ -667,6 +670,7 @@ function kalibBitir(ogren) {
     const y = v.map(r => r[5 + i]);
     if (ogrenildi) { const b = lstsq4(v.map(r => [1, r[0], r[1], r[2]]), y); KAL.katsayi[k] = [b[1], b[2], b[3]]; IS.ofset[k] = b[0]; }
     else { const c = KAL.katsayi[k]; IS.ofset[k] = med(v.map(r => r[5 + i] - c[0] * r[0] - c[1] * r[1] - c[2] * r[2])); }
+    IS.ofsetHam[k] = med(y); IS.gurHam[k] = Math.max(30, mad(y));
     const c = KAL.katsayi[k], art = v.map(r => r[5 + i] - (IS.ofset[k] + c[0] * r[0] + c[1] * r[1] + c[2] * r[2]));
     IS.gurultu[k] = Math.max(60, mad(art));
   });
@@ -790,18 +794,18 @@ setInterval(() => { if (SERI_OK && performance.now() / 1000 - sonVeriT > 4 && IS
 let DENEME = false, denemeZ = null;
 function DENEME_DUR() { DENEME = false; clearInterval(denemeZ); }
 function denemeBaslat() {
-  baglantiKes(); DENEME = true; IS.hazir = true; IS.sifirT = Date.now(); for (const k of KAN) IS.gurultu[k] = 150;
+  baglantiKes(); DENEME = true; IS.hazir = true; IS.sifirT = Date.now(); for (const k of KAN) { IS.gurultu[k] = 150; IS.gurHam[k] = 150; }
   bagDurum("DENEME MODU (örnek veri)", true);
   let t0 = performance.now() / 1000, satirNo = 0, faz = 0;
-  const hedefler = [{a: 205, e: -14, g: 14}, {a: 171, e: -24, g: 7}];
+  const hedefler = [{a: 205, e: -2, g: 14}, {a: 171, e: -9, g: 7}];
   denemeZ = setInterval(() => {
     for (let n = 0; n < 2; n++) {
       const t = performance.now() / 1000; faz += 0.025; satirNo = Math.floor(faz / Math.PI) % 5;
-      const yon = 190 + 45 * Math.sin(faz) + (Math.random() - 0.5), egim = -6 - satirNo * 5 + (Math.random() - 0.5) * 1.5;
+      const yon = 190 + 45 * Math.sin(faz) + (Math.random() - 0.5), egim = 8 - satirNo * 5 + (Math.random() - 0.5) * 1.5;
       const temiz = {};
       let sig = 0; for (const h of hedefler) { const d1 = Math.hypot(fark(yon, h.a), egim - h.e), d2 = Math.hypot(fark(yon, h.a), egim - (h.e - 5)); sig += h.g * Math.exp(-d1 * d1 / 8) - 0.6 * h.g * Math.exp(-d2 * d2 / 8); }
       for (const k of KAN) temiz[k] = (sig * (k === 13 ? 0.7 : 1) + (Math.random() - 0.5) * 2.2) * 150;
-      const s = {t, p: new Array(15).fill(0), egim, yana: 0, yon: ((yon % 360) + 360) % 360, ham_yon: yon, gyro: 40, temiz, doymus: [], manyetik: true, deneme: true};
+      const s = {t, p: new Array(15).fill(0), egim, yana: 0, yon: ((yon % 360) + 360) % 360, ham_yon: yon, gyro: 40, temiz, hamd: temiz, doymus: [], manyetik: true, deneme: true};
       s.uzaklik = egim < -1 ? AY.yuk / Math.tan(rad(-egim)) : null; sonVeriT = t; ornekGeldi(s);
     }
   }, 50);
@@ -950,7 +954,9 @@ function csvAc(metin, ad) {
   // gürültüyü kaydın kendisinden tahmin et (sakin ölçümler)
   const isn = bas.indexOf("en_guclu_sinyal"), ika = bas.indexOf("gurultu_kati"), gTah = [];
   if (isn >= 0 && ika >= 0) for (let i = 1; i < sat.length; i++) { const c = sat[i].split(";"), a = Number(c[isn]), b = Number(c[ika]); if (Math.abs(b) > 0.3 && isFinite(a / b)) gTah.push(Math.abs(a / b)); }
-  const gKay = gTah.length > 20 ? med(gTah) : null;          // kayıt anındaki gürültü (sinyal / kat)
+  const gKay = gTah.length > 20 ? med(gTah) : null;
+  for (const k of KAN) { const ilk = VERI.slice(0, 40).map(x => x.p[k - 1]); IS.ofsetHam[k] = med(ilk); IS.gurHam[k] = Math.max(30, mad(VERI.map(x => x.p[k - 1] - IS.ofsetHam[k]).slice(0, 40))); }
+  VERI.forEach(x => { x.hamd = {}; for (const k of KAN) x.hamd[k] = x.p[k - 1] - IS.ofsetHam[k]; });          // kayıt anındaki gürültü (sinyal / kat)
   for (const k of KAN) { const v = VERI.map(s => s.temiz[k]); IS.gurultu[k] = gKay || Math.max(60, mad(v)); }
   // kayma: dosyadaki 'temiz' değerlerine kaymayı yeniden uygula
   if (AY.kayma) { let tb = {10: 0, 13: 0, 14: 0, 15: 0}, son = 0;
@@ -1035,6 +1041,7 @@ function ayarYaz() {
   secKur("aOrtam", AY.ortam, v => { AY.ortam = v; AY.esik = v === "İç" ? 6 : 4; yaz("proton_ayar", AY); ciz(true); });
   secKur("aGece", AY.gece, v => { AY.gece = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSes", AY.ses, v => { AY.ses = +v; yaz("proton_ayar", AY); });
+  secKur("aGos", AY.gosterim, v => { AY.gosterim = v; yaz("proton_ayar", AY); hucreleriYenidenKur(); KUREDATA = null; ciz(true); sonucYaz(); });
   secKur("aKayma", AY.kayma, v => { AY.kayma = +v; yaz("proton_ayar", AY); });
   secKur("aYb", AY.yb, v => { AY.yb = +v; yaz("proton_ayar", AY); });
   const kb = $("aKanal").querySelectorAll("button"); kb.forEach(b => { b.classList.toggle("on", !!AY.aktif[b.dataset.v]); b.onclick = () => { AY.aktif[b.dataset.v] = AY.aktif[b.dataset.v] ? 0 : 1; if (!aktifK().length) AY.aktif[b.dataset.v] = 1; b.classList.toggle("on", !!AY.aktif[b.dataset.v]); yaz("proton_ayar", AY); hucreleriYenidenKur(); ciz(true); }; });
@@ -1053,7 +1060,7 @@ $("maksK").onclick = () => maksaGit(1); $("maksM").onclick = () => maksaGit(-1);
 function maksaGit(isr) { if (!KUREDATA) kureHesap(); let en = null; for (const [h, v] of KUREDATA.list) if (Math.sign(v) === isr && (!en || Math.abs(v) > Math.abs(en[1]))) en = [h, v]; if (!en) { uyar("Taranmış yer yok"); return; } GOR.oto = false; GOR.merkez = en[0].a; GOR.el = en[0].e; ciz(true); }
 $("oklar").querySelectorAll("button").forEach(b => b.onclick = () => { const o = b.dataset.ok, adim = GOR.yuk / 8; GOR.oto = false;
   if (o === "l") GOR.merkez -= adim; if (o === "r") GOR.merkez += adim; if (o === "u") GOR.el = kis(GOR.el + adim, -80, 80); if (o === "d") GOR.el = kis(GOR.el - adim, -80, 80);
-  if (o === "+") GOR.yuk = kis(GOR.yuk / 1.3, 15, 170); if (o === "-") GOR.yuk = kis(GOR.yuk * 1.3, 15, 170); if (o === "o") { GOR.oto = true; GOR.el = -12; GOR.yuk = 70; } ciz(true); });
+  if (o === "+") GOR.yuk = kis(GOR.yuk / 1.3, 15, 170); if (o === "-") GOR.yuk = kis(GOR.yuk * 1.3, 15, 170); if (o === "o") { GOR.oto = true; GOR.el = 0; GOR.yuk = 70; } ciz(true); });
 $("sonMenzil").onclick = () => { const L = [0, 5, 10, 15, 20, 30, 50]; SON.menzil = L[(L.indexOf(SON.menzil) + 1) % L.length]; ciz(true); };
 $("sonBakis").onclick = () => { SON.takip = !SON.takip; $("sonBakis").textContent = "Bakış açısı: " + (SON.takip ? "cihazla döner" : "sabit"); ciz(true); };
 // parmakla sürükle / yakınlaştır
