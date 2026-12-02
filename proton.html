@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.3</title>
+<title>PROTON TELEFON · Sürüm 2.4</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.3</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.4</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -259,7 +259,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.3";
+const SURUM = "2.4";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -861,12 +861,13 @@ function bagPencere(html, chromeDug) {
 }
 let SATIR_SAY = 0, SON_HATA = "";
 async function baglantiTesti() {
+  await surumKontrol();
   const o = ortamBilgi(); let izinli = "?";
   try { izinli = o.seri ? (await navigator.serial.getPorts()).length : 0; } catch (e) { izinli = "hata: " + e.name; }
   const n0 = SATIR_SAY; await new Promise(r => setTimeout(r, 2000)); const hz = (SATIR_SAY - n0) / 2;
   const iyi = t => `<span style="color:#5f5">✔ ${t}</span>`, kot = t => `<span style="color:#f77">✘ ${t}</span>`;
   const sat = [
-    `Program sürümü: <b>${SURUM}</b>`,
+    `Program sürümü: <b>${SURUM}</b> · sitedeki: <b>${SITE_SURUM}</b>${SITE_SURUM !== "?" && SITE_SURUM !== SURUM ? ' <button onclick="guncelle()" style="background:#ff9a1a;border:0;border-radius:6px;padding:4px 10px;font-weight:700">GÜNCELLE</button>' : ""}`,
     `Nereden açıldı: <b>${o.simge ? "Ana ekrandaki simge (uygulama penceresi)" : "Tarayıcı sekmesi"}</b>`,
     o.tar === "Chrome" ? iyi("Tarayıcı: Chrome " + o.surumC) : kot("Tarayıcı: " + o.tar + " (Chrome olmalı)"),
     o.seri ? iyi("Bluetooth seri bağlantı destekleniyor") : kot("Bluetooth seri bağlantı YOK bu pencerede"),
@@ -1465,8 +1466,30 @@ document.addEventListener("visibilitychange", () => {
 // 2.1: site güncellenince açık pencere eski sürümde kalmasın (eski sürüm cihazı tutup yenisini bağlatmıyordu)
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
   if (!e.data || e.data.tip !== "guncellendi") return;
-  if (!SERI_OK && !TVREC && !VREC) location.reload(); else uyar("Yeni sürüm hazır: taramayı bitirince programı kapatıp aç.", 8);
+  if (!SERI_OK && !TVREC && !VREC && !CEKIM) location.reload(); else surumKontrol();
 });
+// 2.4: SÜRÜM KONTROLÜ – sitedeki sürüm telefondakinden yeniyse üstte düğme çıkar (eski sürümde takılı kalmasın)
+let SITE_SURUM = "?";
+async function surumKontrol() {
+  if (!navigator.onLine) return;
+  try {
+    const t = await (await fetch("proton.html?_=" + Date.now(), {cache: "no-store"})).text(), m = t.match(/const SURUM = "([0-9.]+)"/);
+    if (!m) return; SITE_SURUM = m[1];
+    const yeni = SITE_SURUM.split(".").map(Number), bu = SURUM.split(".").map(Number), dahaYeni = yeni[0] > bu[0] || (yeni[0] === bu[0] && yeni[1] > bu[1]);
+    if (!dahaYeni) return;
+    let b = $("yeniSurum"); if (!b) { b = document.createElement("button"); b.id = "yeniSurum"; b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:56px;z-index:98;background:#ff9a1a;color:#000;font-weight:700;border:0;border-radius:10px;padding:12px 18px;font-size:16px;box-shadow:0 4px 18px #000a"; document.body.appendChild(b); }
+    b.textContent = `⬆ Yeni sürüm ${SITE_SURUM} var (sende ${SURUM}) – GÜNCELLE`;
+    b.onclick = guncelle;
+  } catch (e) {}
+}
+async function guncelle() {
+  if (CEKIM) { uyar("Önce taramayı durdur", 4); return; }
+  try { const c = await caches.open("gpr-otomatik"); const t = await fetch("proton.html?_=" + Date.now(), {cache: "no-store"}); if (t.ok) await c.put("proton.html", t); } catch (e) {}
+  try { const k = await navigator.serviceWorker.getRegistration(); if (k) await k.update(); } catch (e) {}
+  location.replace("proton.html?g=" + Date.now());
+}
+setTimeout(surumKontrol, 2500); setInterval(surumKontrol, 5 * 60000);
+addEventListener("online", surumKontrol); document.addEventListener("visibilitychange", () => { if (!document.hidden) surumKontrol(); });
 // 2.1: açılışta tarayıcı uygun değilse hemen söyle
 setTimeout(() => { const o = ortamBilgi(); if (o.android && !o.seri) serialYok(); }, 1200);
 konumOto();

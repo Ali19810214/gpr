@@ -1,4 +1,4 @@
-// GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme (s63b: CDN atlama)
 // İnternet varsa her açılışta en yeni sürüm sunucudan alınır (ağ önce), yoksa telefondaki kopya açılır.
 const KUTU = "gpr-otomatik";
 const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
@@ -15,8 +15,10 @@ self.addEventListener("fetch", e => {
     const c = await caches.open(KUTU), anahtar = u.pathname.endsWith("/") ? "./index.html" : e.request;
     const eski = await c.match(anahtar, { ignoreSearch: true });
     try {
-      const ag = fetch(u.href, { cache: "no-store", credentials: "same-origin" });
-      const r = await (eski ? Promise.race([ag, new Promise((_, no) => setTimeout(() => no("yavas"), 4000))]) : ag);
+      // sayfalar için GitHub ara belleğini (CDN, 10 dk) atla: adrese zaman eklenir, her seferinde en yeni sürüm gelir
+      const taze = /\.html$|\/$/.test(u.pathname) ? u.origin + u.pathname + "?_=" + Date.now() : u.href;
+      const ag = fetch(taze, { cache: "no-store", credentials: "same-origin" });
+      const r = await (eski ? Promise.race([ag, new Promise((_, no) => setTimeout(() => no("yavas"), 6000))]) : ag);
       if (r && r.ok) {
         const yeniMetin = r.clone();
         c.put(anahtar, r.clone());
@@ -28,7 +30,10 @@ self.addEventListener("fetch", e => {
       }
       return r;
     } catch (er) {
-      if (eski) { fetch(u.href, { cache: "no-store", credentials: "same-origin" }).then(r => r.ok && c.put(anahtar, r)).catch(() => {}); return eski; }
+      if (eski) { const id = e.resultingClientId || e.clientId;
+        e.waitUntil(fetch(u.origin + u.pathname + "?_=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(async r => { if (!r.ok) return; const [a, b2] = await Promise.all([eski.clone().text(), r.clone().text()]); await c.put(anahtar, r);
+          if (a !== b2 && /\.html$|\/$/.test(u.pathname)) { const k = id && await self.clients.get(id); (k ? [k] : await self.clients.matchAll()).forEach(x => x.postMessage({ tip: "guncellendi" })); } }).catch(() => {}));
+        return eski; }
       return new Response("<h2 style='font-family:sans-serif'>İnternet yok ve bu sayfa telefonda kayıtlı değil. İnternet varken bir kez aç.</h2>", { headers: { "Content-Type": "text/html; charset=utf-8" } });
     }
   })());
