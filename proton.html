@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 1.9</title>
+<title>PROTON TELEFON · Sürüm 2.0</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.9</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.0</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -110,7 +110,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
     <div id="nisan">Nişangâh</div>
     <div id="rapor"></div>
     <div id="oklar"><span></span><button data-ok="u">▲</button><span></span><button data-ok="l">◀</button><button data-ok="o">⟲</button><button data-ok="r">▶</button><button data-ok="-">−</button><button data-ok="d">▼</button><button data-ok="+">+</button></div>
-    <div id="oynatKutu" style="position:absolute;left:34px;top:6px;display:flex;gap:5px;align-items:center"><button id="oynatBtn" style="padding:6px 10px;background:#1d6b4acc">▶ Çekimi oynat</button><button id="oynatHiz" style="padding:6px 8px;background:#18305acc">1×</button><span id="oynatZaman" style="font-size:12px;color:#fff;text-shadow:0 1px 3px #000"></span></div>
+    <div id="oynatKutu" style="position:absolute;left:34px;top:6px;display:flex;gap:5px;align-items:center"><button id="oynatBtn" style="padding:6px 10px;background:#1d6b4acc">▶ Çekimi oynat</button><button id="oynatHiz" style="padding:6px 8px;background:#18305acc">1×</button><button id="kamBtn" style="padding:6px 8px;background:#18305acc">📷</button><span id="oynatZaman" style="font-size:12px;color:#fff;text-shadow:0 1px 3px #000"></span></div>
     <div id="maksKutu"><button id="maksK" style="background:#b71c1c">▲ MAKS</button><button id="maksM" style="background:#1546b8">▼ MAKS</button></div>
     <div id="buyukYazi"></div>
   </div>
@@ -229,6 +229,9 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 <!-- Ayarlar -->
 <div class="pen" id="pAyar"><div class="kutu"><button class="kapat">✕</button><h3>Gelişmiş Ayarlar</h3>
   <div class="satir"><label>Ortam</label><div class="sec" id="aOrtam"><button data-v="Dış">Dış mekân</button><button data-v="İç">İç mekân</button></div></div>
+  <div class="satir"><label>Tarama bitince (orijinal gibi)</label><div class="sec" id="aOrj"><button data-v="1">Tam doldur + halkalar</button><button data-v="0">Sadece taranan</button></div></div>
+  <div class="satir"><label>Küre arka planı</label><div class="sec" id="aKam"><button data-v="0">Gökyüzü/toprak</button><button data-v="1">Kamera görüntüsü</button></div></div>
+  <div class="satir"><label>Zemin</label><div class="sec" id="aZem"><button data-v="Hava">Hava</button><button data-v="Toprak">Toprak</button><button data-v="Mil">Mil</button><button data-v="Kum">Kum</button><button data-v="Beton">Beton</button><button data-v="Tuzlu">Tuzlu</button><button data-v="Taş">Taş</button></div></div>
   <div class="satir"><label>Taramada önü video çek</label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Gündüz / Gece</label><div class="sec" id="aGece"><button data-v="0">Gündüz</button><button data-v="1">Gece</button></div></div>
   <div class="satir"><label>Cihaz yüksekliği (m)</label><input type="number" id="aYuk" step="0.1" min="0.3" max="3"></div>
@@ -255,7 +258,8 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.9";
+const SURUM = "2.0";
+const EKRAN_KAT = Math.min(devicePixelRatio || 1, 1.6);
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
 // Alfa'daki kalibrasyon.json'dan (20.11.2026 TAM AYAR + pusula ayarı)
@@ -266,7 +270,7 @@ const VARSAYILAN_KAL = {
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
-const VARSAYILAN_AYAR = {taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
+const VARSAYILAN_AYAR = {orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
@@ -404,6 +408,7 @@ function gecisGuncelle(s) {
   sonYonDeg = s.yon; s.gecis = GECIS;
 }
 function hucreEkle(s) {
+  HUC_SAY++;
   const a = ((Math.round(s.yon) % 360) + 360) % 360, e = kis(Math.round(s.egim), -89, 89), k = a * 1000 + (e + 90);
   let h = HUC.get(k); if (!h) { h = {a, e, v: [], g: new Set()}; HUC.set(k, h); }
   h.v.push(s.v); if (h.v.length > 300) h.v.splice(0, 100); h.g.add(s.gecis || 0);
@@ -470,29 +475,37 @@ const GOR = {merkez: null, el: 0, yuk: 70, oto: true};
 const off = document.createElement("canvas"); off.width = W * 2; off.height = H;
 let gurultuDoku = null;
 function dokuHazirla() { gurultuDoku = new Float32Array(W * H); let s = 7; for (let i = 0; i < W * H; i++) { s = (s * 16807) % 2147483647; gurultuDoku[i] = (s / 2147483647 - 0.5); } gurultuDoku = bulanik(gurultuDoku, 2.5); }
-function kureResmi() {
+// Hızlı küre resmi: renk tablosu (LUT) + hazır arka plan + değişmediyse yeniden hesaplamaz (kasma giderildi, 2.0)
+const JET_LUT = (() => { const t = new Uint8ClampedArray(256 * 3); for (let i = 0; i < 256; i++) { const c = jet(i / 255); t[i * 3] = c[0]; t[i * 3 + 1] = c[1]; t[i * 3 + 2] = c[2]; } return t; })();
+let ARKA = null, ARKA_ANAHTAR = "", KR_ON = {huc: null, say: -1, anahtar: "", D: null}, HUC_SAY = 0;
+function arkaHazirla() {
+  const ic = AY.ortam === "İç", an = `${ic}|${AY.gece}`; if (ARKA && ARKA_ANAHTAR === an) return ARKA;
   if (!gurultuDoku) dokuHazirla();
-  const D = kureHesap(), ctx = off.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
-  const ic = AY.ortam === "İç", E = esik(), hamG = AY.gosterim === "ham";
-  let lim = AY.guc; if (D.list.length) lim = Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98));   // ham: renk ölçeği taranan değerlere göre (orijinal gibi)
-  for (let y = 0; y < H; y++) {
-    const el = y - 90;
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x, o = ((H - 1 - y) * W + x) * 4, dk = gurultuDoku[i] * 6;
-      let r, g, b;
-      if (ic) { r = 0.12 + 0.04 * dk; g = 0.30 + 0.07 * dk; b = 0.12 + 0.03 * dk; }
-      else if (el > 0) { const k = kis(el / 35, 0, 1); if (AY.gece) { r = 0.05 + 0.03 * (1 - k); g = 0.08 + 0.05 * (1 - k); b = 0.22 + 0.1 * (1 - k); } else { r = (1 - k) * 0.78 + k * 0.42; g = (1 - k) * 0.88 + k * 0.66; b = (1 - k) * 0.97 + k * 0.92; } }
-      else if (AY.gece) { r = 0.10 + 0.03 * dk; g = 0.24 + 0.04 * dk; b = 0.08 + 0.02 * dk; }
-      else { r = 0.30 + 0.06 * dk; g = 0.55 + 0.06 * dk; b = 0.12 + 0.024 * dk; }
-      const cov = D.cov[i];
-      if (cov < 0.02) { r *= 0.62; g *= 0.62; b *= 0.62; }       // taranmayan yer koyu: tahminle boyanmaz
-      const vk = D.Vk[i], al = true ? kis(cov / 0.12, 0, 1) * 0.97 : kis((Math.abs(vk) - 0.4 * E) / (0.8 * E), 0, 1) * kis(cov / 0.12, 0, 1) * 0.95;   // ham: taranan her yer boyanır
-      if (al > 0) { const c = jet(0.5 + 0.5 * kis(vk / lim, -1, 1)); r = r * 255 * (1 - al) + c[0] * al; g = g * 255 * (1 - al) + c[1] * al; b = b * 255 * (1 - al) + c[2] * al; d[o] = r; d[o + 1] = g; d[o + 2] = b; }
-      else { d[o] = r * 255; d[o + 1] = g * 255; d[o + 2] = b * 255; }
-      d[o + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H, W, 0, W, H);   // sarmal için iki kez
+  ARKA = new Uint8ClampedArray(W * H * 3); ARKA_ANAHTAR = an;
+  for (let y = 0; y < H; y++) { const el = y - 90; for (let x = 0; x < W; x++) {
+    const i = y * W + x, dk = gurultuDoku[i] * 6; let r, g, b;
+    if (ic) { r = 0.12 + 0.04 * dk; g = 0.30 + 0.07 * dk; b = 0.12 + 0.03 * dk; }
+    else if (el > 0) { const k = kis(el / 35, 0, 1); if (AY.gece) { r = 0.05 + 0.03 * (1 - k); g = 0.08 + 0.05 * (1 - k); b = 0.22 + 0.1 * (1 - k); } else { r = (1 - k) * 0.78 + k * 0.42; g = (1 - k) * 0.88 + k * 0.66; b = (1 - k) * 0.97 + k * 0.92; } }
+    else if (AY.gece) { r = 0.10 + 0.03 * dk; g = 0.24 + 0.04 * dk; b = 0.08 + 0.02 * dk; }
+    else { r = 0.30 + 0.06 * dk; g = 0.55 + 0.06 * dk; b = 0.12 + 0.024 * dk; }
+    ARKA[i * 3] = r * 255; ARKA[i * 3 + 1] = g * 255; ARKA[i * 3 + 2] = b * 255; } }
+  return ARKA;
+}
+function kureResmi() {
+  const dolu = doluMu(), anahtar = `${AY.yum}|${AY.guc}|${AY.gece}|${AY.ortam}|${AY.gosterim}|${esik()}|${aktifK().join()}|${dolu}`;
+  if (KR_ON.D && KR_ON.huc === HUC && KR_ON.say === HUC_SAY && KR_ON.anahtar === anahtar) { KUREDATA = KR_ON.D; return KR_ON.D; }
+  KUREDATA = null;
+  const D = kureHesap(), A = arkaHazirla(), ctx = off.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
+  const E = esik(); let lim = AY.guc; if (D.list.length) lim = Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98));
+  const cov = D.cov, Vk = dolu ? doluHesap(D) : D.Vk, olc = 127.5 / lim; D.lim = lim;
+  for (let y = 0; y < H; y++) { const sat = (H - 1 - y) * W; for (let x = 0; x < W; x++) {
+    const i = y * W + x, o = (sat + x) * 4, cv = cov[i]; let r = A[i * 3], g = A[i * 3 + 1], b = A[i * 3 + 2];
+    if (cv < 0.02 && !dolu) { r *= 0.62; g *= 0.62; b *= 0.62; }
+    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; let j = (127.5 + Vk[i] * olc) | 0; j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
+      r = r * (1 - al) + JET_LUT[j] * al; g = g * (1 - al) + JET_LUT[j + 1] * al; b = b * (1 - al) + JET_LUT[j + 2] * al; }
+    d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; } }
+  ctx.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H, W, 0, W, H);
+  KR_ON = {huc: HUC, say: HUC_SAY, anahtar, D};
   return D;
 }
 function otoSigdir(Wc, Hc) {
@@ -514,44 +527,50 @@ function kureCiz(cv, kayit = false) {
   if (GOR.oto || GOR.merkez === null) { GOR.merkez = merkezBul(); otoSigdir(Wc, Hc); }
   const D = kureResmi();
   const gen = GOR.yuk * Wc / Hc, az0 = GOR.merkez - gen / 2, el1 = GOR.el + GOR.yuk / 2;
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "low";
   ctx.fillStyle = "#06102a"; ctx.fillRect(0, 0, Wc, Hc);
+  const kamV = $("tVid"), kamOn = AY.kameraArka && AKIS && kamV.videoWidth && !kayit;
+  if (kamOn) { const vw = kamV.videoWidth, vh = kamV.videoHeight, o = Math.max(Wc / vw, Hc / vh); ctx.drawImage(kamV, (Wc - vw * o) / 2, (Hc - vh * o) / 2, vw * o, vh * o); ctx.globalAlpha = 0.6; }
   // off: x = az (0..719), y = 89 - el
   let sx = ((az0 % 360) + 360) % 360, sy = 89 - el1;
   const sw = gen, sh = GOR.yuk;
   const yTop = Math.max(0, sy), yBot = Math.min(H, sy + sh), dy0 = (yTop - sy) / sh * Hc, dyh = (yBot - yTop) / sh * Hc;
   if (sw <= 360) { let kalan = sw, x = sx, dx = 0; while (kalan > 0) { const parca = Math.min(kalan, 720 - x); ctx.drawImage(off, x, yTop, parca, yBot - yTop, dx, dy0, parca / sw * Wc, dyh); dx += parca / sw * Wc; kalan -= parca; x = 0; } }
+  ctx.globalAlpha = 1;
   // ızgara + etiketler
-  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1; ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `${Math.round(11 * (kayit ? 1.6 : devicePixelRatio))}px system-ui`;
+  ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1; ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `${Math.round(11 * (kayit ? 1.6 : EKRAN_KAT))}px system-ui`;
   for (let e = -80; e <= 80; e += 10) { const y = (el1 - e) / GOR.yuk * Hc; if (y < 0 || y > Hc) continue; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wc, y); ctx.stroke(); ctx.fillText(`${e}°` + (e < 0 ? ` ${(AY.yuk / Math.tan(rad(-e))).toFixed(1)}m` : ""), Wc - ctx.measureText(`${e}° 00.0m`).width - 4, y - 3); }
   const adim = gen > 120 ? 30 : gen > 50 ? 15 : 10;
-  for (let a = Math.ceil(az0 / adim) * adim; a < az0 + gen; a += adim) { const x = (a - az0) / gen * Wc; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, Hc); ctx.stroke(); const aa = ((a % 360) + 360) % 360; ctx.fillText(`${aa}° ${yonAdi(aa)}`, x + 3, 14 * (kayit ? 1.6 : devicePixelRatio)); }
+  for (let a = Math.ceil(az0 / adim) * adim; a < az0 + gen; a += adim) { const x = (a - az0) / gen * Wc; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, Hc); ctx.stroke(); const aa = ((a % 360) + 360) % 360; ctx.fillText(`${aa}° ${yonAdi(aa)}`, x + 3, 14 * (kayit ? 1.6 : EKRAN_KAT)); }
   // ufuk
   const yu = el1 / GOR.yuk * Hc; ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(0, yu); ctx.lineTo(Wc, yu); ctx.stroke(); ctx.setLineDash([]);
   // anomaliler
   SON_AN = anomaliler();
   SON_AN.forEach((a, i) => {
     const x = (((a.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - a.egim) / GOR.yuk * Hc; if (x < 0 || x > Wc || y < 0 || y > Hc) return;
-    const r = (kayit ? 1.6 : devicePixelRatio) * Math.min(7 + a.kat * 0.6, 16);
-    ctx.lineWidth = 3 * (kayit ? 1.6 : devicePixelRatio); ctx.strokeStyle = "#0b3d0b"; ctx.fillStyle = a.isaret > 0 ? "#e00000" : "#1546ff";
+    const r = (kayit ? 1.6 : EKRAN_KAT) * Math.min(7 + a.kat * 0.6, 16);
+    ctx.lineWidth = 3 * (kayit ? 1.6 : EKRAN_KAT); ctx.strokeStyle = "#0b3d0b"; ctx.fillStyle = a.isaret > 0 ? "#e00000" : "#1546ff";
     if (a.gecis < 2) ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(12 * (kayit ? 1.6 : devicePixelRatio))}px system-ui`; ctx.fillText(String(i + 1), x + r + 2, y - r);
+    ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(12 * (kayit ? 1.6 : EKRAN_KAT))}px system-ui`; ctx.fillText(String(i + 1), x + r + 2, y - r);
   });
+  if (doluMu()) { noktaCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT); cetvelCiz(ctx, Wc, Hc, D, kayit ? 1.6 : EKRAN_KAT); }
+  tepeCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT);
+  if (!kayit) secimCiz(ctx, Wc, Hc, az0, gen, el1, EKRAN_KAT);
   // cihazın baktığı yer (canlı)
-  const s = OYNAT.s || IS.son, kk = kayit ? Wc / 600 : devicePixelRatio;
+  const s = OYNAT.s || IS.son, kk = kayit ? Wc / 600 : EKRAN_KAT;
   if (OYNAT.s && OYNAT.iz.length > 1) {      // oynatmada son 3 saniyelik iz: cihaz nasıl döndü
     ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 2.5 * kk; ctx.beginPath();
     OYNAT.iz.forEach((p, j) => { const x = (((p.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - p.egim) / GOR.yuk * Hc; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
   }
   if (s && (!kayit || OYNAT.s)) {
     const x = (((s.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - s.egim) / GOR.yuk * Hc;
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * devicePixelRatio; ctx.beginPath(); ctx.arc(x, y, 10 * devicePixelRatio, 0, 7); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x - 16 * devicePixelRatio, y); ctx.lineTo(x - 6 * devicePixelRatio, y); ctx.moveTo(x + 6 * devicePixelRatio, y); ctx.lineTo(x + 16 * devicePixelRatio, y); ctx.stroke();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * EKRAN_KAT; ctx.beginPath(); ctx.arc(x, y, 10 * EKRAN_KAT, 0, 7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 16 * EKRAN_KAT, y); ctx.lineTo(x - 6 * EKRAN_KAT, y); ctx.moveTo(x + 6 * EKRAN_KAT, y); ctx.lineTo(x + 16 * EKRAN_KAT, y); ctx.stroke();
   }
   // nişangâh (ekran ortası)
   if (!kayit) {
-    const cx = Wc / 2, cy = Hc / 2, q = 14 * devicePixelRatio; ctx.strokeStyle = "#3df5a8"; ctx.lineWidth = 2 * devicePixelRatio;
+    const cx = Wc / 2, cy = Hc / 2, q = 14 * EKRAN_KAT; ctx.strokeStyle = "#3df5a8"; ctx.lineWidth = 2 * EKRAN_KAT;
     ctx.beginPath(); ctx.moveTo(cx - q, cy); ctx.lineTo(cx + q, cy); ctx.moveTo(cx, cy - q); ctx.lineTo(cx, cy + q); ctx.stroke();
     nisangah();
   } else {
@@ -570,7 +589,7 @@ function nisangah() {
 // ================= SONAR =================
 const SON = {menzil: 0, takip: false, don: 0, yog: 6};
 function sonarCiz(cv, kayit = false) {
-  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = kayit ? 1.6 : devicePixelRatio;
+  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = kayit ? 1.6 : EKRAN_KAT;
   ctx.fillStyle = "#06132b"; ctx.fillRect(0, 0, Wc, Hc);
   if (!KUREDATA) kureHesap();
   const ileri = (SON.takip && IS.son ? IS.son.yon : (GOR.merkez ?? merkezBul())) + SON.don;
@@ -601,7 +620,7 @@ function sonarCiz(cv, kayit = false) {
 
 // ================= PUSULA ŞERİDİ / BAR / RAPOR =================
 function pusulaCiz() {
-  const cv = $("pusulaC"), ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = devicePixelRatio;
+  const cv = $("pusulaC"), ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = EKRAN_KAT;
   ctx.clearRect(0, 0, Wc, Hc); const s = IS.son; const yon = s ? s.yon : 0;
   ctx.fillStyle = "#cfe0ff"; ctx.strokeStyle = "#5d7fb5"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.textAlign = "center";
   const olc = Wc / 120;
@@ -615,6 +634,7 @@ function pusulaCiz() {
   ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(11 * k)}px system-ui`; ctx.textAlign = "left"; ctx.fillText(s ? `${yon.toFixed(0)}°  eğim ${s.egim.toFixed(0)}°` : "veri yok", 6 * k, Hc - 6 * k); ctx.textAlign = "start";
 }
 function barCiz() {
+  $("bar").style.display = doluMu() ? "none" : "";
   const s = IS.son, lim = AY.guc, kat = s ? s.kat || 0 : 0, f = kis(kat / lim, -1, 1), b = $("barIc");
   if (f >= 0) { b.style.top = (50 - f * 50) + "%"; b.style.bottom = "50%"; b.style.background = "#ff3b3b"; } else { b.style.top = "50%"; b.style.bottom = (50 + f * 50) + "%"; b.style.background = "#2f7bff"; }
 }
@@ -739,6 +759,10 @@ function sonucYaz() {
   if (!VERI.length) { el.innerHTML = "Tarama durunca bulunan yerler burada tek tek listelenir."; return; }
   const sure = ((VERI[VERI.length - 1].t - VERI[0].t)).toFixed(0);
   let h = `<p><b>${VERI.length}</b> ölçüm · ${sure} sn · ${GECIS + 1} geçiş · bakış ${YON_UZUN[yonAdi(GOR.merkez ?? merkezBul())]} · ${AY.ortam} · eşik ${esik()} kat${YB_HAZIR ? " · yöne bağımsız düzeltme açık" : ""}</p>`;
+  const TP = tepeler();
+  if (TP.length) { h += `<div class="an" style="background:#13305a"><b>Belirgin noktalar (${TP.length})</b> – kürede A, B, C… harfli halkalar<br>`;
+    TP.forEach((t, i) => h += `<span class="rozet" style="background:${GUC_RENK[t.guc]};color:#000">${String.fromCharCode(65 + i)} · ${t.guc}</span> ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)} kat · <b>${t.tur}</b> · Tablo ${t.tablo.toFixed(0)} · ${t.yon}° ${YON_UZUN[yonAdi(t.yon)]} · eğim ${t.egim}°${t.uzaklik ? ` · ≈${t.uzaklik.toFixed(1)} m` : ""} · ${t.gecis} geçiş<br>`);
+    h += `<span class="not">GÜÇLÜ = eşiği (${esik()} kat) geçti · ORTA = eşiğin yarısını geçti · ZAYIF = gürültünün 1,5–${(esik() / 2).toFixed(0)} katı</span></div>`; }
   if (!L.length) h += `<div class="an">Eşiği (${esik()} kat) geçen yer yok. Zayıf yerleri görmek için İnterpolasyon → Eşik'i düşürebilirsin; o zaman gürültü de görünür.</div>`;
   L.forEach((a, i) => {
     const guv = a.gecis >= 2 && a.ciftKutup ? ["DOĞRULANDI + çift kutup", "#2e7d32"] : a.gecis >= 2 ? ["DOĞRULANDI (" + a.gecis + " geçiş)", "#2e7d32"] : ["TEK GÖRÜLDÜ – tekrar tara", "#9e6b00"];
@@ -898,6 +922,8 @@ function dosyalarHazirla(isim, bilgi) {
   r.push({ad: "proton_kure.dat", veri: enc.encode(dat)});
   let an = `ANOMALİLER (${SON_AN.length}) · eşik ${esik()} kat · ${AY.ortam}\nno;isaret;kat;yon_derece;yon;egim;yerde_uzaklik_m;gecis_sayisi;cift_kutup;durum\n`;
   SON_AN.forEach((a, i) => an += `${i + 1};${a.isaret > 0 ? "ARTI" : "EKSI"};${a.kat.toFixed(1)};${a.yon};${YON_UZUN[yonAdi(a.yon)]};${a.egim};${a.uzaklik ? a.uzaklik.toFixed(1) : ""};${a.gecis};${a.ciftKutup ? "evet" : "hayir"};${a.gecis >= 2 ? "DOGRULANDI" : "TEK GORULDU"}\n`);
+  an += `\nBELİRGİN NOKTALAR (eşik altı dahil, güçleriyle)\nharf;guc;kat;tur;tablo;yon_derece;egim;uzaklik_m;gecis\n`;
+  tepeler().forEach((t, i) => an += `${String.fromCharCode(65 + i)};${t.guc};${t.kat.toFixed(1)};${t.tur};${t.tablo.toFixed(0)};${t.yon};${t.egim};${t.uzaklik ? t.uzaklik.toFixed(1) : ""};${t.gecis}\n`);
   r.push({ad: "anomaliler.txt", veri: enc.encode(an)});
   r.push({ad: "0_BILGI.txt", veri: enc.encode(bilgi)});
   r.push({ad: "kalibrasyon_telefon.json", veri: enc.encode(JSON.stringify({kal: KAL, ofset: IS.ofset, gurultu: IS.gurultu, ayar: AY}, null, 1))});
@@ -1014,7 +1040,7 @@ function pusulaAyari() {
 }
 
 // ================= ÇİZİM DÖNGÜSÜ =================
-function boyutla(cv) { const r = cv.getBoundingClientRect(), w = Math.round(r.width * devicePixelRatio), h = Math.round(r.height * devicePixelRatio); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
+function boyutla(cv) { const r = cv.getBoundingClientRect(), w = Math.round(r.width * EKRAN_KAT), h = Math.round(r.height * EKRAN_KAT); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
 let EKRAN = "ekKure", sonCiz = 0;
 function ciz(zorla) {
   const sim = performance.now(); if (!zorla && sim - sonCiz < (CEKIM ? 300 : 500)) return; sonCiz = sim;
@@ -1037,7 +1063,7 @@ $("menuBtn").onclick = () => menu(true); $("perde").onclick = () => menu(false);
 $("yan").addEventListener("click", e => { if (e.target.closest(".mb") && !e.target.closest("label")) menu(false); });
 $("basBtn").onclick = () => CEKIM ? cekimDurdur() : cekimBaslat();
 $("kayBtn").onclick = kaydetAc; $("sifBtn").onclick = () => sifirla();
-$("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC && !TVREC) arDur(); ciz(true); });
+$("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC && !TVREC && !AY.kameraArka) arDur(); ciz(true); });
 $("mBaglan").onclick = () => baglan(); $("mKes").onclick = baglantiKes;
 $("mOto").onclick = () => { AY.oto = AY.oto ? 0 : 1; yaz("proton_ayar", AY); $("otoYazi").textContent = AY.oto ? "Açık" : "Kapalı"; };
 $("mYeni").onclick = yeni; $("mAc").onclick = acListe; $("mKaydet").onclick = kaydetAc;
@@ -1065,6 +1091,9 @@ $("iSifirla").onclick = () => { AY.esik = AY.ortam === "İç" ? 6 : 4; AY.guc = 
 // ayarlar
 function ayarYaz() {
   secKur("aOrtam", AY.ortam, v => { AY.ortam = v; AY.esik = v === "İç" ? 6 : 4; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aOrj", AY.orijinal === 0 ? 0 : 1, v => { AY.orijinal = +v; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aKam", AY.kameraArka ? 1 : 0, v => { AY.kameraArka = +v; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); });
+  secKur("aZem", AY.zemin || "Hava", v => { AY.zemin = v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aTVid", AY.taramaVideo === 0 ? 0 : 1, v => { AY.taramaVideo = +v; yaz("proton_ayar", AY); });
   secKur("aGece", AY.gece, v => { AY.gece = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSes", AY.ses, v => { AY.ses = +v; yaz("proton_ayar", AY); });
@@ -1097,7 +1126,8 @@ $("sonBakis").onclick = () => { SON.takip = !SON.takip; $("sonBakis").textConten
     if (dok.size === 1) { const r = c.getBoundingClientRect(), olc = GOR.yuk / r.height; GOR.merkez -= (e.clientX - once[0]) * olc; GOR.el = kis(GOR.el + (e.clientY - once[1]) * olc, -85, 85); }
     else if (dok.size === 2) { const [a, b] = [...dok.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ilkD) GOR.yuk = kis(ilkY * ilkD / d, 15, 170); }
     ciz(true); });
-  const bit = e => dok.delete(e.pointerId); c.addEventListener("pointerup", bit); c.addEventListener("pointercancel", bit); })();
+  let basXY = null; c.addEventListener("pointerdown", e => { basXY = [e.clientX, e.clientY, performance.now()]; });
+  const bit = e => { if (basXY && dok.size === 1 && Math.hypot(e.clientX - basXY[0], e.clientY - basXY[1]) < 8 && performance.now() - basXY[2] < 500) noktaSec(c, e); dok.delete(e.pointerId); }; c.addEventListener("pointerup", bit); c.addEventListener("pointercancel", e => dok.delete(e.pointerId)); })();
 addEventListener("resize", () => ciz(true));
 $("rapor").onclick = () => { RAPOR_KUCUK = !RAPOR_KUCUK; raporCiz(); };
 if ("serial" in navigator) navigator.serial.addEventListener("connect", e => { if (AY.oto && !PORT) baglan(e.target); });
@@ -1143,7 +1173,7 @@ function dirV(az, el) { const a = rad(az), e = rad(el); return [Math.sin(a) * Ma
 function kamera(yaw, pitch) { const y = rad(yaw), p = rad(pitch); const F = [Math.sin(y) * Math.cos(p), Math.cos(y) * Math.cos(p), Math.sin(p)], R = [Math.cos(y), -Math.sin(y), 0], U = [-Math.sin(y) * Math.sin(p), -Math.cos(y) * Math.sin(p), Math.cos(p)]; return {F, R, U}; }
 const nokta = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 function kure3Ciz(cv, kayit = false) {
-  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = kayit ? 1.6 : devicePixelRatio;
+  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = kayit ? 1.6 : EKRAN_KAT;
   if (K3.yaw === null || (!kayit && GOR.oto && !K3.dokundu)) K3.yaw = GOR.merkez ?? merkezBul();
   kureResmi(); const src = off.getContext("2d").getImageData(0, 0, W, H).data;
   const N = kayit ? 420 : Math.min(300, Math.round(Math.min(Wc, Hc) / 2)); k3off.width = N; k3off.height = N;
@@ -1179,7 +1209,7 @@ function kure3Ciz(cv, kayit = false) {
 // ================= 3D HARİTA (çanak) =================
 const H3 = {yaw: null, pitch: 35, zoom: 1, izgara: true, boyut: 1, incele: false, odak: -1, sonOdakT: 0};
 function h3Ciz(cv, kayit = false) {
-  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = kayit ? 1.6 : devicePixelRatio;
+  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = kayit ? 1.6 : EKRAN_KAT;
   if (H3.yaw === null || (!kayit && GOR.oto && !H3.dokundu)) H3.yaw = GOR.merkez ?? merkezBul();
   ctx.fillStyle = AY.gece ? "#020611" : "#07142c"; ctx.fillRect(0, 0, Wc, Hc);
   let enUz = 0; const pts = [];
@@ -1234,7 +1264,7 @@ function karoAl(z, x, y) {
 }
 async function kayitlarHaritaYukle() { if (KAYITLAR_HARITA) return; KAYITLAR_HARITA = []; try { KAYITLAR_HARITA = (await dbListe()).filter(k => k.gps).map(k => ({ad: k.ad, gps: k.gps, yon: k.yon})); ciz(true); } catch (e) {} }
 function haritaCiz(cv) {
-  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = devicePixelRatio;
+  const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = EKRAN_KAT;
   ctx.fillStyle = "#0b1730"; ctx.fillRect(0, 0, Wc, Hc);
   const m = HAR.merkez || GPS; kayitlarHaritaYukle();
   if (!m) { ctx.fillStyle = "#fff"; ctx.font = `${Math.round(15 * k)}px system-ui`; ctx.fillText("Konum bekleniyor… (telefonda konum açık mı?)", 16 * k, Hc / 2); return; }
@@ -1285,7 +1315,7 @@ async function arBaslat() {
 }
 function arDur() { if (AKIS) { AKIS.getTracks().forEach(t => t.stop()); AKIS = null; $("arVideo").srcObject = null; } }
 function arCiz(cv = $("arC"), foto = null) {
-  boyutla(cv); const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = foto ? Wc / 600 : devicePixelRatio;
+  boyutla(cv); const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = foto ? Wc / 600 : EKRAN_KAT;
   if (!foto) ctx.clearRect(0, 0, Wc, Hc);
   const t = telefonYonu(), f = (Wc / 2) / Math.tan(rad((AY.arFov || 52) / 2));
   ctx.textAlign = "start";
@@ -1319,7 +1349,7 @@ async function fotoCek(tur) {
   const v = $("arVideo"); if (!AKIS || !v.videoWidth) { uyar("Önce kamerayı aç"); await arBaslat(); return; }
   const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight; const ctx = c.getContext("2d"); ctx.drawImage(v, 0, 0);
   // önizleme ile aynı kırpmayı yaklaşık: tam kare + üzerine AR yazıları
-  c.getBoundingClientRect = () => ({width: c.width / devicePixelRatio, height: c.height / devicePixelRatio});
+  c.getBoundingClientRect = () => ({width: c.width / EKRAN_KAT, height: c.height / EKRAN_KAT});
   const t = telefonYonu(), d = new Date();
   arCiz(c, tur === "ON" ? "ÖN (bakış yönü)" : "ZEMİN");
   const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", 0.85));
@@ -1425,7 +1455,7 @@ function termalRenk(x) { return jet(x); }
 function termalCiz() {
   const cv = $("tKam"); boyutla(cv); const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, s = TER.son;
   $("tKoord").textContent = GPS ? `N:${GPS.lat.toFixed(6)} E:${GPS.lon.toFixed(6)}` : "N:0.000000 E:0.000000";
-  if (!s) { ctx.fillStyle = "#ddd"; ctx.fillRect(0, 0, Wc, Hc); ctx.fillStyle = "#333"; ctx.font = `${Math.round(14 * devicePixelRatio)}px system-ui`; ctx.fillText("Cihazda TERMAL SENSOR ekranını aç – veri bekleniyor", 12 * devicePixelRatio, Hc / 2); $("tMerkez").textContent = "Merkez Sıcaklık: —"; return; }
+  if (!s) { ctx.fillStyle = "#ddd"; ctx.fillRect(0, 0, Wc, Hc); ctx.fillStyle = "#333"; ctx.font = `${Math.round(14 * EKRAN_KAT)}px system-ui`; ctx.fillText("Cihazda TERMAL SENSOR ekranını aç – veri bekleniyor", 12 * EKRAN_KAT, Hc / 2); $("tMerkez").textContent = "Merkez Sıcaklık: —"; return; }
   const has = +$("tHas").value, ref = +$("tRef").value;
   const deg = s.g.map((v, i) => TER.jeofaz && TER.taban ? v - TER.taban[i] : v);
   let lo, hi; if (TER.jeofaz) { const sp = Math.max(0.2, 5 * 100 / has); lo = ref - sp; hi = ref + sp; } else { const orta = (s.mn + s.mx) / 2 + ref, sp = Math.max(0.5, (s.mx - s.mn) / 2 * 100 / has); lo = orta - sp; hi = orta + sp; }
@@ -1436,7 +1466,7 @@ function termalCiz() {
     const c = termalRenk((v - lo) / (hi - lo)), o = (y * N + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
   const tmp = document.createElement("canvas"); tmp.width = N; tmp.height = N / 2; tmp.getContext("2d").putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(tmp, 0, 0, Wc, Hc);
-  const k = devicePixelRatio, cx = Wc / 2, cy = Hc / 2; ctx.strokeStyle = "#ff2020"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(cx - 14 * k, cy); ctx.lineTo(cx + 14 * k, cy); ctx.moveTo(cx, cy - 14 * k); ctx.lineTo(cx, cy + 14 * k); ctx.stroke();
+  const k = EKRAN_KAT, cx = Wc / 2, cy = Hc / 2; ctx.strokeStyle = "#ff2020"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(cx - 14 * k, cy); ctx.lineTo(cx + 14 * k, cy); ctx.moveTo(cx, cy - 14 * k); ctx.lineTo(cx, cy + 14 * k); ctx.stroke();
   ctx.fillStyle = "#000a"; ctx.fillRect(Wc - 130 * k, 0, 130 * k, 18 * k); ctx.fillStyle = "#fff"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.fillText(`${lo.toFixed(1)}° … ${hi.toFixed(1)}°`, Wc - 124 * k, 13 * k);
   $("tMerkez").textContent = `Merkez Sıcaklık: ${s.merkez.toFixed(1)}`; $("tMinMax").textContent = `min ${s.mn.toFixed(1)} / maks ${s.mx.toFixed(1)}${s.yon !== null ? ` · ${s.yon.toFixed(0)}° ${yonAdi(s.yon)} eğim ${s.egim.toFixed(0)}°` : ""}`;
   $("tDurum").textContent = TER.cekim ? `● çekim ${TER.kayit.length} kare` : (TER.kayit.length ? `${TER.kayit.length} kare çekildi` : "");
@@ -1543,7 +1573,7 @@ function arVideoBaslat() {
   const v = $("arVideo"); if (!AKIS || !v.videoWidth) { uyar("Önce kamerayı aç (AR sekmesi)"); arBaslat(); return; }
   if (!window.MediaRecorder) { uyar("Bu telefonda video kaydı yok"); return; }
   const c = document.createElement("canvas"), olc = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * olc); c.height = Math.round(v.videoHeight * olc);
-  c.getBoundingClientRect = () => ({width: c.width / devicePixelRatio, height: c.height / devicePixelRatio});
+  c.getBoundingClientRect = () => ({width: c.width / EKRAN_KAT, height: c.height / EKRAN_KAT});
   const tip = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
   const rec = new MediaRecorder(c.captureStream(15), {mimeType: tip, videoBitsPerSecond: 2000000}), parca = [], bas = performance.now(), d = new Date();
   rec.ondataavailable = e => e.data.size && parca.push(e.data);
@@ -1564,7 +1594,7 @@ async function taramaVideoBaslat() {
     for (let i = 0; i < 30 && !v.videoWidth; i++) await new Promise(ok => setTimeout(ok, 100));
     if (!v.videoWidth || !CEKIM) return;
     const c = document.createElement("canvas"), olc = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = Math.round(v.videoWidth * olc); c.height = Math.round(v.videoHeight * olc);
-    c.getBoundingClientRect = () => ({width: c.width / devicePixelRatio, height: c.height / devicePixelRatio});
+    c.getBoundingClientRect = () => ({width: c.width / EKRAN_KAT, height: c.height / EKRAN_KAT});
     const tip = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
     const rec = new MediaRecorder(c.captureStream(15), {mimeType: tip, videoBitsPerSecond: 1500000}), parca = [], bas = performance.now(), d = new Date();
     rec.ondataavailable = e => e.data.size && parca.push(e.data);
@@ -1574,6 +1604,112 @@ async function taramaVideoBaslat() {
   } catch (e) { uyar("Video çekilemedi: " + e.message, 4); }
 }
 function taramaVideoDurdur() { if (TVREC) { try { TVREC.stop(); } catch (e) {} TVREC = null; } }
+
+
+// ================= TEPE NOKTALARI (tarama durunca, orijinal program gibi her belirgin nokta yazılır) =================
+// Eşik altı noktalar da gösterilir ama gücüyle birlikte (GÜÇLÜ / ORTA / ZAYIF) – zayıf olan zayıf diye yazılır.
+function tepeler() {
+  if (!KUREDATA) kureResmi();
+  const E = esik(), L = KUREDATA.list.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), sec = [];
+  const icTaban = AY.ortam === "İç" && L.length ? med(L.map(x => x[2])) : 0;   // yer listesiyle aynı ölçü (iç mekânda binanın genel seviyesi çıkar)
+  for (const [h, v] of L) {
+    if (Math.abs(v) < 1.5 || sec.length >= 8) break;
+    if (sec.every(o => Math.hypot(fark(h.a, o.yon), h.e - o.egim) >= 6)) {
+      const k = Math.max(0, Math.abs(v) - icTaban), gec = new Set(); for (const h2 of HUC.values()) if (Math.hypot(fark(h2.a, h.a), h2.e - h.e) <= 1.5) h2.g.forEach(x => gec.add(x));
+      sec.push({yon: h.a, egim: h.e, kat: v, guc: k >= E ? "GÜÇLÜ" : k >= E / 2 ? "ORTA" : "ZAYIF", tur: v > 0 ? tabloAd(v) : "Boşluk tarafı (eksi)", tablo: tabloSayi(v), gecis: gec.size, uzaklik: h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : null});
+    }
+  }
+  return sec;
+}
+const GUC_RENK = {"GÜÇLÜ": "#ff3b3b", "ORTA": "#ffb020", "ZAYIF": "#9fb3c8"};
+function tepeCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
+  if (CEKIM || OYNAT.aktif || !VERI.length) return;
+  tepeler().forEach((t, i) => {
+    const x = (((t.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - t.egim) / GOR.yuk * Hc; if (x < 0 || x > Wc || y < 0 || y > Hc) return;
+    const renk = GUC_RENK[t.guc], r = (t.guc === "GÜÇLÜ" ? 11 : t.guc === "ORTA" ? 9 : 7) * kk;
+    ctx.lineWidth = 2.5 * kk; ctx.strokeStyle = renk; ctx.setLineDash(t.guc === "ZAYIF" ? [3 * kk, 3 * kk] : []);
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    const yazi = `${String.fromCharCode(65 + i)} · ${t.guc} ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)}`, yazi2 = t.tur;
+    ctx.font = `bold ${Math.round(11 * kk)}px system-ui`; const w = Math.max(ctx.measureText(yazi).width, ctx.measureText(yazi2).width) + 10 * kk;
+    let bx = x + r + 4 * kk, by = y - 30 * kk; if (bx + w > Wc) bx = x - r - 4 * kk - w; if (by < 18 * kk) by = y + r + 2 * kk;
+    ctx.fillStyle = "rgba(4,12,30,.82)"; ctx.fillRect(bx, by, w, 28 * kk); ctx.fillStyle = renk; ctx.fillRect(bx, by, 3 * kk, 28 * kk);
+    ctx.fillStyle = "#fff"; ctx.fillText(yazi, bx + 6 * kk, by + 12 * kk); ctx.font = `${Math.round(10 * kk)}px system-ui`; ctx.fillStyle = "#cfe0ff"; ctx.fillText(yazi2, bx + 6 * kk, by + 24 * kk);
+  });
+}
+
+
+// ================= TARAMA BİTİNCE ORİJİNAL GÖRÜNÜM (tam doldurma, halkalar, cetvel, dokununca bilgi kutusu) =================
+function doluMu() { return AY.orijinal !== 0 && !CEKIM && !OYNAT.aktif && VERI.length > 0; }
+let DOLU_ON = {D: null, F: null};
+function doluHesap(D) {
+  if (DOLU_ON.D === D) return DOLU_ON.F;
+  const n = W * H, mv = new Float32Array(n), mw = new Float32Array(n);
+  for (let i = 0; i < n; i++) if (D.cov[i] > 0.02) { mv[i] = D.Vk[i]; mw[i] = 1; }
+  const F = Float32Array.from(D.Vk), seviye = [4, 10, 25, 60];
+  let kalan = []; for (let i = 0; i < n; i++) if (D.cov[i] <= 0.02) kalan.push(i);
+  for (const sg of seviye) { if (!kalan.length) break; const bv = bulanik(mv, sg), bw = bulanik(mw, sg), yeni = [];
+    for (const i of kalan) { if (bw[i] > 1e-4) F[i] = bv[i] / bw[i] * Math.min(1, bw[i] * 8); else yeni.push(i); } kalan = yeni; }
+  DOLU_ON = {D, F}; return F;
+}
+function noktaCiz(ctx, Wc, Hc, az0, gen, el1, kk) {      // ölçülen noktalar: orijinal programdaki küçük halkalar
+  ctx.lineWidth = 1.2 * kk; let say = 0;
+  for (const h of HUC.values()) { if ((h.a + h.e) % 3) continue; const x = (((h.a - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - h.e) / GOR.yuk * Hc; if (x < 0 || x > Wc || y < 0 || y > Hc) continue;
+    const v = hucreDeger(h.v) / gMax(); ctx.strokeStyle = Math.abs(v) >= esik() / 2 ? (v > 0 ? "rgba(200,0,0,.9)" : "rgba(10,40,200,.9)") : "rgba(255,255,255,.35)";
+    ctx.beginPath(); ctx.arc(x, y, 3.2 * kk, 0, 7); ctx.stroke(); if (++say > 1500) break; }
+}
+function cetvelCiz(ctx, Wc, Hc, D, kk) {                // soldaki sayılı renk cetveli (orijinal gibi)
+  const lim = D.lim || AY.guc, g = D.g || gMax(), x = 36 * kk, y0 = 40 * kk, h = Hc - 80 * kk, w = 10 * kk;
+  for (let i = 0; i < h; i++) { const t = 1 - i / h, j = Math.round(t * 255) * 3; ctx.fillStyle = `rgb(${JET_LUT[j]},${JET_LUT[j + 1]},${JET_LUT[j + 2]})`; ctx.fillRect(x, y0 + i, w, 1); }
+  ctx.fillStyle = "#fff"; ctx.font = `${Math.round(9 * kk)}px system-ui`; ctx.textAlign = "left";
+  for (let k = 0; k <= 8; k++) { const t = k / 8, y = y0 + t * h, deger = (1 - 2 * t) * lim * g; ctx.fillRect(x + w, y, 4 * kk, 1); ctx.fillText(Math.round(deger), x + w + 6 * kk, y + 3 * kk); }
+}
+let SECIM = null;
+function noktaSec(c, e) {
+  const r = c.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, gen = GOR.yuk * r.width / r.height;
+  const az = (((GOR.merkez - gen / 2 + fx * gen) % 360) + 360) % 360, el = GOR.el + GOR.yuk / 2 - fy * GOR.yuk;
+  SECIM = SECIM && Math.hypot(fark(SECIM.yon, az), SECIM.egim - el) < 2 ? null : {yon: az, egim: el}; ciz(true);
+}
+function hedefKonum(lat, lon, yon, m) { const R = 6371000, d = m / R, b = rad(yon), la = rad(lat), lo = rad(lon); const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b)); const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2)); return [der(la2), der(lo2)]; }
+function mcm(m) { return `${Math.floor(m)} m ${Math.round((m - Math.floor(m)) * 100)} cm`; }
+function secimBilgi() {
+  const s = SECIM; if (!s) return null;
+  let en = null, ed = 1e9; for (const v of VERI) { const d = Math.hypot(fark(v.yon, s.yon), v.egim - s.egim); if (d < ed) { ed = d; en = v; } }
+  const a = Math.round(s.yon) % 360, e = Math.round(s.egim); let hv = null;
+  for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hucreDeger(h.v) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
+  const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && en.p && en.p.length === 15 ? en.p[10] : 0;
+  const gps = (VERI.find(v => v.gps) || {}).gps || GPS, kon = gps && uz ? hedefKonum(gps.lat, gps.lon, s.yon, uz) : null;
+  const og = (AY.derinOgret || {})[AY.zemin || "Hava"];
+  return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, ogretildi: !!og, olculdu: ed <= 2};
+}
+function secimCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
+  const b = secimBilgi(); if (!b) return;
+  const x = (((b.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - b.egim) / GOR.yuk * Hc;
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * kk; ctx.beginPath(); ctx.arc(x, y, 9 * kk, 0, 7); ctx.stroke();
+  [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + dx * 13 * kk, y + dy * 13 * kk, 4 * kk, 0, 7); ctx.stroke(); });
+  const sat = [`Yön: ${b.yon.toFixed(0)}° ${YON_UZUN[yonAdi(b.yon)]}   Eğim: ${b.egim.toFixed(0)}°`,
+    `Değer: ${b.hv === null ? "taranmadı (doldurma)" : (b.hv > 0 ? "+" : "") + b.hv.toFixed(1) + " kat · Tablo " + tabloSayi(b.hv).toFixed(0) + " · " + (b.hv > 0 ? tabloAd(b.hv) : "Boşluk tarafı")}`,
+    b.kon ? `Enlem: ${b.kon[0].toFixed(6)}   Boylam: ${b.kon[1].toFixed(6)}` : `Enlem/Boylam: ${GPS ? "ufkun üstü – uzaklık yok" : "GPS yok"}`,
+    `Hesaplanan uzaklık: ${b.uz ? mcm(b.uz) : "—"}`,
+    `Ölçülen uzaklık: ${b.lidar ? mcm(b.lidar / 100) : "cihaz ölçmedi (lidar 0)"}`,
+    `Derinlik (${AY.zemin || "Hava"}): ${b.derin !== null ? mcm(b.derin) : "öğretilmedi (kutuya uzun bas)"}`];
+  ctx.font = `${Math.round(10 * kk)}px system-ui`; const w = Math.max(...sat.map(t => ctx.measureText(t).width)) + 14 * kk, hh = sat.length * 14 * kk + 8 * kk;
+  let bx = x + 20 * kk, by = y - hh / 2; if (bx + w > Wc) bx = x - 20 * kk - w; by = kis(by, 30 * kk, Hc - hh - 10 * kk); if (bx < 4) bx = 4;
+  ctx.fillStyle = "rgba(4,12,30,.88)"; ctx.fillRect(bx, by, w, hh); ctx.strokeStyle = "#3df5a8"; ctx.lineWidth = 1 * kk; ctx.strokeRect(bx, by, w, hh);
+  ctx.fillStyle = "#fff"; sat.forEach((t, i) => ctx.fillText(t, bx + 7 * kk, by + 15 * kk + i * 14 * kk)); ctx.textAlign = "start";
+  SECIM.kutu = [bx / Wc, by / Hc, (bx + w) / Wc, (by + hh) / Hc];
+}
+// kutuya uzun basınca: orijinal programın bu nokta için gösterdiği derinliği öğret (zemin başına oran)
+(() => { const c = $("kureC"); let t = null;
+  c.addEventListener("pointerdown", e => { const r = c.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, k = SECIM && SECIM.kutu;
+    if (k && fx >= k[0] && fx <= k[2] && fy >= k[1] && fy <= k[3]) t = setTimeout(() => { const b = secimBilgi(); if (!b || !b.uz) { uyar("Bu noktada hesaplanan uzaklık yok"); return; }
+      const g = prompt(`Orijinal program bu nokta için (${AY.zemin || "Hava"} zemin) kaç metre DERİNLİK gösterdi?\\nÖrnek: 0.30`); const d = parseFloat((g || "").replace(",", "."));
+      if (d > 0) { AY.derinOgret = AY.derinOgret || {}; AY.derinOgret[AY.zemin || "Hava"] = d / b.uz; yaz("proton_ayar", AY); uyar(`${AY.zemin || "Hava"} zemin derinliği öğretildi`); ciz(true); } }, 700); });
+  ["pointerup", "pointercancel", "pointermove"].forEach(ev => c.addEventListener(ev, () => { clearTimeout(t); t = null; })); })();
+// kamera arka plan
+async function kameraArkaAyarla() { if (AY.kameraArka) { if (!AKIS) await arBaslat(); const v = $("tVid"); if (AKIS && v.srcObject !== AKIS) { v.srcObject = AKIS; try { await v.play(); } catch (e) {} } kamArkaDongu(); } }
+let kamZ = null; function kamArkaDongu() { clearInterval(kamZ); if (AY.kameraArka) kamZ = setInterval(() => { if (EKRAN === "ekKure") ciz(true); }, 150); }
+$("kamBtn").onclick = () => { AY.kameraArka = AY.kameraArka ? 0 : 1; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); uyar(AY.kameraArka ? "Küre arkasında kamera görüntüsü" : "Kamera arka plan kapalı", 2); };
+if (AY.kameraArka) setTimeout(kameraArkaAyarla, 1500);
 
 </script>
 </body>
