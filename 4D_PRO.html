@@ -1,4 +1,4 @@
-<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2310121a' stroke='%23ff2e88' stroke-width='3'/%3E%3Cpath d='M12 44 C22 44 24 20 32 20 C40 20 42 44 52 44' fill='none' stroke='%23ffee00' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%2300e5ff'/%3E%3C/svg%3E"><meta name=theme-color content=#07070a><title>Yeraltı 4D Pro · Sürüm 47</title><style>body{margin:0;background:#07070a}.y4d-btns,.y4d-x{display:none!important}</style></head><body><script>/* Yeraltı 4D modülü (Claude, 27.11.2026) — internetsiz, kütüphanesiz. GPR + Proton + GR-4 · 4D Normal + 4D Pro */
+<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2310121a' stroke='%23ff2e88' stroke-width='3'/%3E%3Cpath d='M12 44 C22 44 24 20 32 20 C40 20 42 44 52 44' fill='none' stroke='%23ffee00' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%2300e5ff'/%3E%3C/svg%3E"><meta name=theme-color content=#07070a><title>Yeraltı 4D Pro · Sürüm 48</title><style>body{margin:0;background:#07070a}.y4d-btns,.y4d-x{display:none!important}</style></head><body><script>/* Yeraltı 4D modülü (Claude, 27.11.2026) — internetsiz, kütüphanesiz. GPR + Proton + GR-4 · 4D Normal + 4D Pro */
 (function(){
 'use strict';
 const PALS=[
@@ -800,7 +800,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const btn=document.createElement('button');btn.id='prArBtn';btn.textContent='📱 Proton AR / çekim yeri';
   btn.style.cssText='position:fixed;left:10px;bottom:10px;z-index:200000;background:#6c4bb4;color:#fff;border:0;border-radius:12px;padding:12px 14px;font:700 14px system-ui;box-shadow:0 4px 14px #0008';
   const pan=document.createElement('div');pan.id='prPan';
-  pan.innerHTML='<div class="prK"><b>📱 PROTON AR / ÇEKİM YERİ · Sürüm 47</b><button id="prKapat">✕</button></div>'+
+  pan.innerHTML='<div class="prK"><b>📱 PROTON AR / ÇEKİM YERİ · Sürüm 48</b><button id="prKapat">✕</button></div>'+
    '<div class="prN">PROTON_CEKIM kayıt klasöründen <b>zemin_plani.dat</b> ve <b>0_BILGI.txt</b> dosyalarını birlikte seç.</div>'+
    '<input id="prDosya" type="file" multiple accept=".dat,.txt,text/plain,*/*"><div id="prBilgi" class="prN"></div>'+
    '<canvas id="prPlan" width="300" height="300"></canvas>'+
@@ -820,6 +820,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.head.appendChild(st);
   const kat=document.createElement('div');kat.id='prKat';
   kat.innerHTML='<div id="prUst"><div id="prDurum">AR başlıyor…</div><div id="prAlt2"></div></div><div id="prNisan"></div><div id="prIpucu"></div>'+
+   '<div id="prKar" style="display:none;position:absolute;left:8px;right:8px;bottom:96px;background:rgba(0,0,0,.72);border-radius:12px;padding:8px;text-align:center;font-size:13px"><div id="prKarYazi"></div><div id="prKarS" style="display:flex;gap:6px;align-items:center;margin-top:6px"><button id="prKarBtn" style="flex:1;border:0;border-radius:9px;background:#7a5a10;color:#fff;font-weight:800;padding:11px">🔦 Yeri boyuma göre al</button><button id="prBoyE" style="border:0;border-radius:9px;background:#7a5a10;color:#fff;font-weight:800;padding:11px 14px">−</button><b id="prBoy" style="min-width:58px">1,50 m</b><button id="prBoyA" style="border:0;border-radius:9px;background:#7a5a10;color:#fff;font-weight:800;padding:11px 14px">+</button></div></div>'+
    '<div id="prOn"><img id="prOnRes"><div>✔ Kaydedildi: İndirilenler</div></div>'+
    '<div id="prAlt"><button id="prYer">📍 Durduğum yer</button><button id="prFoto">📸 Kaydet</button><button id="prBitir">■ Kapat</button></div>';
   const ekle=()=>{document.body.appendChild(btn);document.body.appendChild(pan);document.body.appendChild(kat);};
@@ -858,6 +859,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     g.strokeStyle='rgba(255,255,255,.35)';g.fillStyle='#ccc';g.font='10px system-ui';for(let m=1;m<=Math.floor(R);m++){g.beginPath();g.arc(ox,oy,m*sk,Math.PI,0);g.stroke();g.fillText(m+' m',ox+m*sk-14,oy-2);}
     g.fillStyle='#ffd21a';g.beginPath();g.arc(ox,oy,5,0,6.283);g.fill();g.fillStyle='#fff';g.font='bold 11px system-ui';g.textAlign='center';g.fillText('▲ önün ('+(bakis()==null?'?':Math.round(bakis())+'°')+')',ox,14);g.textAlign='left';}
   // ----- WebXR AR -----
+  let aramaBas=0,boyModu=false,telBoy=1.5;try{const v=parseFloat(localStorage.getItem('prTelBoy'));if(v>=0.3&&v<=2.2)telBoy=v;}catch(e){}
   let oturum=null,gl=null,prog=null,buf=null,ref=null,bakisUzay=null,hit=null,hitIs=false,nisan=null,zeminY=null,bas=null,ileri=null,adim2=0,baglama=null,kprog=null,kbuf=null,fbo=null,fboT=null,fW=0,fH=0,yakIstek=false;
   function glKur(){const c=document.createElement('canvas');gl=c.getContext('webgl',{xrCompatible:true,alpha:true});
     const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;};const pr=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);return p;};
@@ -884,9 +886,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   function yazi(){const yb=$p('prYer');yb.textContent=adim2===0?'📍 Durduğum yer':adim2===1?'➡ Baktığım yön':'↺ Yeniden';$p('prFoto').style.display=adim2===2?'block':'none';$p('prNisan').style.display=adim2<2?'block':'none';
     const B=bakis();$p('prIpucu').textContent=adim2===0?'Nişanı Proton\'la DURDUĞUN yere tut, 📍 bas':adim2===1?`Nişanı çekimde BAKTIĞIN yöne (${B==null?'?':Math.round(B)+'°'}) 1–2 m ileri tut, ➡ bas`:'';}
   function kare(t,fr){if(!oturum)return;oturum.requestAnimationFrame(kare);const poz=fr.getViewerPose(ref),L=oturum.renderState.baseLayer;gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    if(!poz){$p('prDurum').textContent='Telefonu yavaşça gezdir (yer aranıyor)';return;}const g=poz.views[0];
+    if(!poz){$p('prDurum').textContent='Telefonu yavaşça gezdir (yer aranıyor)';if(!aramaBas)aramaBas=t;if(t-aramaBas>6000){$p('prDurum').textContent='Çok karanlık: telefon kendi yerini takip edemiyor';$p('prKarYazi').textContent='🔦 Çok karanlık: yere bir ışık tut (ikinci telefonun feneri, kafa lambası).';$p('prKarS').style.display='none';$p('prKar').style.display='block';}return;}const g=poz.views[0];
+    if(boyModu&&adim2<2)zeminY=g.transform.matrix[13]-telBoy;
     if(!hit&&!hitIs&&bakisUzay){hitIs=true;oturum.requestHitTestSource({space:bakisUzay}).then(s=>hit=s).catch(()=>hitIs=false);}
-    let p=null;if(hit){const r=fr.getHitTestResults(hit);if(r.length){const q=r[0].getPose(ref);if(q){p=q.transform.position;if(adim2===0||zeminY==null)zeminY=p.y;}}}
+    let p=null;if(hit&&!boyModu){const r=fr.getHitTestResults(hit);if(r.length){const q=r[0].getPose(ref);if(q){p=q.transform.position;if(adim2===0||zeminY==null)zeminY=p.y;}}}
+    if(adim2<2&&!p&&!boyModu){if(!aramaBas)aramaBas=t;if(t-aramaBas>5000){$p('prKarYazi').textContent='🔦 Karanlık mı? Yere fener tut, ya da telefonun yerden yüksekliğini ayarla ve bas:';$p('prKarS').style.display='flex';$p('prKar').style.display='block';}}
+    else if(p&&!boyModu){aramaBas=0;$p('prKar').style.display='none';}
     if(!p&&zeminY!=null){const M=g.transform.matrix,o=[M[12],M[13],M[14]],w=[-M[8],-M[9],-M[10]];if(w[1]<-0.05){const k=(zeminY-o[1])/w[1];if(k>0&&k<12)p={x:o[0]+w[0]*k,z:o[2]+w[2]*k};}}
     nisan=p?{x:p.x,z:p.z}:null;const B=bakis();
     $p('prDurum').textContent=adim2<2?(nisan?'Yer bulundu':'Yer aranıyor… telefonu gezdir'):`Proton yer planı · bakış ${B==null?'?':Math.round(B)+'°'} · ${P.menzil.toFixed(1)} m`;
@@ -912,11 +917,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   async function arBaslat(){if(!P){alert('Önce zemin_plani.dat (ve 0_BILGI.txt) seç.');return;}if(bakis()==null){alert('Çekimde baktığın yönü yaz ya da 0_BILGI.txt\'yi de seç.');return;}
     if(!navigator.xr){alert('Bu cihazda AR yok. Android telefonda Chrome ile aç (ARCore gerekli). Bilgisayarda AR çalışmaz; yer planı panelde görünür.');return;}
     let s;try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay','local-floor','camera-access'],domOverlay:{root:kat}});}catch(e){alert('AR açılamadı: '+(e.message||e));return;}
-    oturum=s;kat.style.display='block';adim2=0;bas=null;ileri=null;nisan=null;zeminY=null;baglama=null;yazi();if(!gl)glKur();try{await gl.makeXRCompatible();}catch(e){}
+    oturum=s;kat.style.display='block';adim2=0;bas=null;ileri=null;nisan=null;zeminY=null;baglama=null;aramaBas=0;boyModu=false;$p('prKar').style.display='none';$p('prBoy').textContent=telBoy.toFixed(2).replace('.',',')+' m';yazi();if(!gl)glKur();try{await gl.makeXRCompatible();}catch(e){}
     s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl)});try{ref=await s.requestReferenceSpace('local-floor');}catch(e){ref=await s.requestReferenceSpace('local');}bakisUzay=await s.requestReferenceSpace('viewer');hit=null;hitIs=false;
     s.addEventListener('end',()=>{oturum=null;baglama=null;try{hit&&hit.cancel();}catch(e){}hit=null;kat.style.display='none';});s.requestAnimationFrame(kare);konus('A R açık. Nişanı Proton\'la durduğun yere tut.');}
   document.addEventListener('click',e=>{const id=e.target&&e.target.id;if(id==='prArBasla')arBaslat();else if(id==='prBitir'){try{oturum&&oturum.end();}catch(er){}}
     else if(id==='prFoto'){e.stopPropagation();yakIstek=true;}
+    else if(id==='prKarBtn'){e.stopPropagation();boyModu=!boyModu;$p('prKarBtn').textContent=boyModu?'✔ Boyla çalışıyor (kapat)':'🔦 Yeri boyuma göre al';if(boyModu){konus('Zemin telefonun altında kabul edildi. Telefonu hep aynı yükseklikte tut.');$p('prKarYazi').textContent='✔ Zemin: telefonun '+telBoy.toFixed(2).replace('.',',')+' m altı. Telefonu aynı yükseklikte tut (±%10).';}else{zeminY=null;aramaBas=0;}}
+    else if(id==='prBoyE'||id==='prBoyA'){e.stopPropagation();telBoy=Math.min(2.2,Math.max(0.3,Math.round((telBoy+(id==='prBoyA'?0.05:-0.05))*100)/100));$p('prBoy').textContent=telBoy.toFixed(2).replace('.',',')+' m';try{localStorage.setItem('prTelBoy',telBoy);}catch(er){}}
     else if(id==='prYer'){e.stopPropagation();if(adim2===2){adim2=0;bas=null;ileri=null;yazi();return;}if(!nisan){konus('Yer bulunamadı, telefonu gezdir');return;}
       if(adim2===0){bas={x:nisan.x,z:nisan.z};adim2=1;konus('Şimdi çekimde baktığın yöne tut');}else{const d=[nisan.x-bas.x,nisan.z-bas.z],n=Math.hypot(...d);if(n<0.3){konus('Biraz daha ileri tut');return;}ileri=[d[0]/n,d[1]/n];adim2=2;konus('Yer planı yerleşti');}yazi();}});
   kat.addEventListener('beforexrselect',e=>e.preventDefault());
