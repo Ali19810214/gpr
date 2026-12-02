@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 40 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 41 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 40</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 40 (02.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 41</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 41 (02.12.2026)</div>
   </div>
 </header>
 <main>
@@ -3774,6 +3774,12 @@ function konus(m){
 function H(){return Math.max(1,Math.min(60,parseInt($('hatSay').value)||1));}
 function N(){return Math.max(1,Math.min(60,parseInt($('noktaSay').value)||1));}
 function hucre(i){const n=N();const x0=Math.floor(i/n);const k=i%n;const par=$('yol').value==='paralel';const y=(par||x0%2===0)?k:(n-1-k);const x=$('yon').value==='sag'?H()-1-x0:x0;return {x,y};}
+// Sürüm 39: hat bitince nereye döneceğini söyler. Hatlar dikey; 1. hat aşağıdan yukarı yürünür.
+// Zikzak: hat sonunda U dönüşü — sol alttan başlayınca tek hatlarda SAĞA, çift hatlarda SOLA (yürüyenin kendi sağı/solu). Sağ alttan başlayınca tersi.
+// Paralel: hat başına geri dön, bir sonraki hattın başına SAĞA (sağ alttan başladıysa SOLA) geç, yine aşağıdan yukarı.
+function hatSonuCumle(h,alinan){const ar=Math.round(parseFloat($('aralik').value)||30),sag=$('yon').value!=='sag',son=h+1;
+  if($('yol').value==='paralel')return `${alinan}. ${h}. hat bitti. Hat başına dön, ${ar} santim ${sag?'sağa':'sola'} geç. ${son}. hat, aşağıdan yukarı.`;
+  const sagaDon=(h%2===1)===sag;return `${alinan}. ${h}. hat bitti. ${sagaDon?'Sağa':'Sola'} dön, ${ar} santim geç. ${son}. hat, ${hatYon(son)}.`;}
 function hatYon(h){return ($('yol').value==='paralel'||h%2===1)?'aşağıdan yukarı':'yukarıdan aşağı';}
 function ozet(){const a=(parseFloat($('aralik').value)||30)/100;$('ozet').textContent=
   `${H()} hat × ${N()} nokta = ${H()*N()} nokta · alan ${((H()-1)*a).toFixed(2)} m × ${((N()-1)*a).toFixed(2)} m`;cizIzgara();}
@@ -3851,7 +3857,7 @@ function noktaAt(kaynak){
   const {x,y}=hucre(i);noktalar.push({i,x,y,ham:sonDeger,t:simdi,ai:akis.length-1});
   const n=N(), alinan=i%n+1, sonraki=i+1;
   if(sonraki>=T){bitir(true);return;}
-  if(sonraki%n===0){konus(`${alinan}, dön`);}
+  if(sonraki%n===0){konus(hatSonuCumle(Math.floor(i/n)+1,alinan));} // Sürüm 39: hat sonunda sağa/sola dön
   else konus(String(alinan));
   ilerleme();cizIzgara();if(konum)cizHarita();
 }
