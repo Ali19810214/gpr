@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.2</title>
+<title>PROTON TELEFON · Sürüm 2.3</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.2</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.3</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -259,7 +259,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.2";
+const SURUM = "2.3";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -765,8 +765,8 @@ function sonucYaz() {
   let h = `<p><b>${VERI.length}</b> ölçüm · ${sure} sn · ${GECIS + 1} geçiş · bakış ${YON_UZUN[yonAdi(GOR.merkez ?? merkezBul())]} · ${AY.ortam} · eşik ${esik()} kat${YB_HAZIR ? " · yöne bağımsız düzeltme açık" : ""}</p>`;
   const TP = tepeler();
   if (TP.length) { h += `<div class="an" style="background:#13305a"><b>Belirgin noktalar (${TP.length})</b> – kürede A, B, C… harfli halkalar<br>`;
-    TP.forEach((t, i) => h += `<span class="rozet" style="background:${GUC_RENK[t.guc]};color:#000">${String.fromCharCode(65 + i)} · ${t.guc}</span> ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)} kat · <b>${t.tur}</b> · Tablo ${t.tablo.toFixed(0)} · ${t.yon}° ${YON_UZUN[yonAdi(t.yon)]} · eğim ${t.egim}°${t.uzaklik ? ` · ≈${t.uzaklik.toFixed(1)} m` : ""} · ${t.gecis} geçiş<br>`);
-    h += `<span class="not">GÜÇLÜ = eşiği (${esik()} kat) geçti · ORTA = eşiğin yarısını geçti · ZAYIF = gürültünün 1,5–${(esik() / 2).toFixed(0)} katı</span></div>`; }
+    TP.forEach((t, i) => h += `<span class="rozet" style="background:${GUC_RENK[t.guc]};color:#000">${String.fromCharCode(65 + i)} · ${t.guc}</span> ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)} kat · <b>${t.tur}</b> · Tablo ${t.tablo.toFixed(0)} · ${t.yon}° ${YON_UZUN[yonAdi(t.yon)]} · eğim ${t.egim}°${t.uzaklik ? ` · ≈${t.uzaklik.toFixed(1)} m` : ""} · ${t.gecis} geçiş${t.tekrarli ? ` · <b style="color:#ff9a4a">TEKRARLI: ${t.gecen} geçişin ${t.tekrar}'inde ≥${TEKRAR_KAT} kat</b>` : ""}<br>`);
+    h += `<span class="not">GÜÇLÜ = eşiği (${esik()} kat) geçti · ORTA = eşiğin yarısını geçti · ZAYIF = gürültünün 1,5–${(esik() / 2).toFixed(0)} katı · TEKRARLI = aynı yönde geçişlerin en az yarısında ${TEKRAR_KAT} kat ve üstü (tesadüf değil, eşik altında olsa da gerçek bir şey)</span></div>`; }
   if (!L.length) h += `<div class="an">Eşiği (${esik()} kat) geçen yer yok. Zayıf yerleri görmek için İnterpolasyon → Eşik'i düşürebilirsin; o zaman gürültü de görünür.</div>`;
   L.forEach((a, i) => {
     const guv = a.gecis >= 2 && a.ciftKutup ? ["DOĞRULANDI + çift kutup", "#2e7d32"] : a.gecis >= 2 ? ["DOĞRULANDI (" + a.gecis + " geçiş)", "#2e7d32"] : ["TEK GÖRÜLDÜ – tekrar tara", "#9e6b00"];
@@ -969,8 +969,8 @@ function dosyalarHazirla(isim, bilgi) {
   r.push({ad: "proton_kure.dat", veri: enc.encode(dat)});
   let an = `ANOMALİLER (${SON_AN.length}) · eşik ${esik()} kat · ${AY.ortam}\nno;isaret;kat;yon_derece;yon;egim;yerde_uzaklik_m;gecis_sayisi;cift_kutup;durum\n`;
   SON_AN.forEach((a, i) => an += `${i + 1};${a.isaret > 0 ? "ARTI" : "EKSI"};${a.kat.toFixed(1)};${a.yon};${YON_UZUN[yonAdi(a.yon)]};${a.egim};${a.uzaklik ? a.uzaklik.toFixed(1) : ""};${a.gecis};${a.ciftKutup ? "evet" : "hayir"};${a.gecis >= 2 ? "DOGRULANDI" : "TEK GORULDU"}\n`);
-  an += `\nBELİRGİN NOKTALAR (eşik altı dahil, güçleriyle)\nharf;guc;kat;tur;tablo;yon_derece;egim;uzaklik_m;gecis\n`;
-  tepeler().forEach((t, i) => an += `${String.fromCharCode(65 + i)};${t.guc};${t.kat.toFixed(1)};${t.tur};${t.tablo.toFixed(0)};${t.yon};${t.egim};${t.uzaklik ? t.uzaklik.toFixed(1) : ""};${t.gecis}\n`);
+  an += `\nBELİRGİN NOKTALAR (eşik altı dahil, güçleriyle)\nharf;guc;kat;tur;tablo;yon_derece;egim;uzaklik_m;gecis;tekrar\n`;
+  tepeler().forEach((t, i) => an += `${String.fromCharCode(65 + i)};${t.guc};${t.kat.toFixed(1)};${t.tur};${t.tablo.toFixed(0)};${t.yon};${t.egim};${t.uzaklik ? t.uzaklik.toFixed(1) : ""};${t.gecis};${t.tekrarli ? "TEKRARLI " + t.tekrar + "/" + t.gecen : ""}\n`);
   r.push({ad: "anomaliler.txt", veri: enc.encode(an)});
   r.push({ad: "0_BILGI.txt", veri: enc.encode(bilgi)});
   r.push({ad: "kalibrasyon_telefon.json", veri: enc.encode(JSON.stringify({kal: KAL, ofset: IS.ofset, gurultu: IS.gurultu, ayar: AY}, null, 1))});
@@ -1667,7 +1667,40 @@ function taramaVideoDurdur() { if (TVREC) { try { TVREC.stop(); } catch (e) {} T
 
 // ================= TEPE NOKTALARI (tarama durunca, orijinal program gibi her belirgin nokta yazılır) =================
 // Eşik altı noktalar da gösterilir ama gücüyle birlikte (GÜÇLÜ / ORTA / ZAYIF) – zayıf olan zayıf diye yazılır.
+// 2.3: TEKRAR KONTROLÜ – bir yönde her geçişte aynı işaretli tepe çıkıyor mu? (cihazın kendi ölçümleri, ortalama/bulanıklık yok)
+// Test8'de girya (demir) 179°'de 6 geçişin 4'ünde 3,4–4,0 kat verdi; hücre/eşik hesabı bunu 2,6'ya indirip gizliyordu.
+const TEKRAR_KAT = 3;
+function tekrarBak(yon, egim, isr) {
+  const by = new Map();
+  for (const s of VERI) { if (!s.manyetik || s.kat == null) continue; if (Math.abs(fark(s.yon, yon)) > 3 || Math.abs(s.egim - egim) > 5) continue;
+    const g = s.gecis || 0, v = s.kat * isr; if (!by.has(g) || v > by.get(g)) by.set(g, v); }
+  const d = [...by.values()], iyi = d.filter(v => v >= TEKRAR_KAT);
+  return {gecen: d.length, tekrar: iyi.length, ort: iyi.length ? med(iyi) : (d.length ? Math.max(...d) : 0), tekrarli: iyi.length >= 2 && iyi.length * 2 >= d.length};
+}
+let TEPE_ON = {k: "", v: []};
 function tepeler() {
+  const anahtar = HUC_SAY + "|" + VERI.length + "|" + esik() + "|" + AY.ortam + "|" + AY.gosterim + "|" + AY.yum;
+  if (TEPE_ON.k === anahtar) return TEPE_ON.v;
+  const sonuc = tepeler0();
+  // hücre listesinde olmayan ama her geçişte tekrar eden yönleri de ekle
+  if (AY.gosterim !== "ham" && GECIS >= 1) {
+    const egimOrt = VERI.length ? med(VERI.filter(x => x.manyetik).map(x => x.egim)) : 0, yonlar = new Set(VERI.filter(x => x.manyetik).map(x => ((Math.round(x.yon) % 360) + 360) % 360));
+    const aday = [];
+    for (const a of yonlar) for (const isr of [1, -1]) { const t = tekrarBak(a, egimOrt, isr); if (t.tekrarli) aday.push({a, isr, t}); }
+    aday.sort((x, y) => y.t.ort - x.t.ort);
+    for (const c of aday) {
+      if (sonuc.length >= 10) break;
+      if (sonuc.some(o => Math.abs(fark(o.yon, c.a)) < (o.tekrarli ? 8 : 5) && (o.tekrarli || Math.sign(o.kat) === c.isr))) continue;
+      const e = Math.round(egimOrt), k = c.t.ort, E = esik();
+      sonuc.push({yon: c.a, egim: e, kat: c.isr * k, guc: k >= E ? "GÜÇLÜ" : "ORTA", tur: c.isr > 0 ? tabloAd(c.isr * k) : "Boşluk tarafı (eksi)", tablo: tabloSayi(c.isr * k), gecis: c.t.gecen, uzaklik: e < -0.5 ? AY.yuk / Math.tan(rad(-e)) : null, tekrarli: true, tekrar: c.t.tekrar, gecen: c.t.gecen});
+    }
+  }
+  // tekrarlılar başa
+  sonuc.sort((a, b) => (b.tekrarli ? 1 : 0) - (a.tekrarli ? 1 : 0) || Math.abs(b.kat) - Math.abs(a.kat));
+  TEPE_ON = {k: anahtar, v: sonuc};
+  return sonuc;
+}
+function tepeler0() {
   if (!KUREDATA) kureResmi();
   const E = esik(), L = KUREDATA.list.slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])), sec = [];
   const icTaban = AY.ortam === "İç" && L.length ? med(L.map(x => x[2])) : 0;   // yer listesiyle aynı ölçü (iç mekânda binanın genel seviyesi çıkar)
@@ -1675,7 +1708,10 @@ function tepeler() {
     if (Math.abs(v) < 1.5 || sec.length >= 8) break;
     if (sec.every(o => Math.hypot(fark(h.a, o.yon), h.e - o.egim) >= 6)) {
       const k = Math.max(0, Math.abs(v) - icTaban), gec = new Set(); for (const h2 of HUC.values()) if (Math.hypot(fark(h2.a, h.a), h2.e - h.e) <= 1.5) h2.g.forEach(x => gec.add(x));
-      sec.push({yon: h.a, egim: h.e, kat: v, guc: k >= E ? "GÜÇLÜ" : k >= E / 2 ? "ORTA" : "ZAYIF", tur: v > 0 ? tabloAd(v) : "Boşluk tarafı (eksi)", tablo: tabloSayi(v), gecis: gec.size, uzaklik: h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : null});
+      const tk = tekrarBak(h.a, h.e, Math.sign(v) || 1);
+      let guc = k >= E ? "GÜÇLÜ" : k >= E / 2 ? "ORTA" : "ZAYIF";
+      if (tk.tekrarli && guc === "ZAYIF") guc = "ORTA";   // her geçişte tekrar ediyorsa tesadüf değil
+      sec.push({yon: h.a, egim: h.e, kat: tk.tekrarli ? (Math.sign(v) || 1) * Math.max(Math.abs(v), tk.ort) : v, guc, tur: v > 0 ? tabloAd(v) : "Boşluk tarafı (eksi)", tablo: tabloSayi(v), gecis: gec.size, uzaklik: h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : null, tekrarli: tk.tekrarli, tekrar: tk.tekrar, gecen: tk.gecen});
     }
   }
   return sec;
@@ -1683,14 +1719,19 @@ function tepeler() {
 const GUC_RENK = {"GÜÇLÜ": "#ff3b3b", "ORTA": "#ffb020", "ZAYIF": "#9fb3c8"};
 function tepeCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
   if (CEKIM || OYNAT.aktif || !VERI.length) return;
-  tepeler().forEach((t, i) => {
+  const KUTULAR = [], TL = tepeler();
+  TL.map((t, i) => [t, i]).reverse().forEach(([t, i]) => {
     const x = (((t.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - t.egim) / GOR.yuk * Hc; if (x < 0 || x > Wc || y < 0 || y > Hc) return;
-    const renk = GUC_RENK[t.guc], r = (t.guc === "GÜÇLÜ" ? 11 : t.guc === "ORTA" ? 9 : 7) * kk;
+    const renk = t.tekrarli ? "#ff7a1a" : GUC_RENK[t.guc], r = (t.guc === "GÜÇLÜ" ? 11 : t.guc === "ORTA" ? 9 : 7) * kk;
     ctx.lineWidth = 2.5 * kk; ctx.strokeStyle = renk; ctx.setLineDash(t.guc === "ZAYIF" ? [3 * kk, 3 * kk] : []);
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    const yazi = `${String.fromCharCode(65 + i)} · ${t.guc} ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)}`, yazi2 = t.tur;
+    const yazi = `${String.fromCharCode(65 + i)} · ${t.guc} ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)}`, yazi2 = t.tekrarli ? `TEKRARLI ${t.tekrar}/${t.gecen} geçiş · ${t.tur}` : t.tur;
     ctx.font = `bold ${Math.round(11 * kk)}px system-ui`; const w = Math.max(ctx.measureText(yazi).width, ctx.measureText(yazi2).width) + 10 * kk;
     let bx = x + r + 4 * kk, by = y - 30 * kk; if (bx + w > Wc) bx = x - r - 4 * kk - w; if (by < 18 * kk) by = y + r + 2 * kk;
+    // 2.3: yazı kutuları üst üste binmesin (A en önde)
+    const carp = (X, Y) => KUTULAR.some(k => X < k[0] + k[2] && X + w > k[0] && Y < k[1] + k[3] && Y + 28 * kk > k[1]);
+    for (let d = 1; d < 12 && carp(bx, by); d++) { const yy = y + (d % 2 ? 1 : -1) * Math.ceil(d / 2) * 31 * kk - 14 * kk; if (yy > 16 * kk && yy < Hc - 30 * kk) by = yy; }
+    KUTULAR.push([bx, by, w, 28 * kk]); if (Math.abs(by + 14 * kk - y) > r + 16 * kk) { ctx.strokeStyle = renk; ctx.lineWidth = 1.2 * kk; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(bx < x ? bx + w : bx, by + 14 * kk); ctx.stroke(); }
     ctx.fillStyle = "rgba(4,12,30,.82)"; ctx.fillRect(bx, by, w, 28 * kk); ctx.fillStyle = renk; ctx.fillRect(bx, by, 3 * kk, 28 * kk);
     ctx.fillStyle = "#fff"; ctx.fillText(yazi, bx + 6 * kk, by + 12 * kk); ctx.font = `${Math.round(10 * kk)}px system-ui`; ctx.fillStyle = "#cfe0ff"; ctx.fillText(yazi2, bx + 6 * kk, by + 24 * kk);
   });
