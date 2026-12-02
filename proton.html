@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 1.2</title>
+<title>PROTON TELEFON · Sürüm 1.3</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.2</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.3</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -252,7 +252,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.2";
+const SURUM = "1.3";
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
 // Alfa'daki kalibrasyon.json'dan (20.11.2026 TAM AYAR + pusula ayarı)
@@ -598,7 +598,7 @@ function barCiz() {
   const s = IS.son, lim = AY.guc, kat = s ? s.kat || 0 : 0, f = kis(kat / lim, -1, 1), b = $("barIc");
   if (f >= 0) { b.style.top = (50 - f * 50) + "%"; b.style.bottom = "50%"; b.style.background = "#ff3b3b"; } else { b.style.top = "50%"; b.style.bottom = (50 + f * 50) + "%"; b.style.background = "#2f7bff"; }
 }
-let RAPOR_KUCUK = false, SERI_OK = false, sonVeriT = 0, GPS = null;
+let CEVRIMDISI = false, RAPOR_KUCUK = false, SERI_OK = false, sonVeriT = 0, GPS = null;
 function raporCiz() {
   const s = IS.son, sat = [], now = performance.now() / 1000;
   const ok = (t, iyi) => sat.push(`<span class="${iyi ? "t" : "h"}">${iyi ? "✓" : "✗"} ${t}</span>`);
@@ -611,6 +611,7 @@ function raporCiz() {
   if (s && s.gyro > SALLANMA) ok("YAVAŞ / sallanıyor", false);
   if (s && s.doymus && s.doymus.length) ok(`Sensör doydu S${s.doymus.join(",S")}`, false);
   ok(GPS ? `GPS ±${Math.round(GPS.acc)} m` : "GPS yok", !!GPS && GPS.acc < 30);
+  ok(CEVRIMDISI ? "İnternetsiz açılır (telefonda kayıtlı)" : "İnternetsiz kayıt yok (bir kez internetle aç)", CEVRIMDISI);
   const hepsi = sat.every(x => x.includes('"t"'));
   $("rapor").innerHTML = `<b>KAYIT RAPORU</b> ${hepsi ? '<span class="t">TAMAM</span>' : '<span class="h">!</span>'}` + (RAPOR_KUCUK ? "" : "<br>" + sat.join("<br>")) + (CEKIM ? `<br><b>${VERI.length}</b> ölçüm · geçiş ${GECIS + 1}` : "");
   $("durumSatir").textContent = `${AKTIF_KAYIT || "yeni tarama"} · ${AY.ortam} mekân · yükseklik ${AY.yuk} m · eşik ${esik()} · kanallar ${aktifK().map(k => "S" + k).join(",")}`;
@@ -1060,7 +1061,7 @@ $("rapor").onclick = () => { RAPOR_KUCUK = !RAPOR_KUCUK; raporCiz(); };
 if ("serial" in navigator) navigator.serial.addEventListener("connect", e => { if (AY.oto && !PORT) baglan(e.target); });
 if (window.speechSynthesis) speechSynthesis.getVoices();
 $("otoYazi").textContent = AY.oto ? "Açık" : "Kapalı";
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { CEVRIMDISI = true; }).catch(() => {});
 otoBaglan(); konumAl(); dongu();
 if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Deneme modu ve kayıt açma çalışır.", 7), 800);
 // ================= DEĞER TABLOSU (Tepe Göz) + ÖĞRET =================
@@ -1186,7 +1187,8 @@ let HARITA = false, KAYITLAR_HARITA = null;
 const HAR = {z: 19, tur: "uydu", tumu: true, merkez: null}, karo = new Map();
 function karoAl(z, x, y) {
   const u = HAR.tur === "uydu" ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}` : `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`;
-  let im = karo.get(u); if (!im) { im = new Image(); im.onload = () => ciz(true); im.onerror = () => { im.hata = true; }; im.src = u; karo.set(u, im); if (karo.size > 600) karo.delete(karo.keys().next().value); } return im;
+  let im = karo.get(u); if (!im) { im = new Image(); im.crossOrigin = "anonymous";   // CORS: sw.js karoyu telefona kaydeder, internetsiz de görünür
+    im.onload = () => ciz(true); im.onerror = () => { im.hata = true; }; im.src = u; karo.set(u, im); if (karo.size > 600) karo.delete(karo.keys().next().value); } return im;
 }
 async function kayitlarHaritaYukle() { if (KAYITLAR_HARITA) return; KAYITLAR_HARITA = []; try { KAYITLAR_HARITA = (await dbListe()).filter(k => k.gps).map(k => ({ad: k.ad, gps: k.gps, yon: k.yon})); ciz(true); } catch (e) {} }
 function haritaCiz(cv) {
