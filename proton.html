@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 1.5</title>
+<title>PROTON TELEFON · Sürüm 1.6</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.5</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 1.6</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -253,7 +253,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.5";
+const SURUM = "1.6";
 // ================= AYARLAR (bilgisayardaki PROTON_CEKIM 1.1.37 ile aynı) =================
 const HIZ = 115200, KAN = [10, 13, 14, 15], DOYMA = 30000, SALLANMA = 120, KAYMA_SN = 20, MANY_SAPMA = 5.0;
 // Alfa'daki kalibrasyon.json'dan (20.11.2026 TAM AYAR + pusula ayarı)
@@ -569,7 +569,7 @@ function sonarCiz(cv, kayit = false) {
   if (!KUREDATA) kureHesap();
   const ileri = (SON.takip && IS.son ? IS.son.yon : (GOR.merkez ?? merkezBul())) + SON.don;
   const pts = []; let enUz = 0;
-  for (const h of HUC.values()) { if (h.e >= -1) continue; const d = AY.yuk / Math.tan(rad(-h.e)); const v = hucreDeger(h.v) / gMax(); pts.push([h.a, d, v]); if (Math.abs(v) >= esik()) enUz = Math.max(enUz, d); }
+  for (const h of HUC.values()) { if (h.e >= -1) continue; const d = AY.yuk / Math.tan(rad(-h.e)); const v = hucreDeger(h.v) / gMax(); pts.push([h.a, d, v]); if (d <= 50) enUz = Math.max(enUz, d); }
   const menzil = SON.menzil || ([5, 10, 15, 20, 30, 50].find(m => m >= Math.max(5, enUz * 1.1)) || 50);
   $("sonMenzil").textContent = `Menzil: ${menzil} m${SON.menzil ? "" : " (oto)"}`;
   const cx = Wc / 2, cy = Hc - 30 * k, R = Math.min(Wc / 2 - 10 * k, Hc - 50 * k), olc = R / menzil;
@@ -883,6 +883,7 @@ function dosyalarHazirla(isim, bilgi) {
 }
 function canvasPng(ciz, w, h) { return new Promise(ok => { const c = document.createElement("canvas"); c.width = w; c.height = h; ciz(c, true); c.toBlob(b => b.arrayBuffer().then(a => ok(new Uint8Array(a))), "image/png"); }); }
 async function kaydetTamam() {
+  KUREDATA = null; SON_AN = anomaliler();
   const isim = $("kIsim").value.trim().replace(/[\\/:*?"<>|]/g, "_"), nokta = $("kNokta").value.trim(), not = $("kNot").value.trim();
   AY.ortam = kSecOrtam; yaz("proton_ayar", AY);
   const d = new Date(), m = GOR.merkez ?? merkezBul();
@@ -1156,7 +1157,7 @@ function h3Ciz(cv, kayit = false) {
   if (H3.yaw === null || (!kayit && GOR.oto && !H3.dokundu)) H3.yaw = GOR.merkez ?? merkezBul();
   ctx.fillStyle = AY.gece ? "#020611" : "#07142c"; ctx.fillRect(0, 0, Wc, Hc);
   let enUz = 0; const pts = [];
-  for (const h of HUC.values()) { if (h.e >= -1) continue; const dd = AY.yuk / Math.tan(rad(-h.e)); const v = hucreDeger(h.v) / gMax(); pts.push([h.a, dd, v]); if (Math.abs(v) >= esik()) enUz = Math.max(enUz, dd); }
+  for (const h of HUC.values()) { if (h.e >= -1) continue; const dd = AY.yuk / Math.tan(rad(-h.e)); const v = hucreDeger(h.v) / gMax(); pts.push([h.a, dd, v]); if (dd <= 50) enUz = Math.max(enUz, dd); }
   SON_AN.forEach(a => { if (a.uzaklik) enUz = Math.max(enUz, a.uzaklik); });
   const menzil = [5, 10, 15, 20, 30, 50].find(m => m >= Math.max(5, enUz * 1.15)) || 50;
   const y = rad(H3.yaw), p = rad(H3.pitch), olc = Math.min(Wc, Hc) * 0.42 / menzil * H3.zoom, cx = Wc / 2, cy = Hc * 0.58;
