@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.4</title>
+<title>PROTON TELEFON · Sürüm 2.5</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.4</span><span id="bagDurum">Bağlı değil</span></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.5</span><span id="bagDurum">Bağlı değil</span></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -259,7 +259,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.4";
+const SURUM = "2.5";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1692,7 +1692,7 @@ function taramaVideoDurdur() { if (TVREC) { try { TVREC.stop(); } catch (e) {} T
 // Eşik altı noktalar da gösterilir ama gücüyle birlikte (GÜÇLÜ / ORTA / ZAYIF) – zayıf olan zayıf diye yazılır.
 // 2.3: TEKRAR KONTROLÜ – bir yönde her geçişte aynı işaretli tepe çıkıyor mu? (cihazın kendi ölçümleri, ortalama/bulanıklık yok)
 // Test8'de girya (demir) 179°'de 6 geçişin 4'ünde 3,4–4,0 kat verdi; hücre/eşik hesabı bunu 2,6'ya indirip gizliyordu.
-const TEKRAR_KAT = 3;
+const TEKRAR_KAT = 4;   // 2.5: 3'ten 4'e. Test9 (girya YOK) 2.4'te 185°'de "TEKRARLI 2/3, +3.3" verdi: 3 kat, bir geçişteki ~30 ölçümün en büyüğü için tesadüfen de çıkabiliyor (sahte). 4 kat tesadüfen çok nadir.
 function tekrarBak(yon, egim, isr) {
   const by = new Map();
   for (const s of VERI) { if (!s.manyetik || s.kat == null) continue; if (Math.abs(fark(s.yon, yon)) > 3 || Math.abs(s.egim - egim) > 5) continue;
@@ -1715,7 +1715,7 @@ function tepeler() {
       if (sonuc.length >= 10) break;
       if (sonuc.some(o => Math.abs(fark(o.yon, c.a)) < (o.tekrarli ? 8 : 5) && (o.tekrarli || Math.sign(o.kat) === c.isr))) continue;
       const e = Math.round(egimOrt), k = c.t.ort, E = esik();
-      sonuc.push({yon: c.a, egim: e, kat: c.isr * k, guc: k >= E ? "GÜÇLÜ" : "ORTA", tur: c.isr > 0 ? tabloAd(c.isr * k) : "Boşluk tarafı (eksi)", tablo: tabloSayi(c.isr * k), gecis: c.t.gecen, uzaklik: e < -0.5 ? AY.yuk / Math.tan(rad(-e)) : null, tekrarli: true, tekrar: c.t.tekrar, gecen: c.t.gecen});
+      sonuc.push({yon: c.a, egim: e, kat: c.isr * k, guc: k >= E ? "GÜÇLÜ" : k >= E / 2 ? "ORTA" : "ZAYIF", tur: c.isr > 0 ? tabloAd(c.isr * k) : "Boşluk tarafı (eksi)", tablo: tabloSayi(c.isr * k), gecis: c.t.gecen, uzaklik: e < -0.5 ? AY.yuk / Math.tan(rad(-e)) : null, tekrarli: true, tekrar: c.t.tekrar, gecen: c.t.gecen});
     }
   }
   // tekrarlılar başa
@@ -1733,7 +1733,7 @@ function tepeler0() {
       const k = Math.max(0, Math.abs(v) - icTaban), gec = new Set(); for (const h2 of HUC.values()) if (Math.hypot(fark(h2.a, h.a), h2.e - h.e) <= 1.5) h2.g.forEach(x => gec.add(x));
       const tk = tekrarBak(h.a, h.e, Math.sign(v) || 1);
       let guc = k >= E ? "GÜÇLÜ" : k >= E / 2 ? "ORTA" : "ZAYIF";
-      if (tk.tekrarli && guc === "ZAYIF") guc = "ORTA";   // her geçişte tekrar ediyorsa tesadüf değil
+      // 2.5: TEKRARLI gücü yükseltmez (sahte büyütme olmasın), sadece yazılır
       sec.push({yon: h.a, egim: h.e, kat: tk.tekrarli ? (Math.sign(v) || 1) * Math.max(Math.abs(v), tk.ort) : v, guc, tur: v > 0 ? tabloAd(v) : "Boşluk tarafı (eksi)", tablo: tabloSayi(v), gecis: gec.size, uzaklik: h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : null, tekrarli: tk.tekrarli, tekrar: tk.tekrar, gecen: tk.gecen});
     }
   }
