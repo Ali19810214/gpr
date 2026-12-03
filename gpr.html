@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 51 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 52 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 51</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 51 (03.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 52</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 52 (03.12.2026)</div>
   </div>
 </header>
 <main>
@@ -4889,6 +4889,80 @@ window.Z5D={ac:function(o){kur();D.o=o;D.Q=kucult(o);if(o.gos)$z('z5dGos').value
       isaret:G.slice(0,15).map(function(g){return {x:g.X,y:g.Y,z:g.d,ad:g.no,tur:g.tip||'',not:g.olasilik?('%'+Math.round(g.olasilik*(g.olasilik<=1?100:1))):''}}),
       yorumla:function(k){var en=null,ed=1e9;G.forEach(function(g){var d=Math.hypot(g.X-k.x,g.Y-k.y);if(d<0.7&&g.d>=k.z0-0.4&&g.d<=k.z1+0.4&&d<ed){ed=d;en=g}});var t=k.yon<0?'Zayıf (sönük) bölge':k.katman?'Katman / yüzey yansıması':en?'Güçlü yansıma — '+(en.tip||'hedef')+' ('+en.no+')':'Güçlü yansıma (tür belirsiz)';if(k.yon>0&&k.uzun)t+=' — uzun (boru/hat olası)';return {tur:t,renk:k.yon>0?'#ff5b4d':'#3aa0ff',neden:'tepe '+(+k.tepe).toFixed(1)+' (ortanca '+(+k.ortanca).toFixed(1)+')'}},
       yorumNot:'Derinlik v='+(+r.v).toFixed(3)+' m/ns ile hesaplandı. Hatlar arası komşu hatlardan doldurulur. Kesin tür kazıyla anlaşılır.',not:'Renk = ölçülen yansıma gücü.'})}})();
+</script>
+<script id="canli5dJs">
+/* ===== GPR OTOMATİK Sürüm 52: CANLI 5D (SGS gibi) — her hat DURDUR'unda alttan panel açılır: çekilen hatların DİLİM IZGARASI (8 derinlik) hemen;
+   5D döndür · Yığın dilimler · X·Y·Z kesitler · büyük Dilim ızgarası. Analize gitmeden. Veri = kaydedilen hatların ham izleri
+   (arka plan çıkarılmış genlik, her derinlik kendi ölçeğinde). Yeni KAYIT'ta panel kendiliğinden kapanır. Sadece ölçülen. */
+(function(){
+/* ortak: dilim döşemesi çizer. H={V,nx,ny,nz,dx,dy,dz}, dilimler=[{z0,z1,k0,k1}], ters=true → düşük değer güçlü (GR-4) */
+function c5Jet(t){t=Math.max(0,Math.min(1,t));var r=Math.min(1,Math.max(0,1.5-Math.abs(4*t-3))),g=Math.min(1,Math.max(0,1.5-Math.abs(4*t-2))),b=Math.min(1,Math.max(0,1.5-Math.abs(4*t-1)));return [r*255|0,g*255|0,b*255|0]}
+function c5Doseme(izg,H,dil,es,ters,tikla){izg.innerHTML='';
+  dil.forEach(function(s,si){var cv=document.createElement('canvas');cv.width=H.nx;cv.height=H.ny;var g=cv.getContext('2d'),im=g.createImageData(H.nx,H.ny),vals=[],M=new Float32Array(H.nx*H.ny).fill(NaN);
+    for(var j=0;j<H.ny;j++)for(var i=0;i<H.nx;i++){var s0=0,n=0;for(var k=s.k0;k<=s.k1;k++){var v=H.V[(k*H.ny+j)*H.nx+i];if(v===v){s0+=v;n++}}if(n){M[j*H.nx+i]=s0/n;vals.push(s0/n)}}
+    var bos=vals.length<2,enb=0;if(!bos){vals.sort(function(a,b){return a-b});var med=vals[vals.length>>1],sap=vals.map(function(x){return Math.abs(x-med)}).sort(function(a,b){return a-b}),mad=(sap[sap.length>>1]*1.4826)||1e-6;
+      for(var p=0;p<M.length;p++){var o=((H.ny-1-Math.floor(p/H.nx))*H.nx+p%H.nx)*4;if(M[p]!==M[p]){im.data[o+3]=0;continue}var z=(M[p]-med)/mad,q=ters?-z:z;if(q>enb)enb=q;
+        var c=c5Jet(ters?0.5-z/(es*3):0.15+0.85*Math.max(0,z)/(es*2));im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255}}
+    g.putImageData(im,0,0);
+    var d=document.createElement('div');d.className='c5t';var b=document.createElement('canvas');b.className='c5c';d.appendChild(b);
+    var et=document.createElement('div');et.className='c5e';et.innerHTML='<b>'+s.z0.toFixed(2).replace('.',',')+'–'+s.z1.toFixed(2).replace('.',',')+' m</b>'+(bos?' · ölçüm yok':enb>=es?' · <span style="color:#f87171">güçlü '+enb.toFixed(1).replace('.',',')+'×</span>':'');d.appendChild(et);izg.appendChild(d);
+    requestAnimationFrame(function(){var w=b.clientWidth||150,h=b.clientHeight||90;b.width=w;b.height=h;var q=b.getContext('2d');q.fillStyle='#0b1220';q.fillRect(0,0,w,h);q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(cv,0,0,w,h)});
+    d.onclick=function(){tikla&&tikla(si)}})}
+var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.c5izg .c5t{background:#0b1220;border:1px solid #1e3a5f;border-radius:8px;padding:4px;cursor:pointer}.c5izg .c5c{width:100%;height:90px;display:block;border-radius:5px}.c5izg .c5e{font-size:12px;margin-top:2px;color:#cbd5e1}.c5b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.c5b button{flex:1 1 22%;padding:9px 6px;border:0;border-radius:9px;background:#1e3a5f;color:#fff;font-weight:800;font-size:13px}.c5b button.pr{background:#d97706}';
+
+  var G=window.GP_CANLI;if(!G||!window.Z5D)return;var D=G.D,A=G.A,$c=function(id){return document.getElementById(id)};
+  var st=document.createElement('style');st.textContent=C5CSS+'#c5pan{position:fixed;left:0;right:0;bottom:0;height:62vh;z-index:80;background:#0b1220;border-top:3px solid #0e7490;color:#e2e8f0;padding:6px 8px;overflow:auto;display:none;font:13px system-ui,sans-serif}#c5pan.on{display:block}#c5pan h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}#c5pan h3 span{flex:1}#c5pan .c5izg .c5c{height:70px}';document.head.appendChild(st);
+  var pan=document.createElement('div');pan.id='c5pan';pan.innerHTML='<h3><span>🧊 CANLI 5D — çekilen hatların derinlik dilimleri</span><button id="c5kap" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800">✕</button></h3><div class="c5b"><button class="pr" data-c5="hacim">🧊 5D döndür</button><button data-c5="yigin">📚 Yığın</button><button data-c5="kesit">✚ X·Y·Z kesit</button><button data-c5="izgara">▦ Dilimler büyük</button></div><div id="c5bil" style="font-size:12px;color:#94a3b8;margin-top:4px"></div><div class="c5izg" id="c5izg"></div>';
+  document.body.appendChild(pan);
+  var yz=document.querySelector('#gpTam .gp-yuz');if(yz){var b=document.createElement('button');b.id='gp_c5';b.title='Canlı 5D dilimler';b.textContent='▦';b.onclick=function(){pan.classList.contains('on')?pan.classList.remove('on'):(ciz(),pan.classList.add('on'))};yz.insertBefore(b,yz.firstChild)}
+  $c('c5kap').onclick=function(){pan.classList.remove('on')};
+  function vh(){return A.vElle>0?A.vElle:0.10}
+  function hacim(){var HL=D.hatlar||[];if(!HL.length)return null;var v=vh(),dz=0.05,dx=0.1,ust=0.15,nx=0,nz=0,L=[];
+    HL.forEach(function(h){var iz=h.izler||[];if(iz.length<5)return;var n=iz[0].length,dt=(h.pencere||A.pencere||150)/n,t0=h.t0!=null?h.t0:(D.t0||40),boy=h.boy||iz.length/(A.izMetre||100);
+      var zmax=Math.min(4,(n-1-t0)*dt*v/2),kz=Math.floor(zmax/dz),kx=Math.max(2,Math.ceil(boy/dx));L.push({iz:iz,n:n,dt:dt,t0:t0,boy:boy,kz:kz,kx:kx});nx=Math.max(nx,kx);nz=Math.max(nz,kz)});
+    if(!L.length||nz<4)return null;var ny=L.length,V=new Float32Array(nx*ny*nz).fill(NaN),zz=(A.desen||'zigzag')==='zigzag';
+    L.forEach(function(h,j){var N=h.iz.length,ort=new Float32Array(h.n);h.iz.forEach(function(b){for(var k=0;k<h.n;k++)ort[k]+=b[k]/N});
+      var S=new Float32Array(h.kx*h.kz),C=new Uint16Array(h.kx*h.kz);
+      for(var t=0;t<N;t++){var b=h.iz[t],al=(zz&&j%2?N-1-t:t)/Math.max(1,N-1)*h.boy,i=Math.min(h.kx-1,Math.floor(al/dx));
+        for(var k=0;k<h.kz;k++){var z=(k+0.5)*dz;if(z<ust)continue;var f=h.t0+z*2/v/h.dt,s0=Math.floor(f);if(s0<1||s0>=h.n-2)continue;var a=0;for(var q=-1;q<=1;q++)a+=Math.abs(b[s0+q]-ort[s0+q]);S[i*h.kz+k]+=a/3;C[i*h.kz+k]++}}
+      for(var i=0;i<h.kx;i++)for(var k=0;k<h.kz;k++)if(C[i*h.kz+k])V[(k*ny+j)*nx+i]=S[i*h.kz+k]/C[i*h.kz+k]});
+    /* her derinlik kendi ölçeğinde (derine indikçe sönümü dengeler; SGS dilimleri gibi) */
+    for(var k=0;k<nz;k++){var a=[];for(var p=k*nx*ny;p<(k+1)*nx*ny;p++)if(V[p]===V[p])a.push(V[p]);if(a.length<3)continue;a.sort(function(x,y){return x-y});var md=a[a.length>>1]||1;for(var p=k*nx*ny;p<(k+1)*nx*ny;p++)if(V[p]===V[p])V[p]=V[p]/md}
+    var bt=Math.min(nz*dz,2.4),n8=8,kal=(bt-ust)/n8,dil=[];for(var s=0;s<n8;s++){var z0=ust+s*kal,z1=z0+kal;dil.push({z0:z0,z1:z1,k0:Math.floor(z0/dz),k1:Math.max(Math.floor(z0/dz),Math.ceil(z1/dz)-1)})}
+    return {V:V,nx:nx,ny:ny,nz:nz,dx:dx,dy:(A.aralik||40)/100,dz:dz,dil:dil,v:v,boy:Math.max.apply(null,L.map(function(h){return h.boy}))}}
+  var son=null;
+  function ciz(){var H=hacim();son=H;if(!H){$c('c5izg').innerHTML='';$c('c5bil').textContent='Henüz kayıtlı hat yok: ● KAYIT → yürü → DURDUR.';return false}
+    c5Doseme($c('c5izg'),H,H.dil,3,false,function(){ac('izgara')});
+    $c('c5bil').innerHTML='<b>'+H.ny+' hat</b> · hat boyu '+H.boy.toFixed(1).replace('.',',')+' m · hat arası '+Math.round(H.dy*100)+' cm · v='+H.v.toFixed(2)+' m/ns (derinlik bu hızla) · renk: mavi sakin, kırmızı güçlü yansıma'+(H.ny<2?' · <span style="color:#fbbf24">alan için yan yana 2+ hat çek</span>':'');return true}
+  function ac(gor){var H=son||hacim();if(!H)return;Z5D.ac({baslik:'CANLI 5D · '+H.ny+' hat',birim:'×',nx:H.nx,ny:H.ny,nz:H.nz,dx:H.dx,dy:H.dy,dz:H.dz,V:H.V,log:false,gos:'y',enAz:4,dosyaAdi:'GPR_CANLI_5D',
+      yorumla:function(k){var t=k.yon<0?'Zayıf (sönük) bölge':k.katman?'Katman / yüzey yansıması':'Güçlü yansıma (tür belirsiz)';if(k.yon>0&&k.uzun)t+=' — uzun (boru/hat olası)';return {tur:t,renk:k.yon>0?'#ff5b4d':'#3aa0ff',neden:'tepe '+(+k.tepe).toFixed(1)+' (ortanca '+(+k.ortanca).toFixed(1)+')'}},
+      yorumNot:'Canlı kayıttan (analiz edilmeden), v='+H.v.toFixed(2)+' m/ns. x = hat boyunca, y = hatlar arası. Kesin sonuç için 📊 Analiz.',not:'Renk = ölçülen yansıma gücü (her derinlik kendi ölçeğinde).'});
+    setTimeout(function(){try{var s=$c('z5dGor');if(s&&gor){s.value=gor;s.dispatchEvent(new Event('change'))}}catch(e){}},30)}
+  pan.querySelectorAll('[data-c5]').forEach(function(b){b.onclick=function(){if(!son)ciz();ac(b.dataset.c5)}});
+  var nS=-1,kayO=false;setInterval(function(){try{var n=(D.hatlar||[]).length;if(D.kayit){if(!kayO){kayO=true;pan.classList.remove('on');try{Z5D.kapat()}catch(e){}}return}kayO=false;
+    if(nS<0){nS=n;return}if(n>nS){nS=n;setTimeout(function(){if(ciz()&&$c('gpTam').classList.contains('acik'))pan.classList.add('on')},600)}else nS=n}catch(e){}},400);
+  window.C5D={ciz:ciz,ac:ac,hacim:hacim};
+})();
+</script>
+<script id="rozetJs">
+/* ===== BAĞLANTI ROZETİ (03.12.2026): ekranın üstünde her zaman 📡 CİHAZ ve 🛰 GPS — BAĞLI (yeşil) / YOK (kırmızı, yanıp söner).
+   Değişince sesli söyler: "Cihaz bağlandı" / "Cihaz bağlantısı koptu" / "GPS bağlandı" / "GPS koptu". Açılışta durumu bir kez söyler.
+   GPS = telefonun gerçek konumu (±30 m'den iyi, son 6 sn). */
+(function(){if(document.getElementById('rozet'))return;
+  var st=document.createElement('style');st.textContent='#rozet{position:fixed;top:calc(4px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:2147482990;display:flex;gap:5px;pointer-events:none}#rozet span{padding:3px 9px;border-radius:999px;font:800 12px system-ui,sans-serif;color:#fff;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}#rozet .ok{background:#15803d}#rozet .yok{background:#b91c1c;animation:rzY 1.2s ease-in-out infinite}#rozet .ara{background:#b45309}@keyframes rzY{50%{opacity:.5}}body:has(#gpTam.acik) #rozet{position:fixed!important;top:4px;left:50%;transform:translateX(-50%);width:auto;z-index:2147482990}#rozet.ic{position:static;transform:none;width:100%;justify-content:center;margin-top:3px}';document.head.appendChild(st);
+  var r=document.createElement('div');r.id='rozet';r.innerHTML='<span id="rzC" class="ara">📡 …</span><span id="rzG" class="ara">🛰 …</span>';var hd=document.querySelector('body>header');if(hd){r.className='ic';hd.style.flexWrap='wrap';hd.appendChild(r)}else document.body.appendChild(r);
+  var gT=0,son=null,t0=Date.now(),ilk=false,oC=null,oG=null,wid=null;
+  try{if(!window.SI&&navigator.geolocation)wid=navigator.geolocation.watchPosition(function(p){son={lat:p.coords.latitude,acc:p.coords.accuracy,t:Date.now()}},function(){},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){}
+  function cihazMi(){try{if(window.GP_CANLI&&GP_CANLI.D&&GP_CANLI.D.bagli)return true}catch(e){}try{if(typeof cihaz!=='undefined'&&cihaz&&cihaz.gatt&&cihaz.gatt.connected)return true}catch(e){}return false}
+  function soyle(m){try{if(typeof konus==='function'){konus(m);return}}catch(e){}try{var u=new SpeechSynthesisUtterance(m);u.lang='tr-TR';speechSynthesis.speak(u)}catch(e){}}
+  setInterval(function(){try{var c=cihazMi(),s=null;try{s=window.SI&&SI.anlik?SI.anlik():son}catch(e){s=son}
+    if(s&&Date.now()-s.t<5000&&s.acc>0&&s.acc<=30)gT=Date.now();var g=Date.now()-gT<6000;
+    var C=document.getElementById('rzC'),G=document.getElementById('rzG');C.className=c?'ok':'yok';C.textContent=c?'📡 CİHAZ BAĞLI':'📡 CİHAZ YOK';
+    G.className=g?'ok':'yok';G.textContent=g?'🛰 GPS'+(s&&s.acc?' ±'+Math.round(s.acc)+' m':''):'🛰 GPS YOK';
+    if(!ilk){if(Date.now()-t0<6000)return;ilk=true;oC=c;oG=g;soyle((c?'Cihaz bağlı. ':'Cihaz bağlı değil. ')+(g?'GPS bağlı.':'GPS yok.'));return}
+    if(c!==oC){oC=c;soyle(c?'Cihaz bağlandı.':'Dikkat. Cihaz bağlantısı koptu.')}
+    if(g!==oG){oG=g;soyle(g?'GPS bağlandı.':'Dikkat. GPS koptu.')}}catch(e){}},1000);
+})();
 </script>
 </body>
 </html>
