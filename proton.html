@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 2.9</title>
+<title>PROTON TELEFON · Sürüm 3.0</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -101,7 +101,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 2.9</span><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.0</span><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -111,7 +111,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
     <div id="rapor"></div>
     <div id="oklar"><span></span><button data-ok="u">▲</button><span></span><button data-ok="l">◀</button><button data-ok="o">⟲</button><button data-ok="r">▶</button><button data-ok="-">−</button><button data-ok="d">▼</button><button data-ok="+">+</button></div>
     <div id="oynatKutu" style="position:absolute;left:34px;top:6px;display:flex;gap:5px;align-items:center"><button id="oynatBtn" style="padding:6px 10px;background:#1d6b4acc">▶ Çekimi oynat</button><button id="oynatHiz" style="padding:6px 8px;background:#18305acc">1×</button><button id="kamBtn" style="padding:6px 8px;background:#18305acc">📷</button><span id="oynatZaman" style="font-size:12px;color:#fff;text-shadow:0 1px 3px #000"></span></div>
-    <div id="maksKutu"><button id="maksK" style="background:#b71c1c">▲ MAKS</button><button id="maksM" style="background:#1546b8">▼ MAKS</button></div>
+    <div id="maksKutu"><button id="hedefB" style="background:#7a1f74">🎯 Lazeri hedefe getir</button><button id="maksK" style="background:#b71c1c">▲ MAKS</button><button id="maksM" style="background:#1546b8">▼ MAKS</button></div>
     <div id="buyukYazi"></div>
   </div>
   <div class="ekran" id="ekKure3"><canvas id="kure3C"></canvas>
@@ -233,6 +233,8 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <div class="satir"><label>Ortam</label><div class="sec" id="aOrtam"><button data-v="Dış">Dış mekân</button><button data-v="İç">İç mekân</button></div></div>
   <div class="satir"><label>Tarama bitince (orijinal gibi)</label><div class="sec" id="aOrj"><button data-v="1">Tam doldur + halkalar</button><button data-v="0">Sadece taranan</button></div></div>
   <div class="satir"><label>Küre arka planı</label><div class="sec" id="aKam"><button data-v="0">Gökyüzü/toprak</button><button data-v="1">Kamera görüntüsü</button></div></div>
+  <div class="satir"><label>Satır satır tarama rehberi</label><div class="sec" id="aSatir"><button data-v="1">Açık (sesli)</button><button data-v="0">Kapalı</button></div></div>
+  <div class="satir"><label>Tarama genişliği (her satır)</label><div class="sec" id="aGen"><button data-v="60">60°</button><button data-v="90">90°</button><button data-v="120">120°</button></div></div>
   <div class="satir"><label>Renk ölçeği</label><div class="sec" id="aRenk"><button data-v="orj">Orijinal gibi (en güçlüye göre)</button><button data-v="olcu">Gürültüye göre (eşik)</button></div></div>
   <div class="satir"><label>Zemin</label><div class="sec" id="aZem"><button data-v="Hava">Hava</button><button data-v="Toprak">Toprak</button><button data-v="Mil">Mil</button><button data-v="Kum">Kum</button><button data-v="Beton">Beton</button><button data-v="Tuzlu">Tuzlu</button><button data-v="Taş">Taş</button></div></div>
   <div class="satir"><label>Taramada önü video çek</label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
@@ -261,7 +263,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "2.9";
+const SURUM = "3.0";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -276,7 +278,7 @@ const VARSAYILAN_KAL = {
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
-const VARSAYILAN_AYAR = {renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
+const VARSAYILAN_AYAR = {satir: 1, genislik: 90, renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
@@ -397,6 +399,7 @@ function ornekGeldi(s) {
     VERI.push(s); hucreEkle(s);
     rehber(s);
   }
+  if (HEDEF && !CEKIM) hedefRehber(s);
   otoSifir(s);
 }
 
@@ -565,6 +568,9 @@ function kureCiz(cv, kayit = false) {
   if (doluMu()) { noktaCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT); cetvelCiz(ctx, Wc, Hc, D, kayit ? 1.6 : EKRAN_KAT); }
   tepeCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT);
   if (!kayit) secimCiz(ctx, Wc, Hc, az0, gen, el1, EKRAN_KAT);
+  if (!kayit) satirCiz(ctx, Wc, Hc, el1, EKRAN_KAT);
+  if (!kayit && HEDEF) { const x = (((HEDEF.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - HEDEF.egim) / GOR.yuk * Hc, k2 = EKRAN_KAT;
+    ctx.strokeStyle = HEDEF.tamam ? "#3cf09a" : "#ff2bd6"; ctx.lineWidth = 3 * k2; ctx.beginPath(); ctx.arc(x, y, 14 * k2, 0, 7); ctx.moveTo(x - 22 * k2, y); ctx.lineTo(x + 22 * k2, y); ctx.moveTo(x, y - 22 * k2); ctx.lineTo(x, y + 22 * k2); ctx.stroke(); }
   // cihazın baktığı yer (canlı)
   const s = OYNAT.s || IS.son, kk = kayit ? Wc / 600 : EKRAN_KAT;
   if (OYNAT.s && OYNAT.iz.length > 1) {      // oynatmada son 3 saniyelik iz: cihaz nasıl döndü
@@ -669,7 +675,56 @@ function raporCiz() {
 // ================= REHBER (sesli) =================
 function rehber(s) {
   const ic = AY.ortam === "İç";
-  if (s.gyro > SALLANMA * 1.3) { soyle("Yavaş", "yavas", 4); buyuk("YAVAŞ", 1); }
+  if (s.gyro > SALLANMA * 1.3) { soyle("Yavaş", "yavas", 4); buyuk("YAVAŞ", 1); return; }
+  if (AY.satir) satirRehber(s);
+}
+// ================= 3.0 SATIR SATIR TARAMA (orijinaldeki gibi: önü birkaç yükseklikte sağa-sola taranır) =================
+// Satırlar eğim olarak: 0° (ufuk, uzak) → -4° → -8° → -12° → -16° (yakın). 1,5 m yükseklikte ≈ ufuk, 21 m, 11 m, 7 m, 5 m.
+const SATIRLAR = [0, -4, -8, -12, -16];
+let SR = null;
+function satirSifirla() { SR = {i: 0, satir: SATIRLAR.map(() => ({min: null, max: null, don: 0, yonIs: 0, son: null})), y0: null, bitti: false}; }
+function satirRehber(s) {
+  if (!SR) satirSifirla(); if (SR.bitti) return;
+  if (SR.y0 == null) SR.y0 = s.yon;
+  const hedef = SATIRLAR[SR.i], fe = s.egim - hedef, st = SR.satir[SR.i], gen = AY.genislik || 90;
+  if (fe > 2.5) { buyuk(`↓ AŞAĞI  ·  satır ${SR.i + 1}/${SATIRLAR.length} (eğim ${hedef}°)`, 1); soyle("Biraz aşağı", "asagi", 3); return; }
+  if (fe < -2.5) { buyuk(`↑ YUKARI  ·  satır ${SR.i + 1}/${SATIRLAR.length} (eğim ${hedef}°)`, 1); soyle("Biraz yukarı", "yukari", 3); return; }
+  const a = fark(s.yon, SR.y0);   // başlangıç yönüne göre -180…180
+  if (st.min == null) { st.min = st.max = a; }
+  st.min = Math.min(st.min, a); st.max = Math.max(st.max, a);
+  if (st.son != null) { const d = a - st.son; if (Math.abs(d) > 0.4) { const yn = Math.sign(d); if (st.yonIs && yn !== st.yonIs) st.don++; st.yonIs = yn; } }
+  st.son = a;
+  const kap = st.max - st.min;
+  if (kap < gen) { buyuk(`← → ${gen}° TARA · şu an ${Math.round(kap)}° · satır ${SR.i + 1}/${SATIRLAR.length}`, 0.8); if (kap > 15) soyle("Daha geniş tara", "genis", 8); return; }
+  if (st.don < 2) { buyuk(`← → bir kez daha git-gel · satır ${SR.i + 1}/${SATIRLAR.length}`, 0.8); return; }
+  // satır bitti
+  SR.i++; bip("iyi");
+  if (SR.i >= SATIRLAR.length) { SR.bitti = true; buyuk("TARAMA TAMAM – Durdur'a bas", 4); soyle("Tarama tamam. Durdura bas.", "bitti", 0); return; }
+  buyuk(`✓ Satır ${SR.i} tamam · ↓ AŞAĞI in (eğim ${SATIRLAR[SR.i]}°)`, 3); soyle(`Satır ${SR.i} tamam. Biraz aşağı in.`, "satir", 0);
+}
+function satirCiz(ctx, Wc, Hc, el1, kk) {
+  if (!AY.satir || !CEKIM || !SR) return;
+  ctx.save(); ctx.font = `bold ${11 * kk | 0}px system-ui`;
+  SATIRLAR.forEach((e, i) => { const y = (el1 - e) / GOR.yuk * Hc; if (y < 0 || y > Hc) return;
+    const durum = i < SR.i || SR.bitti ? "ok" : i === SR.i ? "su" : "bek";
+    ctx.strokeStyle = durum === "ok" ? "#3cf09a" : durum === "su" ? "#ffd400" : "#ffffff55"; ctx.lineWidth = (durum === "su" ? 2.5 : 1.2) * kk; ctx.setLineDash(durum === "su" ? [] : [6 * kk, 5 * kk]);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(Wc, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = ctx.strokeStyle; ctx.fillText(`${i + 1}${durum === "ok" ? " ✓" : durum === "su" ? " ◀ şimdi" : ""}`, Wc - 70 * kk, y - 4 * kk); });
+  ctx.restore();
+}
+
+// ================= 3.0 LAZERİ HEDEFE GETİR (orijinaldeki "noktalama") =================
+let HEDEF = null;
+function hedefKoy(yon, egim, ad) { HEDEF = {yon, egim, ad, tamam: false}; $("hedefB").textContent = "🎯 Hedef: kapat"; uyar(`${ad}: cihazı oklara göre çevir, lazer hedefe gelince öter`, 4); }
+function hedefKapat() { HEDEF = null; $("hedefB").textContent = "🎯 Lazeri hedefe getir"; buyuk("", 0); }
+function hedefRehber(s) {
+  if (!HEDEF || !s) return;
+  const dy = fark(HEDEF.yon, s.yon), de = HEDEF.egim - s.egim, yak = Math.abs(dy) <= 1.5 && Math.abs(de) <= 1.5;
+  if (yak) { buyuk(`✓ LAZER HEDEFTE · ${HEDEF.ad}`, 1); if (!HEDEF.tamam) { HEDEF.tamam = true; bip("iyi"); soyle("Tamam. Lazer hedefte. Yeri işaretle.", "hedef", 0); } return; }
+  HEDEF.tamam = false;
+  const t = [Math.abs(dy) > 1.5 ? (dy > 0 ? `→ ${Math.abs(dy).toFixed(0)}° SAĞA` : `← ${Math.abs(dy).toFixed(0)}° SOLA`) : "", Math.abs(de) > 1.5 ? (de > 0 ? `↑ ${Math.abs(de).toFixed(0)}° YUKARI` : `↓ ${Math.abs(de).toFixed(0)}° AŞAĞI`) : ""].filter(Boolean).join("  ·  ");
+  buyuk(t, 0.8);
+  if (Math.abs(dy) >= Math.abs(de)) soyle(dy > 0 ? "Sağa" : "Sola", "hy", 2.5); else soyle(de > 0 ? "Yukarı" : "Aşağı", "he", 2.5);
 }
 
 // ================= OTOMATİK SIFIR =================
@@ -745,7 +800,7 @@ function cekimBaslat() {
   if (Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
   if (VERI.length && !kaydedildi && !confirm("Önceki tarama kaydedilmedi. Silinsin mi?")) return;
   VERI = []; HUC = new Map(); GECIS = 0; sonYonDeg = null; sonYonYon = 0; YB_HAZIR = false; AKTIF_KAYIT = null; kaydedildi = false;
-  CEKIM = true; CEKIM_BAS = Date.now(); GOR.oto = true;
+  CEKIM = true; CEKIM_BAS = Date.now(); GOR.oto = true; satirSifirla(); if (HEDEF) hedefKapat();
   $("basBtn").textContent = "■ Taramayı Durdur"; $("basBtn").className = "kirmizi";
   ekranAcikTut(true); konumAl(); soyle("Çekim başladı. Soldan sağa yavaşça tara."); bip("iyi");
   if (AY.taramaVideo !== 0) taramaVideoBaslat();          // önünü video olarak çek (kamera)
@@ -1154,6 +1209,8 @@ function ayarYaz() {
   secKur("aOrj", AY.orijinal === 0 ? 0 : 1, v => { AY.orijinal = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aKam", AY.kameraArka ? 1 : 0, v => { AY.kameraArka = +v; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); });
   secKur("aZem", AY.zemin || "Hava", v => { AY.zemin = v; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aSatir", String(AY.satir ?? 1), v => { AY.satir = +v; yaz("proton_ayar", AY); });
+  secKur("aGen", String(AY.genislik || 90), v => { AY.genislik = +v; yaz("proton_ayar", AY); });
   secKur("aRenk", AY.renk || "orj", v => { AY.renk = v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aTVid", AY.taramaVideo === 0 ? 0 : 1, v => { AY.taramaVideo = +v; yaz("proton_ayar", AY); });
   secKur("aGece", AY.gece, v => { AY.gece = +v; yaz("proton_ayar", AY); ciz(true); });
@@ -1174,7 +1231,13 @@ $("aKalSifir").onclick = () => { if (confirm("Telefondaki kalibrasyon silinip Al
 $("acDosya").onchange = async e => { const f = e.target.files[0]; if (!f) return; if (/\.zip$/i.test(f.name)) await zipAc(await f.arrayBuffer(), f.name.replace(/\.zip$/i, "")); else csvAc(await f.text(), f.name); pKapat("pAc"); e.target.value = ""; };
 $("kIptal").onclick = () => pKapat("pKaydet"); $("kTamam").onclick = kaydetTamam; $("kKonumAl").onclick = konumAl;
 $("maksK").onclick = () => maksaGit(1); $("maksM").onclick = () => maksaGit(-1);
-function maksaGit(isr) { if (!KUREDATA) kureHesap(); let en = null; for (const [h, v] of KUREDATA.list) if (Math.sign(v) === isr && (!en || Math.abs(v) > Math.abs(en[1]))) en = [h, v]; if (!en) { uyar("Taranmış yer yok"); return; } GOR.oto = false; GOR.merkez = en[0].a; GOR.el = en[0].e; ciz(true); }
+function maksaGit(isr) { if (!KUREDATA) kureHesap(); let en = null; for (const [h, v] of KUREDATA.list) if (Math.sign(v) === isr && (!en || Math.abs(v) > Math.abs(en[1]))) en = [h, v]; if (!en) { uyar("Taranmış yer yok"); return; } GOR.oto = false; GOR.merkez = en[0].a; GOR.el = en[0].e; SECIM = {yon: en[0].a, egim: en[0].e}; ciz(true); }
+// 3.0: hedef = seçili nokta (dokunulan / MAKS), yoksa en güçlü belirgin nokta (A)
+$("hedefB").onclick = () => { if (HEDEF) { hedefKapat(); return; }
+  if (CEKIM) { uyar("Önce taramayı durdur", 3); return; }
+  if (SECIM) { hedefKoy(SECIM.yon, SECIM.egim, `Seçilen nokta ${Math.round(SECIM.yon)}°`); return; }
+  const t = VERI.length ? tepeler()[0] : null; if (!t) { uyar("Önce tara ya da kürede bir noktaya dokun", 3); return; }
+  hedefKoy(t.yon, t.egim, `A noktası ${Math.round(t.yon)}°`); };
 $("oklar").querySelectorAll("button").forEach(b => b.onclick = () => { const o = b.dataset.ok, adim = GOR.yuk / 8; GOR.oto = false;
   if (o === "l") GOR.merkez -= adim; if (o === "r") GOR.merkez += adim; if (o === "u") GOR.el = kis(GOR.el + adim, -80, 80); if (o === "d") GOR.el = kis(GOR.el - adim, -80, 80);
   if (o === "+") GOR.yuk = kis(GOR.yuk / 1.3, 15, 170); if (o === "-") GOR.yuk = kis(GOR.yuk * 1.3, 15, 170); if (o === "o") { GOR.oto = true; GOR.el = 0; GOR.yuk = 70; } ciz(true); });
