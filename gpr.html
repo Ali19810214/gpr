@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 57 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 58 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 57</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 57 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 58</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 58 (04.12.2026)</div>
   </div>
 </header>
 <main>
@@ -214,7 +214,7 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
   </div>
   <div class="gp-mesaj" id="gp_mesaj"></div>
   <div class="gp-pen" id="gp_pen"></div>
-  <input type="file" id="gp_dosyaInp" accept=".sgy,.segy,.SGY" multiple style="display:none">
+  <input type="file" id="gp_dosyaInp" accept=".sgy,.segy,.SGY,.SEGY,.seg,.su,.sg2,.seg2,.dzt,.DZT,.dt1,.DT1,.hd,.HD,.rd3,.RD3,.rd7,.rad,.RAD,.iprb,.iprh,.dat,.DAT,application/octet-stream" multiple style="display:none">
 </div>
 
 <script>
@@ -582,8 +582,8 @@ function sgyAc(buf, ad) {
   const p = dt ? Math.round(dt * s.ns) : A.pencere; return { ad: ad.replace(/\.[^.]+$/, ""), izler, boy: L || 0, pencere: p, t: Date.now(), dosya: true };
 }
 $("gp_dosyaInp").addEventListener("change", async e => {
-  const fs = [...e.target.files]; if (!fs.length) return; await akisDurdur(); const yeni = [];
-  for (const f of fs) { try { yeni.push(sgyAc(await f.arrayBuffer(), f.name)); } catch (er) { mesaj(f.name + " okunamadı: " + er.message, 6); } }
+  const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true })); if (!fs.length) return; await akisDurdur(); const yeni = []; await gprEkleriTopla(fs);
+  for (const f of fs) { if (gprBaslikDosyasiMi(f.name)) continue; try { yeni.push(sgyAc(await f.arrayBuffer(), f.name)); } catch (er) { mesaj(f.name + " okunamadı: " + er.message, 6); } }
   if (!yeni.length) return; D.dosyaHatlar = yeni; hatGoster(0); e.target.value = "";
 });
 function hatGoster(k) {
@@ -891,8 +891,8 @@ window.GP_CANLI = { D, A, baytGeldi, sgyYap, hatGoster, ac, kapat, ciftAyarla, P
 
 <section class="kart">
   <h2>1 · Dosyaları seç</h2>
-  <input type="file" id="dosya" multiple accept=".sgy,.segy,.SGY,.csv,.dat,.txt,.DAT,.CSV,.grd,.GRD">
-  <div class="ipucu">Bir çekimin bütün hatlarını birlikte seç (.sgy). GR-4 (.csv/.dat) ve Proton (.dat) dosyaları da olur.</div>
+  <input type="file" id="dosya" multiple accept=".sgy,.segy,.SGY,.SEGY,.seg,.su,.sg2,.seg2,.dzt,.DZT,.dt1,.DT1,.hd,.HD,.rd3,.RD3,.rd7,.rad,.RAD,.iprb,.iprh,.dat,.DAT,application/octet-stream,.csv,.txt,.CSV,.grd,.GRD,text/*">
+  <div class="ipucu">Bir çekimin bütün hatlarını birlikte seç. Hangi cihaz/programla çekildiğini sormaz, dosyanın içine bakıp kendisi tanır: SEG-Y (.sgy — Tork ve öteki programlar), GSSI (.dzt), SEG-2, Sensors&amp;Software (.dt1), MALA (.rd3/.rd7 + .rad), ImpulseRadar (.iprb + .iprh). GR-4 (.csv/.dat) ve Proton (.dat) da olur.</div>
   <div class="cipler" id="cipler"></div>
   <div id="onBilgi"></div>
 </section>
@@ -1145,7 +1145,7 @@ function metinBaslik(bytes) {
   const sat = []; for (let i = 0; i < s.length; i += 80) { const x = s.slice(i, i + 80).trimEnd(); if (x.trim()) sat.push(x); }
   return sat.join("\n");
 }
-function segyOku(buf, ad) {
+function segyOkuAsil(buf, ad) {
   const bytes = new Uint8Array(buf), dv = new DataView(buf), boyut = buf.byteLength;
   if (boyut < 3840) throw new Error("Dosya çok küçük, SEG-Y değil gibi");
   const adaylar = [];
@@ -1159,8 +1159,8 @@ function segyOku(buf, ad) {
       for (const f of fmts) {
         if (!BPS[f]) continue;
         const tsz = 240 + ns * BPS[f];
-        if ((boyut - bas) % tsz === 0 && (boyut - bas) / tsz >= 2) {
-          const puan = (f === fmtB ? 3 : 0) + (ns === nsB ? 2 : 0) + (ns === nsT ? 1 : 0);
+        const tam = (boyut - bas) % tsz === 0; if ((tam || (f === fmtB && ns === nsB && ns === nsT)) && (boyut - bas) / tsz >= 2) {
+          const puan = (f === fmtB ? 3 : 0) + (ns === nsB ? 2 : 0) + (ns === nsT ? 1 : 0) + (tam ? 4 : 0);
           adaylar.push({ puan, le, ns, f, bas, tsz, dtB, dtT });
         }
       }
@@ -1169,7 +1169,7 @@ function segyOku(buf, ad) {
   if (!adaylar.length) throw new Error("SEG-Y yapısı çözülemedi");
   adaylar.sort((a, b) => b.puan - a.puan);
   for (const c of adaylar.slice(0, 6)) {
-    const ntr = (boyut - c.bas) / c.tsz, traces = [];
+    const ntr = Math.floor((boyut - c.bas) / c.tsz), traces = [];
     let ok = true, mx = 0;
     for (let j = 0; j < ntr && ok; j++) {
       const o = c.bas + j * c.tsz + 240, tr = new Float64Array(c.ns);
@@ -1198,7 +1198,82 @@ function segyOku(buf, ad) {
   }
   throw new Error("Örnekler okunamadı");
 }
+/* ===== s80 / GPR 58: HER TÜRLÜ GPR DOSYASI — program/cihaz sormaz, dosyanın İÇİNE bakıp kendisi tanır =====
+   SEG-Y (.sgy/.segy/.seg: Tork, Prism, RadExplorer, ReflexW çıktısı, IBM/IEEE float, int8/16/32, büyük/küçük endian, uzun metin başlığı,
+   başlıksız Seismic Unix .su, sonu yarım kalmış dosya) · SEG-2 (.sg2/.seg2/.dat) · GSSI (.dzt, çok kanallıda 1. kanal) ·
+   Sensors & Software (.dt1, yanında .hd varsa ondan da okur) · MALA (.rd3/.rd7 + .rad) · ImpulseRadar (.iprb + .iprh).
+   Uzantı yanlış olsa da içeriğe bakar. Sadece dosyadaki ölçüm: tanınmayan dosya "tanınmadı" der, uydurmaz. */
+var GPR_EKLER = {};   /* yanındaki başlık dosyaları (.rad .iprh .hd): ad (uzantısız, küçük harf) → metin */
+function gprEkAdi(ad) { return String(ad || "").toLowerCase().replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, ""); }
+function gprBaslikDosyasiMi(ad) { return /\.(rad|iprh|hd)$/i.test(ad || ""); }
+function gprMetinMi(bytes, bas, n) { const son = Math.min(bytes.length, bas + (n || 2000)); if (son <= bas) return false; let y = 0, t = 0;
+  for (let i = bas; i < son; i++) { const b = bytes[i]; t++; if ((b >= 32 && b < 127) || b === 9 || b === 10 || b === 13 || b >= 192) y++; } return y / t > 0.92; }
+async function gprEkleriTopla(dosyalar) { for (const f of dosyalar) if (gprBaslikDosyasiMi(f.name)) { try { GPR_EKLER[gprEkAdi(f.name)] = await f.text(); } catch (e) {} } }
+function gprSonuc(traces, ad, o) { const ns = traces[0].length, ntr = traces.length, sif = new Float64Array(ntr);
+  return { traces, ns, ntr, ad, bilgi: { endian: o.endian || "little", format: o.format, ns, ntr, dtB: 0, dtT: 0, metin: o.metin || "", scalco: sif, sx: sif, sy: sif, cdpx: sif, cdpy: sif,
+    dt: o.dt || null, dtKay: o.dtKay || "", L: o.L || null, Lkay: o.Lkay || "", tur: o.tur } }; }
+function gprAnahtar(metin, ...adlar) { for (const a of adlar) { const m = metin.match(new RegExp("^\\s*" + a + "\\s*[:=]\\s*([-0-9.,eE+]+)", "im")); if (m) { const v = parseFloat(m[1].replace(",", ".")); if (isFinite(v)) return v; } } return null; }
+/* SEG-2 */
+function seg2Oku(buf, ad) { const dv = new DataView(buf), le = dv.getUint16(0, true) === 0x3a55; const g16 = o => dv.getUint16(o, le), g32 = o => dv.getUint32(o, le);
+  const ntr = g16(6), traces = []; let dtS = null; const bytes = new Uint8Array(buf);
+  for (let j = 0; j < ntr; j++) { const p = g32(32 + 4 * j); if (g16(p) !== 0x4422) throw new Error("SEG-2 iz bloğu bozuk"); const bl = g16(p + 2), ns = g32(p + 8), fmt = bytes[p + 12], o = p + bl, tr = new Float64Array(ns);
+    if (dtS == null) { let s = ""; for (let i = p + 32; i < p + bl; i++) s += bytes[i] ? String.fromCharCode(bytes[i]) : "\n"; const m = s.match(/SAMPLE_INTERVAL\s+([-0-9.eE+]+)/); if (m) dtS = +m[1]; }
+    for (let i = 0; i < ns; i++) tr[i] = fmt === 1 ? dv.getInt16(o + 2 * i, le) : fmt === 2 ? dv.getInt32(o + 4 * i, le) : fmt === 4 ? dv.getFloat32(o + 4 * i, le) : fmt === 5 ? dv.getFloat64(o + 8 * i, le) : NaN;
+    if (tr.some(v => !isFinite(v))) throw new Error("SEG-2 örnek biçimi desteklenmiyor (" + fmt + ")"); traces.push(tr); }
+  const ns0 = traces[0].length, T = traces.map(t => { if (t.length === ns0) return t; const r = new Float64Array(ns0); r.set(t.subarray(0, ns0)); return r; });
+  let dt = null; if (dtS) for (const k of [1e9, 1e6, 1]) { const d = dtS * k; if (d * ns0 >= 5 && d * ns0 <= 2000) { dt = d; break; } }
+  return gprSonuc(T, ad, { format: "SEG-2", dt, dtKay: dt ? "SEG-2 başlığından" : "", tur: "SEG-2" }); }
+/* GSSI DZT */
+function dztMi(dv, boyut) { if (boyut < 1100) return false; const tag = dv.getUint16(0, true), ns = dv.getUint16(4, true), bits = dv.getUint16(6, true), rng = dv.getFloat32(26, true), nch = dv.getUint16(52, true) || 1;
+  return (tag & 0xff) === 0xff && [8, 16, 32].includes(bits) && ns >= 16 && ns <= 16384 && rng > 1 && rng < 20000 && nch >= 1 && nch <= 8; }
+function dztOku(buf, ad) { const dv = new DataView(buf), rd = dv.getUint16(2, true), ns = dv.getUint16(4, true), bits = dv.getUint16(6, true), spm = dv.getFloat32(14, true), rng = dv.getFloat32(26, true), nch = dv.getUint16(52, true) || 1;
+  const bas = rd < 1024 ? 1024 * Math.max(1, rd) : 1024 * nch, bp = bits / 8, sz = ns * bp, nTop = Math.floor((buf.byteLength - bas) / sz), ntr = Math.floor(nTop / nch); if (ntr < 2) throw new Error("GSSI dosyasında iz yok");
+  const traces = []; for (let j = 0; j < ntr; j++) { const o = bas + j * nch * sz, t = new Float64Array(ns);
+    for (let i = 0; i < ns; i++) t[i] = bits === 8 ? dv.getUint8(o + i) - 128 : bits === 16 ? dv.getUint16(o + 2 * i, true) - 32768 : dv.getInt32(o + 4 * i, true);
+    t[0] = t[2]; t[1] = t[2]; traces.push(t); }   /* ilk 2 örnek GSSI iz işareti: ölçüm değil */
+  const L = spm > 0.5 && spm < 10000 ? ntr / spm : null;
+  return gprSonuc(traces, ad, { format: bits + " bit", dt: rng / ns, dtKay: "GSSI başlığından (pencere " + Math.round(rng) + " ns)", L, Lkay: L ? "GSSI başlığından (" + spm.toFixed(1) + " iz/m)" : "", tur: "GSSI DZT" + (nch > 1 ? " (" + nch + " kanal, 1. kanal)" : "") }); }
+/* Sensors & Software DT1 */
+function dt1Mi(dv, boyut) { if (boyut < 400) return false; const ns = dv.getFloat32(8, true), bp = dv.getFloat32(20, true); return ns >= 16 && ns <= 16384 && Math.round(ns) === ns && (bp === 2 || bp === 0) && boyut % (128 + ns * 2) === 0; }
+function dt1Oku(buf, ad) { const dv = new DataView(buf), ns = dv.getFloat32(8, true), tsz = 128 + ns * 2, ntr = buf.byteLength / tsz, traces = [], poz = [];
+  for (let j = 0; j < ntr; j++) { const o = j * tsz, t = new Float64Array(ns); poz.push(dv.getFloat32(o + 4, true)); for (let i = 0; i < ns; i++) t[i] = dv.getInt16(o + 128 + 2 * i, true); traces.push(t); }
+  const hd = GPR_EKLER[gprEkAdi(ad)] || ""; let pen = dv.getFloat32(24, true); const penH = hd ? gprAnahtar(hd, "TOTAL TIME WINDOW") : null; if (penH) pen = penH;
+  let L = Math.abs(poz[poz.length - 1] - poz[0]), Lk = "DT1 iz konumlarından"; if (!(L > 0.2 && L < 1000)) { const st = hd ? gprAnahtar(hd, "STEP SIZE USED") : null; L = st ? st * (ntr - 1) : null; Lk = "HD başlığından (adım)"; }
+  return gprSonuc(traces, ad, { format: "int16", metin: hd, dt: pen > 1 && pen < 20000 ? pen / ns : null, dtKay: "DT1/HD başlığından (pencere " + Math.round(pen) + " ns)", L, Lkay: L ? Lk : "", tur: "Sensors & Software DT1" }); }
+/* MALA .rd3/.rd7 + .rad, ImpulseRadar .iprb + .iprh */
+function radOku(buf, ad, hd, tur) { const ns = gprAnahtar(hd, "SAMPLES"); if (!ns) throw new Error("başlıkta SAMPLES yok");
+  const dv = new DataView(buf); let bp = /\.rd7$/i.test(ad) ? 4 : 2; const ver = gprAnahtar(hd, "DATA VERSION"); if (ver === 32) bp = 4; else if (ver === 16) bp = 2;
+  const ntr = Math.floor(buf.byteLength / (ns * bp)); if (ntr < 2) throw new Error("iz yok"); const traces = [];
+  for (let j = 0; j < ntr; j++) { const o = j * ns * bp, t = new Float64Array(ns); for (let i = 0; i < ns; i++) t[i] = bp === 2 ? dv.getInt16(o + 2 * i, true) : dv.getInt32(o + 4 * i, true); traces.push(t); }
+  let pen = gprAnahtar(hd, "TIMEWINDOW", "TIME WINDOW"), dt = pen ? pen / ns : null; const fr = gprAnahtar(hd, "FREQUENCY"); if (!dt && fr) dt = 1000 / fr;
+  const di = gprAnahtar(hd, "DISTANCE INTERVAL"), L = di && di > 0 ? di * (ntr - 1) : null;
+  return gprSonuc(traces, ad, { format: (bp * 8) + " bit", metin: hd, dt, dtKay: "başlık dosyasından", L, Lkay: L ? "başlık dosyasından (iz aralığı " + di + " m)" : "", tur }); }
+/* SEG-Y, başlıksız Seismic Unix (.su) dahil */
+function suOku(buf, ad) { const dv = new DataView(buf); for (const le of [true, false]) { const ns = dv.getUint16(114, le), dtu = dv.getUint16(116, le); if (!(ns >= 8 && ns <= 32768)) continue;
+    const tsz = 240 + ns * 4; if (buf.byteLength % tsz) continue; const ntr = buf.byteLength / tsz, traces = []; let ok = true;
+    for (let j = 0; j < ntr && ok; j++) { const t = new Float64Array(ns), o = j * tsz + 240; for (let i = 0; i < ns; i++) { const v = dv.getFloat32(o + 4 * i, le); if (!isFinite(v) || Math.abs(v) > 1e15) { ok = false; break; } t[i] = v; } traces.push(t); }
+    if (!ok || ntr < 2) continue; let dt = null; for (const k of [1e-3, 1]) { const d = dtu * k; if (d * ns >= 5 && d * ns <= 2000) { dt = d; break; } }
+    return gprSonuc(traces, ad, { format: "IEEE float", endian: le ? "little" : "big", dt, dtKay: "iz başlığından", tur: "Seismic Unix (başlıksız SEG-Y)" }); }
+  throw new Error("SU değil"); }
+function segyOku(buf, ad) {
+  const bytes = new Uint8Array(buf), dv = new DataView(buf), boyut = buf.byteLength, uz = (String(ad || "").match(/\.([^.]+)$/) || [, ""])[1].toLowerCase(), hatalar = [];
+  if (boyut < 64) throw new Error("dosya çok küçük");
+  const dene = (f, ...a) => { try { return f(buf, ad, ...a); } catch (e) { hatalar.push(e.message); return null; } };
+  let r = null;
+  if (dv.getUint16(0, true) === 0x3a55 || dv.getUint16(0, false) === 0x3a55) r = dene(seg2Oku);
+  if (!r && dztMi(dv, boyut)) r = dene(dztOku);
+  if (!r && /^(sgy|segy|seg|sg|sy)$/.test(uz)) r = dene(segyOkuAsil);
+  if (!r && /^(rd3|rd7|iprb)$/.test(uz)) { const hd = GPR_EKLER[gprEkAdi(ad)]; if (!hd) throw new Error("yanındaki başlık dosyasını da seç (" + (uz === "iprb" ? ".iprh" : ".rad") + ")"); r = dene(radOku, hd, uz === "iprb" ? "ImpulseRadar" : "MALA"); }
+  if (!r && dt1Mi(dv, boyut)) r = dene(dt1Oku);
+  if (!r && boyut >= 3840 && !gprMetinMi(bytes, 3600, 4000)) r = dene(segyOkuAsil);   /* uzantı başka ama içi SEG-Y */
+  if (!r && boyut > 400 && !gprMetinMi(bytes, 240, 2000)) r = dene(suOku);
+  if (!r) { const hd = GPR_EKLER[gprEkAdi(ad)]; if (hd && /SAMPLES/i.test(hd)) r = dene(radOku, hd, "başlık dosyalı ham"); }
+  if (!r) throw new Error(gprMetinMi(bytes, 0, 2000) ? "metin dosyası, GPR değil" : "GPR biçimi tanınmadı" + (hatalar.length ? " (" + hatalar[hatalar.length - 1] + ")" : ""));
+  if (!r.bilgi.tur) r.bilgi.tur = "SEG-Y";
+  return r;
+}
 function dtYorumla(b) {
+  if (b.dt) return [b.dt, b.dtKay || b.tur || "dosyadan"];
   for (const ham of [b.dtB, b.dtT]) {
     if (!ham) continue;
     for (const [carpan, birim] of [[1e-3, "ps"], [1, "ns"], [1e-6, "fs"]]) {
@@ -1211,6 +1286,7 @@ function dtYorumla(b) {
   return [null, "bulunamadı"];
 }
 function mesafeYorumla(b) {
+  if (b.L) return [b.L, b.Lkay || "dosyadan"];
   for (const [xk, yk] of [["sx", "sy"], ["cdpx", "cdpy"]]) {
     const x0 = b[xk], y0 = b[yk];
     if (x0.every(v => v === x0[0]) && y0.every(v => v === y0[0])) continue;
@@ -2828,14 +2904,17 @@ $("dosya").addEventListener("change", async (e) => {
   SECILEN = [];
   const cip = $("cipler"); cip.innerHTML = ""; $("onBilgi").innerHTML = "";
   const gprBilgi = [];
+  await gprEkleriTopla([...e.target.files]);
   for (const f of [...e.target.files].sort((a, b) => dogalSira(a.name, b.name))) {
     const buf = await f.arrayBuffer(); let tip = null, ek = "";
-    if (/\.(sgy|segy)$/i.test(f.name)) {
-      tip = "gpr";
-      try { const s = segyOku(buf, f.name); const [dt] = dtYorumla(s.bilgi), [L] = mesafeYorumla(s.bilgi);
-        gprBilgi.push([f.name, s.ntr, s.ns, dt, L, s.bilgi.format + ", " + s.bilgi.endian]); } catch (er) { tip = null; ek = " (okunamadı)"; }
-    } else {
-      try { const [A, b] = tabloOku(new TextDecoder().decode(buf)); tip = noktaTipi(f.name, A, b); if (tip) SECILEN.push({ ad: f.name, A, tip, baslik: b }); } catch (er) {}
+    if (gprBaslikDosyasiMi(f.name)) { const s = document.createElement("span"); s.className = "cip"; s.textContent = f.name + " · başlık"; cip.appendChild(s); continue; }
+    const by = new Uint8Array(buf), metin = gprMetinMi(by, 0, 3000) && (by.length < 3700 || gprMetinMi(by, 3600, 3000)) && !/\.(sgy|segy|seg)$/i.test(f.name);
+    if (!metin) {
+      try { const s = segyOku(buf, f.name); const [dt] = dtYorumla(s.bilgi), [L] = mesafeYorumla(s.bilgi); tip = "gpr"; ek = " · " + s.bilgi.tur;
+        gprBilgi.push([f.name, s.ntr, s.ns, dt, L, s.bilgi.tur + " · " + s.bilgi.format + ", " + s.bilgi.endian]); } catch (er) { tip = null; ek = " (" + er.message + ")"; }
+    }
+    if (!tip) {
+      try { const [A, b] = tabloOku(new TextDecoder().decode(buf)); tip = noktaTipi(f.name, A, b); if (tip) { SECILEN.push({ ad: f.name, A, tip, baslik: b }); ek = ""; } } catch (er) {}
     }
     if (tip === "gpr") SECILEN.push({ ad: f.name, buf, tip });
     const s = document.createElement("span"); s.className = "cip " + (tip || "yok"); s.textContent = `${f.name} · ${tip ? tip.toUpperCase() : "tanınmadı"}${ek}`; cip.appendChild(s);
@@ -3350,7 +3429,7 @@ function ucKart(ayar) {
   </div>` : ""}
   ${SON.gpr ? `<h2 style="margin-top:12px">İki çekimi karşılaştır (önce / sonra)</h2>
   <div class="ipucu">Aynı yerin başka gün (ya da kazıdan sonra) çekilmiş .sgy dosyalarını seç. Aynı ayarlarla analiz edilir, fark 3B'de gösterilir: kırmızı = B'de güçlenen, mavi = B'de kaybolan.</div>
-  <input type="file" id="dosyaB" multiple accept=".sgy,.segy,.SGY" style="margin-top:6px">
+  <input type="file" id="dosyaB" multiple accept=".sgy,.segy,.SGY,.SEGY,.seg,.su,.sg2,.seg2,.dzt,.DZT,.dt1,.DT1,.hd,.HD,.rd3,.RD3,.rd7,.rad,.RAD,.iprb,.iprh,.dat,.DAT,application/octet-stream" style="margin-top:6px">
   <button class="btn ikincil" id="karsilastir" style="margin-top:8px">Karşılaştır</button><div id="farkSonuc"></div>` : ""}`;
 
   const S3 = new Sahne3D($("uc"), $("ucYazi")); window.S3AKTIF = S3;
@@ -3490,7 +3569,7 @@ function ucKart(ayar) {
     const fs = [...$("dosyaB").files]; if (!fs.length) { $("farkSonuc").innerHTML = `<div class="uyari">Önce B çekiminin .sgy dosyalarını seç.</div>`; return; }
     $("farkSonuc").innerHTML = `<div class="ipucu">B çekimi analiz ediliyor...</div>`;
     try {
-      const dos = []; for (const f of fs.sort((a, b) => dogalSira(a.name, b.name))) dos.push({ ad: f.name, buf: await f.arrayBuffer() });
+      await gprEkleriTopla(fs); const dos = []; for (const f of fs.sort((a, b) => dogalSira(a.name, b.name))) if (!gprBaslikDosyasiMi(f.name)) dos.push({ ad: f.name, buf: await f.arrayBuffer() });
       const B = await gprAnaliz(dos, ayar, (m) => { $("farkSonuc").innerHTML = `<div class="ipucu">B: ${esc(m)}</div>`; });
       SON.gprB = B;
       if (!SON.gpr.hacim || !B.hacim) throw new Error("Karşılaştırma için iki çekimde de en az 2 hat olmalı");
@@ -5465,11 +5544,25 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
 })();
 </script>
 <script id="yeniSurumJs">
-/* s77: yeni sürüm arka planda inince küçük şerit (program kendiliğinden yenilenmez, çekim bozulmaz) */
-(function(){if(!("serviceWorker"in navigator))return;navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(!d||d.tip!=="yeniHazir")return;
-  var b=document.getElementById("ysBar");if(!b){b=document.createElement("div");b.id="ysBar";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483200;background:#065f46;color:#fff;border-radius:10px;padding:8px 10px;font:700 13px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)";document.body.appendChild(b)}
-  b.innerHTML="🆕 Yeni sürüm indi"+(d.surum?" (Sürüm "+d.surum+")":"")+" — sonraki açılışta açılır <button style='background:#fff;color:#065f46;border:0;border-radius:7px;padding:6px 10px;font-weight:800'>Şimdi aç</button><button style='background:transparent;color:#fff;border:0;font-size:16px'>✕</button>";
-  var bt=b.querySelectorAll("button");bt[0].onclick=function(){location.reload()};bt[1].onclick=function(){b.remove()}})})();
+/* s80: YENİ SÜRÜM KENDİLİĞİNDEN AÇILIR. Arka planda bu sayfanın yeni sürümü inince: cihaz bağlı değilse, çekim/AR yoksa, dosya seçilmemişse
+   sayfa 2 sn içinde kendisi yenilenir (yeşil "🆕 Sürüm N indi, açılıyor…"), açılınca "✅ güncellendi: Sürüm N (önce M)" yazar.
+   Meşgulse (cihaz bağlı, çekim, AR, dosya açık) çekimi BOZMAZ: şerit çıkar, iş bitip sayfa boşta kalınca kendisi açılır.
+   Başka sayfanın (menü, GR-4…) güncellemesi bu sayfada şerit çıkarmaz (eskiden çıkıyordu, "Şimdi aç" deyince aynı sayfa tekrar açılıyordu). */
+(function(){if(!("serviceWorker"in navigator))return;
+  var mesgul=false,dosyaVar=false,sayfa=location.pathname.split("/").pop()||"index.html";
+  function isaretle(o,ad){try{if(o&&o[ad]){var f=o[ad].bind(o);o[ad]=function(){mesgul=true;return f.apply(null,arguments)}}}catch(e){}}
+  isaretle(navigator.usb,"requestDevice");isaretle(navigator.serial,"requestPort");isaretle(navigator.bluetooth,"requestDevice");isaretle(navigator.xr,"requestSession");
+  document.addEventListener("change",function(e){var t=e.target;if(t&&t.type==="file"&&t.files&&t.files.length){mesgul=true;dosyaVar=true}},true);
+  function bosta(){if(!mesgul)return true;try{var G=window.GP_CANLI;if(G&&G.D&&(G.D.bagli||G.D.akis||G.D.kayit))return false}catch(e){}return false}
+  function serit(m,ac){var b=document.getElementById("ysBar");if(!b){b=document.createElement("div");b.id="ysBar";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483200;background:#065f46;color:#fff;border-radius:10px;padding:8px 10px;font:700 13px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)";document.body.appendChild(b)}
+    b.innerHTML=m+(ac?" <button style='background:#fff;color:#065f46;border:0;border-radius:7px;padding:6px 10px;font-weight:800'>Şimdi aç</button>":"");var bt=b.querySelector("button");if(bt)bt.onclick=function(){location.reload()}}
+  var bekliyor=null;
+  navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(!d||d.tip!=="yeniHazir")return;
+    if(d.sayfa&&d.sayfa!==sayfa)return; /* başka sayfanın güncellemesi: o sayfa açılınca zaten yeni gelir */
+    var sn=d.surum?" Sürüm "+d.surum:"";
+    if(bosta()){serit("🆕 Yeni"+sn+" indi, açılıyor…",false);setTimeout(function(){location.reload()},1800);return}
+    serit("🆕 Yeni"+sn+" indi — "+(dosyaVar?"açık dosyan kaybolmasın diye beklemede; sonraki açılışta kendisi açılır":"çekim bozulmasın diye bekliyor, iş bitince kendisi açılır"),true);
+    if(!bekliyor)bekliyor=setInterval(function(){if(dosyaVar)return;try{var G=window.GP_CANLI;if(G&&G.D&&!G.D.bagli&&!G.D.akis&&!G.D.kayit&&!document.getElementById("gArKat")?.style.display.match(/block/)){clearInterval(bekliyor);location.reload()}}catch(x){}},4000)})})();
 </script>
 <script id="surumGosterJs">
 /* s78: SÜRÜM HER EKRANDA GÖRÜNÜR. Sağ altta küçük "Sürüm N" (dokun → ne değişti). Güncellenince bir kez "✅ Sürüm N'e geçildi" yazar.

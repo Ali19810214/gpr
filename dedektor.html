@@ -1807,11 +1807,25 @@ window.SI={
 })();
 </script>
 <script id="yeniSurumJs">
-/* s77: yeni sürüm arka planda inince küçük şerit (program kendiliğinden yenilenmez, çekim bozulmaz) */
-(function(){if(!("serviceWorker"in navigator))return;navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(!d||d.tip!=="yeniHazir")return;
-  var b=document.getElementById("ysBar");if(!b){b=document.createElement("div");b.id="ysBar";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483200;background:#065f46;color:#fff;border-radius:10px;padding:8px 10px;font:700 13px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)";document.body.appendChild(b)}
-  b.innerHTML="🆕 Yeni sürüm indi"+(d.surum?" (Sürüm "+d.surum+")":"")+" — sonraki açılışta açılır <button style='background:#fff;color:#065f46;border:0;border-radius:7px;padding:6px 10px;font-weight:800'>Şimdi aç</button><button style='background:transparent;color:#fff;border:0;font-size:16px'>✕</button>";
-  var bt=b.querySelectorAll("button");bt[0].onclick=function(){location.reload()};bt[1].onclick=function(){b.remove()}})})();
+/* s80: YENİ SÜRÜM KENDİLİĞİNDEN AÇILIR. Arka planda bu sayfanın yeni sürümü inince: cihaz bağlı değilse, çekim/AR yoksa, dosya seçilmemişse
+   sayfa 2 sn içinde kendisi yenilenir (yeşil "🆕 Sürüm N indi, açılıyor…"), açılınca "✅ güncellendi: Sürüm N (önce M)" yazar.
+   Meşgulse (cihaz bağlı, çekim, AR, dosya açık) çekimi BOZMAZ: şerit çıkar, iş bitip sayfa boşta kalınca kendisi açılır.
+   Başka sayfanın (menü, GR-4…) güncellemesi bu sayfada şerit çıkarmaz (eskiden çıkıyordu, "Şimdi aç" deyince aynı sayfa tekrar açılıyordu). */
+(function(){if(!("serviceWorker"in navigator))return;
+  var mesgul=false,dosyaVar=false,sayfa=location.pathname.split("/").pop()||"index.html";
+  function isaretle(o,ad){try{if(o&&o[ad]){var f=o[ad].bind(o);o[ad]=function(){mesgul=true;return f.apply(null,arguments)}}}catch(e){}}
+  isaretle(navigator.usb,"requestDevice");isaretle(navigator.serial,"requestPort");isaretle(navigator.bluetooth,"requestDevice");isaretle(navigator.xr,"requestSession");
+  document.addEventListener("change",function(e){var t=e.target;if(t&&t.type==="file"&&t.files&&t.files.length){mesgul=true;dosyaVar=true}},true);
+  function bosta(){if(!mesgul)return true;try{var G=window.GP_CANLI;if(G&&G.D&&(G.D.bagli||G.D.akis||G.D.kayit))return false}catch(e){}return false}
+  function serit(m,ac){var b=document.getElementById("ysBar");if(!b){b=document.createElement("div");b.id="ysBar";b.style.cssText="position:fixed;left:8px;bottom:8px;z-index:2147483200;background:#065f46;color:#fff;border-radius:10px;padding:8px 10px;font:700 13px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)";document.body.appendChild(b)}
+    b.innerHTML=m+(ac?" <button style='background:#fff;color:#065f46;border:0;border-radius:7px;padding:6px 10px;font-weight:800'>Şimdi aç</button>":"");var bt=b.querySelector("button");if(bt)bt.onclick=function(){location.reload()}}
+  var bekliyor=null;
+  navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(!d||d.tip!=="yeniHazir")return;
+    if(d.sayfa&&d.sayfa!==sayfa)return; /* başka sayfanın güncellemesi: o sayfa açılınca zaten yeni gelir */
+    var sn=d.surum?" Sürüm "+d.surum:"";
+    if(bosta()){serit("🆕 Yeni"+sn+" indi, açılıyor…",false);setTimeout(function(){location.reload()},1800);return}
+    serit("🆕 Yeni"+sn+" indi — "+(dosyaVar?"açık dosyan kaybolmasın diye beklemede; sonraki açılışta kendisi açılır":"çekim bozulmasın diye bekliyor, iş bitince kendisi açılır"),true);
+    if(!bekliyor)bekliyor=setInterval(function(){if(dosyaVar)return;try{var G=window.GP_CANLI;if(G&&G.D&&!G.D.bagli&&!G.D.akis&&!G.D.kayit&&!document.getElementById("gArKat")?.style.display.match(/block/)){clearInterval(bekliyor);location.reload()}}catch(x){}},4000)})})();
 </script>
 <script id="surumGosterJs">
 /* s78: SÜRÜM HER EKRANDA GÖRÜNÜR. Sağ altta küçük "Sürüm N" (dokun → ne değişti). Güncellenince bir kez "✅ Sürüm N'e geçildi" yazar.

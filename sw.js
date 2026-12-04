@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s80 (04.12.2026): yeni sürüm inince sayfa boştaysa KENDİLİĞİNDEN açılır (sayfalardaki yeniSurumJs); bakış aralığı 1 dk.
 // s77 (04.12.2026): ÖNCE TELEFONDAKİ KOPYA. Program internetsiz de, zayıf internette de BEKLEMEDEN anında açılır.
 //   Yeni sürüm arka planda indirilir (internet varsa); inince ekranda "🆕 Yeni sürüm indi" çıkar, bir sonraki açılışta o açılır.
 //   Önceden (s69) her açılışta önce internet deneniyordu: zayıf/yok internette 6 sn'ye kadar bekleme ve takılma oluyordu.
@@ -23,7 +24,7 @@ self.addEventListener("activate", e => {
 // arka planda yenile: içerik değiştiyse sakla ve açık sayfalara "yeni sürüm indi" de
 const yenileniyor = new Set(), sonBakis = new Map();
 async function arkaYenile(u, anahtar, eski) {
-  if (yenileniyor.has(anahtar) || Date.now() - (sonBakis.get(anahtar) || 0) < 5 * 60000) return;   // aynı dosyaya en çok 5 dakikada bir bak
+  if (yenileniyor.has(anahtar) || Date.now() - (sonBakis.get(anahtar) || 0) < 60000) return;   // aynı dosyaya en çok dakikada bir bak (s80: 5 dk → 1 dk)
   yenileniyor.add(anahtar); sonBakis.set(anahtar, Date.now());
   try {
     const r = await agdan(u); if (!r || !r.ok) return;
