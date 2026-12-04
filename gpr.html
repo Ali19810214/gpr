@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 59 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 60 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 59</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 59 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 60</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 60 (04.12.2026)</div>
   </div>
 </header>
 <main>
@@ -3797,6 +3797,7 @@ function raporButonu() {
       const H = g.hacim, sat = ["X_m,Y_m,Z_m,Derinlik_m,Deger"]; let s = 1; while ((H.yg.length / s) * (H.xg.length / s) * H.zg.length > 120000) s++;
       for (let iy = 0; iy < H.yg.length; iy += (H.yg.length > 4 ? s : 1)) for (let ix = 0; ix < H.xg.length; ix += s) for (let iz = 0; iz < H.zg.length; iz++)
         sat.push(`${f(H.xg[ix], 3)},${f(H.yg[iy], 3)},${f(-H.zg[iz], 3)},${f(H.zg[iz], 3)},${f(H.G[iy][ix][iz], 4)}`); return sat; } });
+    if (g.hacim) disa.push({ et: "GPR hacmi + 8 derinlik dilimi (Voxler CSV + Surfer .grd, tek zip)", zip: () => window.GPR_DISA && GPR_DISA.analiz(g) });
     disa.push({ et: "GPR hedefleri (X, Y, Z = −derinlik)", dosya: `GPR_hedefler_${ad}.csv`, uret: () => ["No,X_m,Y_m,Z_m,Derinlik_m,Guc,Hatlar,Tip",
       ...g.gruplar.map(q => `${q.no},${f(q.X, 3)},${f(q.Y, 3)},${f(-q.d, 3)},${f(q.d, 3)},${gucSinifi(q.z, g.zRef)},"${q.hatlar.join(" ")}","${q.tip}"`)] });
   }
@@ -3817,7 +3818,7 @@ function raporButonu() {
     k.innerHTML += `<h2 style="margin-top:14px">Voxler / Surfer için dışa aktar</h2>
       <div class="ipucu">Z sütunu = −derinlik (metre, yukarı pozitif). Voxler'da X, Y, Z sütunlarını koordinat, son sütunu değer seç. GR-4'te cihazın kendi Z sütunu derinlik değildir; burada programın hesapladığı derinlik var.</div>
       <div class="cipler" id="disaListe">${disa.map((d, i) => `<button class="btn ikincil" data-d="${i}" style="margin:4px 0">⬇ ${esc(d.et)}</button>`).join("")}</div>`;
-    k.querySelectorAll("#disaListe button").forEach(b => b.addEventListener("click", () => { const d = disa[+b.dataset.d];
+    k.querySelectorAll("#disaListe button").forEach(b => b.addEventListener("click", () => { const d = disa[+b.dataset.d]; if (d.zip) { d.zip(); return; }
       const blob = new Blob(["\ufeff" + d.uret().join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = d.dosya; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }));
   }
@@ -5513,6 +5514,64 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
   window.__gprAr={plan:{kur:planKur,adim:planAdim,P:function(){return P},basla:hatBasla,bitir:hatBitir,durum:planDurum,yerlestir:function(b,f){bas=b;ileri=f;adim=2;zeminY=0;planKur()}},durum:function(){return {oturum:!!oturum,arVar:arVar,adim:adim,dilNo:dilNo}},veri:function(){hS=-1;return veri()},dilimResmi:function(){veri();return dilimResmi()},
     yerlestir:function(b,f){veri();bas=b;ileri=f;adim=2;zeminY=0},dokuKoseler:dokuKoseler,yer:yer,dilGit:dilGit,enGuclu:function(){return enGuclu},
     testResim:function(W,Hc,P,V){if(!gl)glKur();var L={framebuffer:null,framebufferWidth:W,framebufferHeight:Hc};yakala({projectionMatrix:P,transform:{inverse:{matrix:V}},camera:null},L)},ac:arBaslat};
+})();
+</script>
+<script id="disaVoxlerJs">
+/* ===== s82 / GPR 60: VOXLER + SURFER DIŞA AKTARMA HER YERDE — canlı çekim, planlı AR çekimi, 📂 açılan eski dosyalar (canlı 5D panelinde "⇪ Voxler/Surfer")
+   ve analiz ("GPR hacmi + dilimler zip"). Tek zip: hacim CSV (Voxler: X, Y, Z = −derinlik, değer), her derinlik dilimi Surfer .grd (DSAA,
+   ölçülmeyen yer boş = 1.70141e38), en güçlü noktalar CSV, OKU_BENI.txt (Voxler/Surfer'da açma adımları). Sadece ölçülen değerler. */
+(function(){
+  var CRC=null;function crc32(b){if(!CRC){CRC=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0}}var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+  function zip(dosyalar){var enc=new TextEncoder(),par=[],mer=[],ofs=0;dosyalar.forEach(function(d){var ad=enc.encode(d.ad),veri=typeof d.veri==='string'?enc.encode(d.veri):d.veri,c=crc32(veri),h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,veri.length,true);h.setUint32(22,veri.length,true);h.setUint16(26,ad.length,true);
+      par.push(new Uint8Array(h.buffer),ad,veri);var m=new DataView(new ArrayBuffer(46));m.setUint32(0,0x02014b50,true);m.setUint16(4,20,true);m.setUint16(6,20,true);m.setUint16(8,0x0800,true);m.setUint32(16,c,true);m.setUint32(20,veri.length,true);m.setUint32(24,veri.length,true);m.setUint16(28,ad.length,true);m.setUint32(42,ofs,true);
+      mer.push(new Uint8Array(m.buffer),ad);ofs+=30+ad.length+veri.length});
+    var ml=mer.reduce(function(s,x){return s+x.length},0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,dosyalar.length,true);e.setUint16(10,dosyalar.length,true);e.setUint32(12,ml,true);e.setUint32(16,ofs,true);
+    return new Blob(par.concat(mer,[new Uint8Array(e.buffer)]),{type:'application/zip'})}
+  var BOS=1.70141e38,f=function(v,n){return (+v).toFixed(n)};
+  /* T = {ad, nx, ny, nz, xs[], ys[], zs[] (derinlik m), deger(i,j,k) → sayı ya da NaN, dil:[{z0,z1,k0,k1}], not} */
+  function paket(T){var ad=String(T.ad||'GPR').replace(/\.[^.]+$/,'').replace(/[^\w.\-]+/g,'_').slice(0,60),D=[],tarih=new Date().toLocaleString('tr-TR');
+    /* 1) Voxler hacmi: ölçülen her hücre (çok büyükse seyreltilir) */
+    var sat=['X_m,Y_m,Z_m,Derinlik_m,Deger'],adim=1;while((T.nx/adim)*T.ny*(T.nz/adim)>400000)adim++;
+    for(var j=0;j<T.ny;j++)for(var i=0;i<T.nx;i+=adim)for(var k=0;k<T.nz;k+=adim){var v=T.deger(i,j,k);if(v===v)sat.push(f(T.xs[i],3)+','+f(T.ys[j],3)+','+f(-T.zs[k],3)+','+f(T.zs[k],3)+','+f(v,4))}
+    D.push({ad:ad+'_hacim_VOXLER.csv',veri:sat.join('\r\n')});
+    /* 2) Surfer: her dilim bir .grd (satırlar alttan yukarı = y küçükten büyüğe) */
+    var guclu=['Dilim,Derinlik_ust_m,Derinlik_alt_m,X_m,Y_m,Z_m,Deger,Ortanca_kat'];
+    T.dil.forEach(function(s,si){var M=[],lo=Infinity,hi=-Infinity,vals=[];for(var j=0;j<T.ny;j++){var r=[];for(var i=0;i<T.nx;i++){var t=0,n=0;for(var k=s.k0;k<=s.k1&&k<T.nz;k++){var v=T.deger(i,j,k);if(v===v){t+=v;n++}}var o=n?t/n:NaN;r.push(o);if(o===o){lo=Math.min(lo,o);hi=Math.max(hi,o);vals.push({v:o,i:i,j:j})}}M.push(r)}
+      if(!vals.length)return;var ylo=T.ys[0],yhi=T.ys[T.ny-1];if(T.ny===1)yhi=ylo+0.01;
+      var g='DSAA\r\n'+T.nx+' '+Math.max(2,T.ny)+'\r\n'+f(T.xs[0],3)+' '+f(T.xs[T.nx-1],3)+'\r\n'+f(ylo,3)+' '+f(yhi,3)+'\r\n'+f(lo,4)+' '+f(hi,4)+'\r\n';
+      var satirlar=M.map(function(r){return r.map(function(v){return v===v?f(v,4):String(BOS)}).join(' ')});if(T.ny===1)satirlar.push(satirlar[0]);g+=satirlar.join('\r\n')+'\r\n';
+      var no=String(si+1).padStart(2,'0');D.push({ad:ad+'_dilim_'+no+'_'+f(s.z0,2)+'-'+f(s.z1,2)+'m_SURFER.grd',veri:g});
+      vals.sort(function(a,b){return a.v-b.v});var med=vals[vals.length>>1].v,en=vals[vals.length-1];guclu.push(no+','+f(s.z0,2)+','+f(s.z1,2)+','+f(T.xs[en.i],3)+','+f(T.ys[en.j],3)+','+f(-(s.z0+s.z1)/2,3)+','+f(en.v,4)+','+(med>0?f(en.v/med,2):''))});
+    D.push({ad:ad+'_en_guclu_noktalar.csv',veri:guclu.join('\r\n')});
+    D.push({ad:'OKU_BENI.txt',veri:['GPR OTOMATIK - Voxler / Surfer paketi ('+tarih+')',T.not||'','',
+      'KOORDINAT: X = hat boyunca (m, 1. hattin basi 0), Y = hatlar arasi (m, 1. hat 0), Z = -derinlik (m, yukari pozitif).',
+      'DEGER = olculen yansima gucu (her derinlik kendi olceginde, 1 = o derinligin ortancasi). Olculmeyen yer dosyada yok / bos.',
+      '','VOXLER:','  1) File > Import > ..._hacim_VOXLER.csv   (ayirici virgul, ilk satir baslik)',
+      '  2) Kolonlar: X = X_m, Y = Y_m, Z = Z_m, Component = Deger','  3) Sag tik > Computational > Gridder (Inverse Distance) > Apply',
+      '  4) Gridder uzerine sag tik > Graphics Output > Isosurface (deger ~2-3 = guclu) ve ObliqueImage / OrthoImage (kesit)',
+      '','SURFER:','  Her derinlik dilimi ayri .grd: Home > New Map > Contour ya da Color Relief > ..._dilim_NN_...grd',
+      '  Bos (olculmeyen) yerler Surfer bos degeri 1.70141e38 ile yazildi, haritada bos gorunur.',
+      '  Dilimler ust uste: 3D Surface ile ya da Base Map ile ayni koordinatta.','',
+      '..._en_guclu_noktalar.csv: her dilimde en guclu nokta (X, Y, Z) - Surfer Post Map / Voxler ScatterPlot ile ustune konur.',
+      'Bu paket olculen veridir; kesin hedef/derinlik icin bilinen yerde test cekimi ile karsilastir.'].join('\r\n')});
+    var z=zip(D),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=ad+'_VOXLER_SURFER.zip';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000);
+    return {dosya:a.download,adet:D.length}}
+  /* canlı 5D hacmi (canlı çekim / planlı AR / 📂 eski dosyalar) */
+  function canliPaket(){var H=window.C5D&&C5D.hacim();if(!H)return null;var G=window.GP_CANLI,D=G&&G.D,ls=D&&D.mod==='dosya'&&D.dosyaHatlar&&D.dosyaHatlar.length?D.dosyaHatlar:(D&&D.hatlar)||[];
+    var xs=[],ys=[],zs=[];for(var i=0;i<H.nx;i++)xs.push((i+0.5)*H.dx);for(var j=0;j<H.ny;j++)ys.push(j*H.dy);for(var k=0;k<H.nz;k++)zs.push((k+0.5)*H.dz);
+    var ad=(ls[0]&&ls[0].ad)||((G&&G.A&&G.A.ad)||'GPR_canli');
+    return paket({ad:ad,nx:H.nx,ny:H.ny,nz:H.nz,xs:xs,ys:ys,zs:zs,dil:H.dil,deger:function(i,j,k){return H.V[(k*H.ny+j)*H.nx+i]},
+      not:H.ny+' hat x '+(H.nx*H.dx).toFixed(2)+' m, hat arasi '+Math.round(H.dy*100)+' cm, v='+H.v.toFixed(3)+' m/ns ('+(D&&D.mod==='dosya'?'acilan dosyalar':'canli kayit')+')'})}
+  /* analiz hacmi: H = {xg, yg, zg, G[iy][ix][iz]} */
+  function analizPaket(g){var H=g&&g.hacim;if(!H)return null;var nz=H.zg.length,z0=H.zg[0],z1=H.zg[nz-1],dil=[];
+    for(var s=0;s<8;s++){var a=z0+(z1-z0)*s/8,b=z0+(z1-z0)*(s+1)/8,k0=0,k1=0;for(var k=0;k<nz;k++){if(H.zg[k]<a)k0=k+1;if(H.zg[k]<=b)k1=k}if(k1<k0)k1=k0;dil.push({z0:a,z1:b,k0:k0,k1:k1})}
+    return paket({ad:'ANALIZ_'+((g.hatlar[0]&&g.hatlar[0].ad)||'gpr'),nx:H.xg.length,ny:H.yg.length,nz:nz,xs:H.xg,ys:H.yg,zs:H.zg,dil:dil,deger:function(i,j,k){var v=H.G[j][i][k];return isFinite(v)?v:NaN},
+      not:g.hatlar.length+' hat (analiz hacmi), v='+(+g.v).toFixed(3)+' m/ns'})}
+  window.GPR_DISA={paket:paket,canli:canliPaket,analiz:analizPaket,zip:zip};
+  function dugme(){var pb=document.querySelector('#c5pan .c5b');if(!pb||document.getElementById('c5disa'))return;var b=document.createElement('button');b.id='c5disa';b.textContent='⇪ Voxler / Surfer';b.style.background='#7c3aed';
+    b.onclick=function(){var r=canliPaket();var m=document.getElementById('c5bil');if(m)m.insertAdjacentHTML('beforeend',r?'<br><b style="color:#a78bfa">⇪ '+r.dosya+' indirildi ('+r.adet+' dosya: Voxler hacmi + '+(r.adet-3)+' Surfer dilimi). Bilgisayarda aç, içinde OKU_BENI.txt.</b>':'<br>Önce hat kaydet ya da 📂 dosya aç.')};pb.appendChild(b)}
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',dugme);else dugme();
 })();
 </script>
 <script id="rozetJs">
