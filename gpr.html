@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 53 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 54 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 53</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 53 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 54</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 54 (04.12.2026)</div>
   </div>
 </header>
 <main>
@@ -4548,7 +4548,7 @@ window.SI={
   basla:function(ad,izle){if(S.cur)SI.bitir(true);S.cur={ad:ad||('hat '+(S.hat.length+1)),t0:Date.now(),pts:[],an:[],bay:[],izle:!!izle};S.sec=null;if(S.son&&Date.now()-S.son.t<5000){if(!S.ref)S.ref={lat:S.son.lat,lon:S.son.lon};S.cur.pts.push([Date.now(),0,+S.son.lat.toFixed(7),+S.son.lon.toFixed(7),Math.round(S.son.acc||0)])}S.takip=true;if($s('siTak'))$s('siTak').classList.add('on');ciz()},
   bitir:function(iptal,bilgi){var h=S.cur;if(!h)return null;adim();S.cur=null;if(bilgi){h.dosya=bilgi.dosya||h.dosya;if(bilgi.izle!=null)h.izle=bilgi.izle}h.iz=O.izSay?O.izSay():0;if(O.anomaliler){try{h.an=O.anomaliler().map(function(a){return Object.assign({},a)})}catch(e){}}
     if(h.pts.length||h.an.length)S.hat.push(h);yaz();ciz();if(!iptal&&!h.izle)disari(h);else durumYaz(h.izle?'İzleme bitti (S): yol haritada, dosya yazılmadı.':'');return h},
-  anlik:function(){return S.son},cur:function(){return S.cur},hatlar:function(){return S.hat},
+  anlik:function(){return S.son},anlikAn:function(){try{return O.anomaliler?O.anomaliler():[]}catch(e){return []}},cur:function(){return S.cur},hatlar:function(){return S.hat},
   disari:{kml:kml,gpx:gpx,geojson:geojson,csv:csv},utm:utm,izYeri:izYeri
 };
 })();
@@ -5135,6 +5135,25 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
     if(!ilk){if(Date.now()-t0<6000)return;ilk=true;oC=c;oG=g;soyle((c?'Cihaz bağlı. ':'Cihaz bağlı değil. ')+(g?'GPS bağlı.':'GPS yok.'));return}
     if(c!==oC){oC=c;soyle(c?'Cihaz bağlandı.':'Dikkat. Cihaz bağlantısı koptu.')}
     if(g!==oG){oG=g;soyle(g?'GPS bağlandı.':'Dikkat. GPS koptu.')}}catch(e){}},1000);
+})();
+</script>
+<script id="sahaCanliJs">
+/* ===== Sürüm 76 (04.12.2026): canlı çekimin SAHA İZİ büyük haritada (harita.html, uydu) da görünür =====
+   Çekim sürerken yürünen yol + bulunan izler 1,5 sn'de bir telefona yazılır; Çekim Haritası bunu canlı çizer.
+   Saha izi panelindeki "🗺 Büyük harita" çekim ekranından çıkmadan haritayı açar (çekim durmaz). Sadece GPS'in kaydettiği yer. */
+(function(){if(!window.SI||!SI.cur)return;var SAYFA='GPR',yazildi=false;
+  setInterval(function(){try{var c=SI.cur(),s=SI.anlik&&SI.anlik();
+    if(c){var A=[];try{A=(SI.anlikAn?SI.anlikAn():[]).map(function(a){var ll=a.lat!=null?[a.lat,a.lon]:SI.izYeri(c,a.i);return ll?{lat:ll[0],lon:ll[1],sinif:a.sinif,no:a.no,z:a.z}:null}).filter(Boolean)}catch(e){}
+      (c.bay||[]).forEach(function(b){if(b.lat!=null)A.push({lat:b.lat,lon:b.lon,sinif:'bayrak',no:b.no})});
+      localStorage.setItem('sahaIziCanli',JSON.stringify({t:Date.now(),sayfa:SAYFA,ad:c.ad,pts:c.pts.slice(-4000).map(function(p){return [p[2],p[3]]}),an:A,son:s&&s.lat!=null&&Date.now()-(s.t||0)<10000?{lat:s.lat,lon:s.lon,acc:s.acc||0}:null}));yazildi=true}
+    else if(yazildi){localStorage.setItem('sahaIziCanli',JSON.stringify({t:Date.now(),bitti:true,sayfa:SAYFA}));yazildi=false}}catch(e){}},1500);
+  /* büyük harita: aynı sayfada üstte açılır (çekim arkada sürer) */
+  var kat=null;function ac(){if(!kat){kat=document.createElement('div');kat.id='bhKat';kat.style.cssText='position:fixed;inset:0;z-index:2147483100;background:#0b1118;display:flex;flex-direction:column';
+      kat.innerHTML='<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;background:#0b1220;color:#fff;font:700 15px system-ui"><span style="flex:1">🗺 Büyük harita · canlı saha izi (çekim arkada sürüyor)</span><button id="bhKap" style="background:#b91c1c;color:#fff;border:0;border-radius:9px;padding:10px 16px;font-weight:800;font-size:15px">✕ Çekime dön</button></div><iframe id="bhIf" style="flex:1;border:0;width:100%;background:#0b1118"></iframe>';
+      document.body.appendChild(kat);document.getElementById('bhKap').onclick=function(){kat.style.display='none';document.getElementById('bhIf').src='about:blank'}}
+    kat.style.display='flex';document.getElementById('bhIf').src='harita.html?g='+Date.now()+'#saha'}
+  window.SI_BUYUK_HARITA=ac;
+  var t=setInterval(function(){var u=document.querySelector('#siPan .u');if(!u||document.getElementById('siBuyuk'))return;var b=document.createElement('button');b.id='siBuyuk';b.textContent='🗺 Büyük harita';b.title='Uydu haritasında canlı iz (çekim durmaz)';b.style.background='#0e7490';b.onclick=ac;var k=document.getElementById('siKap');u.insertBefore(b,k||null);clearInterval(t)},700);
 })();
 </script>
 </body>
