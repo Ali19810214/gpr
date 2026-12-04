@@ -94,7 +94,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 58 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 59 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +124,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 58</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 58 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 59</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 59 (04.12.2026)</div>
   </div>
 </header>
 <main>
@@ -581,11 +581,19 @@ function sgyAc(buf, ad) {
   const izler = s.traces.map(t => { const r = new Uint8Array(s.ns === NS ? NS : NS); for (let i = 0; i < NS; i++) { const j = Math.min(s.ns - 1, Math.round(i * (s.ns - 1) / (NS - 1))); r[i] = Math.max(0, Math.min(255, Math.round(128 + t[j] * k))); } return r; });
   const p = dt ? Math.round(dt * s.ns) : A.pencere; return { ad: ad.replace(/\.[^.]+$/, ""), izler, boy: L || 0, pencere: p, t: Date.now(), dosya: true };
 }
-$("gp_dosyaInp").addEventListener("change", async e => {
-  const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true })); if (!fs.length) return; await akisDurdur(); const yeni = []; await gprEkleriTopla(fs);
-  for (const f of fs) { if (gprBaslikDosyasiMi(f.name)) continue; try { yeni.push(sgyAc(await f.arrayBuffer(), f.name)); } catch (er) { mesaj(f.name + " okunamadı: " + er.message, 6); } }
-  if (!yeni.length) return; D.dosyaHatlar = yeni; hatGoster(0); e.target.value = "";
-});
+/* s81: ESKİ DOSYALAR DA HER YERDE: 📂 ile açılan (ya da analizdeki "5D / AR'da aç") dosyalar canlı 5D, dilimler, SGS 3D ve 📱 AR'da
+   yeni çekim gibi incelenir. Hat arası / desen dosya adından okunur (ör. "8 HAT 40CM ZIGZAG"), yoksa ⚙ ayarındaki değer. */
+async function dosyalariYukle(liste) {
+  const fs = [...liste].sort((a, b) => a.name.localeCompare(b.name, "tr", { numeric: true })); if (!fs.length) return 0; await akisDurdur(); const yeni = []; await gprEkleriTopla(fs);
+  for (const f of fs) { if (gprBaslikDosyasiMi(f.name)) continue; try { const h = sgyAc(await f.arrayBuffer(), f.name); h.t0 = sifirBul(h.izler); yeni.push(h); } catch (er) { mesaj(f.name + " okunamadı: " + er.message, 6); } }
+  if (!yeni.length) return 0;
+  let ay = {}; try { ay = typeof adindanAyar === "function" ? adindanAyar(fs.map(f => f.name).join(" ")) : {}; if (ay.desen) A.desen = ay.desen; if (ay.aralik) A.aralik = Math.round(ay.aralik * 100); } catch (e) {}
+  let boyNot = "dosyadan"; yeni.forEach(h => { if (!h.boy) { h.boy = ay.uzunluk || A.boy || h.izler.length / (A.izMetre || 100); h.boyTahmin = true; boyNot = ay.uzunluk ? "dosya adından" : "dosyada yok → ⚙ Hat uzunluğu"; } });
+  D.dosyaHatlar = yeni; D.dosyaKimlik = Date.now(); hatGoster(0);
+  setTimeout(() => { try { if (window.C5D && C5D.ciz()) { $("c5pan").classList.add("on"); mesaj(`📂 ${yeni.length} eski hat açıldı · 5D / dilimler / 📱 AR bunlarla · hat boyu ${yeni[0].boy.toFixed(1)} m (${boyNot}), hat arası ${A.aralik} cm, ${A.desen} · değiştirmek için ⚙`, 9); } } catch (e) {} }, 400);
+  return yeni.length;
+}
+$("gp_dosyaInp").addEventListener("change", async e => { await dosyalariYukle(e.target.files); e.target.value = ""; });
 function hatGoster(k) {
   const liste = D.dosyaHatlar && D.dosyaHatlar.length ? D.dosyaHatlar : D.hatlar; if (!liste[k]) return;
   D.mod = "dosya"; D.aktif = liste[k]; D.aktifNo = k; D.oynatI = 0; A.pencere = D.aktif.pencere || A.pencere; penEtiket();
@@ -644,7 +652,7 @@ function hatlarPanel() {
     <div class="gp-not">Bağlantı: ${D.bagli ? (D.tip === "usb" ? "USB-OTG (CH340)" : "seri port") : "yok"} · gelen iz: ${D.sayac} · ${D.hiz || 0} iz/sn · zaman sıfırı ${D.t0}. örnek</div>`);
   if (!p) return; $("gp_desen").value = A.desen;
   const s = (id, k, f) => $(id).oninput = e => { A[k] = f(e.target.value); kaydetAyar(); eksenler(); };
-  s("gp_ad", "ad", v => v); s("gp_boy", "boy", v => Math.max(0, parseFloat(v) || 0)); s("gp_aralik", "aralik", v => Math.max(5, parseFloat(v) || 40));
+  s("gp_ad", "ad", v => v); s("gp_boy", "boy", v => { const b = Math.max(0, parseFloat(v) || 0); (D.dosyaHatlar || []).forEach(h => { if (h.boyTahmin && b > 0) h.boy = b; }); D.dosyaKimlik = Date.now(); return b; }); s("gp_aralik", "aralik", v => Math.max(5, parseFloat(v) || 40));
   s("gp_izm", "izMetre", v => Math.max(10, parseFloat(v) || 100)); s("gp_ozel", "ozelKomut", v => v.replace(/[^0-9A-Za-z]/g, "")); $("gp_desen").onchange = e => { A.desen = e.target.value; kaydetAyar(); };
   p.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { if (liste !== D.dosyaHatlar) D.dosyaHatlar = null; hatGoster(+b.dataset.k); p.classList.remove("acik"); });
   $("gp_canliyaDon").onclick = () => { D.mod = "canli"; D.aktif = null; D.dosyaHatlar = null; if (D.oynatT) { clearInterval(D.oynatT); D.oynatT = null; } $("gp_oynat").textContent = "▶"; yenidenCiz(); eksenler(); durumYaz(); p.classList.remove("acik"); };
@@ -684,7 +692,7 @@ async function ac() { $("gpTam").classList.add("acik"); document.body.style.over
 function kapat() { $("gpTam").classList.remove("acik"); document.body.style.overflow = ""; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} try { screen.orientation.unlock(); } catch (e) {} }
 $("gpAcBtn").onclick = ac; $("gp_kapat").onclick = kapat;
 addEventListener("resize", () => { if ($("gpTam").classList.contains("acik")) setTimeout(boyutla, 80); });
-window.GP_CANLI = { D, A, baytGeldi, sgyYap, hatGoster, ac, kapat, ciftAyarla, PEN_DURUM, akisBaslat, kayitBasla, kayitBitir, kanca: null }; // test için
+window.GP_CANLI = { D, A, dosyalariYukle, baytGeldi, sgyYap, hatGoster, ac, kapat, ciftAyarla, PEN_DURUM, akisBaslat, kayitBasla, kayitBitir, kanca: null }; // test için
 })();
 </script>
 <!-- ===================== /GPR CANLI ÇEKİM ===================== -->
@@ -2923,7 +2931,9 @@ $("dosya").addEventListener("change", async (e) => {
     let h = `<div class="tablo-kap" style="margin-top:10px"><table><tr><th>Hat</th><th>Trace</th><th>Örnek</th><th>dt</th><th>Pencere</th><th>Uzunluk (dosya)</th></tr>`;
     for (const [ad, ntr, ns, dt, L] of gprBilgi) h += `<tr><td>${esc(ad)}</td><td>${ntr}</td><td>${ns}</td><td>${dt ? dt.toFixed(4) + " ns" : "?"}</td><td>${dt ? (dt * ns).toFixed(1) + " ns" : "?"}</td><td>${L ? L.toFixed(2) + " m" : "yok"}</td></tr>`;
     h += `</table></div><div class="ipucu">${gprBilgi.length} hat · ${esc(gprBilgi[0][5])}. Uzunluk dosyada yoksa (tekerlek yok) yukarıya metre ya da trace aralığı yaz.</div>`;
+    h += `<button class="btn" id="dosya5dAr" style="margin-top:8px;background:#0e7490">🧊 5D · dilimler · 📱 AR'da aç (analizsiz, hemen)</button>`;
     $("onBilgi").innerHTML = h;
+    const secDos = [...e.target.files]; $("dosya5dAr").onclick = async () => { const G = window.GP_CANLI; if (!G) return; try { $("gpAcBtn").click(); } catch (x) {} await G.dosyalariYukle(secDos); };
   }
   $("analizBtn").disabled = !SECILEN.length;
 });
@@ -5215,7 +5225,7 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
   var yz=document.querySelector('#gpTam .gp-yuz');if(yz){var b=document.createElement('button');b.id='gp_c5';b.title='Canlı 5D dilimler';b.textContent='▦';b.onclick=function(){pan.classList.contains('on')?pan.classList.remove('on'):(ciz(),pan.classList.add('on'))};yz.insertBefore(b,yz.firstChild)}
   $c('c5kap').onclick=function(){pan.classList.remove('on')};
   function vh(){return A.vElle>0?A.vElle:0.10}
-  function hacim(){var HL=D.hatlar||[];if(!HL.length)return null;var v=vh(),dz=0.05,dx=0.1,ust=0.15,nx=0,nz=0,L=[];
+  function hacim(){var HL=(D.mod==='dosya'&&D.dosyaHatlar&&D.dosyaHatlar.length)?D.dosyaHatlar:(D.hatlar||[]);if(!HL.length)return null;var v=vh(),dz=0.05,dx=0.1,ust=0.15,nx=0,nz=0,L=[];
     HL.forEach(function(h){var iz=h.izler||[];if(iz.length<5)return;var n=iz[0].length,dt=(h.pencere||A.pencere||150)/n,t0=h.t0!=null?h.t0:(D.t0||40),boy=h.boy||iz.length/(A.izMetre||100);
       var zmax=Math.min(12,(n-1-t0)*dt*v/2),kz=Math.floor(zmax/dz),kx=Math.max(2,Math.ceil(boy/dx));L.push({iz:iz,n:n,dt:dt,t0:t0,boy:boy,kz:kz,kx:kx,arX:h.arX&&h.arX.length===iz.length?h.arX:null});nx=Math.max(nx,kx);nz=Math.max(nz,kz)});
     if(!L.length||nz<4)return null;var ny=L.length,V=new Float32Array(nx*ny*nz).fill(NaN),zz=(A.desen||'zigzag')==='zigzag';
@@ -5297,7 +5307,8 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
   document.head.appendChild(css);
   var $a=function(id){return document.getElementById(id)};
   /* --- veri: canlı 5D hacmi (kayıtlı hatlar) --- */
-  function veri(){if(P){H=planHacim();if(!H)enGuclu=null;return H}var n=(D.hatlar||[]).length;if(H&&n===hS)return H;hS=n;H=window.C5D&&C5D.hacim?C5D.hacim():null;tAnahtar='';if(H&&dilNo>=H.dil.length)dilNo=H.dil.length-1;return H}
+  function dosyaModu(){return D.mod==='dosya'&&D.dosyaHatlar&&D.dosyaHatlar.length>0}
+  function veri(){if(P){H=planHacim();if(!H)enGuclu=null;return H}var n=dosyaModu()?'d'+D.dosyaKimlik+'_'+D.dosyaHatlar.length+'_'+A.aralik+A.desen:'c'+(D.hatlar||[]).length+'_'+A.aralik+A.desen;if(H&&n===hS)return H;hS=n;H=window.C5D&&C5D.hacim?C5D.hacim():null;tAnahtar='';if(H&&dilNo>=H.dil.length)dilNo=H.dil.length-1;return H}
   function dilimResmi(){var s=H.dil[dilNo],nx=H.nx,ny=H.ny,M=new Float32Array(nx*ny).fill(NaN),vals=[];
     for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var s0=0,n=0;for(var k=s.k0;k<=s.k1;k++){var v=H.V[(k*ny+j)*nx+i];if(v===v){s0+=v;n++}}if(n)M[j*nx+i]=s0/n}
     var M2=new Float32Array(M.length).fill(NaN),ww=[1,2,1];for(var jj=0;jj<ny;jj++)for(var ii=0;ii<nx;ii++){if(M[jj*nx+ii]!==M[jj*nx+ii])continue;var s1=0,n1=0;for(var bb=-1;bb<=1;bb++)for(var aa=-2;aa<=2;aa++){var xx=ii+aa,yy=jj+bb;if(xx<0||yy<0||xx>=nx||yy>=ny)continue;var vv=M[yy*nx+xx];if(vv!==vv)continue;var q=ww[bb+1]*(3-Math.abs(aa));s1+=vv*q;n1+=q}M2[jj*nx+ii]=s1/n1;vals.push(s1/n1)}
@@ -5393,7 +5404,7 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
       $a('gArOnRes').src=a.href;$a('gArOnYazi').textContent='✔ Kaydedildi: İndirilenler';$a('gArOn').style.display='block';clearTimeout(resimYap.z);resimYap.z=setTimeout(function(){$a('gArOn').style.display='none'},8000);
       konus(kameraVar?'Kaydedildi':'Sadece dilim kaydedildi. Kamera görüntüsü için ekran görüntüsü al.')},'image/png')}
   async function arBaslat(){if(oturum)return;veri();
-    if(P&&(P.bitti||D.hatlar.length<P.j0+P.j))P=null; /* s79: kayıt şartı yok: plan AR'da kurulur */
+    if(P&&(P.bitti||D.hatlar.length<P.j0+P.j||(dosyaModu()&&!P.basladi)))P=null; /* s79: kayıt şartı yok: plan AR'da kurulur */
     if(arVar===false||!navigator.xr){uyar('📱 Bu telefonda AR çalışmıyor. Gerekli: Android + Chrome + "Google Play Services for AR" (ARCore). Play Store\'dan ARCore\'u yükleyip tekrar dene.');konus('Bu telefonda A R yok');return}
     var s;try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay','local-floor','camera-access'],domOverlay:{root:kat}})}
     catch(e){uyar('📱 AR açılamadı: '+(e&&e.message||e)+'. Kamera iznini ver; ARCore yüklü olmalı.');return}
@@ -5402,12 +5413,12 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
     s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl)});try{refUzay=await s.requestReferenceSpace('local-floor')}catch(e){refUzay=await s.requestReferenceSpace('local')}
     bakisUzay=await s.requestReferenceSpace('viewer');hitKaynak=null;hitIstek=false;
     s.addEventListener('end',function(){if(P&&P.kayit)hatBitir(false);oturum=null;baglama=null;try{hitKaynak&&hitKaynak.cancel()}catch(e){}hitKaynak=null;kat.style.display='none'});
-    s.requestAnimationFrame(kare);konus(P&&P.basladi?'A R açık. Plana devam: '+(P.j+1)+'. hat. Önce nişanı yine birinci hattın başladığı köşeye tut.':'A R açık. Nişanı birinci hattın başladığı köşeye tut.')}
+    s.requestAnimationFrame(kare);konus(dosyaModu()&&!(P&&P.basladi)?'A R açık. Açılan '+D.dosyaHatlar.length+' hattın dilimi serilecek. Nişanı birinci hattın başladığı köşeye tut.':P&&P.basladi?'A R açık. Plana devam: '+(P.j+1)+'. hat. Önce nişanı yine birinci hattın başladığı köşeye tut.':'A R açık. Nişanı birinci hattın başladığı köşeye tut.')}
   $a('gArBitir').onclick=function(){try{oturum&&oturum.end()}catch(e){}};
   $a('gArYer').onclick=function(e){e.stopPropagation();if(adim===2){if(P&&P.kayit){konus('Önce hattı bitir');return}adim=0;bas=null;ileri=null;planPan(false);yaziGuncelle();konus('Nişanı başlangıç köşesine tut');return}
     if(!nisan){konus('Yer bulunamadı, telefonu gezdir');return}
     if(adim===0){bas={x:nisan.x,z:nisan.z};adim=1;konus('Şimdi birinci hattın yönüne tut')}
-    else{var d=[nisan.x-bas.x,nisan.z-bas.z],n=Math.hypot(d[0],d[1]);if(n<0.3){konus('Biraz daha ileri tut');return}ileri=[d[0]/n,d[1]/n];adim=2;if(P&&P.basladi){planPan(false);konus('Plan yeniden yerleşti. '+(P.j+1)+'. hattan devam')}else{planKur();planPan(true);konus('Plan yere çizildi. Hat boyu '+String(P.boy).replace('.',' virgül ')+' metre, '+P.n+' hat. Kontrol et, sonra birinci hattı başlat.')}}
+    else{var d=[nisan.x-bas.x,nisan.z-bas.z],n=Math.hypot(d[0],d[1]);if(n<0.3){konus('Biraz daha ileri tut');return}ileri=[d[0]/n,d[1]/n];adim=2;if(dosyaModu()&&!(P&&P.basladi)){P=null;hS=-1;veri();konus('Açılan dosyaların dilimi yere serildi. '+dilimYazi().replace(/,/g,' virgül '))}else if(P&&P.basladi){planPan(false);konus('Plan yeniden yerleşti. '+(P.j+1)+'. hattan devam')}else{planKur();planPan(true);konus('Plan yere çizildi. Hat boyu '+String(P.boy).replace('.',' virgül ')+' metre, '+P.n+' hat. Kontrol et, sonra birinci hattı başlat.')}}
     yaziGuncelle()};
   function dilGit(d){if(!H)return;var n=Math.max(0,Math.min(H.dil.length-1,dilNo+d));if(n===dilNo){konus(d>0?'En derin dilim':'En sığ dilim');return}dilNo=n;tAnahtar='';var s=H.dil[dilNo];konus(fz(s.z0).replace(',',' virgül ')+' ile '+fz(s.z1).replace(',',' virgül ')+' metre')}
   $a('gArSig').onclick=function(e){e.stopPropagation();dilGit(-1)};$a('gArDer').onclick=function(e){e.stopPropagation();dilGit(1)};
