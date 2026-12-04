@@ -1833,13 +1833,28 @@ window.SI={
 (function(){function bas(){var e=document.querySelector('.surumNo,.surum');var v=e&&(e.textContent.match(/(\d+)/)||[])[1];if(!v)return;
   var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
   var p=document.createElement('div');p.id='surumRozet';p.textContent='Sürüm '+v;p.title='Ne değişti?';
-  p.style.cssText='position:fixed;right:6px;bottom:6px;z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
-  p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
+  p.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
+  p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);var hdr=document.querySelector('body>header');if(hdr)hdr.style.paddingRight='112px';setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
   var gt=document.querySelector('#gpTam .gp-sagust');if(gt){var q=document.createElement('i');q.textContent='S'+v;q.title='GPR OTOMATİK Sürüm '+v;q.style.cssText='font-style:normal;font-weight:800;color:#4ade80;margin-right:6px';gt.insertBefore(q,gt.firstChild)}
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483200;background:#065f46;color:#fff;font:800 15px system-ui;padding:10px 16px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.6);text-align:center';
     t.innerHTML='✅ '+ad+' güncellendi: <b>Sürüm '+v+'</b> (önce '+once+')<br><span style="font-weight:600;font-size:13px">Dokun → ne değişti</span>';t.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(t);setTimeout(function(){t.remove()},9000)}}
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',bas);else bas()})();
+</script>
+<script id="tamEkranJs">
+/* s83: PROGRAM GİBİ — adres çubuğu yok. Tarayıcı sekmesinde açıksa ilk dokunuşta kendiliğinden TAM EKRAN olur (Chrome'un üst çubuğu gizlenir).
+   Bir kez "📲 Uygulama olarak yükle" denirse ana ekrandan simgesiyle, adres çubuğu olmadan açılır. */
+(function(){var app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  function tam(e){if(app||document.fullscreenElement||!document.documentElement.requestFullscreen)return;var t=e&&e.target;
+    if(t&&t.closest&&(t.closest('input,select,textarea,label,#gArKat,#gpTam,[data-tamYok]')))return; /* dosya seçme / AR / canlı ekranın kendi tam ekranı karışmasın */
+    try{var o={navigationUI:'hide'};document.documentElement.requestFullscreen(o).catch(function(){})}catch(x){}}
+  addEventListener('pointerup',tam,true);
+  var ist=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ist=e;if(app)return;try{if(localStorage.getItem('pwaSorma')==='1')return}catch(x){}
+    var b=document.createElement('div');b.setAttribute('data-tamYok','1');b.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483300;background:#1f9d55;color:#fff;border-radius:12px;padding:8px 10px;font:800 14px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.6)';
+    b.innerHTML='📲 Program olarak yükle (adres çubuğu olmaz) <button style="background:#fff;color:#065f46;border:0;border-radius:8px;padding:7px 12px;font-weight:900">Yükle</button><button style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
+    var q=b.querySelectorAll('button');q[0].onclick=function(){b.remove();ist.prompt();ist.userChoice.finally(function(){ist=null})};q[1].onclick=function(){b.remove();try{localStorage.setItem('pwaSorma','1')}catch(x){}};
+    (document.body||document.documentElement).appendChild(b);setTimeout(function(){b.remove()},20000)});
+})();
 </script>
 </body>
 </html>

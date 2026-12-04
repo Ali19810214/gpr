@@ -66,6 +66,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 .vurgu{outline:3px solid #ff4d4d;outline-offset:2px;border-radius:6px;transition:outline-color .3s}
 .rehberBuyuk{font-size:20px;padding:18px}
 .zkap{overflow:hidden;border-radius:8px;position:relative;touch-action:pan-y}
+@media (orientation:landscape) and (max-height:560px){body>header{padding-top:2px!important;padding-bottom:2px!important}body>header h1{font-size:16px!important;margin:0!important}body>header .alt{display:none!important}#rozet.ic span{font-size:10px!important;padding:1px 6px!important}.altmenu button{padding:6px 2px!important}body>header{flex-wrap:nowrap!important;align-items:center}#rozet.ic{margin:0 0 0 auto!important;width:auto!important;position:static!important;transform:none!important}}
 .sekme button.aktif{background:var(--vurgu);color:#fff;border-color:var(--vurgu)}
 
 #gcKart .gc-kart{background:#18232f;border-radius:12px;padding:12px;margin-bottom:10px;color:#e8eef4}
@@ -94,7 +95,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 60 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 61 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -124,8 +125,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 60</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 60 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 61</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 61 (04.12.2026)</div>
   </div>
 </header>
 <main>
@@ -2384,12 +2385,12 @@ class Sahne3D {
     cv.addEventListener("pointermove", e => {
       if (!ptr.has(e.pointerId)) return; const o = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
       if (ptr.size === 1) { this.yaw -= (e.clientX - o[0]) * 0.008; this.pitch = Math.max(-1.45, Math.min(1.45, this.pitch + (e.clientY - o[1]) * 0.008)); }
-      else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (son) this.uzak = Math.max(0.8, Math.min(12, this.uzak * son / d)); son = d; }
+      else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (son) this.uzak = Math.max(0.25, Math.min(12, this.uzak * son / d)); son = d; }
       iste();
     });
     const bitir = e => { ptr.delete(e.pointerId); son = null; };
     cv.addEventListener("pointerup", bitir); cv.addEventListener("pointercancel", bitir);
-    cv.addEventListener("wheel", e => { e.preventDefault(); this.uzak = Math.max(0.8, Math.min(12, this.uzak * (e.deltaY > 0 ? 1.1 : 0.9))); iste(); }, { passive: false });
+    cv.addEventListener("wheel", e => { e.preventDefault(); this.uzak = Math.max(0.25, Math.min(12, this.uzak * (e.deltaY > 0 ? 1.1 : 0.9))); iste(); }, { passive: false });
   }
 }
 
@@ -2877,8 +2878,9 @@ const RENK = { "GÜÇLÜ": "#ff4d4d", "ORTA": "#ffc83d", "ZAYIF": "#5fd3e6" };
 // Genel isi haritasi cizici: deger(ix,iy) fonksiyonu, iy=0 ustte
 function isiCiz(cv, nx, ny, deger, vmin, vmax, lutT, eksen, oran) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 600;
-  const sol = 46, ust = 10, sag = 10, alt = 30;
-  const icW = W - sol - sag, icH = Math.max(120, Math.round(icW * oran));
+  const ust = 10, sag = 10, alt = 30; let sol = 46, icW = W - sol - sag, icH = Math.max(120, Math.round(icW * oran));
+  /* s83: ekrana sığsın (yatay telefonda harita ekrandan taşmasın): yükseklik ekranın içinde kalır, en-boy oranı korunur, ortalanır */
+  const ekH = Math.max(170, (window.innerHeight || 700) - 150); if (oran > 0 && icH > ekH) { icH = ekH; const w2 = Math.max(80, Math.round(icH / oran)); if (w2 < icW) { sol += Math.floor((icW - w2) / 2); icW = w2; } }
   cv.width = W * dpr; cv.height = (icH + ust + alt) * dpr; cv.style.height = (icH + ust + alt) + "px";
   const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.fillStyle = "#0b0f14"; c.fillRect(0, 0, W, icH + ust + alt);
@@ -5640,13 +5642,28 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
 (function(){function bas(){var e=document.querySelector('.surumNo,.surum');var v=e&&(e.textContent.match(/(\d+)/)||[])[1];if(!v)return;
   var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
   var p=document.createElement('div');p.id='surumRozet';p.textContent='Sürüm '+v;p.title='Ne değişti?';
-  p.style.cssText='position:fixed;right:6px;bottom:6px;z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
-  p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
+  p.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
+  p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);var hdr=document.querySelector('body>header');if(hdr)hdr.style.paddingRight='112px';setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
   var gt=document.querySelector('#gpTam .gp-sagust');if(gt){var q=document.createElement('i');q.textContent='S'+v;q.title='GPR OTOMATİK Sürüm '+v;q.style.cssText='font-style:normal;font-weight:800;color:#4ade80;margin-right:6px';gt.insertBefore(q,gt.firstChild)}
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483200;background:#065f46;color:#fff;font:800 15px system-ui;padding:10px 16px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.6);text-align:center';
     t.innerHTML='✅ '+ad+' güncellendi: <b>Sürüm '+v+'</b> (önce '+once+')<br><span style="font-weight:600;font-size:13px">Dokun → ne değişti</span>';t.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(t);setTimeout(function(){t.remove()},9000)}}
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',bas);else bas()})();
+</script>
+<script id="tamEkranJs">
+/* s83: PROGRAM GİBİ — adres çubuğu yok. Tarayıcı sekmesinde açıksa ilk dokunuşta kendiliğinden TAM EKRAN olur (Chrome'un üst çubuğu gizlenir).
+   Bir kez "📲 Uygulama olarak yükle" denirse ana ekrandan simgesiyle, adres çubuğu olmadan açılır. */
+(function(){var app=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  function tam(e){if(app||document.fullscreenElement||!document.documentElement.requestFullscreen)return;var t=e&&e.target;
+    if(t&&t.closest&&(t.closest('input,select,textarea,label,#gArKat,#gpTam,[data-tamYok]')))return; /* dosya seçme / AR / canlı ekranın kendi tam ekranı karışmasın */
+    try{var o={navigationUI:'hide'};document.documentElement.requestFullscreen(o).catch(function(){})}catch(x){}}
+  addEventListener('pointerup',tam,true);
+  var ist=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ist=e;if(app)return;try{if(localStorage.getItem('pwaSorma')==='1')return}catch(x){}
+    var b=document.createElement('div');b.setAttribute('data-tamYok','1');b.style.cssText='position:fixed;left:8px;top:8px;z-index:2147483300;background:#1f9d55;color:#fff;border-radius:12px;padding:8px 10px;font:800 14px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.6)';
+    b.innerHTML='📲 Program olarak yükle (adres çubuğu olmaz) <button style="background:#fff;color:#065f46;border:0;border-radius:8px;padding:7px 12px;font-weight:900">Yükle</button><button style="background:transparent;color:#fff;border:0;font-size:18px">✕</button>';
+    var q=b.querySelectorAll('button');q[0].onclick=function(){b.remove();ist.prompt();ist.userChoice.finally(function(){ist=null})};q[1].onclick=function(){b.remove();try{localStorage.setItem('pwaSorma','1')}catch(x){}};
+    (document.body||document.documentElement).appendChild(b);setTimeout(function(){b.remove()},20000)});
+})();
 </script>
 </body>
 </html>
