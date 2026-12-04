@@ -95,7 +95,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 61 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 62 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -125,8 +125,8 @@ window.chHaritaAc=function(id){const u="harita.html"+(id?"#"+encodeURIComponent(
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 61</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 61 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 62</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 62 (04.12.2026)</div>
   </div>
 </header>
 <main>
@@ -518,9 +518,11 @@ function kayitBitir() {
   if (A.cift === 2 && D.kayitIzler75.length >= 5) { h.izler75 = D.kayitIzler75; h.t075 = D.t075; } D.kayitIzler75 = [];
   if (!h.boy) h.boy = iz.length / A.izMetre; else A.izMetre = Math.round(iz.length / h.boy);
   D.hatlar.push(h); D.kayitIzler = []; kaydetAyar();
+  if (A.otoKaydet !== false) { try { const k = D.hatlar.length, fl = [[h, dosyaAdi(h)]]; if (h.izler75) { const h2 = { ...h, izler: h.izler75, pencere: 75 }; fl.push([h2, dosyaAdi(h2)]); } /* s84: her hat kendiliğinden İndirilenler'e */
+    fl.forEach(([x, ad], q) => setTimeout(() => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([sgyYap(x, k)], { type: "application/octet-stream" })); a.download = ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 300 + q * 500)); h.dosyaAdi = fl[0][1]; } catch (e) {} }
   if (D.hatlar.length === 1) gpsTek(15000, 0).then(p => { const b = D.konumBas; if (!p || !b) return; const d = gpsUzak(b, p); // 1. hattın başı → sonu: GPS ile yön (pusuladan daha doğru)
     if (d >= 3 && d > 1.5 * Math.max(b.acc, p.acc) / 2) { D.yonGps = gpsKerteriz(b, p); mesaj(`🧭 1. hattın yönü GPS'ten: ${Math.round(D.yonGps)}°`, 3); } }); bip(800, 200); soyle(`${n}. hat kaydedildi, ${iz.length} iz`);
-  mesaj(`y${n} kaydedildi · ${iz.length} iz${h.izler75 ? " + 75 ns " + h.izler75.length + " iz" : ""} · ${h.boy.toFixed(1)} m`); durumYaz(); sakla();
+  mesaj(`y${n} kaydedildi${A.otoKaydet !== false ? " → İndirilenler" : ""} · ${iz.length} iz${h.izler75 ? " + 75 ns " + h.izler75.length + " iz" : ""} · ${h.boy.toFixed(1)} m`); durumYaz(); sakla();
 }
 // son çekimi telefona sakla (IndexedDB), sayfa kapansa da kaybolmasın
 function idb() { return new Promise((ok, no) => { const r = indexedDB.open("gpCanli", 1); r.onupgradeneeded = () => r.result.createObjectStore("c"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
@@ -644,6 +646,7 @@ function hatlarPanel() {
   const p = panel(`<h3>Çekim ayarları ve hatlar</h3>
     <label>Çekim adı <input type="text" id="gp_ad" value="${(A.ad || "").replace(/"/g, "")}" placeholder="ör. Supa akşam" style="width:150px"></label>
     <label>Hat uzunluğu <input type="number" id="gp_boy" step="0.5" min="0" value="${A.boy}"> m <span class="gp-not">(0 = iz sayısından)</span></label>
+    <label><input type="checkbox" id="gp_otoKay" style="width:auto"> Her hattı DURDUR'da kendiliğinden İndirilenler'e kaydet (.sgy)</label>
     <label>Hatlar arası <input type="number" id="gp_aralik" step="5" min="5" value="${A.aralik}"> cm</label>
     <label>Desen <select id="gp_desen"><option value="zigzag">Zigzag</option><option value="paralel">Paralel</option></select></label>
     <label>İz / metre (canlı ekran ölçeği) <input type="number" id="gp_izm" step="5" min="10" value="${A.izMetre}"></label>
@@ -651,7 +654,7 @@ function hatlarPanel() {
     <div class="gp-sec" style="margin:8px 0">${liste.map((h, k) => `<button data-k="${k}" class="${D.aktif === h ? "on" : ""}">${h.ad} · ${h.izler.length} iz${h.boy ? " · " + h.boy.toFixed(1) + " m" : ""}</button>`).join("") || '<span class="gp-not">Henüz hat yok.</span>'}</div>
     <div class="gp-sec"><button id="gp_canliyaDon">📡 Canlıya dön</button><button id="gp_sonSil">↶ Son hattı sil</button><button id="gp_yeniCekim">🆕 Yeni çekim (hatları temizle)</button><button id="gp_geri">↺ Son çekimi geri yükle</button><button id="gp_otoEgri">Otomatik kazanç eğrisi</button></div>
     <div class="gp-not">Bağlantı: ${D.bagli ? (D.tip === "usb" ? "USB-OTG (CH340)" : "seri port") : "yok"} · gelen iz: ${D.sayac} · ${D.hiz || 0} iz/sn · zaman sıfırı ${D.t0}. örnek</div>`);
-  if (!p) return; $("gp_desen").value = A.desen;
+  if (!p) return; $("gp_desen").value = A.desen; $("gp_otoKay").checked = A.otoKaydet !== false; $("gp_otoKay").onchange = e => { A.otoKaydet = e.target.checked; kaydetAyar(); };
   const s = (id, k, f) => $(id).oninput = e => { A[k] = f(e.target.value); kaydetAyar(); eksenler(); };
   s("gp_ad", "ad", v => v); s("gp_boy", "boy", v => { const b = Math.max(0, parseFloat(v) || 0); (D.dosyaHatlar || []).forEach(h => { if (h.boyTahmin && b > 0) h.boy = b; }); D.dosyaKimlik = Date.now(); return b; }); s("gp_aralik", "aralik", v => Math.max(5, parseFloat(v) || 40));
   s("gp_izm", "izMetre", v => Math.max(10, parseFloat(v) || 100)); s("gp_ozel", "ozelKomut", v => v.replace(/[^0-9A-Za-z]/g, "")); $("gp_desen").onchange = e => { A.desen = e.target.value; kaydetAyar(); };
@@ -5364,6 +5367,10 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
     gl.uniformMatrix4fv(gl.getUniformLocation(prog,'P'),false,P);gl.uniformMatrix4fv(gl.getUniformLocation(prog,'V'),false,V);
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);gl.drawArrays(gl.TRIANGLES,0,d.length/7)}
   function fz(x){return x.toFixed(2).replace('.',',')}
+  /* alanın köşelerinden/ortasından biri kamera görüntüsünde mi */
+  function alanGorunur(Pm,Vm){var Lx=H?H.nx*H.dx:P.boy,ny=H?H.ny:P.n,dy=H?H.dy:P.dy,Y=zeminY==null?0:zeminY,nok=[[0,0],[Lx,0],[Lx,(ny-1)*dy],[0,(ny-1)*dy],[Lx/2,(ny-1)*dy/2]];
+    for(var q=0;q<nok.length;q++){var w=yer(nok[q][0],nok[q][1]),p=[w[0],Y,w[1],1],e=[0,0,0,0],c=[0,0,0,0];for(var i=0;i<4;i++)for(var k=0;k<4;k++)e[i]+=Vm[k*4+i]*p[k];for(var i2=0;i2<4;i2++)for(var k2=0;k2<4;k2++)c[i2]+=Pm[k2*4+i2]*e[k2];
+      if(c[3]>0&&Math.abs(c[0])<=c[3]*1.05&&Math.abs(c[1])<=c[3]*1.05)return true}return false}
   function dilimYazi(){if(!H)return P?'Henüz ölçüm yok':'Henüz kayıtlı hat yok';var s=H.dil[dilNo];return 'Derinlik '+fz(s.z0)+'–'+fz(s.z1)+' m ('+(dilNo+1)+'/'+H.dil.length+')'}
   function yaziGuncelle(){$a('gArYer').textContent=adim===0?'📍 Başlangıç burada':adim===1?'➡ 1. hat bu yönde':'↺ Yeniden';
     ['gArSig','gArDer','gArFoto'].forEach(function(id){$a(id).style.display=adim===2?'block':'none'});
@@ -5382,6 +5389,7 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
     nisan=p?{x:p.x,z:p.z}:null;if(P&&adim===2&&bas&&ileri){var Mq=g.transform.matrix;planAdim(Mq[12],Mq[14])}veri();
     $a('gArDurum').textContent=adim<2?(nisan?'Yer bulundu':'Yer aranıyor… telefonu yavaşça gezdir'):dilimYazi();$a('gArDurum').style.color=adim<2&&!nisan?'#f2b134':'#fff';
     $a('gArBilgi').textContent=H?(H.ny+' hat × '+fz(H.nx*H.dx)+' m · hat arası '+Math.round(H.dy*100)+' cm · v='+H.v.toFixed(2)+' m/ns'+(adim===2?(enGuclu?' · kırmızı halka = bu derinlikte en güçlü ('+enGuclu.z.toFixed(1).replace('.',',')+'×)':' · bu derinlikte güçlü iz yok'):'')):'Önce ● KAYIT ile en az 1 hat çek (DURDUR).';if(P&&adim===2)planDurum();
+    if(adim===2&&bas&&ileri&&(H||P)){var gor=alanGorunur(g.projectionMatrix,g.transform.inverse.matrix);var bl=$a('gArBilgi');if(!gor&&bl.textContent.indexOf('⚠')<0)bl.textContent='⚠ Çekim alanı ekranda değil: telefonu çekim yerine (sarı köşeye) çevir · '+bl.textContent}
     gl.viewport(0,0,L.framebufferWidth,L.framebufferHeight);ciz(g.projectionMatrix,g.transform.inverse.matrix);
     if(yakalaIstek){yakalaIstek=false;try{yakala(g,L)}catch(e){konus('Kaydedilemedi')}gl.bindFramebuffer(gl.FRAMEBUFFER,L.framebuffer)}}
   function kameraTers(){try{return localStorage.getItem('arKameraTers')==='1'}catch(e){return false}}
@@ -5401,6 +5409,9 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
     g.font=(32*s)+'px system-ui,sans-serif';g.fillText(H.ny+' hat × '+fz(H.nx*H.dx)+' m · hat arası '+Math.round(H.dy*100)+' cm · v='+H.v.toFixed(2)+' m/ns'+(enGuclu?' · kırmızı halka = en güçlü':''),W/2,130*s);
     var gx=150*s,gw=W-300*s,gy=150*s,gr=g.createLinearGradient(gx,0,gx+gw,0);PAL.forEach(function(q){gr.addColorStop(q[0],'rgb('+q[1]+','+q[2]+','+q[3]+')')});g.fillStyle=gr;g.fillRect(gx,gy,gw,22*s);
     g.fillStyle='#fff';g.font=(26*s)+'px system-ui,sans-serif';g.textAlign='right';g.fillText('sakin',gx-10*s,gy+20*s);g.textAlign='left';g.fillText('güçlü',gx+gw+10*s,gy+20*s);g.fillText('GPR OTOMATİK AR · '+tarih,30*s,212*s);
+    try{var ds=dilimResmi(),iw=W*0.9,ih=Math.min(Hc*0.3,iw*ds.height/ds.width),ix=(W-iw)/2,iy=Hc-ih-90*s;g.fillStyle='rgba(0,0,0,.72)';g.fillRect(ix-14*s,iy-56*s,iw+28*s,ih+70*s);g.fillStyle='#fff';g.textAlign='left';g.font='700 '+(30*s)+'px system-ui,sans-serif';
+      g.fillText('Üstten: '+H.ny+' hat (1. hat üstte) · soldan sağa hat boyu 0 → '+fz(H.nx*H.dx)+' m',ix,iy-16*s);g.imageSmoothingEnabled=true;g.drawImage(ds,ix,iy,iw,ih);
+      if(enGuclu){g.strokeStyle='#ff2020';g.lineWidth=5*s;g.beginPath();g.arc(ix+(enGuclu.i+.5)/H.nx*iw,iy+(enGuclu.j+.5)/H.ny*ih,Math.max(14*s,ih/H.ny*0.6),0,6.2832);g.stroke()}}catch(x){}
     if(!kameraVar){g.fillStyle='#f2b134';g.font='700 '+(32*s)+'px system-ui,sans-serif';g.textAlign='center';g.fillText('Kamera görüntüsü alınamadı — sadece dilim',W/2,Hc*0.55)}
     var sd=H.dil[dilNo],ad='GPR_AR_'+tarih.replace(/[ :]/g,'-')+'_'+fz(sd.z0)+'-'+fz(sd.z1)+'m.png';
     c.toBlob(function(b){if(!b){konus('Kaydedilemedi');return}var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ad;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);
@@ -5499,8 +5510,8 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
   function cizgi(v,Y,a,b,w,c){var d=[b[0]-a[0],b[1]-a[1]],n=Math.hypot(d[0],d[1])||1,r=[-d[1]/n*w,d[0]/n*w];
     [[a[0]+r[0],a[1]+r[1]],[b[0]+r[0],b[1]+r[1]],[b[0]-r[0],b[1]-r[1]],[a[0]+r[0],a[1]+r[1]],[b[0]-r[0],b[1]-r[1]],[a[0]-r[0],a[1]-r[1]]].forEach(function(q){v.push(q[0],Y,q[1],c[0],c[1],c[2],c[3])})}
   function planCiz(v,Y,halka){var y0=-P.dy/2,y1=(P.n-0.5)*P.dy,B=P.boy,c0=[1,1,1,0.55];
-    cizgi(v,Y,yer(0,y0),yer(B,y0),0.008,c0);cizgi(v,Y,yer(B,y0),yer(B,y1),0.008,c0);cizgi(v,Y,yer(B,y1),yer(0,y1),0.008,c0);cizgi(v,Y,yer(0,y1),yer(0,y0),0.008,c0);
-    for(var j=0;j<P.n;j++){var y=j*P.dy,su=j===P.j&&!P.bitti,c=j<P.j?[0.2,0.9,0.4,0.55]:su?[1,0.85,0.1,0.95]:[1,1,1,0.35];cizgi(v,Y,yer(0,y),yer(B,y),su?0.02:0.008,c)}
+    cizgi(v,Y,yer(0,y0),yer(B,y0),0.02,c0);cizgi(v,Y,yer(B,y0),yer(B,y1),0.02,c0);cizgi(v,Y,yer(B,y1),yer(0,y1),0.02,c0);cizgi(v,Y,yer(0,y1),yer(0,y0),0.02,c0);
+    for(var j=0;j<P.n;j++){var y=j*P.dy,su=j===P.j&&!P.bitti,c=j<P.j?[0.2,0.9,0.4,0.55]:su?[1,0.85,0.1,0.95]:[1,1,1,0.35];cizgi(v,Y,yer(0,y),yer(B,y),su?0.03:0.015,c)}
     for(var m=1;m<B;m++)cizgi(v,Y,yer(m,y0-0.06),yer(m,y0),0.006,[1,1,1,0.7]);
     if(!P.bitti){var J=P.j,yy=J*P.dy,fw=ileriMi(J),xs=fw?0:B,sg=fw?1:-1;halka.apply(null,[].concat(yer(xs,yy),[0.12,0.035,[1,0.85,0.1]]));
       var a=yer(xs+sg*0.2,yy),b=yer(xs+sg*0.75,yy);cizgi(v,Y,a,b,0.02,[1,0.85,0.1,0.95]);var d=[b[0]-a[0],b[1]-a[1]],n=Math.hypot(d[0],d[1])||1,u=[d[0]/n,d[1]/n];
