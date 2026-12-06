@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORTAK HARİTA – Proton + GPR</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1217;color:#e6edf2;font:14px/1.35 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+#ana{display:flex;height:100%}
+#sol{position:relative;flex:1;min-width:0}
+#cv{display:block;width:100%;height:100%;background:#13202a;cursor:grab}
+#sag{width:340px;display:flex;flex-direction:column;gap:6px;padding:8px;background:#0f1a21;border-left:1px solid #233541}
+h1{margin:0;font-size:17px;color:#7dd3fc}
+.b{background:#1e3342;color:#e6edf2;border:1px solid #33546a;border-radius:6px;padding:6px 9px;cursor:pointer;font-size:13px}
+.b:hover{background:#28455a}.b.on{background:#0e7490;border-color:#22d3ee}
+.row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.mu{color:#8fa6b4;font-size:12px}
+#ozet{font-size:12.5px}
+#liste{flex:1;min-height:0;overflow:auto;border:1px solid #233541;border-radius:6px;padding:4px;background:#0b1419}
+.es{padding:5px 6px;border-bottom:1px solid #1d2c36;cursor:pointer;font-size:12.5px}
+.es:hover{background:#16303f}.es b{color:#facc15}
+#bos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#8fa6b4;pointer-events:none;padding:30px;font-size:15px}
+#surum{position:absolute;right:8px;bottom:8px;background:#14532d;color:#bbf7d0;border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}
+#lej{position:absolute;left:8px;top:8px;background:#0b1217cc;border:1px solid #233541;border-radius:6px;padding:6px 8px;font-size:12px;line-height:1.6}
+#olcek{position:absolute;left:8px;bottom:8px;background:#0b1217cc;border-radius:6px;padding:4px 8px;font-size:12px}
+#zum{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+.i{display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+input[type=range]{width:120px}
+@media (max-width:760px){#ana{flex-direction:column}#sol{flex:0 0 55vh}#sag{width:100%;flex:1;min-height:0;border-left:0;border-top:1px solid #233541}#liste{min-height:80px}#lej{font-size:11px;line-height:1.4}}
+</style>
+</head>
+<body>
+<div id="ana">
+ <div id="sol">
+  <canvas id="cv"></canvas>
+  <div id="bos">Proton ve GPR çekimlerinin KML dosyalarını aç.<br><br>📁 <b>Klasör Aç</b> ile çekim klasörünü seç (alt klasörler de taranır)<br>ya da dosyaları buraya sürükle.<br><br><span style="font-size:13px">Proton Çekim: her çekim klasöründeki <b>6_GOOGLE_EARTH.kml</b><br>GPR VİZYON: Çekimler\…\Harita içindeki <b>IZ_….kml</b></span></div>
+  <div id="lej" style="display:none">
+   <div><span class="i" style="background:#ef4444"></span>Proton METAL</div>
+   <div><span class="i" style="background:#fb923c;transform:rotate(45deg)"></span>Proton küre</div>
+   <div><span class="i" style="background:#22d3ee;clip-path:polygon(50% 0,100% 100%,0 100%)"></span>Proton çekim yeri</div>
+   <div><span class="i" style="background:#f43f5e;border-radius:50%"></span>GPR güçlü</div>
+   <div><span class="i" style="background:#22c55e;border-radius:50%"></span>GPR orta</div>
+   <div><span class="i" style="background:#3b82f6;border-radius:50%"></span>GPR zayıf</div>
+   <div><span class="i" style="border:2px solid #facc15;border-radius:50%"></span><b style="color:#facc15">ORTAK (ikisi de gördü)</b></div>
+  </div>
+  <div id="zum"><button class="b" id="zp">＋</button><button class="b" id="zm">－</button><button class="b" id="zf" title="Hepsini sığdır">⤢</button></div>
+  <div id="olcek"></div>
+  <div id="surum" title="Sürüm geçmişi">ORTAK HARİTA 1.0 · Sürüm 89</div>
+ </div>
+ <div id="sag">
+  <h1><a href="index.html" style="color:#8fa6b4;text-decoration:none">◀</a> 🗺 ORTAK HARİTA <span class="mu">Proton + GPR</span></h1>
+  <div class="row">
+   <button class="b" id="bkl">📁 Klasör Aç</button><button class="b" id="bdo">📄 Dosya Aç</button><button class="b" id="btem">🗑 Temizle</button>
+   <input type="file" id="fkl" webkitdirectory directory multiple hidden><input type="file" id="fdo" accept=".kml" multiple hidden>
+  </div>
+  <div class="row"><span>Eşleşme mesafesi</span><input type="range" id="yar" min="0.5" max="10" step="0.5" value="3"><b id="yarv">3.0 m</b></div>
+  <div class="mu">Telefon GPS'i 3–5 m kaçırabilir. RTK GPS varsa 1 m seç.</div>
+  <div class="row">
+   <button class="b on" id="tkure">Proton küre</button><button class="b on" id="tzayif">GPR zayıf</button><button class="b" id="tbay">GPR bayrak</button>
+  </div>
+  <div id="ozet" class="mu">Dosya açılmadı.</div>
+  <div id="liste"></div>
+  <div class="row"><button class="b" id="bkml">💾 KML (Google Earth)</button><button class="b" id="bcsv">💾 CSV</button></div>
+  <div class="mu">Sadece dosyalardaki gerçek noktalar gösterilir; hiçbir nokta uydurulmaz. Sarı halka = iki cihazın verdiği noktalar seçilen mesafeden yakın.</div>
+ </div>
+</div>
+<script>
+"use strict";
+const SURUM = "1.0";
+const GECMIS = "ORTAK HARİTA sürümleri\n\n1.0 (07.12.2026): İLK SÜRÜM. Proton Çekim (6_GOOGLE_EARTH.kml) ve GPR VİZYON (IZ_….kml) dosyalarını aynı haritada gösterir. İki cihazın da gördüğü yerleri (seçilen mesafeden yakın) sarı halka ile işaretler ve listeler. Klasör açınca alt klasörler de taranır. Sonuç KML (Google Earth) ve CSV olarak kaydedilir. İnternet gerekmez.";
+const $ = id => document.getElementById(id);
+const cv = $("cv"), g = cv.getContext("2d");
+const V = {nok: [], yol: [], dosya: new Set(), es: [], o: null, s: 1, cx: 0, cy: 0, sec: -1};
+const AY = {yar: 3, kure: true, zayif: true, bay: false};
+
+/* ---------- KML okuma ---------- */
+function koord(t) { return t.trim().split(/\s+/).map(s => s.split(",").map(Number)).filter(a => isFinite(a[0]) && isFinite(a[1])); }
+function kmlOku(ad, metin) {
+  let doc; try { doc = new DOMParser().parseFromString(metin, "application/xml"); } catch (e) { return 0; }
+  const pm = [...doc.getElementsByTagName("Placemark")]; if (!pm.length) return 0;
+  const adlar = pm.map(p => (p.getElementsByTagName("name")[0] || {}).textContent || "");
+  const stiller = pm.map(p => ((p.getElementsByTagName("styleUrl")[0] || {}).textContent || "").replace("#", ""));
+  const proton = /6_GOOGLE_EARTH/i.test(ad) || adlar.some(n => /^CEKIM:|METAL .* kat|^kure #/.test(n));
+  const gpr = !proton && (/^IZ_/i.test(ad.split(/[\\/]/).pop()) || stiller.some(s => /^(guclu|orta|zayif|bayrak|yol|bas)$/.test(s)));
+  let say = 0;
+  pm.forEach((p, k) => {
+    const n = adlar[k].trim(), st = stiller[k];
+    const pt = p.getElementsByTagName("Point")[0], ls = p.getElementsByTagName("LineString")[0];
+    const ac = ((p.getElementsByTagName("description")[0] || {}).textContent || "").trim();
+    if (ls) { const c = koord((ls.getElementsByTagName("coordinates")[0] || {}).textContent || ""); if (c.length > 1) { const key = (proton ? "P" : "G") + n + c[0].join(); if (!V.yol.some(y => y.key === key)) V.yol.push({key, kay: proton ? "p" : gpr ? "g" : "d", c, ad: n}); } return; }
+    if (!pt) return;
+    const c = koord((pt.getElementsByTagName("coordinates")[0] || {}).textContent || "")[0]; if (!c) return;
+    let tur = "diger";
+    if (proton) tur = /^CEKIM:/.test(n) ? "pyer" : /METAL/.test(n) ? "pmetal" : /^kure #/.test(n) ? "pkure" : "diger";
+    else if (gpr) tur = st === "bas" ? "gbas" : /^(guclu|orta|zayif|bayrak)$/.test(st) ? "g" + st : "diger";
+    const key = tur + "|" + n + "|" + c[0].toFixed(7) + "|" + c[1].toFixed(7);
+    if (V.nok.some(x => x.key === key)) return;
+    const dm = n.match(/([\d.]+)\s*m\s*$/), km = n.match(/([\d.]+)\s*kat/);
+    V.nok.push({key, tur, ad: n, ac, lon: c[0], lat: c[1], z: tur[0] === "g" && dm ? +dm[1] : null, kat: km ? +km[1] : null, dosya: ad});
+    say++;
+  });
+  V.dosya.add(ad);
+  return say;
+}
+async function dosyalar(liste) {
+  const kml = [...liste].filter(f => /\.kml$/i.test(f.name));
+  let n = 0;
+  for (const f of kml) n += kmlOku(f.webkitRelativePath || f.name, await f.text());
+  yenile(true);
+  if (!kml.length) alert("Seçilen yerde .kml dosyası yok.");
+}
+
+/* ---------- eşleştirme ---------- */
+function proj() {
+  const t = V.nok.length ? V.nok : V.yol.flatMap(y => y.c.map(c => ({lon: c[0], lat: c[1]})));
+  if (!t.length) { V.o = null; return; }
+  const lat0 = t.reduce((a, b) => a + b.lat, 0) / t.length, lon0 = t.reduce((a, b) => a + b.lon, 0) / t.length;
+  V.o = {lat0, lon0, kx: 111320 * Math.cos(lat0 * Math.PI / 180), ky: 110574};
+}
+const xy = (lon, lat) => [(lon - V.o.lon0) * V.o.kx, (lat - V.o.lat0) * V.o.ky];
+function gorunur(p) {
+  if (p.tur === "pkure") return AY.kure; if (p.tur === "gzayif") return AY.zayif; if (p.tur === "gbayrak") return AY.bay; return true;
+}
+function eslestir() {
+  V.es = []; if (!V.o) return;
+  const P = V.nok.filter(p => (p.tur === "pmetal" || p.tur === "pkure") && gorunur(p));
+  const G = V.nok.filter(p => /^g(guclu|orta|zayif|bayrak)$/.test(p.tur) && gorunur(p));
+  P.forEach(p => { const [px, py] = xy(p.lon, p.lat);
+    G.forEach(q => { const [qx, qy] = xy(q.lon, q.lat), d = Math.hypot(px - qx, py - qy); if (d <= AY.yar) V.es.push({p, q, d}); }); });
+  V.es.sort((a, b) => a.d - b.d);
+}
+const GADI = {gguclu: "Güçlü", gorta: "Orta", gzayif: "Zayıf", gbayrak: "Bayrak"};
+
+/* ---------- çizim ---------- */
+function boyut() { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; g.setTransform(d, 0, 0, d, 0, 0); ciz(); }
+function sigdir() {
+  if (!V.o) return; const t = V.nok.map(p => xy(p.lon, p.lat)).concat(V.yol.flatMap(y => y.c.map(c => xy(c[0], c[1]))));
+  const xs = t.map(a => a[0]), ys = t.map(a => a[1]), r = cv.getBoundingClientRect();
+  const w = Math.max(Math.max(...xs) - Math.min(...xs), 4), h = Math.max(Math.max(...ys) - Math.min(...ys), 4);
+  V.s = Math.min(r.width / w, r.height / h) * 0.85; V.cx = (Math.max(...xs) + Math.min(...xs)) / 2; V.cy = (Math.max(...ys) + Math.min(...ys)) / 2; ciz();
+}
+function ek(x, y) { const r = cv.getBoundingClientRect(); return [r.width / 2 + (x - V.cx) * V.s, r.height / 2 - (y - V.cy) * V.s]; }
+function ciz() {
+  const r = cv.getBoundingClientRect(), W = r.width, H = r.height; g.clearRect(0, 0, W, H);
+  $("bos").style.display = V.o ? "none" : "flex"; $("lej").style.display = V.o ? "block" : "none";
+  if (!V.o) { $("olcek").textContent = ""; return; }
+  // ızgara
+  const adim = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].find(a => a * V.s >= 60) || 1000;
+  g.strokeStyle = "#1f3340"; g.lineWidth = 1; g.beginPath();
+  const x0 = V.cx - W / 2 / V.s, x1 = V.cx + W / 2 / V.s, y0 = V.cy - H / 2 / V.s, y1 = V.cy + H / 2 / V.s;
+  for (let x = Math.floor(x0 / adim) * adim; x <= x1; x += adim) { const [a] = ek(x, 0); g.moveTo(a, 0); g.lineTo(a, H); }
+  for (let y = Math.floor(y0 / adim) * adim; y <= y1; y += adim) { const [, b] = ek(0, y); g.moveTo(0, b); g.lineTo(W, b); }
+  g.stroke();
+  $("olcek").textContent = `ızgara ${adim} m · K ↑`;
+  // yollar
+  V.yol.forEach(y => { g.strokeStyle = y.kay === "p" ? "#d946ef" : "#e5e7eb"; g.lineWidth = y.kay === "p" ? 2 : 2.2; g.globalAlpha = 0.8; g.beginPath();
+    y.c.forEach((c, i) => { const [a, b] = ek(...xy(c[0], c[1])); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke(); g.globalAlpha = 1; });
+  // ortak halkalar
+  const R = Math.max(AY.yar * V.s, 9);
+  V.es.forEach((e, i) => { const [a, b] = ek(...xy((e.p.lon + e.q.lon) / 2, (e.p.lat + e.q.lat) / 2));
+    g.strokeStyle = i === V.sec ? "#ffffff" : "#facc15"; g.lineWidth = i === V.sec ? 4 : 3; g.beginPath(); g.arc(a, b, Math.max(R / 2 + 6, 14), 0, 7); g.stroke(); });
+  // noktalar
+  const renk = {pmetal: "#ef4444", pkure: "#fb923c", pyer: "#22d3ee", gguclu: "#f43f5e", gorta: "#22c55e", gzayif: "#3b82f6", gbayrak: "#f472b6", gbas: "#eab308", diger: "#94a3b8"};
+  V.nok.filter(gorunur).forEach(p => { const [a, b] = ek(...xy(p.lon, p.lat)); g.fillStyle = renk[p.tur] || "#94a3b8"; g.beginPath();
+    if (p.tur === "pmetal") g.rect(a - 6, b - 6, 12, 12);
+    else if (p.tur === "pkure") { g.moveTo(a, b - 7); g.lineTo(a + 7, b); g.lineTo(a, b + 7); g.lineTo(a - 7, b); }
+    else if (p.tur === "pyer" || p.tur === "gbas") { g.moveTo(a, b - 8); g.lineTo(a + 7, b + 6); g.lineTo(a - 7, b + 6); }
+    else g.arc(a, b, p.tur === "gguclu" ? 7 : 5.5, 0, 7);
+    g.fill(); g.strokeStyle = "#0b1217"; g.lineWidth = 1.2; g.stroke();
+    if (V.s > 18 && p.tur !== "gbas") { g.fillStyle = "#e6edf2"; g.font = "11px Segoe UI"; g.fillText(p.ad.slice(0, 26), a + 9, b - 6); } });
+  // kuzey oku
+  g.fillStyle = "#ef4444"; g.beginPath(); g.moveTo(W - 30, 130); g.lineTo(W - 23, 150); g.lineTo(W - 37, 150); g.fill();
+  g.fillStyle = "#e6edf2"; g.font = "bold 12px Segoe UI"; g.textAlign = "center"; g.fillText("K", W - 30, 164); g.textAlign = "left";
+}
+function liste() {
+  const pM = V.nok.filter(p => p.tur === "pmetal").length, pK = V.nok.filter(p => p.tur === "pkure").length, pY = V.nok.filter(p => p.tur === "pyer").length;
+  const gN = V.nok.filter(p => /^g(guclu|orta|zayif|bayrak)$/.test(p.tur)).length;
+  $("ozet").innerHTML = V.dosya.size ? `<b>${V.dosya.size}</b> dosya · Proton: <b>${pY}</b> çekim, <b>${pM}</b> METAL, <b>${pK}</b> küre · GPR: <b>${gN}</b> iz, <b>${V.yol.filter(y => y.kay === "g").length}</b> hat<br>` +
+    (V.es.length ? `<b style="color:#facc15">${V.es.length} ORTAK nokta</b> (${AY.yar} m içinde)` : (pM + pK && gN ? `Ortak nokta yok (${AY.yar} m içinde).` : `Ortak arama için hem Proton hem GPR dosyası aç.`)) : "Dosya açılmadı.";
+  $("liste").innerHTML = V.es.map((e, i) => `<div class="es" data-i="${i}"><b>ORTAK ${i + 1}</b> · arası ${e.d.toFixed(1)} m<br>Proton: ${e.p.ad}<br>GPR: ${e.q.ad.replace(/^\S+\s/, "")}${e.q.z != null ? ` · derinlik <b style="color:#7dd3fc">${e.q.z.toFixed(2)} m</b>` : ""}<br><span class="mu">${e.q.lat.toFixed(6)}, ${e.q.lon.toFixed(6)}</span></div>`).join("");
+  document.querySelectorAll(".es").forEach(d => d.onclick = () => { const e = V.es[+d.dataset.i]; V.sec = +d.dataset.i; [V.cx, V.cy] = xy((e.p.lon + e.q.lon) / 2, (e.p.lat + e.q.lat) / 2); V.s = Math.max(V.s, 40); ciz(); });
+}
+function yenile(sig) { proj(); eslestir(); liste(); if (sig) sigdir(); else ciz(); }
+
+/* ---------- kaydet ---------- */
+function indir(ad, metin, tip) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([metin], {type: tip})); a.download = ad; document.body.appendChild(a); a.click(); a.remove(); }
+const es = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function tarih() { const d = new Date(), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; }
+$("bkml").onclick = () => { if (!V.o) return alert("Önce dosya aç.");
+  const st = {pmetal: "ff4444ef", pkure: "ff3c92fb", pyer: "ffeed322", gguclu: "ff5e3ff4", gorta: "ff5ec522", gzayif: "fff6823b", gbayrak: "ffb672f4"};
+  let s = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ORTAK HARITA ${tarih()}</name>`;
+  Object.keys(st).forEach(k => s += `<Style id="${k}"><IconStyle><color>${st[k]}</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>`);
+  s += `<Style id="ortak"><IconStyle><color>ff15ccfa</color><scale>1.6</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/star.png</href></Icon></IconStyle></Style><Folder><name>ORTAK (${V.es.length})</name>`;
+  V.es.forEach((e, i) => s += `<Placemark><name>ORTAK ${i + 1}${e.q.z != null ? " " + e.q.z.toFixed(2) + " m" : ""}</name><description>${es(`Proton: ${e.p.ad} | GPR: ${e.q.ad} | arası ${e.d.toFixed(1)} m`)}</description><styleUrl>#ortak</styleUrl><Point><coordinates>${((e.p.lon + e.q.lon) / 2).toFixed(7)},${((e.p.lat + e.q.lat) / 2).toFixed(7)},0</coordinates></Point></Placemark>`);
+  s += `</Folder><Folder><name>Tüm noktalar</name>`;
+  V.nok.filter(p => st[p.tur]).forEach(p => s += `<Placemark><name>${es(p.ad)}</name><styleUrl>#${p.tur}</styleUrl><Point><coordinates>${p.lon.toFixed(7)},${p.lat.toFixed(7)},0</coordinates></Point></Placemark>`);
+  indir(`ORTAK_HARITA_${tarih()}.kml`, s + "</Folder></Document></kml>", "application/vnd.google-earth.kml+xml"); };
+$("bcsv").onclick = () => { if (!V.o) return alert("Önce dosya aç.");
+  let s = "﻿no;arasi_m;proton;gpr;gpr_derinlik_m;enlem;boylam;proton_dosya;gpr_dosya\n";
+  V.es.forEach((e, i) => s += [i + 1, e.d.toFixed(2), e.p.ad, e.q.ad, e.q.z != null ? e.q.z.toFixed(2) : "", ((e.p.lat + e.q.lat) / 2).toFixed(7), ((e.p.lon + e.q.lon) / 2).toFixed(7), e.p.dosya, e.q.dosya].join(";") + "\n");
+  indir(`ORTAK_HARITA_${tarih()}.csv`, s, "text/csv"); };
+
+/* ---------- kontroller ---------- */
+$("bkl").onclick = () => $("fkl").click(); $("bdo").onclick = () => $("fdo").click();
+$("fkl").onchange = e => { dosyalar(e.target.files); e.target.value = ""; }; $("fdo").onchange = e => { dosyalar(e.target.files); e.target.value = ""; };
+$("btem").onclick = () => { V.nok = []; V.yol = []; V.dosya = new Set(); V.sec = -1; yenile(false); };
+$("yar").oninput = e => { AY.yar = +e.target.value; $("yarv").textContent = AY.yar.toFixed(1) + " m"; V.sec = -1; yenile(false); };
+[["tkure", "kure"], ["tzayif", "zayif"], ["tbay", "bay"]].forEach(([id, k]) => $(id).onclick = () => { AY[k] = !AY[k]; $(id).classList.toggle("on", AY[k]); V.sec = -1; yenile(false); });
+$("zp").onclick = () => { V.s *= 1.4; ciz(); }; $("zm").onclick = () => { V.s /= 1.4; ciz(); }; $("zf").onclick = sigdir;
+$("surum").onclick = () => alert(GECMIS);
+cv.addEventListener("wheel", e => { e.preventDefault(); V.s *= e.deltaY < 0 ? 1.25 : 0.8; ciz(); }, {passive: false});
+let surt = null;
+cv.addEventListener("pointerdown", e => { surt = [e.clientX, e.clientY, V.cx, V.cy]; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing"; });
+cv.addEventListener("pointermove", e => { if (!surt) return; V.cx = surt[2] - (e.clientX - surt[0]) / V.s; V.cy = surt[3] + (e.clientY - surt[1]) / V.s; ciz(); });
+cv.addEventListener("pointerup", () => { surt = null; cv.style.cursor = "grab"; });
+addEventListener("keydown", e => { if (e.key === "+" || e.key === "=") $("zp").click(); else if (e.key === "-") $("zm").click(); else if (e.key === "0") sigdir(); });
+async function girisler(it) { const out = [];
+  async function gez(en) { if (!en) return; if (en.isFile) out.push(await new Promise(r => en.file(f => { Object.defineProperty(f, "webkitRelativePath", {value: en.fullPath.slice(1)}); r(f); }, () => r(null))));
+    else if (en.isDirectory) { const rd = en.createReader(); let p; do { p = await new Promise(r => rd.readEntries(r, () => r([]))); for (const c of p) await gez(c); } while (p.length); } }
+  for (const i of it) await gez(i.webkitGetAsEntry && i.webkitGetAsEntry()); return out.filter(Boolean); }
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => { e.preventDefault(); const it = [...(e.dataTransfer.items || [])]; dosyalar(it.length && it[0].webkitGetAsEntry ? await girisler(it) : e.dataTransfer.files); });
+addEventListener("resize", boyut);
+boyut();
+window.OH = {kmlOku, yenile, V, AY};   // test icin
+if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+</script>
+</body>
+</html>

@@ -1,11 +1,12 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s89 (07.12.2026): ortak.html (ORTAK HARİTA) telefona da kaydedilir.
 // s80 (04.12.2026): yeni sürüm inince sayfa boştaysa KENDİLİĞİNDEN açılır (sayfalardaki yeniSurumJs); bakış aralığı 1 dk.
 // s77 (04.12.2026): ÖNCE TELEFONDAKİ KOPYA. Program internetsiz de, zayıf internette de BEKLEMEDEN anında açılır.
 //   Yeni sürüm arka planda indirilir (internet varsa); inince ekranda "🆕 Yeni sürüm indi" çıkar, bir sonraki açılışta o açılır.
 //   Önceden (s69) her açılışta önce internet deneniyordu: zayıf/yok internette 6 sn'ye kadar bekleme ve takılma oluyordu.
 const KUTU = "gpr-otomatik";
 const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
-const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
+const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
 const anahtarOf = u => u.origin + (u.pathname.endsWith("/") ? u.pathname + "index.html" : u.pathname);
 // internetten al, ama en çok 25 sn bekle (takılan bağlantı programı asla bekletmez: bu sadece arka planda)
 function agdan(u) {
