@@ -63,14 +63,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 49 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 52 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
 </head>
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 51</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 52</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -108,6 +108,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
   <div class="ipucu">GPR OTOMATİK'te bir çekimi analiz edince ya da GR-4 canlı çekimi bitince çekim buraya <b>kendiliğinden</b> gelir. Çekim başında GPS ve yön alındıysa tam yerine oturur; alınmadıysa listede <b>📍 Yerleştir</b>'e bas, haritada parmağınla taşı ve çevir. Telefon GPS'i 3–5 m şaşabilir: yeri gördüğün iz (duvar, ağaç, ip) ile düzeltebilirsin.<br>Liste bu telefonda saklanır. Telefon değiştirirsen ya da tarayıcı verisini silersen kaybolmasın diye ara sıra <b>⬇ Yedekle</b>.</div>
   <details style="margin-top:10px"><summary style="color:var(--soluk)">Sürüm notları</summary>
     <ul id="surumNot">
+      <li><b>Sürüm 52 (06.12.2026):</b> PNG'de renk skalası SAYILI ve BİRİMLİ (GR-4: c = ham/16, göreli), eksenlerde metre, ölçülen noktalar işaretli (aradaki renk ara değer), DERİNLİK satırı (GR-4 derinlik ölçmez), NET haritada en güçlü değer başlangıç köşesinde/kenardaysa uyarı, GR-4'ün veri kontrolü uyarıları (kırpılma, hat başı/sonu, kayma) ve eşit değerli bütün EN YÜKSEK/EN DÜŞÜK noktalar.</li>
       <li><b>Sürüm 49 (02.12.2026):</b> DEDEKTÖR: <b>🔌 Takılı parça</b> göstergesi — 3D görüntüleme sensörü verisi akıyor mu, donmuş mu, hiç yok mu; bobin sekmesinde sensör verisi gelirse "bobin değil, sensör takılı" der (sesli). <b>🔬 Parça tanıma testi</b>: sesli adımlarla sensör ve bobin takılıyken cihazın gönderdiği her şeyi kaydeder → 📤 Claude'a gönder (kesin tanıma için).</li><li><b>Sürüm 48 (02.12.2026):</b> AR <b>karanlıkta</b>: zemin 5 sn bulunamazsa "🔦 Yeri boyuma göre al" çıkar — telefonun yerden yüksekliğini (−/+, hatırlanır) ayarla, zemin ona göre kabul edilir; ızgara/plan yine serilir. Telefon hiç takip edemiyorsa "Çok karanlık: yere ışık tut" der. GR-4 AR ve Proton AR'da.</li><li><b>Sürüm 47 (02.12.2026):</b> GR-4: <b>📤 Gönder</b> (alt çubukta ve 📁 Kaydedilenler'de her çekimde) — telefonun Paylaş penceresi açılır: Telegram, Claude, WhatsApp… ORIJINAL.csv + INCE.csv + harita resmi gider, dosya aramaya gerek yok. Konum düzeltmesi: her çekimde TAZE GPS alınır (eski yerin konumu yazılmaz), bitince konum yoksa bir daha dener; yine yoksa söyler ve Kaydedilenler'de <b>📍 Konum ekle</b> çıkar.</li><li><b>Sürüm 46 (02.12.2026):</b> <b>🧊 4D Normal / 4D Pro</b> (PROTON BİRLEŞİK) siteye eklendi, telefonda da açılır. İçinde <b>📱 Proton AR / çekim yeri</b>: PROTON_CEKIM'in zemin_plani.dat + 0_BILGI.txt dosyaları → durduğun yer, baktığın yön ve GPS; yer planı telefonda kamerada gerçek yerine serilir (1 m halkalar, en güçlü yer kırmızı halka), 📸 iki resim (sadece yer + planlı). Bilgisayardaki PROTON_CEKIM 1.1.37: tarama rehberi sesli konuşur.</li><li><b>Sürüm 45 (02.12.2026):</b> GR-4 🧊 3D içinde <b>📏 Derinlik katmanları</b>: sürgüyle katman seç (ör. 0,30–0,45 m), o derinliğin haritası + sayıları, katman gücü grafiği. Çekimin <b>gerçekten görebildiği en derin yer</b> yazar (≈ alan kısa kenarının yarısı; 10×10/30 cm → 1,35 m). Bunun ötesi gösterilmez.</li><li><b>Sürüm 44 (02.12.2026):</b> GR-4 CANLI ÇEKİM: <b>🧊 3D</b> (G-Portal gibi yüzey, üstünde her noktanın sayısı, altta düz harita, A–J / 1–10 etiketleri; parmakla döndür, iki parmakla yakınlaştır, Üstten / Yandan / Alttan, ⇅ ters, yükseklik). <b>📁 KAYDEDİLENLER</b>: telefonda saklanan bütün çekimler (canlı + açılan CSV) — ara, Aç, 3D, haritada gör, Sil.</li><li><b>Sürüm 43 (02.12.2026):</b> AR <b>📸 Kaydet</b> artık iki resim kaydeder: <b>1) SADECE YER</b> (kamera + ölçülen alanın sarı çerçevesi, renk yok, zemin açık görünür) ve <b>2) ısı haritalı</b> hali. Dosya adları …YER.png ve …AR.png.</li><li><b>Sürüm 42 (02.12.2026):</b> GR-4 CANLI ÇEKİM'e <b>📂 CSV aç (G-Portal)</b>: G-Portal'da yaptığın çekimin CSV dosyasını aç → aynı ısı haritası, <b>📱 AR</b> ile yere ser, <b>📸</b> ile kaydet. Değerler dosyadakinin aynısı (c × 16), hiçbir şey uydurulmaz.</li><li><b>Sürüm 41 (02.12.2026):</b> GR-4 CANLI ÇEKİM AR: yere serilen resim artık içerideki ısı haritasının <b>birebir aynısı</b> (aynı renkler, aynı yumuşak geçiş, aynı çizgiler). <b>📸 Kaydet</b>: kamera görüntüsü + ızgara + bilgi yazısı PNG olarak İndirilenler'e kaydedilir. <b>◐</b> ile saydamlık (100 / 85 / 60 / 40). Hat sonunda sesli "Sağa/Sola dön, 30 santim geç" komutu da siteye eklendi.</li><li><b>Sürüm 40 (02.12.2026):</b> GR-4 DEDEKTÖR'e 📱 AR Tarama eklendi.</li><li><b>Sürüm 38 (30.11.2026):</b> 4D/5D görüntüsü sürgüleri oynatırken ekranda sabit kalır.</li>
       <li><b>Sürüm 37 (30.11.2026):</b> GPR canlı çekimde çift ekran: 150/75 (büyütme) ve 150⇄75 (sırayla gerçek 75 ns).</li>
       <li><b>Sürüm 36 (30.11.2026):</b> Bobin ⚙ ayarları sadeleşti: DERİN modda Kazanç / Eşik / Algılama sınırı gizli (program en derin ayarı kendisi yapar, kazanç 100 · eşik 0 zorla gider). Normal modda görünürler ve her birinin ne işe yaradığı yazar. Led kaldırıldı (sadece cihazın ışığı, algılamaya etkisi yok).</li>
@@ -396,27 +397,58 @@ $("liste").addEventListener("click",async e=>{const b=e.target.closest("button[d
   else if(i==="gmap"){if(!k.konum){toast("Önce 📍 Yerleştir");return;}const g=yerelGeo(k,(k.x0+k.x1)/2,(k.y0+k.y1)/2);open(`https://www.google.com/maps/search/?api=1&query=${g.lat.toFixed(7)},${g.lon.toFixed(7)}`,"_blank");}});
 
 // ===================== PNG =====================
-function pngIndir(k,mod){
+function pngIndir(k,mod){ // Sürüm 52: sayılı renk skalası + birim, metre ekseni, ölçülen noktalar, derinlik satırı, NET kenar uyarısı
   const im=resimAl(k,mod);if(!im){toast("Resim hazır değil, birazdan tekrar dene.");return;}
-  const genM=k.x1-k.x0,boyM=k.y1-k.y0,cw=900,olc=(cw-120)/Math.max(genM,1e-6),ch=Math.min(1600,Math.max(380,Math.round(boyM*olc)+170));
-  const ol=Math.min(olc,(ch-170)/Math.max(boyM,1e-6)),iw=genM*ol,ih=boyM*ol,ox=60+(cw-120-iw)/2,oy=70;
+  const gr4=/GR-4/i.test(k.cihaz||""),izg=k.tur!=="resim"&&Array.isArray(k.ham);
+  const notlar=[];
+  // değer aralığı (haritada kullanılanın aynısı)
+  let lejLo="düşük",lejHi="yüksek",lejAlt="";
+  if(izg){const v=mod==="net"?(k.net&&k.net.length===k.nx*k.ny?k.net:(k._net||(k._net=egimCikar(k.ham,k.nx,k.ny)))):k.ham;
+    if(mod==="net"){const lim=yuzde(v.map(Math.abs),99)||1;lejLo="−"+lim.toFixed(1);lejHi="+"+lim.toFixed(1);
+      lejAlt="NET = değer − düz eğim (kayma/genel eğilim çıkarıldı). Renk ±"+lim.toFixed(1)+"'e göre yeniden ölçeklendi; küçük sapmalar soluk.";
+      let bi=-1,bv=-1;v.forEach((z,q)=>{if(Number.isFinite(z)&&Math.abs(z)>bv){bv=Math.abs(z);bi=q;}});
+      if(bi>=0){const i=bi%k.nx,j=Math.floor(bi/k.nx),sx=Math.round(-k.x0/((k.x1-k.x0)/k.nx)-0.5);
+        if(j===0&&i===sx)notlar.push("⚠ En güçlü NET değer BAŞLANGIÇ köşesinde — hat başı etkisi olabilir, tek başına hedef sayma.");
+        else if(i===0||j===0||i===k.nx-1||j===k.ny-1)notlar.push("⚠ En güçlü NET değer alanın KENARINDA — kenar etkisi ya da alan dışına taşan cisim olabilir.");}
+      notlar.push("⚠ NET haritadaki kırmızı/mavi = çevresinden farklı yer; tek başına kesin hedef değildir.");}
+    else{const lo=yuzde(v,3),hi=yuzde(v,97);lejLo="≤"+lo.toFixed(gr4?0:1);lejHi="≥"+hi.toFixed(gr4?0:1);lejAlt="HAM = ölçülen değer. Renk aralığı %3–%97 (uçtaki birkaç nokta en uç renkte).";}}
+  const birim=k.birim||(gr4?"c = GR-4 ham/16 (göreli birim, nT değil)":"göreli genlik");
+  const dh=(k.hedefler||[]).some(h=>Number.isFinite(h.d));
+  const derin=dh?"Derinlik: hedef etiketlerinde (tahmini, ±%30)":(k.derinlikNot||(gr4?"DERİNLİK: YOK — GR-4 yüzeydeki sinyal değişimini ölçer, derinlik ölçmez.":"Derinlik: bu haritada yok."));
+  (k.uyarilar||[]).slice(0,4).forEach(u=>notlar.push("⚠ "+u));
+  const genM=k.x1-k.x0,boyM=k.y1-k.y0,cw=900,olc=(cw-140)/Math.max(genM,1e-6);
+  const g0=document.createElement("canvas").getContext("2d");g0.font="13px system-ui";
+  const sar=(t,w)=>{const o=[];let l="";String(t).split(" ").forEach(s=>{const d=l?l+" "+s:s;if(g0.measureText(d).width>w&&l){o.push(l);l=s;}else l=d;});if(l)o.push(l);return o;};
+  const altS=[...sar(derin,cw-40),...(lejAlt?sar(lejAlt,cw-40):[]),...notlar.flatMap(n=>sar(n,cw-40))];
+  const altH=120+altS.length*17;
+  const ch=Math.min(2000,Math.max(420,Math.round(boyM*olc)+90+altH));
+  const ol=Math.min(olc,(ch-90-altH)/Math.max(boyM,1e-6)),iw=genM*ol,ih=boyM*ol,ox=70+(cw-140-iw)/2,oy=70;
   const c=document.createElement("canvas");c.width=cw;c.height=ch;const g=c.getContext("2d");
   g.fillStyle="#0e151d";g.fillRect(0,0,cw,ch);g.fillStyle="#fff";g.font="bold 22px system-ui";g.fillText((k.ad||"Çekim")+"  ·  "+(mod==="ham"?"HAM":"NET"),20,34);
-  g.font="14px system-ui";g.fillStyle="#9fb0c2";g.fillText(`${tarihYaz(k.tarih)} · ${k.cihaz||""} · ${olcuYaz(k)}`+(k.konum?` · ${k.konum.lat.toFixed(6)}, ${k.konum.lon.toFixed(6)}`:""),20,56);
+  g.font="14px system-ui";g.fillStyle="#9fb0c2";g.fillText(`çekim ${tarihYaz(k.tarih)} · ${k.cihaz||""} · ${olcuYaz(k)}`+(izg?` · ${k.nx}×${k.ny} nokta`:"")+(k.zemin?` · ${k.zemin}${k.kaplama?" + "+k.kaplama:""}`:"")+(k.konum?` · ${k.konum.lat.toFixed(6)}, ${k.konum.lon.toFixed(6)}`:""),20,56);
   g.fillStyle="#000";g.fillRect(ox,oy,iw,ih);g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";g.drawImage(im,ox,oy,iw,ih);
   g.strokeStyle="#fff";g.lineWidth=1;g.strokeRect(ox,oy,iw,ih);
   const P=(X,Y)=>[ox+(X-k.x0)*ol,oy+(k.y1-Y)*ol];
-  const b=P(0,0);g.fillStyle="#e4572e";g.beginPath();g.arc(b[0],b[1],6,0,7);g.fill();
+  // ölçülen noktalar (aradaki renk ara değerdir)
+  if(izg&&k.nx*k.ny<=3600){const cwM=genM/k.nx,chM=boyM/k.ny;g.fillStyle="rgba(0,0,0,.55)";for(let j=0;j<k.ny;j++)for(let i=0;i<k.nx;i++){if(!Number.isFinite(k.ham[j*k.nx+i]))continue;const [x,y]=P(k.x0+(i+.5)*cwM,k.y0+(j+.5)*chM);g.beginPath();g.arc(x,y,2.2,0,7);g.fill();}}
+  // metre ekseni (başlangıç köşesinden)
+  const adim=[0.1,0.2,0.25,0.5,1,2,5,10,20,50].find(s=>s*ol>=55)||100;g.fillStyle="#9fb0c2";g.strokeStyle="#9fb0c2";g.font="12px system-ui";g.textAlign="center";
+  for(let X=Math.ceil(k.x0/adim)*adim;X<=k.x1+1e-9;X+=adim){const [x]=P(X,k.y0);g.beginPath();g.moveTo(x,oy+ih);g.lineTo(x,oy+ih+5);g.stroke();g.fillText((+X.toFixed(2))+"",x,oy+ih+18);}
+  g.textAlign="right";for(let Y=Math.ceil(k.y0/adim)*adim;Y<=k.y1+1e-9;Y+=adim){const [,y]=P(k.x0,Y);g.beginPath();g.moveTo(ox-5,y);g.lineTo(ox,y);g.stroke();g.fillText((+Y.toFixed(2))+"",ox-8,y+4);}
+  g.textAlign="left";g.fillText("metre (0 = başlangıç köşesi)",ox,oy+ih+34);
+  const b=P(0,0);g.fillStyle="#e4572e";g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(b[0],b[1],8,0,7);g.fill();g.stroke();
   (k.hedefler||[]).forEach((h,i)=>{const [x,y]=P(h.X,h.Y);g.fillStyle=h.renk||"#ff3b30";g.strokeStyle="#fff";g.lineWidth=2;g.beginPath();g.arc(x,y,8,0,7);g.fill();g.stroke();
     const t=(h.ad||"H"+(i+1))+(Number.isFinite(h.d)?" "+h.d.toFixed(2)+" m":"");g.font="bold 14px system-ui";g.lineWidth=4;g.strokeStyle="#000";g.strokeText(t,x+11,y-10);g.fillStyle="#fff";g.fillText(t,x+11,y-10);});
-  // eksen yazıları
-  g.fillStyle="#9fb0c2";g.font="13px system-ui";g.fillText(`${genM.toFixed(2)} m`,ox+iw/2-20,oy+ih+20);g.save();g.translate(ox-14,oy+ih/2+20);g.rotate(-Math.PI/2);g.fillText(`${boyM.toFixed(2)} m`,0,0);g.restore();
-  g.fillText("● kırmızı = başlangıç köşesi"+(k.konum?` · 1. hat yönü ${Math.round(hatYonu(k))}°`:""),20,ch-46);
-  if(k.konum){const th=(k.aci||0)*D2R,e=[k.ayna?-Math.cos(th):Math.cos(th),Math.sin(th)],n=[k.ayna?Math.sin(th):-Math.sin(th),Math.cos(th)]; // kuzeyin resimdeki yönü
+  if(k.konum){const th=(k.aci||0)*D2R,n=[k.ayna?Math.sin(th):-Math.sin(th),Math.cos(th)]; // kuzeyin resimdeki yönü
     const X=cw-40,Y=44,vx=n[0],vy=-n[1];g.save();g.strokeStyle="#fff";g.fillStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(X-vx*14,Y-vy*14);g.lineTo(X+vx*14,Y+vy*14);g.stroke();
     g.beginPath();g.moveTo(X+vx*20,Y+vy*20);g.lineTo(X+vx*8-vy*7,Y+vy*8+vx*7);g.lineTo(X+vx*8+vy*7,Y+vy*8-vx*7);g.fill();g.font="bold 15px system-ui";g.textAlign="center";g.fillText("K",X+vx*30,Y+vy*30+5);g.restore();}
-  if(k.tur!=="resim"){const lx=20,ly=ch-30,lw=300;for(let i=0;i<lw;i++){const t=i/lw;const col=mod==="net"?gokRenk(t):gokRenk(t);g.fillStyle=`rgb(${col})`;g.fillRect(lx+i,ly,1,12);}g.fillStyle="#9fb0c2";g.font="12px system-ui";g.fillText(mod==="net"?"− (mavi)":"düşük",lx,ly-3);g.fillText(mod==="net"?"+ (kırmızı)":"yüksek",lx+lw-60,ly-3);
-    if(mod==="net")g.fillText("Net: düz eğim çıkarıldı, sakin yerler soluk",lx+lw+14,ly+10);}
+  // alt bilgi: renk skalası (sayılı) + birim + derinlik + uyarılar
+  let yy=oy+ih+58;g.fillStyle="#9fb0c2";g.font="13px system-ui";
+  g.fillText("● kırmızı = başlangıç köşesi"+(k.konum?` · 1. hat yönü ${Math.round(hatYonu(k))}°`:"")+(izg?" · siyah nokta = ölçülen yer, aradaki renk = ara değer":""),20,yy);yy+=26;
+  if(k.tur!=="resim"){const lx=20,lw=320;for(let i=0;i<lw;i++){const col=gokRenk(i/lw);g.fillStyle=`rgb(${col})`;g.fillRect(lx+i,yy,1,12);}
+    g.fillStyle="#cfd8e3";g.font="12px system-ui";g.fillText(lejLo,lx,yy+27);g.textAlign="right";g.fillText(lejHi,lx+lw,yy+27);g.textAlign="left";
+    g.fillText("birim: "+birim+(k.veri?" · veri: "+k.veri:""),lx+lw+16,yy+11);yy+=46;}
+  g.font="13px system-ui";altS.forEach((t,i)=>{g.fillStyle=t.startsWith("⚠")?"#ffd27a":(i===0?"#7ee2a8":"#9fb0c2");g.fillText(t,20,yy);yy+=17;});
   c.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=((k.ad||"cekim")+" "+mod.toUpperCase()+".png").replace(/[\\/:*?"<>|]+/g,"_");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);toast("⬇ "+esc(a.download)+" indirildi");},"image/png");}
 
 // ===================== PANELLER =====================
