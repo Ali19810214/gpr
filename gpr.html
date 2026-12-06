@@ -95,7 +95,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 65 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 66 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -139,8 +139,8 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 65</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 65 (04.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 66</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 66 (07.12.2026)</div>
   </div>
 </header>
 <main>
@@ -5257,6 +5257,69 @@ window.SGS3D={ac:function(o,gor){kur();if(window.Z5D&&$s('z5dKat'))try{Z5D.kapat
   kapat:kapat,acik:function(){return !!kat&&kat.classList.contains('on')},renk:renk,_ciz:function(){ciz()},_st:st};
 })();
 </script>
+<script id="netDilimJs">
+/* ===== s90 / GPR OTOMATİK 66 (07.12.2026): ✨ NET DİLİM (bilgisayardaki GPR VİZYON 3.47 ile aynı) =====
+   Canlı 5D / dilimler / Voxler dışa aktarma: her hat ham izlerden yeniden işlenir → arka plan silme, TOPRAK HIZI hattın kendi
+   hiperbollerinden ölçülür, Stolt MİGRASYON hiperbol kuyruklarını tepe noktasına toplar, HİLBERT ZARFI yansıma gücünü verir,
+   her derinlik gürültüsüne göre ölçeklenir. Sadece ölçülen enerji yerine toplanır; hiçbir şey uydurulmaz. Kapatılırsa eski görünüm. */
+(function(){
+function np2(n){var p=1;while(p<n)p<<=1;return p}
+function fft(re,im,inv){var n=re.length;for(var i=1,j=0;i<n;i++){var bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){var t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(var len=2;len<=n;len<<=1){var ang=2*Math.PI/len*(inv?1:-1),wr=Math.cos(ang),wi=Math.sin(ang),h=len>>1;for(var i2=0;i2<n;i2+=len){var cr=1,ci=0;
+    for(var k=0;k<h;k++){var a=i2+k,b=a+h,xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;var t2=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t2}}}
+  if(inv)for(var q=0;q<n;q++){re[q]/=n;im[q]/=n}}
+function bgRemove(x,ns,n,w){var o=new Float32Array(x.length),cs=new Float64Array(n+1);for(var k=0;k<ns;k++){cs[0]=0;for(var c=0;c<n;c++)cs[c+1]=cs[c]+x[c*ns+k];
+  for(var c2=0;c2<n;c2++){var a=Math.max(0,c2-w),b=Math.min(n,c2+w+1);o[c2*ns+k]=x[c2*ns+k]-(cs[b]-cs[a])/(b-a)}}return o}
+function envelope(x,ns,n){var N=np2(ns),re=new Float64Array(N),im=new Float64Array(N),o=new Float32Array(x.length);
+  for(var c=0;c<n;c++){re.fill(0);im.fill(0);for(var k=0;k<ns;k++)re[k]=x[c*ns+k];fft(re,im,false);for(var i=1;i<N/2;i++){re[i]*=2;im[i]*=2}for(var i2=N/2+1;i2<N;i2++){re[i2]=0;im[i2]=0}
+    fft(re,im,true);for(var k2=0;k2<ns;k2++)o[c*ns+k2]=Math.hypot(re[k2],im[k2])}return o}
+function stolt(x,ns,n,dt,dx,v){var NT=np2(ns+64),NX=np2(n+64),R=new Float32Array(NT*NX),I=new Float32Array(NT*NX),re=new Float64Array(NT),im=new Float64Array(NT),c,i;
+  for(c=0;c<n;c++){re.fill(0);im.fill(0);for(var k=0;k<ns;k++)re[k]=x[c*ns+k];fft(re,im,false);for(i=0;i<NT;i++){R[c*NT+i]=re[i];I[c*NT+i]=im[i]}}
+  var rx=new Float64Array(NX),ix=new Float64Array(NX);
+  for(i=0;i<NT;i++){for(c=0;c<NX;c++){rx[c]=R[c*NT+i];ix[c]=I[c*NT+i]}fft(rx,ix,false);for(c=0;c<NX;c++){R[c*NT+i]=rx[c];I[c*NT+i]=ix[c]}}
+  var ve=v/2,dw=2*Math.PI/(NT*dt),oR=new Float64Array(NT),oI=new Float64Array(NT);
+  for(c=0;c<NX;c++){var kx=2*Math.PI*(c<=NX/2?c:c-NX)/(NX*dx);oR.fill(0);oI.fill(0);
+    for(i=0;i<NT;i++){var fi=i<=NT/2?i:i-NT,w=fi*dw;if(fi===0)continue;var wn=Math.sign(w)*Math.sqrt(w*w+ve*ve*kx*kx),f=wn/dw;if(Math.abs(f)>=NT/2-1)continue;
+      var p=f>=0?f:f+NT,i0=Math.floor(p),a=p-i0,i1=(i0+1)%NT,sc=Math.abs(w)/Math.abs(wn);oR[i]=(R[c*NT+i0]*(1-a)+R[c*NT+i1]*a)*sc;oI[i]=(I[c*NT+i0]*(1-a)+I[c*NT+i1]*a)*sc}
+    for(i=0;i<NT;i++){R[c*NT+i]=oR[i];I[c*NT+i]=oI[i]}}
+  for(i=0;i<NT;i++){for(c=0;c<NX;c++){rx[c]=R[c*NT+i];ix[c]=I[c*NT+i]}fft(rx,ix,true);for(c=0;c<NX;c++){R[c*NT+i]=rx[c];I[c*NT+i]=ix[c]}}
+  var o=new Float32Array(x.length);for(c=0;c<n;c++){for(i=0;i<NT;i++){re[i]=R[c*NT+i];im[i]=I[c*NT+i]}fft(re,im,true);for(var k3=0;k3<ns;k3++)o[c*ns+k3]=re[k3]}return o}
+/* hız: hiperbol semblansı (kaba) + zarf üzerinde inceltme (0.002 m/ns) */
+function hiz(r,ns,n,dt,dx){var vs=[];for(var v=0.06;v<=0.1601;v+=0.01)vs.push(+v.toFixed(3));
+  var half=Math.max(8,Math.round(0.30/dx)),stx=Math.max(1,Math.round(0.05/dx)),stt=Math.max(1,Math.round(0.5/dt)),best=[];
+  for(var x0=half;x0<n-half;x0+=stx)for(var t0=Math.round(5/dt);t0<Math.min(ns-10,Math.round(45/dt));t0+=stt){var sem=new Float64Array(vs.length);
+    for(var iv=0;iv<vs.length;iv++){var vv=vs[iv],z=vv*t0*dt/2,num=0,den=0;for(var q=-2;q<=2;q++){var s=0;for(var o=-half;o<=half;o++){var ti=Math.max(0,Math.min(ns-1,Math.round(2/vv*Math.sqrt(z*z+(o*dx)*(o*dx))/dt)+q)),val=r[(x0+o)*ns+ti];s+=val;den+=val*val}num+=s*s}sem[iv]=num/((2*half+1)*den+1e-9)}
+    var ib=0;for(var i=1;i<vs.length;i++)if(sem[i]>sem[ib])ib=i;var mx=sem[ib];if(ib>0&&ib<vs.length-2&&sem[vs.length-1]<0.7*mx&&mx>=0.65)best.push({c:x0,t:t0,v:vs[ib],s:mx})}
+  best.sort(function(a,b){return b.s-a.s});var sec=[];for(var b=0;b<best.length;b++){if(sec.some(function(q){return Math.abs(q.c-best[b].c)*dx<0.5}))continue;sec.push(best[b]);if(sec.length>=3)break}
+  if(!sec.length)return {say:0};var env=envelope(r,ns,n),ap=Math.max(5,Math.round(0.6/dx)),out=[];
+  sec.forEach(function(p){var bb=-1,bv=p.v;for(var t1=Math.max(2,p.t-4);t1<=Math.min(ns-3,p.t+4);t1++)for(var v2=0.04;v2<=0.2001;v2+=0.002){var s2=0,m=0;
+    for(var cc=Math.max(0,p.c-ap);cc<=Math.min(n-1,p.c+ap);cc++){var off=(cc-p.c)*dx,tt=Math.round(Math.sqrt((t1*dt)*(t1*dt)+(2*off/v2)*(2*off/v2))/dt);if(tt<ns){s2+=env[cc*ns+tt];m++}}
+    if(m>5&&s2/m>bb){bb=s2/m;bv=v2}}out.push(bv)});
+  out.sort(function(a,b){return a-b});return {v:out[out.length>>1],say:out.length,yay:out[out.length-1]-out[0]}}
+/* tek hat → her iz için net değer dizisi (orijinal örnek indeksinde; t0 öncesi 0) */
+function hatNet(h,vAyar){var iz=h.izler||[],n0=iz.length;if(n0<40)return null;var N=iz[0].length,dt=(h.pencere||150)/N,t0=Math.max(0,Math.round(h.t0!=null?h.t0:40)),ns=N-t0;if(ns<60)return null;
+  var boy=h.boy||n0/100,sp0=boy/Math.max(1,n0-1),f=Math.max(1,Math.ceil(n0/800)),n=Math.floor(n0/f),sp=sp0*f;if(n<30)return null;
+  var x=new Float32Array(n*ns),w=Math.max(3,Math.round(6.5/dt)),cs=new Float64Array(ns+1),y=new Float32Array(ns);
+  for(var c=0;c<n;c++){var o=c*ns;for(var q=0;q<f;q++){var b=iz[c*f+q];for(var k=0;k<ns;k++)x[o+k]+=b[t0+k]/f}
+    var m=0;for(k=0;k<ns;k++)m+=x[o+k];m/=ns;for(k=0;k<ns;k++){x[o+k]-=m;cs[k+1]=cs[k]+x[o+k]}
+    for(k=0;k<ns;k++){var a0=Math.max(0,k-w),a1=Math.min(ns,k+w+1);y[k]=x[o+k]-(cs[a1]-cs[a0])/(a1-a0)}x.set(y,o)}
+  var r=bgRemove(x,ns,n,Math.max(3,Math.round(0.75/sp))),H={say:0};try{H=hiz(r,ns,n,dt,sp)}catch(e){}
+  var vM=H.say>=1?H.v:vAyar,mg=r;try{mg=stolt(r,ns,n,dt,sp,vM)}catch(e){}var env=envelope(mg,ns,n),Z=new Float32Array(n*ns),col=new Array(n);
+  for(k=0;k<ns;k++){for(c=0;c<n;c++)col[c]=env[c*ns+k];var s=col.slice().sort(function(p,q2){return p-q2}),md=s[n>>1];for(c=0;c<n;c++)s[c]=Math.abs(s[c]-md);s.sort(function(p,q2){return p-q2});var mad=s[n>>1]*1.4826+1e-6;
+    for(c=0;c<n;c++)Z[c*ns+k]=Math.max(0,(env[c*ns+k]-md)/mad)}
+  var ke=Math.min(Math.floor(n/4),Math.round(0.3/sp)),T=[];for(var t=0;t<n0;t++){var cI=Math.min(n-1,Math.floor(t/f)),a=new Float32Array(N);if(cI>=ke&&cI<n-ke)for(k=0;k<ns;k++)a[t0+k]=Z[cI*ns+k];T.push(a)}
+  return {T:T,H:H,vM:vM}}
+var NETD={acik:true,son:null};try{var kv=localStorage.getItem('c5net');NETD.acik=kv===null?true:kv==='1'}catch(e){}
+NETD.hat=function(h,vAyar){var key=(h.izler||[]).length+'_'+(h.boy||0)+'_'+vAyar;if(h._net&&h._netK===key)return h._net;var r=null;try{r=hatNet(h,vAyar)}catch(e){console.warn('net',e)}
+  try{Object.defineProperty(h,'_net',{value:r,writable:true,configurable:true,enumerable:false});Object.defineProperty(h,'_netK',{value:key,writable:true,configurable:true,enumerable:false})}catch(e){h._net=r;h._netK=key}return r};
+NETD.yazi=function(HL,vAyar){var vs=[],say=0;HL.forEach(function(h){var r=h._net;if(r&&r.H&&r.H.say>=1){vs.push(r.H.v);say+=r.H.say}});
+  if(!vs.length)return ' · <span style="color:#fbbf24">🌍 temiz hiperbol yok – toprak hızı ölçülemedi, '+vAyar.toFixed(2)+' kullanıldı</span>';
+  vs.sort(function(a,b){return a-b});var v=vs[vs.length>>1],ok=say>=2&&vs[vs.length-1]-vs[0]<=0.02;
+  return ' · 🌍 <b>toprak hızı '+v.toFixed(3)+' m/ns</b> ('+say+' hiperbolden'+(ok?'':', kesin değil')+')'+(Math.abs(v-vAyar)>=0.005?' <button id="c5hizk" data-v="'+v.toFixed(3)+'" style="background:#0e7490;color:#fff;border:0;border-radius:6px;padding:3px 8px">Bu hızı kullan</button>':' ✓')};
+window.NETD=NETD;
+})();
+</script>
+
 <script id="canli5dJs">
 /* ===== GPR OTOMATİK Sürüm 52: CANLI 5D (SGS gibi) — her hat DURDUR'unda alttan panel açılır: çekilen hatların DİLİM IZGARASI (8 derinlik) hemen;
    5D döndür · Yığın dilimler · X·Y·Z kesitler · büyük Dilim ızgarası. Analize gitmeden. Veri = kaydedilen hatların ham izleri
@@ -5284,28 +5347,30 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
 
   var G=window.GP_CANLI;if(!G||!window.Z5D)return;var D=G.D,A=G.A,$c=function(id){return document.getElementById(id)};
   var st=document.createElement('style');st.textContent=C5CSS+'#c5pan{position:fixed;left:0;right:0;bottom:0;height:62vh;z-index:80;background:#0b1220;border-top:3px solid #0e7490;color:#e2e8f0;padding:6px 8px;overflow:auto;display:none;font:13px system-ui,sans-serif}#c5pan.on{display:block}#c5pan h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:6px}#c5pan h3 span{flex:1}#c5pan .c5izg .c5c{height:90px}';document.head.appendChild(st);
-  var pan=document.createElement('div');pan.id='c5pan';pan.innerHTML='<h3><span>🧊 CANLI 5D — çekilen hatların derinlik dilimleri</span><button id="c5kap" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800">✕</button></h3><div class="c5b"><button class="pr" data-c5="hacim">🧊 5D döndür</button><button data-c5="yigin">📚 Yığın</button><button data-c5="kesit">✚ X·Y·Z kesit</button><button data-c5="izgara">▦ Dilimler büyük</button></div><div id="c5bil" style="font-size:12px;color:#94a3b8;margin-top:4px"></div><div class="c5izg" id="c5izg"></div>';
+  var pan=document.createElement('div');pan.id='c5pan';pan.innerHTML='<h3><span>🧊 CANLI 5D — çekilen hatların derinlik dilimleri</span><button id="c5kap" style="background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:800">✕</button></h3><div class="c5b"><button class="pr" data-c5="hacim">🧊 5D döndür</button><button data-c5="yigin">📚 Yığın</button><button data-c5="kesit">✚ X·Y·Z kesit</button><button data-c5="izgara">▦ Dilimler büyük</button><label style="font-size:12px;color:#cbd5e1;display:inline-flex;align-items:center;gap:4px;margin-left:4px"><input type="checkbox" id="c5net"> ✨ NET dilim</label></div><div id="c5bil" style="font-size:12px;color:#94a3b8;margin-top:4px"></div><div class="c5izg" id="c5izg"></div>';
   document.body.appendChild(pan);
   var yz=document.querySelector('#gpTam .gp-yuz');if(yz){var b=document.createElement('button');b.id='gp_c5';b.title='Canlı 5D dilimler';b.textContent='▦';b.onclick=function(){pan.classList.contains('on')?pan.classList.remove('on'):(ciz(),pan.classList.add('on'))};yz.insertBefore(b,yz.firstChild)}
   $c('c5kap').onclick=function(){pan.classList.remove('on')};
+  (function(){var e=$c('c5net');if(!e||!window.NETD)return;e.checked=NETD.acik;e.onchange=function(){NETD.acik=this.checked;try{localStorage.setItem('c5net',this.checked?'1':'0')}catch(x){}ciz()}})();
   function vh(){return A.vElle>0?A.vElle:0.10}
   function hacim(){var HL=(D.mod==='dosya'&&D.dosyaHatlar&&D.dosyaHatlar.length)?D.dosyaHatlar:(D.hatlar||[]);if(!HL.length)return null;var v=vh(),dz=0.05,dx=0.1,ust=0.15,nx=0,nz=0,L=[];
     HL.forEach(function(h){var iz=h.izler||[];if(iz.length<5)return;var n=iz[0].length,dt=(h.pencere||A.pencere||150)/n,t0=h.t0!=null?h.t0:(D.t0||40),boy=h.boy||iz.length/(A.izMetre||100);
-      var zmax=Math.min(12,(n-1-t0)*dt*v/2),kz=Math.floor(zmax/dz),kx=Math.max(2,Math.ceil(boy/dx));L.push({iz:iz,n:n,dt:dt,t0:t0,boy:boy,kz:kz,kx:kx,arX:h.arX&&h.arX.length===iz.length?h.arX:null});nx=Math.max(nx,kx);nz=Math.max(nz,kz)});
-    if(!L.length||nz<4)return null;var ny=L.length,V=new Float32Array(nx*ny*nz).fill(NaN),zz=(A.desen||'zigzag')==='zigzag';
+      var zmax=Math.min(12,(n-1-t0)*dt*v/2),kz=Math.floor(zmax/dz),kx=Math.max(2,Math.ceil(boy/dx));L.push({iz:iz,n:n,dt:dt,t0:t0,boy:boy,kz:kz,kx:kx,arX:h.arX&&h.arX.length===iz.length?h.arX:null,ham:h});nx=Math.max(nx,kx);nz=Math.max(nz,kz)});
+    if(!L.length||nz<4)return null;var ny=L.length,V=new Float32Array(nx*ny*nz).fill(NaN),zz=(A.desen||'zigzag')==='zigzag',netVar=false;
     L.forEach(function(h,j){var N=h.iz.length,ort=new Float32Array(h.n);h.iz.forEach(function(b){for(var k=0;k<h.n;k++)ort[k]+=b[k]/N});
-      var S=new Float32Array(h.kx*h.kz),C=new Uint16Array(h.kx*h.kz);
+      var S=new Float32Array(h.kx*h.kz),C=new Uint16Array(h.kx*h.kz),NT=(window.NETD&&NETD.acik&&h.ham)?NETD.hat(h.ham,v):null;if(NT)netVar=true;
       for(var t=0;t<N;t++){var b=h.iz[t],al=h.arX?Math.max(0,Math.min(h.boy,h.arX[t])):(zz&&j%2?N-1-t:t)/Math.max(1,N-1)*h.boy,i=Math.min(h.kx-1,Math.floor(al/dx));
-        for(var k=0;k<h.kz;k++){var z=(k+0.5)*dz;if(z<ust)continue;var f=h.t0+z*2/v/h.dt,s0=Math.floor(f);if(s0<1||s0>=h.n-2)continue;var a=0;for(var q=-1;q<=1;q++)a+=Math.abs(b[s0+q]-ort[s0+q]);S[i*h.kz+k]+=a/3;C[i*h.kz+k]++}}
+        for(var k=0;k<h.kz;k++){var z=(k+0.5)*dz;if(z<ust)continue;var f=h.t0+z*2/v/h.dt,s0=Math.floor(f);if(s0<1||s0>=h.n-2)continue;var a=0;if(NT){var zt=NT.T[t];for(var q=-1;q<=1;q++)if(zt[s0+q]>a)a=zt[s0+q]}else{for(var q=-1;q<=1;q++)a+=Math.abs(b[s0+q]-ort[s0+q]);a/=3}S[i*h.kz+k]+=a;C[i*h.kz+k]++}}
       for(var i=0;i<h.kx;i++)for(var k=0;k<h.kz;k++)if(C[i*h.kz+k])V[(k*ny+j)*nx+i]=S[i*h.kz+k]/C[i*h.kz+k]});
     /* her derinlik kendi ölçeğinde (derine indikçe sönümü dengeler; SGS dilimleri gibi) */
-    for(var k=0;k<nz;k++){var a=[];for(var p=k*nx*ny;p<(k+1)*nx*ny;p++)if(V[p]===V[p])a.push(V[p]);if(a.length<3)continue;a.sort(function(x,y){return x-y});var md=a[a.length>>1]||1;for(var p=k*nx*ny;p<(k+1)*nx*ny;p++)if(V[p]===V[p])V[p]=V[p]/md}
+    if(!netVar)for(var k=0;k<nz;k++){var a=[];for(var p=k*nx*ny;p<(k+1)*nx*ny;p++)if(V[p]===V[p])a.push(V[p]);if(a.length<3)continue;a.sort(function(x,y){return x-y});var md=a[a.length>>1]||1;for(var p=k*nx*ny;p<(k+1)*nx*ny;p++)if(V[p]===V[p])V[p]=V[p]/md}
     var bt=nz*dz,n8=8,kal=(bt-ust)/n8,dil=[];for(var s=0;s<n8;s++){var z0=ust+s*kal,z1=z0+kal;dil.push({z0:z0,z1:z1,k0:Math.floor(z0/dz),k1:Math.max(Math.floor(z0/dz),Math.ceil(z1/dz)-1)})}
-    return {V:V,nx:nx,ny:ny,nz:nz,dx:dx,dy:(A.aralik||40)/100,dz:dz,dil:dil,v:v,boy:Math.max.apply(null,L.map(function(h){return h.boy}))}}
+    return {V:V,nx:nx,ny:ny,nz:nz,dx:dx,dy:(A.aralik||40)/100,dz:dz,dil:dil,v:v,net:netVar,HL:L.map(function(h){return h.ham}),boy:Math.max.apply(null,L.map(function(h){return h.boy}))}}
   var son=null;
   function ciz(){var H=hacim();son=H;if(!H){$c('c5izg').innerHTML='';$c('c5bil').textContent='Henüz kayıtlı hat yok: ● KAYIT → yürü → DURDUR.';return false}
     c5Doseme($c('c5izg'),H,H.dil,3,false,function(){ac('izgara')});
-    $c('c5bil').innerHTML='<b>'+H.ny+' hat</b> · hat boyu '+H.boy.toFixed(1).replace('.',',')+' m · hat arası '+Math.round(H.dy*100)+' cm · v='+H.v.toFixed(2)+' m/ns (derinlik bu hızla) · renk: mavi sakin, kırmızı güçlü yansıma'+(H.ny<2?' · <span style="color:#fbbf24">alan için yan yana 2+ hat çek</span>':'');return true}
+    $c('c5bil').innerHTML='<b>'+H.ny+' hat</b> · hat boyu '+H.boy.toFixed(1).replace('.',',')+' m · hat arası '+Math.round(H.dy*100)+' cm · v='+H.v.toFixed(2)+' m/ns (derinlik bu hızla) · renk: mavi sakin, kırmızı güçlü yansıma'+(H.ny<2?' · <span style="color:#fbbf24">alan için yan yana 2+ hat çek</span>':'')+(H.net?' · ✨ NET (göç + Hilbert zarfı)'+NETD.yazi(H.HL,H.v):'');
+    var hk=document.getElementById('c5hizk');if(hk)hk.onclick=function(){A.vElle=+this.dataset.v;try{kaydetAyar()}catch(e){}ciz()};return true}
   function ac(gor){var H=son||hacim();if(!H)return;(window.SGS3D?function(o){SGS3D.ac(o,{hacim:'hacim',kesit:'hacim',yigin:'yigin',izgara:'izgara'}[gor]||'hacim')}:Z5D.ac)({baslik:'CANLI 5D · '+H.ny+' hat',birim:'oran',nx:H.nx,ny:H.ny,nz:H.nz,dx:H.dx,dy:H.dy,dz:H.dz,V:H.V,log:false,gos:'y',enAz:4,dosyaAdi:'GPR_CANLI_5D',
       yorumla:function(k){var t=k.yon<0?'Zayıf (sönük) bölge':k.katman?'Katman / yüzey yansıması':'Güçlü yansıma (tür belirsiz)';if(k.yon>0&&k.uzun)t+=' — uzun (boru/hat olası)';return {tur:t,renk:k.yon>0?'#ff5b4d':'#3aa0ff',neden:'tepe '+(+k.tepe).toFixed(1)+' (ortanca '+(+k.ortanca).toFixed(1)+')'}},
       yorumNot:'Canlı kayıttan (analiz edilmeden), v='+H.v.toFixed(2)+' m/ns. x = hat boyunca, y = hatlar arası. Kesin sonuç için 📊 Analiz.',not:'Renk = ölçülen yansıma gücü (her derinlik kendi ölçeğinde).'});
