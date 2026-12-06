@@ -95,7 +95,7 @@ details summary{cursor:pointer;color:var(--vurgu);font-weight:600;margin:4px 0}
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  let istek=null;const goster=(m,dug,f)=>{const b=bar();b.innerHTML=`<span>${m}</span>`+(dug?`<button id="pwaE">${dug}</button>`:"")+`<button class="k" id="pwaK">✕</button>`;b.style.display="flex";if(dug)document.getElementById("pwaE").onclick=f;document.getElementById("pwaK").onclick=()=>{b.style.display="none";try{localStorage.setItem("pwaKapat",Date.now())}catch(e){}};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 66 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 67 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
  addEventListener("beforeinstallprompt",e=>{e.preventDefault();istek=e;let k=0;try{k=+localStorage.getItem("pwaKapat")||0}catch(er){}if(Date.now()-k<864e5)return;
   goster("📲 Programı telefona yükle: internetsiz açılır, internet olunca kendini günceller.","Yükle",async()=>{bar().style.display="none";istek.prompt();await istek.userChoice;istek=null;});});
  addEventListener("appinstalled",()=>goster("✅ Yüklendi. Ana ekrandaki GPR Otomatik simgesinden aç."));
@@ -139,8 +139,8 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 66</span></h1>
-    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 66 (07.12.2026)</div>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 67</span></h1>
+    <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
 <main>
@@ -1874,6 +1874,16 @@ async function gprAnaliz(dosyalar, ayar, ilerle) {
 
   ilerle("3B hacim ve dilimler...", 85); await bekle();
   const dz = 0.02, zmax = Math.min(Math.max(...hatlar.map(h => M.t2d(h.isl.nt * h.dt))), Math.max(0.5, penD * 1.2));
+  /* s91 / GPR 67: ✨ NET hacim ANALİZDE de — hacim (5D, dilimler, 3D) migrasyon + Hilbert zarfından kurulur; anomaliler (H1, H2…) ham veriden, değişmez */
+  const netA = (() => { try { const k = localStorage.getItem("a5net"); return k === null ? true : k === "1"; } catch (e) { return true; } })();
+  if (netA) { ilerle("✨ NET hacim (göç + Hilbert zarfı)...", 87); await bekle();
+    for (const h of hatlar) { try { const D0 = h.isl.Dbg, nt = h.isl.nt, n0 = D0.length, f = Math.max(1, Math.ceil(n0 / 500)), n = Math.floor(n0 / f);
+        const Dd = []; for (let c = 0; c < n; c++) { const t = new Float64Array(nt); for (let q = 0; q < f; q++) { const s0 = D0[c * f + q]; for (let i = 0; i < nt; i++) t[i] += s0[i] / f; } Dd.push(t); }
+        const E = stolt(Dd, nt, h.dt, h.dx * f, v).map(zarf1), Zs = E.map(() => new Float64Array(nt)), col = new Float64Array(n), t0 = h.isl.tMin || 0;
+        for (let i = t0; i < nt - 2; i++) { for (let c = 0; c < n; c++) col[c] = E[c][i]; const md = median(col), mad = median(col.map(x => Math.abs(x - md))) * 1.4826 + 1e-12; for (let c = 0; c < n; c++) Zs[c][i] = (E[c][i] - md) / mad; }
+        const ke = Math.min(Math.floor(n / 4), Math.round(0.3 / (h.dx * f)));
+        h._Zham = h.Z; h.Z = Array.from({ length: n0 }, (_, j) => { const c = Math.min(n - 1, Math.floor(j / f)); return c < ke || c >= n - ke ? new Float64Array(nt) : Zs[c]; });
+      } catch (e) { console.warn("net", e); } } }
   const tum = []; let hacim = null;
   if (izgara) {
     const Lx = Math.max(median(xs.map(h => h.L)), (ys.length - 1) * aralik), Ly = Math.max(median(ys.map(h => h.L)), (xs.length - 1) * aralik);
@@ -1892,12 +1902,13 @@ async function gprAnaliz(dosyalar, ayar, ilerle) {
     }
     hatlar.forEach((h, j) => h.anomaliler.forEach(a => tum.push({ ...a, X: a.x_m, Y: j * aralik, set: "", hatIdx: j, hatAd: h.ad })));
   }
+  hatlar.forEach(h => { if (h._Zham) { h.Z = h._Zham; delete h._Zham; } });
   const gruplar = gruplarOlustur(tum, aralik);
   ilerle("Bitti", 100);
   return {
     tur: "gpr", hatlar, gruplar, hacim, v, vKay, penD, zRef, fpk, dtOrt, dtKay, ns: b0.ns, format: `${b0.format}, ${b0.endian} endian`,
     desen, desenKay, aralik, aralikKay, uzKay, izgara, nX: xs.length, nY: ys.length, log, kad, hizUyari,
-    t2d: M.t2d, d2t: M.d2t, model: M, yuzeyler, F, zeminTakip,
+    t2d: M.t2d, d2t: M.d2t, model: M, yuzeyler, F, zeminTakip, netA,
     bozukTop: hatlar.reduce((a, h) => a + (h.isl.bozuk || 0), 0), seritTop: hatlar.reduce((a, h) => a + (h.serit || 0), 0),
   };
 }
@@ -5034,7 +5045,9 @@ window.Z5D={ac:function(o){kur();D.o=o;D.Q=kucult(o);if(o.gos)$z('z5dGos').value
 })();
 
 /* GPR OTOMATİK: analiz sonucunun hacmi 5D'de (SON.gpr.hacim) */
-(function(){var eski=window.gprGoster;if(typeof eski!=='function')return;window.gprGoster=function(r){var x=eski.apply(this,arguments);try{if(r&&r.hacim){var k=kartBul('GPR sonucu');if(k){var b=document.createElement('button');b.textContent='🧊 5D + otomatik yorum + 📷 fotoğrafa ser';b.style.cssText='margin:8px 0;padding:12px;border:0;border-radius:10px;background:#d97706;color:#fff;font-weight:800;width:100%';b.onclick=function(){aç5D(r)};k.appendChild(b)}}}catch(e){console.warn(e)}return x};
+(function(){var eski=window.gprGoster;if(typeof eski!=='function')return;window.gprGoster=function(r){var x=eski.apply(this,arguments);try{if(r&&r.hacim){var k=kartBul('GPR sonucu');if(k){var b=document.createElement('button');b.textContent='🧊 5D + otomatik yorum + 📷 fotoğrafa ser';b.style.cssText='margin:8px 0;padding:12px;border:0;border-radius:10px;background:#d97706;color:#fff;font-weight:800;width:100%';b.onclick=function(){aç5D(r)};k.appendChild(b);
+      var nl=document.createElement('label');nl.style.cssText='display:flex;align-items:center;gap:6px;font-size:13px;color:#cbd5e1;margin:2px 0 8px';var ac=r.netA!==false;nl.innerHTML='<input type="checkbox" '+(ac?'checked':'')+'> ✨ <b>NET hacim</b> (göç + Hilbert zarfı) – 5D / dilimler / 3D. Toprak hızı '+(+r.v).toFixed(3)+' m/ns. Değiştirince bir daha 📊 Analiz et.';
+      nl.querySelector('input').onchange=function(){try{localStorage.setItem('a5net',this.checked?'1':'0')}catch(x){}};k.appendChild(nl)}}}catch(e){console.warn(e)}return x};
   function aç5D(r){var H=r.hacim,nx=H.xg.length,ny=H.yg.length,nz=H.zg.length,V=new Float32Array(nx*ny*nz).fill(NaN);
     for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var c=H.G[j]&&H.G[j][i];if(!c)continue;for(var k=0;k<nz;k++){var v=c[k];if(v!=null&&isFinite(v))V[(k*ny+j)*nx+i]=v}}
     var dx=nx>1?H.xg[1]-H.xg[0]:1,dy=ny>1?H.yg[1]-H.yg[0]:1,dz=nz>1?H.zg[1]-H.zg[0]:0.05,G=(r.gruplar||[]);

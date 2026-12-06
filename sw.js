@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s91 (07.12.2026): analizde de NET hacim.
 // s90 (07.12.2026): gpr.html NET DİLİM (göç + Hilbert zarfı + toprak hızı).
 // s89 (07.12.2026): ortak.html (ORTAK HARİTA) telefona da kaydedilir.
 // s80 (04.12.2026): yeni sürüm inince sayfa boştaysa KENDİLİĞİNDEN açılır (sayfalardaki yeniSurumJs); bakış aralığı 1 dk.
