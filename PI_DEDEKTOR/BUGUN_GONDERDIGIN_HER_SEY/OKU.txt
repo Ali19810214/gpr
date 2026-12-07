@@ -11,3 +11,4 @@ TMB12A12 buzzer, sigortalar, sogutucular, soketler, ICL7660, IRF9640, NE5534P.
 78-79: sigorta F2AL 250V (2A hizli) - tamam
 80-82: bobin; olcum REL sonrasi 0.4 ohm (seri kondansator/direnc yok). Mavi bantli yerde diyot olabilir - acilip kontrol edilecek.
 83-90: bobin ek kutusu (eski fotolar): beyaz damar + orgu, 3 direnc seri zincir bobine PARALEL (olcum 0.4 ohm => seri degil). Karar: direncler sokulecek, sonumleme sadece karttaki 470 ohm. (83 = jeoloji tablosu, yanlislikla gelmis olabilir)
+91: kutu acilirken teller koptu, yeniden lehimlenecek
