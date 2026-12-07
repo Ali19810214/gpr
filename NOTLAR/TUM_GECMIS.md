@@ -78,4 +78,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - SADECE_3_PROGRAM_KUR.bat (Downloads\PROGRAMLAR_KURULUM_07-12-2026) çalıştırıldı: Proton Cekim 1.1.40, GPR VIZYON 3.48, ORTAK HARİTA 1.0 → OneDrive\Desktop, 3 simge.
 - Kontrol: Python 3.14 + paketler TAMAM, iki program da hatasız derleniyor, Bluetooth seri COM5/COM6 var, sorunlu aygıt yok, disk 49 GB boş.
 - Eksik: GPR USB sürücüsü CH340 kurulu değil (masaüstünde CH341SER klasörü var). RAM 3.8 GB, boş sadece 0.5 GB → çekimde Telegram/Edge kapalı olsun.
-- Masaüstünde eski "GPR VIZYON" ve "PROTON CEKIM" klasörleri var (eski kopyalar), kullanıcı sorulmadan silinmedi.
+- 05:58 "Hepsini sil": eski "GPR VIZYON" + "PROTON CEKIM" klasörleri ve bozuk "GPR PORTU BOSALT" kısayolu Geri Dönüşüm Kutusu'na atıldı. Önce eski Proton kalibrasyon.json (tüp katsayıları) ve CEKIM_YERLERI_ARSIV.csv yeni Proton klasörüne taşındı.
