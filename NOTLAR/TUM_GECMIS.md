@@ -115,3 +115,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Fotoğrafta görülmeyen: LM2596, kondansatörler (1000 µF, 10 µF, 100 nF), sigorta değeri (2 A?).
 
 - 07.12.2026 19:26: bobin olculdu = ~0.4 ohm (GX16 uclarindan). Mavi bantli eklemde diyot olabilir, acilip bakilacak (paralel diyot olcumde gorunmez).
+- 07.12.2026 19:31: bobin ek kutusunda 3 direnc (bobine paralel sonumleme) vardi; bizim devrede sokulecek, sonumleme kartta 470 ohm.
