@@ -117,3 +117,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 07.12.2026 19:26: bobin olculdu = ~0.4 ohm (GX16 uclarindan). Mavi bantli eklemde diyot olabilir, acilip bakilacak (paralel diyot olcumde gorunmez).
 - 07.12.2026 19:31: bobin ek kutusunda 3 direnc (bobine paralel sonumleme) vardi; bizim devrede sokulecek, sonumleme kartta 470 ohm.
 - 07.12.2026 20:29: bobin gercek direnci 2,7 ohm (onceki 0,4 = ek kutusunda kisa devre). Fis tarafi kablo OL (saglam).
+- 07.12.2026 20:31: fisten tam olcum 2,8 ohm -> bobin+kablo saglam, Adim 1 tamam. Siradaki LM2596 5,0V.

@@ -60,7 +60,8 @@ DEVRE ÖZETİ:
   görünüyor -> SENSE için küçük B10K pot kullanılacak.
 - BOBİN: ölçüldü ~2,7 Ω (iyi). Kablo ek kutusunda bobine paralel 3 direnç
   vardı (eski sönümleme) -> SÖKÜLDÜ. Açarken teller koptu.
-  >>> ŞİMDİKİ ADIM: beyaz damar-beyaza, örgü-örgüye lehim, ayrı ayrı yalıt,
+  >>> GÜNCEL (20:31): BOBİN TAMAM, fişten 2,8 Ω. ŞİMDİKİ ADIM = 2 (LM2596 5,0 V).
+  (eski not:) beyaz damar-beyaza, örgü-örgüye lehim, ayrı ayrı yalıt,
       fişten tekrar ölç (~2,7 Ω olmalı), fotoğrafını atacak. <<<
 
 SONRAKİ ADIMLAR (sırayla, her birinde fotoğraf iste ve kontrol et):

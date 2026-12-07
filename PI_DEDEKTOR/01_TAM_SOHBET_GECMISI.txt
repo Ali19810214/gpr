@@ -96,8 +96,11 @@ Sırayla: KULLANICI ne dedi -> CLAUDE ne cevap verdi / ne yaptı.
 40. K (20:29): 3 video. Bobin tarafı beyaz-örgü = 2,7-2,8 Ω (REL ile), fiş tarafı
     kablo = OL. C: Doğru. BOBİN GERÇEK DİRENCİ 2,7 Ω. Önceki 0,4 Ω yanlıştı -> eski
     ek kutusunda kısa devre vardı (örgü teli beyaza değiyordu). Normal PI değeri.
+41. K (20:31): tam bağlı, fişten ölçüm = 2,8 Ω. C: ADIM 1 TAMAM (bobin+kablo
+    sağlam). Not: REL'e bobindeyken basmış (0.0) -> REL sadece problar birbirine
+    değerken basılır. Sıradaki: LM2596 -> 5,0 V.
 
 =====================================================================
->>> SIRADAKİ: Kullanıcı beyaz-beyaz, örgü-örgü lehimleyip FİŞTEN ölçecek.
-    ~2,7-3 Ω ise (0,4 çıkarsa yine kısa devre var) -> Adım 2: LM2596'yı 5,0 V'a ayarlama (resimli anlat).
+>>> SIRADAKİ: ADIM 2 - LM2596'yı 5,0 V'a ayarlama (akü -> sigorta -> IN+/IN-,
+    OUT boşta, multimetre V= ile OUT+/OUT-, mavi trimpot vidası).
 =====================================================================
