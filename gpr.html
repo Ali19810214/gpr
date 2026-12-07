@@ -139,7 +139,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 68</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 69</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
@@ -2146,9 +2146,11 @@ function cukurDeseni(S, ad) {
     var ik = null; for (k in bl) { q = k.split(','); x = +q[0]; y = +q[1]; if (x === px && y === py) continue; d = s * D(x, y); if (d < 0.35 * P) continue; var ust = true;
       for (b = -1; b <= 1 && ust; b++) for (a = -1; a <= 1; a++) { if (!a && !b) continue; var e = S[y + b] && S[y + b][x + a]; if (e !== undefined && isFinite(+e) && s * (+e - med) > d) { ust = false; break; } }
       if (ust && Math.max(Math.abs(x - px), Math.abs(y - py)) >= 1 && (!ik || d > ik.d)) ik = { x: x, y: y, d: d }; }
-    if (!ik) { for (k in bl) { q = k.split(','); x = +q[0]; y = +q[1]; if (x === px && y === py) continue; d = s * D(x, y); if (Math.max(Math.abs(x - px), Math.abs(y - py)) === 1 && d >= 0.35 * P && (!ik || d > ik.d)) ik = { x: x, y: y, d: d }; } }
+    if (!ik) { for (k in bl) { q = k.split(','); x = +q[0]; y = +q[1]; if (x === px && y === py) continue; d = s * D(x, y); if (Math.max(Math.abs(x - px), Math.abs(y - py)) === 1 && d >= 0.35 * P && (!ik || d > ik.d)) { var ox = 2 * px - x, oy = 2 * py - y, od = (ox >= 0 && oy >= 0 && ox < nx && oy < ny) ? s * D(ox, oy) : NaN; /* S93: tek düzgün tepenin yanı ikinci tepe sayılmaz; karşı yandan en az %30 güçlü olmalı (asimetri) */ if (od === od && d - od >= 0.3 * P) ik = { x: x, y: y, d: d }; } } }
     var nm = function (x, y) { try { return ad ? ad(x, y) : ('x' + (x + 1) + ' y' + (y + 1)); } catch (e) { return 'x' + (x + 1) + ' y' + (y + 1); } };
     var sy = function (v) { return (Math.round(v * 10) / 10).toString().replace('.', ','); };
+    /* S93: tepenin 3 hücre yakınındaki en güçlü TERS değer (demirin ters kutbu halkanın dışında kalabilir) */
+    var tmx = 0, tyon = {}; for (y = Math.max(0, py - 3); y <= Math.min(ny - 1, py + 3); y++) for (x = Math.max(0, px - 3); x <= Math.min(nx - 1, px + 3); x++) { d = -s * D(x, y); if (d === d && d > tmx) tmx = d; }
     var r = { med: med, sigma: sg, tepe: { x: px, y: py, sapma: s * P, ad: nm(px, py), deger: +S[py][px] }, isaret: s, bolge: n, yonVar: yonV, yonTers: yonT, tersOrt: tMed, kenar: kenar, ikinci: null, cukur: false, metin: '' };
     var t = [];
     var hOrt = hN ? hT / hN : 0, hOran = hN ? tersD.length / hN : 0; r.halkaOrt = hOrt; r.halkaOran = hOran;
@@ -2156,8 +2158,9 @@ function cukurDeseni(S, ad) {
       r.cukur = true;
       t.push('🕳 ÇUKUR DESENİ: en güçlü iz ' + r.tepe.ad + ' (değer ' + sy(r.tepe.deger) + ', zeminden ' + (s > 0 ? '+' : '−') + sy(P) + ') ve çevresinde TERS yönlü zayıf bir halka var (8 yönün ' + yonT + '\'inde, ortalama ' + (s > 0 ? '−' : '+') + sy(tMed) + '). Kazılıp tekrar doldurulmuş gevşek toprak içinde gömülü cisim deseni olabilir (Lidya GR-4 testi: 130 cm\'de bakır güğüm, ortada kırmızı, çevresi mavi).');
       t.push('Dikkat: manyetik cismin ters kutbu da halka gibi görünebilir. Kesinleştirmek için aynı yeri öbür yönden bir kez daha çek; halka yine aynı yerde çıkarsa güçlü iz. GPR ile çukur kenarı (katman kopması) aranabilir.');
-    } else if (yonT >= 1 && yonT <= 3 && tMed > 0.35 * P) {
-      t.push('Çift kutup: en güçlü iz ' + r.tepe.ad + ' yanında güçlü bir ters kutup var (' + yonT + ' yönde) — tek parça manyetik cisim (demir) düzeni; kazı çukuru halkası değil.');
+    } else if ((yonT >= 1 && yonT <= 3 && tMed > 0.35 * P) || (tmx >= 0.35 * P && yonT <= 3)) {
+      r.ciftKutup = true; ik = null;
+      t.push('Çift kutup: en güçlü iz ' + r.tepe.ad + ' yanında güçlü bir ters kutup var (zeminden ' + (s > 0 ? '−' : '+') + sy(Math.max(tmx, tMed)) + ') — tek parça manyetik cisim (demir) düzeni; kazı çukuru halkası değil.');
     }
     if (ik) { r.ikinci = { x: ik.x, y: ik.y, ad: nm(ik.x, ik.y), deger: +S[ik.y][ik.x] };
       t.push('Aynı izde iki tepe: ' + r.tepe.ad + ' (' + sy(r.tepe.deger) + ') daha güçlü, ' + r.ikinci.ad + ' (' + sy(r.ikinci.deger) + ') daha zayıf. Cisim uzun ya da iki parçalı olabilir; güçlü uç cismin kalın/yoğun tarafı olabilir (Lidya testinde güğümün tombul altı 114, ince boğazı 104).'); }

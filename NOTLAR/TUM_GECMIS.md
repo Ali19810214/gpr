@@ -79,3 +79,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kontrol: Python 3.14 + paketler TAMAM, iki program da hatasız derleniyor, Bluetooth seri COM5/COM6 var, sorunlu aygıt yok, disk 49 GB boş.
 - Eksik: GPR USB sürücüsü CH340 kurulu değil (masaüstünde CH341SER klasörü var). RAM 3.8 GB, boş sadece 0.5 GB → çekimde Telegram/Edge kapalı olsun.
 - 05:58 "Hepsini sil": eski "GPR VIZYON" + "PROTON CEKIM" klasörleri ve bozuk "GPR PORTU BOSALT" kısayolu Geri Dönüşüm Kutusu'na atıldı. Önce eski Proton kalibrasyon.json (tüp katsayıları) ve CEKIM_YERLERI_ARSIV.csv yeni Proton klasörüne taşındı.
+
+## 07.12.2026 12:30 — GPR yenilikleri kontrol + Sürüm 93
+- İstek: "GPR'ye eklediğin yeni şeyleri kontrol et, nasıl çalışıyor".
+- PC GPR VIZYON 3.48 ("alfa 2"): gerçek 1_150ns…GPR_203657 SGY dosyalarıyla test edildi: açılıyor, ANALİZ ET, Radargram, Anomaliler, Kesitler, 3D, Tüm hatlar, Harita — hata yok; NET kutuları (5D "NET dilim", 3D "NET") açık. gpr_canli.py hatasız derleniyor. Canlı çekim cihazsız denenemedi.
+- Telefon ÇUKUR DESENİ (S92) testi: Lidya örneği doğru (çukur + 114/104). HATA bulundu: tek düzgün izde yan hücre "aynı izde iki tepe" diye yazılıyordu (uydurma uyarı); demirin ters kutbu 2 hücre uzaktaysa "çift kutup" denmiyordu.
+- Düzeltme = site Sürüm 93 (GR-4 CANLI ÇEKİM 61, GPR OTOMATİK 69), GitHub'a yüklendi. Testler: gürültü → hiçbir şey, tek iz → uyarı yok, demir → çift kutup, Lidya → çukur + iki tepe.
+- PROTON BİRLEŞİK "alfa 2"de vardı ama simgesi yapılmamıştı; BIRLESIK_SIMGE_EKLE.bat hazırlandı (Downloads\PROGRAMLAR_KURULUM_07-12-2026).
