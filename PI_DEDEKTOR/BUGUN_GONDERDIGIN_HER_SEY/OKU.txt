@@ -6,3 +6,4 @@ multimetre, Cobra kutusu/karti/paneli, aku) ve eski Rusca liste v0.3.2,
 19-38 (19:01'de gonderdigin 20 fotograf): aldigin parcalar - DSO152 osiloskop,
 USB kablo, makaron, GX16'lar, direncler, 1N4148, TC4426, TC4427, KSP2222A,
 TMB12A12 buzzer, sigortalar, sogutucular, soketler, ICL7660, IRF9640, NE5534P.
+39-57 (19:09): UNO, ESP32, pertinaks x2, LM2596, kablo, potlar (1M ve B10K), butonlar, dugme kapaklari, ZK-1002, 1000uF, seramik ve diger kondansatorler, 2W direncler.
