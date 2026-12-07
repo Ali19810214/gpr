@@ -58,3 +58,9 @@ E) KLASORLER
                                     kullanim, elindekiler, 13 fotograf)
    LISTELER/ ...................... saticiya gosterilen Rusca liste resimleri
    REFERANS/ ...................... Rubezh videosu ve fotograflari
+
+=== 07.12.2026 19:50 DURUM ===
+- Tum parcalar kontrol edildi, eksik yok (F2AL sigorta tamam).
+- Bobin 0.4 ohm. Ek kutusundaki 3 direnc sokuldu, teller koptu.
+- SIRADAKI: beyaz-beyaza, orgu-orgu lehimle, ayri yalit, fisten tekrar olc (~0.4 ohm), foto at.
+- Sonra: LM2596 5.0V ayari -> UNO kod yukleme -> panel -> alici kart -> darbe katı -> ilk test.
