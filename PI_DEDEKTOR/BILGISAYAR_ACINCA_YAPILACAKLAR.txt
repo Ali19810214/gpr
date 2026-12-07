@@ -1,0 +1,32 @@
+BILGISAYAR ACINCA YAPILACAKLAR  (not: 07.12.2026, 18:35)
+=======================================================
+NASIL BASLANIR: Bilgisayari (eski PC ya da "alfa 2") ac, Claude masaustu
+uygulamasindan bu sohbete / yeni sohbete bir klasor ekle, bu zip'i gonder ve
+"devam PI" ya da "bilgisayar acik, yap" yaz. Claude bu listeyi sirayla yapar,
+sana bir sey sormadan.
+
+1) BUTUN ARSIVLERI GITHUB'A YUKLE  (Xoliyor istedi: "hepsini, ne varsa,
+   aradigimizda bulabileyim")
+   - Eski PC: ARSIV_110.zip ("GPR CLAUDE YANGI INTERNETSIZ SIMGE" klasoru)
+   - "alfa 2": ARSIV_111.zip (Downloads\Telegram Desktop)
+   - Bilgisayarda baska ARSIV_*.zip / zip varsa (60, 65, 95 ...) onlari da bul.
+   - GitHub tek dosyada 100 MB siniri var: buyuk zip'ler parcalara bolunerek
+     (ARSIV_111.zip.001, .002 ...) ARSIVLER/ klasorune yuklenecek, yanina
+     nasil birlestirilecegi yazilacak. Depo: Ali19810214/gpr (herkese acik;
+     Xoliyor "dursun, belki birine faydasi olur" dedi).
+   - Ne yuklendigi NOTLAR/TUM_GECMIS.md'ye yazilacak.
+
+2) PI DEDEKTORU ARSIVE EKLE
+   - Bu zip (PI_SOHBET_07122026.zip) en son ARSIV'in icine eklenip yeni
+     numarali arsiv yapilacak (ARSIV_112), eski PC masaustune ve "alfa 2"ye.
+   - Son 3 arsiv kalsin, eskiler silinsin (once GitHub'a yuklenmis olmalari
+     kontrol edilsin).
+
+3) PI DEDEKTOR PROGRAMINI UNO'YA YUKLE (parcalar takilinca)
+   - UNO USB ile bilgisayara takili olsun. Claude Arduino programini kurup
+     PI_RUBEZH_NANO.ino (surum 1.9) dosyasini UNO'ya yukler.
+   - Seri ekranda "PI RUBEZH TIPI surum 1.9" gorunmeli.
+
+4) SONRA (cihaz calisinca)
+   - ESP32 Bluetooth + telefon ekrani programi (APK, TOPRAK DIRENC gibi).
+   - Ayrintilar: YAPILACAKLAR_VE_TUM_ISTEKLER.txt

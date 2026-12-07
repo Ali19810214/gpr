@@ -102,3 +102,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapılamayan: demire ayrı ses (PI'de güvenilir değil → VLF cihazı).
 - Sırada: parça fotoğrafları kontrol, bobin ohm ölçümü, LM2596 5 V, UNO'ya yükleme, ilk deneme. Sonra: ESP32 Bluetooth ile telefon ekranı (sinyal, hedef türü, akü, GPS/Çekim Haritası).
 - Dosyalar: PI_DEDEKTOR/ klasörü (kod, 5 bağlantı resmi, Rusça listeler, 13 parça fotoğrafı ELIMDEKILER_FOTOGRAFLAR, Rubezh videosu REFERANS, YAPILACAKLAR_VE_TUM_ISTEKLER.txt). Aynısı PI_SOHBET_07122026.zip olarak sohbette.
+
+## 07.12.2026 18:35 — BİLGİSAYAR AÇILINCA YAPILACAKLAR (açık iş)
+- İstek: bütün arşivler GitHub'a ("hepsini, ne varsa, aradığımızda bulabileyim"). ARSIV_110 (eski PC, GPR CLAUDE YANGI INTERNETSIZ SIMGE), ARSIV_111 ("alfa 2", Downloads\Telegram Desktop) ve bilgisayarda bulunan diğer tüm ARSIV_*.zip. GitHub'da şu an hiç zip yok (taranıp kontrol edildi). 100 MB üstü parçalara bölünüp ARSIVLER/ klasörüne.
+- PI_SOHBET_07122026.zip → yeni ARSIV_112.
+- Parçalar takılınca PI_RUBEZH_NANO.ino 1.9 UNO'ya yüklenecek.
+- Ayrıntı: PI_DEDEKTOR/BILGISAYAR_ACINCA_YAPILACAKLAR.txt
