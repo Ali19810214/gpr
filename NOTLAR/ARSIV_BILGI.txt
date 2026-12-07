@@ -1,0 +1,52 @@
+ANA ARSIV - PROTON + GPR VIZYON  (07.12.2026)
+================================================
+
+BU ZIP NEDIR?
+Butun bilgisayar programlarin tek yerde. Yeni bilgisayara kurmak ya da guncelleme istemek icin
+bu zip'i Claude'a gonder: "bunu guncelle" de. Claude yenilikleri ekler, yeni ARSIV zip'i verir.
+
+YENI BILGISAYARA KURULUM
+1. Zip'i ac (klasore cikart).
+2. HEPSINI_KUR.bat dosyasina cift tikla. Hepsi bu.
+   - Iki klasoru Masaustune koyar, Python paketlerini INTERNETSIZ kurar (paketler zip'in icinde),
+     masaustu + Baslat menusu simgelerini yapar (9 simge, ORTAK HARITA ve GR-4 ANALIZ dahil).
+   - Eski surum varsa SURUMLER klasorune yedekler (son 3 yedek kalir).
+   - Cekim dosyalarina ve kalibrasyon.json'a dokunmaz.
+   - Python yoksa ekranda soyler: python.org'dan Python 3.14 kur ("Add python.exe to PATH" isaretli), tekrar cift tikla.
+3. Proton cihazinin Bluetooth eslesmesi ve GPR'in USB surucusu (CH340) o bilgisayarda kurulu olmali.
+
+ICINDEKI PROGRAMLAR VE SURUMLER
+- Proton Cekim 1.1.40 ......... PROTON_CEKIM.py  (sesli komut; S = basla, Q = durdur, R = kaydet;
+                                 Serbest mod yon komutu vermez; kaydederken klasor sec; kapatinca portu birakir)
+- PROTON PRO 1.27 ............. PROTON_PRO.html + .pyw (orijinal Proton Kure gorunumu, DEDEKTOR, MENZIL 5-30 m,
+                                 Tup Bul, Ham veri kaydi, kapatinca 2 sn'de portu birakir)
+- PROTON BIRLESIK 2.6 ......... PROTON_BIRLESIK.html + .pyw (PRO + Proton Cekim bir arada, 4D ekranlari)
+- PROTON PORTU BOSALT ......... PROTON_KAPAT.pyw (arkada kalan Proton programlarini kapatir, portu bosaltir)
+- Orijinal Kure'ye oynat ...... PROTON_KUREYE_OYNAT.pyw + KURE_KURULUM.pyw (com0com sanal port)
+- GPR VIZYON 3.48 ............. GPR_VIZYON.html + gpr_canli.py + GPR_BASLAT.bat (NET dilim: goc + Hilbert zarfi + toprak hizi,
+                                 canli 5D ve analizde; SGS gibi hafif 3D,
+                                 Time Slice, saha izi haritasi KML/GPX, cihaz/GPS rozeti; ayrinti: OKU_BENI.txt)
+- GPR PORTU BOSALT ............ GPR_PORTU_BOSALT.bat
+- ORTAK HARITA 1.0 (YENI) ..... ORTAK_HARITA.html (Proton klasorunde): Proton + GPR KML'lerini ayni haritada gosterir,
+                                 ikisinin de gordugu yerleri sari halka ile isaretler, GPR derinligini yazar, KML/CSV kaydeder.
+                                 Kullanim: simgeyi ac -> Klasor Ac -> cekim klasorlerini sec. Telefonda da Chrome ile acilir.
+
+BIRBIRINE ZARAR VERMEZ
+- Hicbiri Windows acilinca kendiliginden baslamaz; kapatinca arkada kalmaz.
+- Tek kural: Proton cihazi ayni anda TEK programa baglanir. Orijinal Proton ile bizimkini ayni anda acma.
+  Baglanmazsa: PROTON PORTU BOSALT (GPR icin GPR PORTU BOSALT) simgesine cift tikla.
+
+TELEFON PROGRAMLARI (site dosyalarinin kopyasi zip'te: 'TELEFON GPR OTOMATIK (site)' klasoru; telefona internetten gelir)
+- GPR OTOMATIK / GR-4 / Dedektor / Cekim Haritasi: ali19810214.github.io/gpr (GitHub'da site Surum 91; bu zip'te Surum 92)
+- YENI (07.12.2026): HEPSINI_KUR.bat bu programlari BILGISAYARA da kurar: masaustunde 'GR4 ve TELEFON PROGRAMLARI' klasoru +
+  'GR-4 ANALIZ (CUKUR DESENI)' ve 'GPR OTOMATIK (telefon programi)' simgeleri. GR-4 CANLI CEKIM 60: CUKUR DESENI
+  (ortada guclu iz + cevresinde ters halka = kazilip doldurulmus yer olabilir) - CSV ac, Veri kontrolu kutusunda sari yazi + ses.
+- Proton AR (Android uygulama): eski bilgisayarda PROTON_AR klasorunde derleniyor.
+
+ZIP YAPISI
+  HEPSINI_KUR.bat                          <- kurulum (cift tikla)
+  ARSIV_BILGI.txt                          <- bu dosya
+  GECMIS_VE_NOTLAR.txt                     <- yazismalarimizin ozeti, kurallar, acik isler, yenilik takibi
+  PROTON CLAUDE YANGI PROTO YUAZILIM\      <- Proton programlari
+  GPR CLAUDE YANGI INTERNETSIZ SIMGE\      <- GPR VIZYON
+  _kurulum\KUR.ps1, kalibrasyon_ornek.json, paketler\ (pyserial, numpy, matplotlib - Python 3.14, internetsiz)

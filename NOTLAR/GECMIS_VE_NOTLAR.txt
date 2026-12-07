@@ -1,0 +1,81 @@
+GECMIS VE NOTLAR - yazismalarimizin ozeti (Claude icin: once bunu oku)
+=====================================================================
+Son guncelleme: 07.12.2026
+
+BU ARSIVI CLAUDE'A GONDERINCE
+- "guncelle" denirse: once bu dosyayi ve ARSIV_BILGI.txt'yi oku, bitmis isleri tekrar yapma.
+- Yeni ozellik eklenince: surum numarasini artir, programin ekraninda surum gorunsun, degisiklik listesine yaz,
+  ARSIV_BILGI.txt + bu dosyayi guncelle, yeni tarihli ARSIV_PROGRAMLAR_<tarih>.zip yap.
+- Her seferinde dunyada bu cihazlar icin cikan yeni yontemlere bak, uygun olanlari oner.
+
+KULLANICININ KURALLARI (programlar icin)
+- Sadece GERCEK olcum gosterilir, hicbir analiz/nokta uydurulmaz (musteri onunde mahcup olmamak icin).
+- Programlar kapatinca arkada calismaz, COM portunu tutmaz, birbirini engellemez.
+- Cihaz baglaninca program kendisi baglanir (sormaz); kaydederken klasoru ve adi kullanici secer.
+- Sahada fare yok: ekranlar kaydirmadan tek bakista sigmali.
+- Tuslar her programda ayni: S = basla, Q = durdur, R = kaydet.
+- Her yeni ozellik her yerde calismali: canli cekim, eski/acilan dosyalar, analiz, AR.
+- SURUMLER klasorunde son 3 yedek kalir.
+- Kullaniciya adim yaptirma: her seyi hazir ver, o sadece calistirsin. Turkce yaz.
+
+CIHAZLAR
+Proton ELIC (model BRN-I KOP 4S CLASS; 4 tup S10, S13, S14, S15; tablet 5 mod: Manyetik, Termal, FSD, Hareket Radari, Tum Sensorler),
+Tork GPR, Groundtech GR-4 Dual, Minelab Vanquish 540 Pro. Telefon: Samsung Galaxy S25 Ultra (Android, ARCore var).
+Is akisi: Proton / GR-4 yeri bulur -> GPR cismi ve derinligi dogrular -> Vanquish demir mi degil mi -> Proton pinpoint 2. goruş.
+Kullanici demir disi metal (altin, gumus, bakir) arar; demir = cop.
+
+BILGISAYARLAR
+- Eski PC: DESKTOP-PT9UQ38 (kullanici Ali; masaustu "Рабочий стол"; Proton COM3, GPS COM9). Proton AR APK burada derlenir.
+- Yeni PC: alfa-620c (kullanici torkp; OneDrive\Desktop; Proton COM6, GPS COM8). Celeron + 4 GB RAM -> cekimde Claude/Telegram/Edge kapali olsun.
+- desktop-v147vaf OGLUNUN bilgisayari: orada calisma.
+- 07.12.2026: iki PC'de de ayni surumler: Proton Cekim 1.1.40, PROTON PRO 1.27, BIRLESIK 2.6, GPR VIZYON 3.46, ORTAK HARITA 1.0 (sadece Alfa'da; bu zip ile eski PC'ye de kurulur).
+
+PROTON - ONEMLI GECMIS
+- Proton Cekim (Python): GPS'ten konum, harita, otomatik kalibrasyon, dedektor modu, Serbest mod (yon komutu yok),
+  her cekime 6_GOOGLE_EARTH.kml. 1.1.36'yi baska bir yapay zeka yapti, tuslari bozdu; 1.1.40 dogru kol (sesli komut eklendi).
+- PROTON PRO: "Tepe Goz" programinin ve orijinal Proton Kure programinin kopyasi (Kure / Sonar / 3D Harita, termal, 5 sensor modu,
+  Tup Bul, ham veri kaydi, orijinal gorunum, DEDEKTOR, MENZIL 5-30 m). Orijinal .elic sifreli; orijinalden "Voxler Grid (.dat)" alinir, PRO acar.
+- Sahte hedef dersleri: tupsuz cekim, yana yatirma, pusula sicramasi, tek tup doymasi -> 1.13-1.15 korumalari. Tupler yeni takilinca
+  ~2 dk bekle, cihazda SIFIRLA'ya bas. S14 kose soketi gevsek temasti, yerine oturtunca calisti.
+- 23.11 cekimlerinin %88-95'i donme kaymasiydi; kazilan yer bos cikti -> KESIN nokta icin 2 gecis + iki yon sarti.
+- Acik isler: lazer/lidar ham veri testi (sutun 11 mesafe mi?), S13 tup/kablo suphesi, telefon Proton AR'a PC 1.13-1.15 korumalari.
+
+GPR VIZYON - ONEMLI GECMIS
+- HTML + gpr_canli.py kopru. Hiperbollerden toprak hizini OTOMATIK olcer (hizGiperbola / canli OTO.v), hiperbol tepesi ve cinlama sutunu isaretler.
+- 13.11 kola testi: kuru loste hiz 0.10 m/ns kalibre (hiperbol uydurma 0.08 verdi, %20 sig -> hiz toprak seciminden, hiperbol kontrol).
+- Test yeri: Shahrisabz ~38.85007, 66.58353 (kavanoz kapagi ~30-40 cm, kola kutusu ~80-90 cm).
+- 3.40-3.46: saha izi (LMX200 gibi, KML/GPX/GeoJSON/CSV), GNSS paneli (RTK Fixed/Float gosterir), canli 5D (SGS gibi), Time Slice, hafif SGS 3D.
+- Telefon programlari (GPR OTOMATIK, GR-4, Dedektor, Cekim Haritasi): ali19810214.github.io/gpr, GitHub Ali19810214/gpr, site Surum 91.
+  Tam gecmis buyuk arsivde: ARSIV_110.zip (eski PC, GPR CLAUDE YANGI INTERNETSIZ SIMGE) icindeki BILGI.txt + KAYITLAR.txt.
+- Acik sorular: 4.12 BETON 5x10 3 mu 5 hat mi; 02.12 GR-4 boru cekimi yeri/derinligi.
+
+DIGER CIHAZ ISLERI (bu zip'te degil, ARSIV_110'da)
+- TOPRAK DIRENC (rezistivite) telefon programi 1.3.0, baglanti resimleri, 3 dilde kilavuz.
+- PI dedektor (ESP32 + Nano kodu; 07.12'de buzzer, gecikme potu, laptop ayari hatalari duzeltildi), iki kutulu, cok frekansli VLF planlari.
+
+07.12.2026 - YENILIKLER
+- ORTAK HARITA 1.0 (YENI): Proton ve GPR KML dosyalarini ayni haritada gosterir; iki cihazin da gordugu yerleri
+  (secilen mesafe icinde, varsayilan 3 m) sari halka ile isaretler, GPR derinligini yazar, KML/CSV kaydeder. Internetsiz.
+- Arsiv + tek tik kurulum (HEPSINI_KUR.bat, Python paketleri internetsiz).
+
+YENILIK TAKIBI (dunyada cikanlar -> bizim programlar)
+Zaten var:
+- GPR'de otomatik hiperbol bulma + hiperbolden hiz/derinlik (GPR VIZYON).
+- RTK GPS: GNSS paneli fix turunu (RTK Fixed/Float/DGPS) okur; RTK modul takilinca dogrudan calisir. Modul alinmadi.
+Siradakiler (kullanici isterse):
+- Telefon kamerasi/LiDAR ile arazi egimi (3D yuzey) -> egimli yerde derinlik duzeltmesi (telefon programi + GitHub gerekir).
+- ORTAK HARITA'yi telefon sitesine de eklemek (GitHub yuklemesi kullanicinin iznine bagli).
+- ORTAK HARITA'ya GR-4 ve TOPRAK DIRENC noktalarini eklemek.
+- PROTON PRO kayitlarina da KML yazdirmak (simdi sadece Proton Cekim KML yaziyor).
+
+07.12.2026 (gece) - NET DILIM / NET HACIM
+- GPR VIZYON 3.47: canli 5D / Time Slice / dilim izgarasi -> DURDUR'dan sonra her hat ham izlerden: arka plan silme,
+  toprak hizi hattin kendi hiperbollerinden (semblans + zarf inceltme), Stolt migrasyon, Hilbert zarfi, derinlik basina
+  gurultu olcegi. 'NET dilim' kutusu, 'Bu hizi kullan' dugmesi. Yapay testte hedef 1.9 m'deki kuyruk lekesi yerine dogru yerde (3.0 m).
+- GPR VIZYON 3.48: NET analizde de (acilan dosyalar; 3D, Kesitler, Harita, 5D). Anomali listesi ham hacimden, degismez.
+  Dosyada iz araligi 0.1 cm gibi yanlis yaziliysa (8 hat 0.5 m serit gibi gorunuyordu) Boy (m) degeri alinir + kirmizi uyari.
+  Gorunum 'Ham' iken 'Filtreleri uygula' -> kendiliginden 'Filtreli' (kullanici kutucuklar ise yaramiyor sandi).
+- Telefon: site Surum 90 (GPR OTOMATIK 66, canli 5D NET dilim) ve Surum 91 (GPR 67, analiz 5D/dilim/3D NET hacim), GitHub'da.
+  Telefonda analiz hacmi sinyal derinligi tahminiyle kesiliyor (penD*1.2) - derin hedef 5D'de gorunmeyebilir (acik is).
+- Kullanici: yeni ozellikleri SORMADAN ekle; her ozellik her yerde (canli, analiz, acilan dosya, telefon) olsun.
+- Acik: alfa SURUMLER'de 3'ten fazla eski yedek (silinecek); kullanicinin 8 hatlik 'y1_150ns_konumsuz' dosyalari incelenmedi.

@@ -1,0 +1,74 @@
+# TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
+
+Son güncelleme: 07.12.2026 — site **Sürüm 92**
+
+Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
+Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
+
+## Dosyalar
+- `TUM_GECMIS.md` — bu dosya: tarih sırasıyla bütün istekler ve yapılanlar
+- `GECMIS_VE_NOTLAR.txt` — kurallar, cihazlar, bilgisayarlar, özet
+- `ARSIV_BILGI.txt` — ana arşiv zip'i ve tek tık kurulum
+- `GPR_VIZYON_OKU_BENI.txt` — PC GPR VIZYON sürüm listesi
+
+## Kullanıcının kuralları (hep geçerli)
+- Sadece GERÇEK ölçüm gösterilir; hiçbir analiz/nokta uydurulmaz (müşteri önünde mahcup olmamak için).
+- Kullanıcıya adım yaptırma: her şeyi hazır ver, o sadece çalıştırsın. Hep Türkçe yaz.
+- Yeni özellik ve güncellemeleri SORMADAN ekle (telefon + PC + GitHub).
+- Her yeni özellik her yerde çalışsın: canlı çekim, eski/açılan dosyalar, analiz, AR, telefon ve PC.
+- Programlar kapatınca arkada çalışmaz, COM portunu tutmaz, birbirini engellemez.
+- Cihaz bağlanınca program kendisi bağlanır; kaydederken klasörü ve adı kullanıcı seçer.
+- Sahada fare yok: ekranlar kaydırmadan tek bakışta sığmalı.
+- Tuşlar her programda aynı: S = başlat, Q = durdur, R = kaydet.
+- Sürüm numarası ekranda görünsün, her sürümde ne değiştiği yazılsın.
+- SURUMLER klasöründe son 3 yedek kalsın.
+- Dünyada çıkan yeni yöntemleri takip et, programlara uygun olanları ekle.
+- Kullanıcı unutabilir — Claude unutmamalı: her yeni istek bu dosyaya eklenir.
+
+## Bilgisayarlar
+- Eski PC **DESKTOP-PT9UQ38** (kullanıcı Ali; Proton COM3, GPS COM9). GPR işleri için ana PC.
+- **alfa-620c** (kullanıcı torkp; OneDrive\Desktop; Proton COM6, GPS COM8).
+- **"alfa 2"** (de alfa-620c görünür, kullanıcı torkk) — yeni; kurulum klasörü Downloads\PROGRAMLAR_KURULUM_07-12-2026 (HEPSINI_KUR.bat) hazır.
+- desktop-v147vaf = OĞLUNUN bilgisayarı, orada çalışma.
+
+## Cihazlar
+Proton ELIC (BRN-I KOP 4S CLASS; tüpler S10, S13, S14, S15), Tork GPR, Groundtech GR-4 Dual, Minelab Vanquish 540 Pro.
+Telefon: Samsung Galaxy S25 Ultra (ARCore var). İş akışı: Proton/GR-4 yeri bulur → GPR doğrular → Vanquish demir mi → Proton pinpoint.
+Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazların kullanımını Claude kendisi öğrensin, tekrar sormasın.
+
+---
+
+## GPR — tarih sırası
+
+- GPR VIZYON (HTML + gpr_canli.py) Tork GPR için; PC'de masaüstü simgesi. Tek klasör: "GPR CLAUDE YANGI INTERNETSIZ SIMGE".
+- 22.11: tuşlar S/R/Q Proton ile aynı.
+- Test yeri Şehrisabz (kavanoz kapağı ~30-40 cm, kola kutusu ~80-90 cm).
+- 23.11: beton zemin y1-y10 (9 m, 40 cm ara, zikzak) ve tahta zeminli oda x1-x10 (11 m, 40 cm ara) çekimleri (Desktop\Çekimler\23-11-2026).
+- Telefon programı GPR OTOMATİK → ali19810214.github.io/gpr (bu depo).
+- 29.11: Sürüm 15 (Çekim Haritası), Sürüm 16 (GR-4 zemin öğrenme, sesli derinlik), Sürüm 18 (GR-4 DEDEKTÖR ayrı program).
+- İstekler: PI modunda demir / demir dışı ayrımı (G-Portal gibi), derin, canlı derinlik + 3D.
+- 30.11: "koklatma" modu (bir metali öğret, 4-5 hedef yuvası). G-Portal 2.0.3 komutları → Sürüm 26.
+- 30.11: çift ekran canlı çekim (üst 150 ns / alt 75 ns, elle seçilir, sadece gerçek ölçüm) → Sürüm 32; PC için de istendi.
+- 02.12: GR-4 DEDEKTÖR'e AR ısı haritası → Sürüm 39; Canlı Çekim'e de AR → Sürüm 40.
+- 03.12: bütün programlar ATILGAN ZEMİN / SGS / LMX200 gibi: canlı GPS izi, anomali noktaları, KML, derinlik dilimleri yerde; DURDUR'dan sonra direkt dilimler/5D; cihaz ve GPS bağlı mı sesli.
+- 03.12: PC GPR VIZYON 3.44-3.45 (tam ekran radargram, Time Slice, cihaz ne kadar ölçtüyse o derinlik).
+- 04.12: 3.46 hafif SGS tarzı 3D ("Şimdi süper"). Telefon: Sürüm 75 (AR), 76 (büyük harita canlı iz), 78 (internetsiz, hızlı, sürüm rozeti), 79 (planlı AR çekim: hat boyu/aralık gir), 80 (her cihazın SGY'sini açar, otomatik güncellenir), 81 (eski dosyalar her yerde), 82 (Voxler/Surfer dışa aktarım), 83 (gerçek uygulama gibi tam ekran), 85 (GPS güvenilmez uyarısı, AR'de hat metresi, AR'de canlı radargram).
+- 07.12: Sürüm 88 (GPR 65, GR-4 59, Dedektör 54, Harita 52). Sürüm 89: ORTAK HARİTA (Proton + GPR KML). Sürüm 90-91 + PC 3.47-3.48: NET dilim / NET hacim (migrasyon, Hilbert, hiperbolden hız), analizde de; dx yanlış dosya düzeltmesi; filtre kutucukları.
+- 07.12: Cevaplar — 4.12 BETON 5x10 iki ayrı çekim (3 hat + 5 hat); 02.12 GR-4 boru sığ.
+- 07.12: **Sürüm 92** — GR-4 CANLI ÇEKİM 60 / GPR OTOMATİK 68: GR-4 "çukur deseni" (Lidya GR-4 test videosuna göre, sadece ölçülen ızgara değerleri). **GitHub'a yüklendi 07.12.2026.**
+- Not: PC GPR VIZYON 3.48'de çukur deseni yok (GR-4'e özel, telefonda). "alfa 2"ye programlar henüz kurulmadı (HEPSINI_KUR.bat hazır).
+
+## PROTON — tarih sırası (kısa)
+
+- PROTON_CEKIM.py (Proton Cekim) — 1.1.x sürümleri; otomatik kalibrasyon, telefon GPS'i, harita, dedektör modu, Serbest mod (yön komutu yok), KML.
+- 1.1.36'yı başka yapay zeka yaptı, tuşları bozdu → düzeltildi. Şimdi 1.1.40 iki PC'de (sesli komut, S/Q/R).
+- Proton AR (Android APK, eski PC'de derlenir: PROTON_AR_DERLE.pyw) — kamera görüntüsü, hedefler yerinde sabit, PROTON PRO ikinci simge; son v4.2.
+- PROTON PRO (Tepe Göz + orijinal Küre kopyası) 1.2 → 1.27: Küre/Sonar/3D Harita, termal, 5 sensör modu, sahte hedef korumaları (tüpsüz, yana yatırma, pusula sıçraması, tek tüp doyması), Tüp Bul, ham veri, orijinal görünüm, DEDEKTÖR, MENZİL 5-30 m, kapatınca portu bırakır.
+- PROTON BİRLEŞİK (PRO + Cekim bir arada) 2.6. Üç program ayrı da kalıyor.
+- Tüpler: sol ön S10, arka S13, orta ön S15, köşe S14 (gevşek temas, yerine oturtunca çalıştı). Yeni takılınca ~2 dk bekle, cihazda SIFIRLA.
+- 23.11 çekimlerinin %88-95'i dönme kayması → KESİN nokta için 2 geçiş + iki yön şartı.
+- Açık işler: lazer/lidar ham veri testi (sütun 11 mesafe mi?), S13 tüp/kablo şüphesi, telefon Proton AR'a PC 1.13-1.15 korumaları.
+
+## Diğer
+- TOPRAK DİRENÇ (rezistivite) telefon programı 1.3.0; PI dedektör (ESP32 + Nano), iki kutulu, çok frekanslı VLF planları (ARSIV_110/111'de).
+- Büyük arşiv: ARSIV_111.zip ("alfa 2", Downloads\Telegram Desktop).

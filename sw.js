@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s92 (07.12.2026): GR-4 ÇUKUR DESENİ (gr4.html 60, gpr.html 68).
 // s91 (07.12.2026): analizde de NET hacim.
 // s90 (07.12.2026): gpr.html NET DİLİM (göç + Hilbert zarfı + toprak hızı).
 // s89 (07.12.2026): ortak.html (ORTAK HARİTA) telefona da kaydedilir.

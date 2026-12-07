@@ -139,7 +139,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 67</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 68</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
@@ -2116,6 +2116,56 @@ function gr4YukariUzanim(S, xs, ys, hMax, dz) {
     fft2(R, I, true); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) G[y][x][iz] = Math.abs(R[y][x]); });
   return { xg: [...xs], yg: [...ys], zg, G, sozde: true };
 }
+/* Sürüm 92: ÇUKUR DESENİ (Lidya GR-4 testi 07.12.2026) — sadece ölçülen ızgara değerlerine bakar. S[y][x], ad(x,y) = hücre adı */
+function cukurDeseni(S, ad) {
+  try {
+    var ny = S.length, nx = ny ? S[0].length : 0; if (nx < 4 || ny < 4) return null;
+    var L = []; for (var y = 0; y < ny; y++) for (var x = 0; x < nx; x++) { var v = +S[y][x]; if (isFinite(v)) L.push(v); }
+    if (L.length < 16) return null;
+    var srt = L.slice().sort(function (a, b) { return a - b; }), med = srt[srt.length >> 1];
+    var ad2 = L.map(function (v) { return Math.abs(v - med); }).sort(function (a, b) { return a - b; }), sg = Math.max(ad2[ad2.length >> 1] * 1.4826, 1e-6), adm = Infinity; for (var i = 1; i < srt.length; i++) if (srt[i] > srt[i - 1]) adm = Math.min(adm, srt[i] - srt[i - 1]); if (isFinite(adm)) sg = Math.max(sg, adm * 0.5);
+    var D = function (x, y) { var v = +S[y][x]; return isFinite(v) ? v - med : NaN; };
+    var px = 0, py = 0, pd = 0; for (y = 0; y < ny; y++) for (x = 0; x < nx; x++) { var d = D(x, y); if (Math.abs(d) > Math.abs(pd)) { pd = d; px = x; py = y; } }
+    var s = pd > 0 ? 1 : -1, P = Math.abs(pd); if (P < 4 * sg) return null;
+    /* güçlü bölge: tepeye bağlı, tepenin %40'ından güçlü hücreler */
+    var bl = {}, yig = [[px, py]], n = 0, cx = 0, cy = 0; bl[px + ',' + py] = 1;
+    while (yig.length) { var c = yig.pop(); n++; cx += c[0]; cy += c[1];
+      for (var b = -1; b <= 1; b++) for (var a = -1; a <= 1; a++) { var X = c[0] + a, Y = c[1] + b; if (X < 0 || Y < 0 || X >= nx || Y >= ny || bl[X + ',' + Y]) continue; var dd = D(X, Y); if (s * dd >= 0.35 * P) { bl[X + ',' + Y] = 1; yig.push([X, Y]); } } }
+    cx /= n; cy /= n;
+    /* halka: bölgenin 2 hücre çevresi; 8 yön */
+    var RR = 1, esik = Math.max(sg, 0.04 * P), var8 = [0, 0, 0, 0, 0, 0, 0, 0], ters8 = [0, 0, 0, 0, 0, 0, 0, 0], tersD = [], kenar = false, hT = 0, hN = 0;
+    for (y = 0; y < ny; y++) for (x = 0; x < nx; x++) { if (bl[x + ',' + y]) continue; var yak = false;
+      for (b = -RR; b <= RR && !yak; b++) for (a = -RR; a <= RR; a++) if (bl[(x + a) + ',' + (y + b)]) { yak = true; break; }
+      if (!yak) continue; d = D(x, y); if (!(d === d)) continue;
+      var k = Math.round((Math.atan2(y - cy, x - cx) + Math.PI) / (Math.PI / 4)) % 8; var8[k]++; hT += -s * d; hN++;
+      if (-s * d >= esik) { ters8[k]++; tersD.push(-s * d); } }
+    for (k in bl) { var q = k.split(','); if (+q[0] === 0 || +q[1] === 0 || +q[0] === nx - 1 || +q[1] === ny - 1) kenar = true; }
+    var yonV = var8.filter(function (t) { return t > 0; }).length, yonT = ters8.filter(function (t) { return t > 0; }).length;
+    tersD.sort(function (a, b) { return a - b; }); var tMed = tersD.length ? tersD[tersD.length >> 1] : 0;
+    /* ikinci tepe (aynı bölgede, tepenin %50'sinden güçlü yerel en büyük) */
+    var ik = null; for (k in bl) { q = k.split(','); x = +q[0]; y = +q[1]; if (x === px && y === py) continue; d = s * D(x, y); if (d < 0.35 * P) continue; var ust = true;
+      for (b = -1; b <= 1 && ust; b++) for (a = -1; a <= 1; a++) { if (!a && !b) continue; var e = S[y + b] && S[y + b][x + a]; if (e !== undefined && isFinite(+e) && s * (+e - med) > d) { ust = false; break; } }
+      if (ust && Math.max(Math.abs(x - px), Math.abs(y - py)) >= 1 && (!ik || d > ik.d)) ik = { x: x, y: y, d: d }; }
+    if (!ik) { for (k in bl) { q = k.split(','); x = +q[0]; y = +q[1]; if (x === px && y === py) continue; d = s * D(x, y); if (Math.max(Math.abs(x - px), Math.abs(y - py)) === 1 && d >= 0.35 * P && (!ik || d > ik.d)) ik = { x: x, y: y, d: d }; } }
+    var nm = function (x, y) { try { return ad ? ad(x, y) : ('x' + (x + 1) + ' y' + (y + 1)); } catch (e) { return 'x' + (x + 1) + ' y' + (y + 1); } };
+    var sy = function (v) { return (Math.round(v * 10) / 10).toString().replace('.', ','); };
+    var r = { med: med, sigma: sg, tepe: { x: px, y: py, sapma: s * P, ad: nm(px, py), deger: +S[py][px] }, isaret: s, bolge: n, yonVar: yonV, yonTers: yonT, tersOrt: tMed, kenar: kenar, ikinci: null, cukur: false, metin: '' };
+    var t = [];
+    var hOrt = hN ? hT / hN : 0, hOran = hN ? tersD.length / hN : 0; r.halkaOrt = hOrt; r.halkaOran = hOran;
+    if (yonV >= 5 && yonT >= 4 && yonT / yonV >= 0.5 && tMed <= 0.35 * P && hOrt >= 0.8 * sg && hOran >= 0.5) {
+      r.cukur = true;
+      t.push('🕳 ÇUKUR DESENİ: en güçlü iz ' + r.tepe.ad + ' (değer ' + sy(r.tepe.deger) + ', zeminden ' + (s > 0 ? '+' : '−') + sy(P) + ') ve çevresinde TERS yönlü zayıf bir halka var (8 yönün ' + yonT + '\'inde, ortalama ' + (s > 0 ? '−' : '+') + sy(tMed) + '). Kazılıp tekrar doldurulmuş gevşek toprak içinde gömülü cisim deseni olabilir (Lidya GR-4 testi: 130 cm\'de bakır güğüm, ortada kırmızı, çevresi mavi).');
+      t.push('Dikkat: manyetik cismin ters kutbu da halka gibi görünebilir. Kesinleştirmek için aynı yeri öbür yönden bir kez daha çek; halka yine aynı yerde çıkarsa güçlü iz. GPR ile çukur kenarı (katman kopması) aranabilir.');
+    } else if (yonT >= 1 && yonT <= 3 && tMed > 0.35 * P) {
+      t.push('Çift kutup: en güçlü iz ' + r.tepe.ad + ' yanında güçlü bir ters kutup var (' + yonT + ' yönde) — tek parça manyetik cisim (demir) düzeni; kazı çukuru halkası değil.');
+    }
+    if (ik) { r.ikinci = { x: ik.x, y: ik.y, ad: nm(ik.x, ik.y), deger: +S[ik.y][ik.x] };
+      t.push('Aynı izde iki tepe: ' + r.tepe.ad + ' (' + sy(r.tepe.deger) + ') daha güçlü, ' + r.ikinci.ad + ' (' + sy(r.ikinci.deger) + ') daha zayıf. Cisim uzun ya da iki parçalı olabilir; güçlü uç cismin kalın/yoğun tarafı olabilir (Lidya testinde güğümün tombul altı 114, ince boğazı 104).'); }
+    if (kenar && t.length) t.push('İz alanın kenarına değiyor: alanı o tarafa genişletip tekrar çek.');
+    r.metin = t.join(' ');
+    return r;
+  } catch (e) { return null; }
+}
 function gr4Analiz(ad, A, ayar, baslik) {
   const na = sayiOku(ayar.gr4Nokta) || 0.3, ha = sayiOku(ayar.gr4Hat) || 0.3, desen = ayar.gr4Desen || "zigzag";
   let [S, xs, ys, not, zNot] = gr4Izgara(A, na, ha, desen, baslik);
@@ -2207,7 +2257,9 @@ function gr4Analiz(ad, A, ayar, baslik) {
   const noktaNot = noktalar.length ? `Küçük metal için en önemli kısım, tek nokta hedefler: ${noktalar.slice(0, 5).map(a => `${a.no} (hücre ${a.hucre}, ${a.isaret > 0 ? "+" : "−"}${(Math.abs(a.fark || 0) || a.z).toFixed(1)}${isFinite(a.derinlik) ? `, derinlik ${a.derinSinir ? "≤ " : "~"}${a.derinlik.toFixed(2)} m` : ""}${a.cizgide ? `, ${a.cizgide} çizgisinin üstünde` : ""})`).join(", ")}. Yumuşatınca kaybolan dar tepeler bunlar; 30 cm aralıkta küçük ya da sığ bir metal genelde böyle 1–2 hücrelik tepe verir.` : "";
   const desenVar = cizgi.some(c => c.desen);
   let hacim = null; try { const gen = Math.max(xs[nx - 1] - xs[0], ys[ny - 1] - ys[0]); if (nx >= 4 && ny >= 4) hacim = gr4YukariUzanim(S, xs, ys, Math.max(0.6, Math.min(3, 0.6 * gen)), Math.max(0.05, +(gen / 40).toFixed(2))); } catch (e) { console.error(e); }
-  return { tur: "gr4", ad, S, Z, xs, ys, an, not, zNot, esikNot: "", noktaNot, hacim, egimNot, ciftNot, cizgi, esik, kaba, yon, yonYorum,
+  let cukur = null; try { cukur = cukurDeseni(S, (x, y) => "hücre " + (yon ? yon.H[y][x] : gr4Hucre(x, y))); } catch (e) {}
+  const cukurNot = cukur && cukur.metin ? cukur.metin : "";
+  return { tur: "gr4", ad, S, Z, xs, ys, an, not, zNot, esikNot: "", noktaNot, hacim, egimNot, ciftNot, cizgi, esik, kaba, yon, yonYorum, cukur, cukurNot,
     desenNot: desenVar ? "Bazı sütunlar/satırlar sırayla bir yüksek bir düşük (çift-tek düzeni). Gerçek hedefler böyle düzenli dizilmez; bu genelde cihazdan (iki sensörün sırayla okunması ya da adım hatası) gelen bir izdir. Bunlar ayrı işaretlendi." : "" };
 }
 function protonAnaliz(ad, A, kat, katNot) {
@@ -3172,8 +3224,8 @@ function chGr4(r) {
   return { nx, ny, ham, net, x0: r.xs[0] - dx / 2 - p0[0], x1: r.xs[nx - 1] + dx / 2 - p0[0], y0: r.ys[0] - dy / 2 - p0[1], y1: r.ys[ny - 1] + dy / 2 - p0[1],
     u: E ? E.u : [1, 0], w: E ? E.w : [0, 1], kuzeyYukari: !!(r.yon && r.yon.yonlu),
     hedefler: (r.an || []).slice(0, 40).map(a => ({ ad: `${a.no}${a.hucre ? " " + a.hucre : ""}`, X: a.X - p0[0], Y: a.Y - p0[1], d: Number.isFinite(a.derinlik) ? a.derinlik : NaN,
-      renk: a.isaret < 0 ? "#2f80ff" : "#ff3b30", not: `${a.ad}${a.tur ? " · " + a.tur : ""}` })),
-    ozet: `${r.not || ""} · ${(r.an || []).length} anomali` };
+      renk: a.isaret < 0 ? "#2f80ff" : "#ff3b30", not: `${a.ad}${a.tur ? " · " + a.tur : ""}` })).concat(r.cukur && r.cukur.cukur ? [{ ad: "🕳 ÇUKUR DESENİ", X: r.xs[r.cukur.tepe.x] - p0[0], Y: r.ys[r.cukur.tepe.y] - p0[1], d: NaN, renk: "#f59e0b", not: "güçlü iz + çevresinde ters halka: kazılıp doldurulmuş yer olabilir" }] : []),
+    ozet: `${r.not || ""} · ${(r.an || []).length} anomali${r.cukurNot ? "\n" + r.cukurNot : ""}` };
 }
 function chGpr(r) {
   const G = r.hacim; if (!G) return null;
@@ -3358,6 +3410,7 @@ function gr4Goster(r) {
   if (r.zNot) k.innerHTML += `<div class="uyari">${esc(r.zNot)}</div>`;
   if (r.esikNot) k.innerHTML += `<div class="uyari">${esc(r.esikNot)}</div>`;
   if (r.noktaNot) k.innerHTML += `<div class="uyari" style="border-left-color:var(--guclu)"><b>${esc(r.noktaNot)}</b></div>`;
+  if (r.cukurNot) k.innerHTML += `<div class="uyari" style="border-left-color:${r.cukur && r.cukur.cukur ? "#f59e0b" : "var(--guclu)"}"><b>${esc(r.cukurNot)}</b></div>`;
   for (const n of [r.yonYorum, r.egimNot, r.ciftNot, r.desenNot]) if (n) k.innerHTML += `<div class="uyari">${esc(n)}</div>`;
   k.innerHTML += `<div class="ipucu">${esc(r.not)} · Alan ${r.xs[r.xs.length - 1].toFixed(2)} × ${r.ys[r.ys.length - 1].toFixed(2)} m</div>
     <div class="sekme"><button class="btn ikincil aktif" data-m="z">Eğim çıkarılmış (+/−)</button><button class="btn ikincil" data-m="ham">Ham değer</button></div>
@@ -3385,7 +3438,7 @@ function gr4Goster(r) {
   };
   k.querySelectorAll(".sekme button").forEach(b => b.addEventListener("click", () => { k.querySelectorAll(".sekme button").forEach(x => x.classList.remove("aktif")); b.classList.add("aktif"); mod = b.dataset.m; ciz(); }));
   setTimeout(ciz, 0); window.addEventListener("resize", ciz);
-  RAPOR.push(`=== 2B tarama ${r.ad} (${r.not})`); if (r.zNot) RAPOR.push(r.zNot); if (r.esikNot) RAPOR.push(r.esikNot); [r.noktaNot, r.yonYorum, r.egimNot, r.ciftNot, r.desenNot].forEach(n => n && RAPOR.push(n));
+  RAPOR.push(`=== 2B tarama ${r.ad} (${r.not})`); if (r.zNot) RAPOR.push(r.zNot); if (r.esikNot) RAPOR.push(r.esikNot); [r.cukurNot, r.noktaNot, r.yonYorum, r.egimNot, r.ciftNot, r.desenNot].forEach(n => n && RAPOR.push(n));
   (r.cizgi || []).forEach(q => RAPOR.push(`ÇİZGİ ${q.konum} ${q.yon} komşudan fark ${q.fark.toFixed(2)} (%${Math.round(q.ayni * 100)} hat) ${q.desen ? "cihaz izi olabilir" : "boru/kablo/tel olabilir"}`));
   r.an.forEach(a => RAPOR.push(`${a.no} [${a.hucre || ""}]  ${r.yon ? r.yon.ex : "X"}=${a.X.toFixed(2)}  ${r.yon ? r.yon.ey : "Y"}=${a.Y.toFixed(2)}  ${a.ad}  ${r.seyrek ? `tepe ${a.deger.toFixed(2)}, ${a.alan} nokta` : `kaba derinlik ~${a.derinlik.toFixed(2)} m`} ${a.dipol ? " DIPOL" : ""}`)); RAPOR.push("");
 }

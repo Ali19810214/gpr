@@ -1,0 +1,362 @@
+GPR VIZYON 3.48 (07.12.2026) - kurulum
+
+3.48'DE YENI (07.12.2026):
+- NET artik ANALIZDE de: dosyadan acilan eski cekimler dahil 5-3D, Kesitler, Harita ve 5D goruntusu migrasyon +
+  Hilbert zarfindan gecer. 3D sekmesinde 'NET' kutusu ve olculen toprak hizi. Anomali listesi (B1, B2...) degismez.
+- Dosyada iz araligi yanlis (or. 0.1 cm) yazilmissa hat 0.5 m'lik serit olmaz: 'Boy (m)' kutusundaki deger alinir,
+  3D'de kirmizi 'HAT BOYU COK KISA' uyarisi cikar.
+- Gorunum 'Ham' iken 'Filtreleri uygula' denince kendiliginden 'Filtreli' olur (filtreler ekranda gorunur), uyari da cikar.
+
+3.47'DE YENI (07.12.2026):
+- NET DILIM (canli 5D / Time Slice / dilim izgarasi): DURDUR'dan sonra her hat ham izlerden yeniden islenir:
+  arka plan silme + TOPRAK HIZI hattin kendi hiperbollerinden olculur + Stolt MIGRASYON (hiperbol kuyruklari
+  tepe noktasina toplanir) + HILBERT ZARFI (yansima gucu). Hedefler bulanik leke yerine kucuk, net nokta olur.
+  Sadece olculen enerji yerine toplanir, hicbir sey uydurulmaz. Canli 5D kartinda 'NET dilim' kutusu (kapatinca eski gorunum).
+  Olculen toprak hizi yazilir; 'Bu hizi kullan' ile derinlikler ona gore hesaplanir. Temiz hiperbol yoksa 'olculemedi' der.
+
+3.46'DA YENI (04.12.2026):
+- HAFIF SGS 3D: 5D artik bilgisayari kasmaz (binlerce kutu yerine birkac dilim resmi cizer).
+  4 gorunum (SGS videosu gibi): 3D hacim + X-Y-Z canli kesitler / Kazi (3D cutaway, turuncu izoyuzey) /
+  Yigin dilimler / Dilim izgarasi. Renkler SGS (koyu mavi - acik mavi - yesil - sari - turuncu - kirmizi).
+  Renk olcegi gurultuye gore sabit: gurultu mavi, sadece gercekten guclu iz kirmizi. Tema Beyaz (SGS) / Siyah (video).
+  Klavye: yukari/asagi derinlik, sol/sag dondur, 1-4 gorunum, P oynat, Esc kapat. Eski 5D ustteki dugmede.
+
+3.45'TE YENI (04.12.2026):
+- CANLI 5D / TIME SLICE / dilim izgarasi artik 2 m'de (ve 4 m'de) DURMAZ: cihaz kac metre kaydettiyse
+  (or. 150 ns = ~7 m) o derinlige kadar gosterir. Sinyal sinirinin altindaki dilimler sari "sinyal siniri alti" yazili:
+  gercek olcum ama sinyal zayif, gurultu olabilir. Hicbir sey uydurulmaz. 3B sekmesinin Derinlik ayari degismedi.
+
+3.44'TE YENI (03.12.2026):
+- BUYUK RADAR: cekim baslayinca ustteki ayar dugmeleri kapanir, radargram ekrani doldurur. B tusu / ust dugme = ayarlari goster-gizle.
+- S ile izleyip DURDUR deyince de (kaydetmeden) 5D, yigin dilimler, dilim izgarasi hemen acilir; tek hat da duzgun gorunur.
+- TIME SLICE kaydiricisi: 5D ekraninda cektikce o derinligin dilimi buyuk gorunur. Klavye: yukari / asagi ok.
+- TAM EKRAN'da saha izi haritasi ve CIHAZ/GPS rozeti de gorunur.
+
+3.43'TE YENI (03.12.2026):
+- CANLI 5D dilimleri SGS gibi: beyaz kart, x/y metre eksenli, gercek en-boy; her dilim kendi renk olceginde;
+  yatay katmanlar (bant) cikarildi -> sadece degisen yerler renkli. Tek hatta dilim = hattin seridi (alan uydurulmaz).
+  SGS gibi alan haritasi icin yan yana 4+ hat cek.
+
+3.42'DE YENI (03.12.2026):
+- CANLI 5D (SGS gibi): Canli cekimde DURDUR (Q) -> ekran kendiliginden asagi iner, cekilen hatlarin
+  DILIM IZGARASI (8 derinlik) hemen gorunur. Dugmeler: 5D dondur, Yigin dilimler, X-Y-Z kesitler, Dilim izgarasi (buyuk).
+  Analize gitmeden. Yeni hatta baslayinca (S/R) radargrama geri cikar. Klavye: V = asagi/yukari, 5 = 5D tam ekran.
+- BAGLANTI ROZETI: ustte her zaman CIHAZ BAGLI/YOK ve GPS BAGLI/YOK (yesil / kirmizi yanip soner).
+  Degisince sesli soyler: "Cihaz baglandi", "Cihaz baglantisi koptu", "GPS baglandi", "GPS koptu". Acilista bir kez durumu soyler.
+
+3.41'DE YENI (03.12.2026):
+- SAHA IZI haritasina PUSULA (harita baktigin/yurudugun yone doner, kirmizi K oku gercek kuzey),
+  UYDU goruntusu (internet gerekir) ve BURAYA GIT (noktaya dokun -> kac metre ileri/geri, saga/sola; sesli; gelince 'Hedefe geldin').
+
+3.40'TA YENI (03.12.2026):
+- SAHA IZI (LMX200 MapView gibi): Canli cekim -> "Radargram + GPS izi" dugmesi. Sagda harita paneli:
+  yurudugun yol aninda beyaz cizgi (son kisim sari, hat basi camgobegi, su an yesil nokta),
+  bulunan izler yurudugun yere nokta: KIRMIZI = guclu, YESIL = orta, MAVI = zayif, PEMBE = bayrak (F tusu).
+  Kuzey oku, metre izgarasi, olcek cubugu, + / -, takip. Hat bitince kendiliginden
+  Cekimler\<proje>\Harita icine: IZ_<hat>.kml (Google Earth), .gpx, .geojson, .csv + IZ_HARITASI_TUM_HATLAR.kml.
+  GNSS dugmesi: cihaz, UTC saat, uydu, Fix turu (RTK Fixed/Float/DGPS), HDOP, enlem/boylam, UTM, yukseklik, ham NMEA (Strings).
+  GPS yoksa yol cizilmez (uydurma yok).
+- ZEMIN 5D (5 - 3D sekmesi -> "5D + yorum"): hacim, yigin dilimler, X-Y-Z kesitler, dilim izgarasi, otomatik yorum,
+  egriler, sesli komut, FOTOGRAFA SER (derinlik dilimi sahanin fotografina perspektifle yatirilir).
+
+BILGISAYARDA (Windows):
+1. Bu klasoru istedigin yere kopyala (Masaustu olur).
+2. GPR_BASLAT.bat dosyasina cift tikla. (.bat indirilemezse GPR_BASLAT.txt dosyasinin adini GPR_BASLAT.bat yap.)
+   - Bilgisayarda Python varsa: Wi-Fi + kablo ile canli cekim, Cekimler klasorune otomatik kayit, masaustune simge.
+   - Python yoksa: program kendiliginden GPR_VIZYON.html ile acilir (Chrome ya da Edge).
+     Kablo (USB) ile canli cekim ve analiz yine calisir, internet gerekmez.
+3. Kablo icin cihazin USB surucusu (CH340) o bilgisayarda kurulu olmali.
+
+TELEFONDA:
+- GPR_VIZYON.html dosyasini telefona at ve Chrome ile ac.
+- SGY dosyalarini analiz etme (Dosyalar sekmesi), radargram, kesitler, 3B, rapor: CALISIR.
+- Canli cekim: telefonda kablo (USB) ile CALISMAZ (telefon Chrome'u seri port desteklemiyor).
+  Wi-Fi ile canli cekim icin programin bilgisayarda (GPR_BASLAT.bat) acik olmasi gerekir.
+
+3.39'DA YENI (01.12.2026):
+- Cihaz dururken HICBIR SEY soylemez. Yururken her tam metrede "1 metre, 2 metre..." der – artik S (izle) modunda da.
+  (3.38'deki "Durdu/Devam" kaldirildi.) Hat boyu yaziliysa son metrede "Hat sonu" der.
+- GPR PORTU BOSALT: masaustunde yeni simge (GPR VIZYON'u bir kez acinca kendiliginden olusur). Cift tikla →
+  GPR VIZYON koprusu ve Tork programlari kapanir, kablo (COM) bosalir. Sonra istedigin programi ac.
+
+3.38'DE YENI (01.12.2026):
+- Cekim sirasinda cihaz durunca (~1,5 sn) sesli "Durdu, X metre" der; tekrar yuruyunce "Devam" der.
+- Her metrede "1 metre, 2 metre..." demeye devam eder ("her metrede soyle" kutusu). Durdugun yerler sayilmaz.
+- KAYITLAR NEREDE: Masaustu\Cekimler\<cekim klasoru>\ (GPR VIZYON: o an secili cekim klasoru, or. 2026-11-30_22-10_cekim_Toshkent).
+  Tork'un kendi programi da sen nereyi sectiysen oraya kaydediyor (bugunku: Masaustu\Cekimler\01-12-2026).
+
+3.37'DE YENI (01.12.2026) – KOLAY YENIDEN BAGLANMA:
+- Masaustundeki GPR VIZYON simgesi artik once eski kopruyu kapatir, Tork'un kendi programi aciksa onu kapatir
+  (COM3 bosalir), sonra temiz acar. USB portunu DEGISTIRME – kablo hep ayni yerde kalsin (port degisirse COM numarasi da degisir).
+- Kopru kapaninca ekranin ustunde KIRMIZI uyari cikar ("simgeye cift tikla"); port baska programdaysa onu soyler.
+- Not: TEMIZ modu yatay katmanlari siler (alttaki odanin tabani, doseme gibi duz yansimalar da gider). Tork programinda
+  gordugun "duvar gibi" duz katmanlari gormek icin HAM'a bas – ayni veri, ayni yansimalar.
+
+3.36'DA YENI (01.12.2026) – BUTUN AYARLAR TEK YERDE:
+- Pencere, kazanc, parlaklik, iz araligi, HAT BOYU (uzunlamasina), goruntu hizi, derinlik, ekranda, durma algilama
+  ve oto. durma siniri artik SADECE radargramin hemen ustundeki ayar cubugunda. Yukaridaki kopyalar kaldirildi.
+- Iz araligi yanlis yazilmis olsa bile (or. 0,1) hat boyu yaziliysa hat bitince program dogrusunu kendisi bulur
+  (test: 0,1 → 2 m yuruyus → 0,61 ayarladi, ekranda 2,01 m).
+
+3.35'TE YENI (01.12.2026):
+- IZ ARALIGI NEDIR: cihaz her olcumde (iz) bir sinyal gonderir; iz araligi = iki olcum arasinda kac cm yurudugun.
+  Metre = iz sayisi x iz araligi. Normal yuruyuste ≈ 0,7. 0,3'ten kucuk / 3'ten buyukse kutunun altinda uyari cikar.
+- HAT BOYU artik ana ayarlarda da: "Hat boyu – uzunlamasina (m)" kutusu iz araliginin hemen yaninda.
+  Hattin gercek boyunu yaz (or. 2) → her hat bitince program iz araligini kendisi ayarlar.
+- Eski "Hat boyu siniri (m)" kutusunun adi "Otomatik durma siniri (m)" oldu (hat boyu degil, unutursan duran guvenlik siniri).
+
+3.34'TE YENI (01.12.2026) – METRE KENDINI OGRENIR:
+- Tork'ta tekerlek (mesafe sayaci) yok: metre = iz sayisi x iz araligi. Yavas yururken iz cogalir → metre fazla cikar.
+- Hat boyu (m) kutusuna hattin gercek boyunu yaz (or. 2). Her hat bitince program iz araligini KENDISI hesaplar
+  (hat boyu ÷ iz sayisi, durduğun yerler sayilmaz), son 5 hattin ortancasini kullanir ve "Metre ayarlandi" der.
+- Gercek test (01.12, oda, Alisher yavas yurudu): 2 m = 282 iz → 1 iz ≈ 0,71 cm. Varsayilan 1 cm yerine 0,7 cm yapildi.
+  (Eski 1 cm ile 2 m → 2,8 m gosteriyordu; daha yavas yuruyunce 4 m.)
+- Her zaman AYNI hizda yurursen metre dogru kalir.
+- Bina katinda (altta oda/hava) cekince: sinyal betondan gecip alttaki odaya gider, derinlik metreleri toprak
+  hiziyla hesaplandigi icin YANLIS olur. Program bunu fark edince uyarir. Derinlik testi toprakta yapilmali.
+
+3.33'TE YENI (01.12.2026) – OTOMATIK ZEMIN (her yerde, her havada kendisi ayarlanir):
+- Program zemini CEKIMIN KENDI VERISINDEN olcer (toprak, tas, beton, kum, kuru ya da islak – secmesen de):
+  * Sinyalin GERCEKTEN indigi derinlik: hat boyunca degisen yer yapisi ile rastgele gurultu karsilastirilir.
+    Cihazin cinlamasi her izde ayni oldugu icin olcuye girmez → sahte derinlik yok. Ekranda sari kesik cizgi:
+    "sinyal siniri X m – veriden olculdu". Altindaki gurultu BUYUTULMEZ (soluk kalir), orada iz aranmaz.
+  * Sonum (dB/m, kaba): dusuk = kuru toprak/tas/beton (derin gorur) · orta = normal toprak · yuksek = nemli/killi/tuzlu (sig).
+  * Derinlik 0 iken ekran olculen derinlige gore ayarlanir: gercek veri ekrani doldurur, bos gurultu alani kuculur.
+  * Filtreler her 600 izde yeniden secilir → betondan topraga gecince program da uyum saglar.
+  * Toprak "bilmiyorum" ise hiz sonumden tahmin edilir; hiperbol gelince olculen hiza duzeltilir.
+  * Ilk olcumu (yaklasik 200 iz yuruyunce) bir kez sesli soyler: "Zemin olculdu. Sinyal yaklasik X metreye kadar iniyor."
+- Durgunken / yerde hic yapi yokken "olculemedi" der (uydurmaz).
+- Test (sentetik, gercek derinlik bilinen): olcum her zaman gercegin biraz ALTINDA (temkinli) – hic fazla gostermez.
+
+3.32'DE YENI (01.12.2026, Claude gercek Tork ile kopru uzerinden test etti):
+- DURMA ALGILAMA DUZELDI: cihaz dururken metre ARTIK SAYMAZ. Test: 14 sn hic dokunmadan → 0 iz, 0,00 m (eskiden 8 sn'de 1,3 m sayiyordu).
+  Yurutunce hemen saymaya baslar. Yontem: son 10 iz ile hemen onceki 10 iz farki (dururken 1,1–1,9, yururken 3,2–35), esik 2,6
+  (gurultu tabanina gore kendini ayarlar), "yuruyor" demek icin 3 iz ust uste esigin 1,35 kati gerekir (titreme yok).
+- BEKLE → BASLA: BASLAT (S) ya da R'ye basinca once "Bekle" der. Tork her baslatmada sinyalini 0,5–6 sn oturtuyor (o sirada
+  sayilan izler hattin basina sahte metre ekliyordu). Cihaz oturunca (genelde ~2 sn, en fazla 8 sn) "Basla" der – o zaman yuru.
+- HATIRLATMA: Tork ~14 iz/sn gonderir. Iz araligi 1 cm ise metre gercegin 2 kati civari cikar (test: 50 cm ≈ 90 iz).
+  Seritle olculu bir mesafe (or. 2 m) yuruyup 📏 METRE AYARLA ile bir kez ayarla.
+
+3.31'DE YENI (Claude gercek Tork ile kopru uzerinden test etti, 30.11 gece, cihaz yerinde):
+- 75 ns: bu Tork "75 ns" komutunu UYGULAMIYOR – bastan 75 ile baslatilan cekim bile 150 ns ile birebir ayni cikti.
+  Alt ekran 75 secilirse program 20 iz sonra iki pencereyi karsilastirir; ayniysa alt ekrani KENDISI kapatir ve sesle soyler
+  (yoksa 150 ns verisini 75 ns derinligiyle – yarisi – yanlis gosterecekti). Ust ekran 75 secilince uyari cikar. Dogru derinlik icin 150 ns.
+- GENLIK olcegi 10 kat (gercek veride gurultu tepesi 6,6 kat olculdu). ISLENMIS 7 kat (gercek veride %0 kirmizi).
+- Kopru ile kayit dogru: hatlar Masaustu\Cekimler\<cekim>\SGY\ icine yaziliyor.
+- BILINEN SORUN: Durma algilama cihaz dururken calismiyor (hareket degeri 1,6–5,1, esik 2,5) – cihaz dursa da metre sayiyor.
+  Duzeltme icin hareketli olcum gerekiyor (3.32).
+
+3.30'DA YENI:
+- GENLIK goruntu de gurultuye gore SABIT olcek (ISLENMIS gibi): gurultu koyu kizil kalir, sadece gercekten guclu yansimalar
+  turuncu/sari/beyaz. (Gercek denemede GENLIK her yeri ates gibi gosteriyordu – en guclu %1'i her zaman sariya boyuyordu.)
+  Test: cisim yok 3,8 kat (koyu), zayif cisim 6,8 kat (turuncu-sari), guclu cisim 20 kat (beyaz-sari).
+
+3.29'DA YENI:
+- ISLENMIS goruntu Prism gibi: arka plan mavi/beyaz sakin, SADECE guclu yansimalar siyah halkali kirmizi/sari.
+  Olcek hattin kendi gurultusune gore SABIT: her derinlikte gurultu (ortanca) olculur; ~3,5 kat beyaz, ~4,2 kat siyah halka,
+  ~5 kat ustu kirmizi, 7 kat sari. Test: saf gurultude en fazla 3,9 kat (kirmizi YOK); gurultu kadar zayif cisim 7 kat (kirmizi),
+  guclu cisim 21 kat (sari). Yeni renk: "Anomali". Kirmizi cikan yeri HAM ve TEMIZ ile de kontrol et; birkac hatta tekrar ediyorsa gercek.
+
+3.28'DE YENI:
+- R'ye basinca AYARLARI soyler: "1. hat. 5 metre, zikzak, saga ilerle. Basla." (hat boyu bossa metre soylenmez).
+- Yururken HER METREDE soyler: "1 metre, 2 metre, 3 metre..." (BASLAT yanindaki "her metrede soyle" kutusu ile kapatilir).
+  Hat boyu girildiyse o metrede "5 metre. Hat sonu." der.
+- 📏 METRE AYARLA (BASLAT'in yaninda): seritle olculu bir mesafe (or. tam 5 m) yuru, DURDUR (Q), kaydet, sonra bu dugmeye bas
+  ve gercek metreyi yaz (5). Iz araligi kendisi hesaplanir ve hatirlanir. Ondan sonra ekrandaki ve sesteki 1 metre gercek 1 metre olur.
+  Ayni tempoda yurudukce dogru kalir; cok hizli/yavas yururse sapar (cihazda tekerlek yok).
+
+3.27'DE YENI:
+- 🖼 GORUNTU MODU (Prism gibi), Gorunum cubugunda: HAM (filtresiz, gri) · TEMIZ (yatay bantlar silinir, gri) · GENLIK (sinyal gucu,
+  siyah-kirmizi-sari) · ISLENMIS (genlik + yumusatma, Jet: mavi zayif, kirmizi guclu) · OTO. Secilen modun adi radargramin ustunde yazar.
+  HEPSI GERCEK OLCUMDEN: filtre yeni nesne uydurmaz, var olani belirginlestirir. Kazmadan once ayni yere HAM ve TEMIZ ile de bak;
+  birkac hatta tekrar eden iz gercektir.
+- DUZELTME: alt ekran cihaz dururken de iz sayiyordu (ust 24 m / alt 39 m). Artik "Durma algilama" iki ekranda da gecerli.
+
+3.26'DA YENI:
+- ALT EKRANIN (75 ns) KENDI AYARI: hizli ayarlar satirinda "Alt ekran: Kazanc (alt), Renk (alt)". En sol / "ustle ayni" = ust ekranin ayari.
+  Ust ekrani etkilemez, program hatirlar.
+- Ses iki ekrani AYRI soyler: "Durdu. Ust ekran 1,6 metre, alt ekran 1,5 metre." (alt ekran kapaliyken tek metre).
+
+3.25'TE YENI:
+- Sesle soylenen metre artik UST EKRANDAKI metreyle ayni (alt ekran acikken iki ekranin izleri toplanip iki kati soyleniyordu).
+- HATIRLATMA: Tork'ta metre sayaci yok; metre = gelen iz sayisi x iz araligi (yani sureye bagli). Cihaz dursa da iz gelir;
+  'Durma algilama = durunca kaydi duraklat' bunu azaltir. Gercek mesafe icin hat boyunu ipten olc ve analizde yaz.
+
+3.24'TE YENI:
+- Durunca (Q) kac metrede durdugunu SOYLER: S ile "Durdu. 4,2 metre. Kaydedilmedi.", R ile "1. hat kaydedildi, 4,2 metre. Saga dön...".
+  Metre = iz sayisi x iz araligi (ekrandaki metreyle ayni). Gercek boyla farkliysa iz araligini (cm) ona gore ayarla.
+
+3.23'TE YENI:
+- Hat boyu dolunca "Dur" uyarisi KALDIRILDI (arazide hat boyuyla ugrasma). R'ye basinca sadece "1. hat, Basla" der.
+- HAT BOYU hizli ayarlar satirinda gorunur (radargramin ustu). BOS birak = program metreyi iz sayisindan hesaplar.
+  1 m'den kisa yazilmissa sari uyari cikar (hatlar arasi ile karismis olabilir) – sil, bos birak.
+
+3.22'DE YENI:
+- HIZLI AYARLAR radargramin hemen ustunde (Gorunum cubugunun 2. satiri, sayfayi kaydirsan da gorunur):
+  Pencere, Kazanc, Parlaklik, Iz araligi, Goruntu hizi, Derinlik, Ekranda gosterilen (+ 1. satirda Renk). Asil ayarlarla bagli.
+
+3.21'DE YENI:
+- 🎨 RENK secimi Gorunum cubugunda (☰ Ayarlar'in yaninda). Gri = klasik siyah-beyaz GPR goruntusu; Canli, Altin, Turbo, Metal...
+  Ust ve alt ekran birlikte degisir, program secimi hatirlar.
+
+3.20'DE YENI:
+- Alt ekranda (75 ns) da sagda sari A-TARAMA dalgasi var (son izin dalgasi; cekim surerken canli), ustteki gibi.
+
+3.19'DA YENI: KLAVYE + SESLI KOMUT (canli cekim)
+- S = NORMAL CEKIM: radar akar, ekranda gorursun, KAYDETMEZ. Sesli: "Normal cekim. Kayit yok."
+- R = KAYIT: yeni hat kaydi baslar. Sesli: "1. hat, 5 hattan. 5 metre. Basla."
+  Q (ya da kayit surerken tekrar R) = DUR: "Bu hatti kaydedeyim mi?" penceresi acilir, adi istersen degistir, R ya da Enter = KAYDET.
+  Normal cekim (S) surerken R'ye basarsan kayda gecer.
+- Hat boyu dolunca: "Son bir metre." ve "Dur. 5 metre oldu. Q'ya bas." (3 bip).
+  Cihazda metre sayaci yok: metre = iz sayisi x iz araligi (ekrandaki metreyle ayni). Hat boyunu 🧭 Cekim ayarlarina yaz;
+  bossa "Dur" demez. Gercek yurume hizin farkliysa iz araligini (cm) ona gore ayarla.
+- Hat kaydedilince: zikzakta "Saga dön / Sola dön, 50 santim gec, 2. hat geri yonde"; paralelde "Arkaya dön, hat basina yuru,
+  50 santim saga gec". Son hatta "Butun hatlar bitti. Cekim tamam."
+- Onceki hat kaydedilirken (konum bekleniyor) R'ye basarsan "Kaydediliyor, bekle" der ve bitince kendisi baslar.
+- ☰ AYARLAR dugmesi (Gorunum cubugunun basinda, klavye A): canli cekim ayarlari (BASLAT/DURDUR, ust/alt ekran haric butun ayarlar,
+  zemin, kayit yeri, dosya adi) SOLDAN acilir, radargram sagda gorunmeye devam eder. A ya da Esc ya da ✕ = kapat.
+- Alt ekranin (75 ns) altinda da metre cetveli var (ustteki gibi 0 m, 1 m, 2 m...).
+- Buyuk "Cekim ayarlari" penceresi BASLAT'ta kendiliginden ACILMAZ; istersen 🧭 Cekim ayarlarini sor / degistir dugmesi.
+- Sesli komutu kapatmak: BASLAT dugmesinin yanindaki "🔊 sesli komut" kutusu. Turkce ses icin Windows'ta Turkce ses
+  (Ayarlar > Saat ve dil > Konusma) yuklu olmali; yoksa baska dilde okur ama bipler yine calisir.
+
+3.18'DE YENI: CIFT EKRAN (canli cekim)
+- Radargramin ustunde "Ust ekran" ve "Alt ekran" dugmeleri: her ekranin penceresini (150 ya da 75 ns) sen secersin.
+- Iki ekran farkliysa cihaz her 8 izde bir iki pencere arasinda degistirilir: ikisi de GERCEK olcum (buyutme yok).
+  Alt ekranin olcumu ayri SGY olarak da kaydedilir (adin sonuna _alt_75ns / _alt_150ns).
+- Sirayla modda her ekrana izlerin yarisi duser; ekrandaki metre de yarisini gosterir. Hat boyunu sihirbazda yaz.
+- Cihaz alt pencerede veri vermezse alt ekran kendiliginden kapanir, ust ekran devam eder.
+- Simdilik sadece 75 ve 150 ns var: Tork'un 50 / 100 / 125 ns komutlari henuz bilinmiyor.
+
+3.17'DE YENI:
+- Kabloyu tak, cihazi ac: program KENDISI baglanir. GPR sadece USB kablo portlarina bakar, Proton / telefon GPS
+  Bluetooth portlarina hic dokunmaz.
+- Program penceresi kapaninca kopru 5 saniyede tamamen kapanir, kablo/Wi-Fi baglantisini birakir (arkada kalmaz).
+
+3.16'DA YENI:
+- Analizde hattin BASINDA ve SONUNDA yurumeden durdugun kisim kendiliginden kesilir (metreler kaymaz).
+- Cekim ayarlarinda hat boyu 1 m'den kisa yazilirsa uyarir (hatlar arasi mesafe ile karismasin; ipin boyunu yaz).
+- Isinma: ilk BASLAT'ta "cihaz 10-15 dk isinsin" hatirlatmasi; iki hat arasinda yuzey yansimasi kayarsa
+  "cihaz hala isiniyor, bu hatti tekrar cek" uyarisi.
+
+3.15'TE DUZELTME: Baglan'dan sonra "cihaz: ?(..." gibi bozuk yazi cikmaz, "cihaz: yanit veriyor" yazar.
+
+3.14'TE YENI: KLAVYE KISAYOLLARI (Canli cekim sekmesi, Proton Cekim ile ayni)
+- S = BASLAT, Q = DURDUR, R = KAYDET ("Bu hatti kaydedeyim mi?" penceresinde; cekim suruyorsa once durdurur),
+  D = sesli dedektoru ac/kapa. Dugmelerde tus yaziyor: BASLAT (S), DURDUR (Q), KAYDET (R).
+- Yazi kutusunda yazarken calismaz (dosya adini yazarken R kaydetmesin diye); ad kutusundayken Enter ile kaydet.
+  Ctrl/Alt ile basinca da calismaz. Rusca klavyede de calisir.
+
+3.13'TE YENI: SESLI DEDEKTOR
+- Canli radargramin ustunde "Dedektor (sesli)" kutusunu isaretle.
+- Yerde guclu yansima gorunce bip verir, ustune yaklastikca bip siklasir.
+- Cubuk + yazi: SAKIN / ZAYIF / GUCLU YANSIMA, derinlik ve hattin kacinci metresi.
+- GPR metalin cinsini soyleyemez: yansima metal, tas, bosluk ya da boru olabilir.
+
+3.12'DE YENI: SORMADAN KAYDETMEZ
+- DURDUR'a basinca pencere acilir: "Bu hatti kaydedeyim mi?" - hat, iz sayisi, konum ve dosya adi
+  (degistirebilirsin). KAYDET (ya da Enter) -> kaydeder. "Kaydetme (hatti at)" -> kaydetmez, ayni hat
+  numarasiyla tekrar cekersin.
+
+3.11'DE YENI: DOSYALAR KONUMLA ADLANIR
+- BASLAT'in ustunde "Bu hattin dosya adi" kutusu: konumla kendisi dolar, orn.
+  y1_150ns_Toshkent_41.20415_69.22778  -> istedigin gibi degistirebilirsin, kutuda ne yaziyorsa o adla kaydeder.
+- "On ek" kutusu: yazdigin sey her hattin basina eklenir (orn. AhmetBey_y1_150ns_Toshkent_...). Hatirlanir.
+- "konumdan doldur" dugmesi adi yeniden konumla doldurur. GPS yoksa adinda "konumsuz" yazar.
+- Radargram ve kesit resimlerinin altina: "Bu konumda cekildi: sehir - enlem, boylam - +-m (GPS, uydu) - tarih".
+- SGY'nin basligina da "C 4 KONUM: bu hat su konumda cekildi ..." satiri yazilir (Tork programi yine aciyor).
+
+3.10'DA YENI: SGY = TORK'UN KENDI DUZENI
+- Cekimler artik Tork'un kendi programinin yazdigi SGY duzeninde kaydedilir (baslik "SEGY RECORDING
+  FROM TORK GPR", ayni ikili baslik ve iz basliklari). Boylece:
+  * Tork Gpr programinda: DOSYA -> Dosya Ac (Ctrl+O) -> SGY sec.  (20.11'de denendi: aciliyor)
+  * Prism2'de: File -> Open -> SGY sec.
+  * GPR VIZYON'da: Dosyalar -> ayarlar dosyanin icinden okunur (eskisi gibi).
+- Eski SGY'ler de (3.9 ve oncesi) Tork programinda aciliyor; donusturmeye gerek yok.
+
+3.9.1: radarin ustundeki "Kesit derinligi" kaydiricisi ve mavi cizgiyi sol kenardan surukleme de
+  artik kayit derinligine kadar iner (eskiden 3.9 m'de duruyordu).
+
+3.9'DA YENI:
+- Radargram + Uydu: radargram harita kartiyla ayni boyda, altta bos yer kalmaz.
+- Kesit derinligi kaydirici artik kayit derinligine kadar (150 ns'de ~7 m; eskiden 3.9 m'de duruyordu).
+  Not: Tork asfalt ustunde 1.5 m alti cogunlukla cinlama; derin kesitleri dikkatli yorumla.
+- Cekim ozetindeki "Pusula ayari" artik DUGME: basinca uydu gorunumu ve pusula paneli acilir.
+
+3.8'DE YENI: PUSULA AYARI (Proton'daki gibi)
+- Tork GPR'de pusula yok: y1'in yuruyus yonu bir kere dogru verilir, harita/koordinat/KML ona gore cizilir.
+  Yon HER ZAMAN GERCEK KUZEYE gore saklanir.
+- Cekim sihirbazinda 6. soru: "y1'i hangi yone yuruyorsun?" (8 yon ya da telefon pusulasindaki derece).
+- Harita -> "Pusula ayari": 1) 8 yon dugmesi  2) telefon pusulasi derecesi + MANYETIK SAPMA
+  (Taskent +5 derece, kendiliginden eklenir; degistirilebilir)  3) EN DOGRUSU: "Haritada ciz" -
+  uydu resminde baslangica sonra yuruyus yonundeki noktaya dokun.
+- "Pusuladan al" (telefon) da artik sapmayi ekler. Uzun hatta GPS yonu ile girdigin yon 35 dereceden
+  fazla farkliysa program UYARIR (pusula metal yuzunden sapmis olabilir).
+- Radarin ust kosesinde ve cekim ozetinde y1 yonu (derece + Kuzey/Dogu...) yazar.
+
+3.7'DE YENI: RADARGRAM + UYDU YAN YANA
+- Canli cekim -> Gorunum -> "Radargram + Uydu": solda canli radargram, sagda uydu haritasi (GPS
+  noktan ve hatlar) AYNI ANDA, ekrani kenardan kenara doldurur (radargram pencere boyuna gore buyur). Cekerken harita 3 sn'de bir yenilenir; DURDUR'da da bu gorunum kalir.
+  Haritanin tum dugmeleri (KML, internetsiz indir, karsilastir...) "Gercek harita" gorunumunde.
+
+3.6'DA YENI: GPS RADARDA + PROTON ILE BIRLIKTE
+- Canli cekimde radarin sag ust kosesinde anlik konum yazar: GPS [port] - sehir - enlem, boylam -
+  uydu - dogruluk. Ayni bilgi GPS cubugunda da portu ile birlikte gorunur.
+- Proton ve GPR AYNI ANDA acik olabilir: telefonun GPS portunu (COM9) hangisi tutuyorsa konumu
+  %LOCALAPPDATA%\GPS_ORTAK\konum.json'a yazar, oteki oradan okur ("Proton uzerinden" yazar).
+  Proton Cekim 1.1.13 ve ustu gerekir.
+- Istersen "GPS" dugmesinden baska port (ikinci GPS ya da telefonun Wi-Fi IP:port) secilebilir.
+
+3.5'TE YENI: KONUM VE HARITALAR (Proton Cekim programindaki gibi)
+- Telefonun GERCEK GPS'i: Proton'da kullandigin Bluetooth GPS (COM9) program acilinca KENDILIGINDEN
+  bulunur ve baglanir (metre hassas). Degistirmek icin: Canli cekim ya da Harita -> "GPS" dugmesi
+  (COM port ya da Wi-Fi IP:port). (3.6: Proton acik olsa da olur, GPS'i paylasirlar.)
+- GPS yoksa Windows konumu / internet: sadece sehir duzeyi (cekime yazilmaz, sadece sehir adi).
+- Ekranda her zaman: sehir adi (Toshkent, Samarqand...) + koordinat + uydu sayisi + dogruluk.
+- Her hattin basinda ve sonunda GPS otomatik kaydedilir; baslangic koordinati ve yon kendiliginden dolar.
+- Yeni cekim klasorunun adina sehir ve koordinat eklenir (ornek ..._boru_Toshkent_41.20417_69.22778).
+- Cekimler\CEKIM_YERLERI_ARSIV.csv: butun cekim yerleri (klasorler silinse de kalir).
+- Harita -> "Tum cekimlerim": butun cekim yerleri uydu haritasinda (metal izi olan kirmizi).
+  Birine dokun -> "Bu cekimi ac" -> hatlar Dosyalar'a yuklenir, ANALIZ ET.
+- "Burasi": haritayi bulundugun yere getirir (mavi nokta canli).
+- Her cekimin Degerler klasorune GOOGLE_EARTH.kml: cift tikla -> Google Earth o yeri,
+  hatlari, taranan alani ve izleri acar.
+- Baska bolgeye gecince (ornek Toshkent -> Samarqand) uyarir.
+
+3.4'TE YENI: CEKIM SORU EKRANI
+- Canli cekimde iki mod var:
+  * Otomatik (onerilen): yeni cekimin ilk BASLAT'inda bir soru ekrani acilir, her seyi sorar:
+      1) Nereye kaydedeyim? (yeni cekim ya da Cekimler'deki eski bir cekime devam)
+      2) Cihazin altinda ne var? (asfalt, beton, toprak, ot, tahta...) + kalinligi
+      3) Toprak nasil? (normal, kuru, nemli, islak, kumlu, killi, los, tasli/cakilli,
+         tarla, bahce, tuzlu, moloz, kaya, bilmiyorum)
+      4) Nasil yuruyorsun? (zigzag / paralel, hangi koseden, hangi yone - resimli)
+      5) Hatlar arasi kac metre, kac hat cekeceksin, bir hattin boyu kac metre
+  * Elle: hicbir sey sormaz, butun ayarlar sende.
+- BASLAT'in ustunde secilen her sey ozet olarak yaziyor; "Cekim ayarlarini sor / degistir" ile tekrar acilir.
+- Hat boyunu yazarsan (ornek 3.3 m) program her hatti tam bu boya oturtur. Mesafe sayaci olmadigi icin
+  yurume hizin degisse de hatlar dogru boyda cikar. Hat boyu SGY dosyasinin icine de yazilir.
+- Planlanan hat sayisi bitince "hepsi bitti -> Tam analiz" der.
+- "Yeni cekim" dugmesi Otomatik modda soru ekranini acar.
+- Siyah pencere YOK: masaustundeki GPR VIZYON simgesine tiklayinca sadece program acilir.
+  Program penceresini kapatinca arkadaki kopru 3 dakika icinde kendiliginden kapanir.
+  Simgeye iki kez tiklarsan ikinci kopya acilmaz, ayni program penceresi gelir.
+  (Bir sorun olursa gunluk: %LOCALAPPDATA%\GPR_VIZYON\kopru_gunluk.txt)
+
+3.3'TE DUZELTILENLER (3.1 ve 3.2'ye gore):
+- ONEMLI: Zigzag cekimde ters yurunen hatlar (y2, y4, ...) Kesitler, 3B ve Anomaliler'de
+  hat boyunca AYNALANIYORDU (iz, gercek yerinin tersinde gorunuyordu). Duzeltildi.
+- Iz araligi 0.25 cm secilince hat boyu 100 kat buyuk okunuyordu (ornek: 0.6 m yerine 60 m). Duzeltildi.
+  SGY dosyalarina konum artik standart sekilde (metre) yaziliyor; eski 3.1/3.2 kayitlari da dogru okunur.
+- Gercek haritada (uydu) "yukaridan basla" secilince izler hatlara gore ters yere konuyordu;
+  izler.csv ve cekim_bilgisi.txt koordinatlari da. Duzeltildi.
+- Canli cekim: cihaz kopar / Wi-Fi gider / kablo cikarsa artik 4 saniyede kirmizi uyari cikiyor
+  (once sessizce bos cekiyordu). Cihaz bagli degilken BASLAT artik acik hata veriyor.
+- Kablo (tarayicidan dogrudan): ikinci kez Baglan'a basinca "port acik" hatasi duzeltildi,
+  kablo cekilince uyari veriyor.
+- Tekrar kontrolu (2. cekim karsilastirma): 2. cekimin kazi/dolgu bolgeleri 1. cekimin
+  haritasina karisiyordu. Duzeltildi.
+- Demo (cihazsiz deneme) verisi gercekci hizla (0.10 m/ns) uretiliyor; iki kez BASLAT'ta cift veri gelmiyor.
+- Radargram "Gorunum" listesinde iki kez yazan Proton secenegi teke indirildi.
+- Python yoksa GPR_BASLAT.bat programi HTML ile kendisi aciyor.
+- Anomali listesinde ayni iz bazen iki kez yaziliyordu (B2/B3 gibi). Duzeltildi.
