@@ -1,6 +1,6 @@
 /*
   PI RUBEZH TIPI - basit PI dedektor (Arduino Nano)
-  SURUM 1.9  (07.12.2026)  - Arduino UNO ve Nano ikisinde de calisir (pinler ayni)
+  SURUM 2.0  (07.12.2026)  - Arduino UNO ve Nano ikisinde de calisir (pinler ayni)
 
   Senin elindekilerle: 12 V aku, 38 cm bobin, Cobra 5500 kutusu ve paneli.
   Cobra panelindeki dugmeler soyle kullanilir:
@@ -24,6 +24,9 @@
   Seri port 115200: her 0.1 sn "PI;sinyal;gecikme;hassasiyet;aku;gecSinyal;YAVAS/HIZLI"
 
   DEGISIKLIKLER:
+    2.0 - Aldigin parcalara gore: buzzer TMB12A12 (12 V AKTIF) -> BUZZER_AKTIF = 1.
+          Aktif buzzer'da sesler bip hiziyla ayrilir: ALTIN = hizli cift bip,
+          INCE = orta, KALIN = yavas uzun bip. Transistor KSP2222A (2N2222 ile ayni).
     1.9 - ALTIN ARALIGI SESI: 3 ayri ses. INCE = hizli sonum (folyo, kucuk
           parca), ALTIN = orta sonum (cift tonlu "di-du" sesi), KALIN = yavas
           sonum (bakir, gumus, buyuk kutle). ALTIN OGRET: bir altin yuzugun
@@ -68,11 +71,11 @@
 */
 #include <EEPROM.h>
 
-const char SURUM[] = "1.9";
+const char SURUM[] = "2.0";
 
 // Buzzer tipi: 0 = pasif buzzer / hoparlor (ses incelir)
 //              1 = aktif buzzer (12 V'ta kendi oter) -> bip hizlanir
-const uint8_t BUZZER_AKTIF = 0;
+const uint8_t BUZZER_AKTIF = 1;          // senin buzzer: TMB12A12 (12 V aktif)
 
 const uint8_t PIN_SIFIRLA = 2, PIN_SES = 3, PIN_YUKARI = 5, PIN_ASAGI = 6;
 const uint8_t PIN_SENSE = A1, PIN_AKU = A3, PIN_SIGNAL_LED = A5;

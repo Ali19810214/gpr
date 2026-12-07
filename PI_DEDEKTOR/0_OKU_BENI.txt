@@ -1,4 +1,4 @@
-PI RUBEZH TIPI - BASIT PI DEDEKTOR   (surum 1.9, 07.12.2026)
+PI RUBEZH TIPI - BASIT PI DEDEKTOR   (surum 2.0, 07.12.2026)
 =============================================================
 Ornek: Rusya'nin Svarog Rubezh (Сварог Рубеж) dedektoru.
 Ayni mantik: ekran yok, az dugme, otomatik toprak takibi, kucuk cop ayiklama.
@@ -20,7 +20,7 @@ KLASORLER
 KURMA SIRASI
   1) Bobini olc (resim 5), sonucu Claude'a yaz.
   2) LM2596'yi bos ayarla: 5.0 V (multimetreyle).
-  3) UNO'ya kodu yukle. Seri ekranda "PI RUBEZH TIPI surum 1.9" yazmali.
+  3) UNO'ya kodu yukle. Seri ekranda "PI RUBEZH TIPI surum 2.0" yazmali.
      (Resimlerde "Nano" yazan her pin UNO'da ayni isimle var.)
   4) Resim 4: Cobra panelini bagla. Acinca LED'ler soldan saga yanar, bip duyulur.
   5) Resim 3: alici kart. Resim 2: darbe kismi.
@@ -36,6 +36,8 @@ DURUSTCE BILMEN GEREKENLER
   - Cihaz acikken bobin uclarina ve MOSFET'e dokunma (200 V'a kadar darbe).
 
 SURUMLER
+  2.0 (07.12.2026) - Aldigin parcalara gore: TMB12A12 12 V AKTIF buzzer (+12 V,
+                     SOUND potu seri, 1N4148 ters), KSP2222A. Resim 6: direnc renkleri.
   1.9 (07.12.2026) - ALTIN araligi icin ayri "di-du" sesi (ogretilebilir: YUKARI
                      2 sn). Tugla filtresi artik susturmuyor, tuglanin payini
                      cikariyor: tugla/kup icindeki metale yine oter.
