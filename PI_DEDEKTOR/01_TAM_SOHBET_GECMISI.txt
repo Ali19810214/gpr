@@ -1,0 +1,99 @@
+TAM SOHBET GEÇMİŞİ - PI DEDEKTÖR (07.12.2026, Claude ile)
+Sırayla: KULLANICI ne dedi -> CLAUDE ne cevap verdi / ne yaptı.
+(Yeni Claude: bunu okuyunca sohbet sende kaldığı yerden devam eder.
+ Baştan başlatma, aynı şeyleri tekrar sorma, aynı üslupla devam et.)
+=====================================================================
+
+1. K: "Nasılsın... PI detektörümüz... biraz basit yapsak olmaz mı? Swarovski Ruby
+   (= Svarog Rubezh), Golden Mask gibi... araştır iyicene."
+   C: Araştırdı. Rubezh = Rus PI, ekransız, ~4 kontrol (kırmızı SIFIRLA butonu,
+   hedef boyutu, hassasiyet, açma/ses), otomatik toprak takibi. Golden Mask PI
+   değil VLF. Basit PI planı önerdi.
+2. K: 3 YouTube linki gönderdi "iyicene araştır". C: Linkler açılamadı (servis
+   engelli), ekran görüntüsü/isim istedi.
+3. K: Rubezh ekran görüntüsü + video (@karadenizdedektor): "kullanması çok basit
+   ... 4 tuşla yapsak ... bir tane sıfırlayıcı var".
+   C: Rubezh tarzı 4 kontrollü tasarım hazırladı.
+4. K: "Hemen hazırla hepsini, elimdeki şeyler işe yarar mı, Arduino falan".
+   C: Elindekilere göre (Arduino, Cobra 5500 kutusu, akü) tasarım: v1.0 -> v1.1
+   (12V akü, P-kanal IRF9640; ilk 24V/N-kanal varsayımı yanlıştı, düzeltildi).
+5. K: 10 fotoğraf (bobin, GX16, multimetre, Cobra 5500, 12V akü, v0.3.2 liste)
+   "iğne şeyler vardı resmini bulamıyorum... liste atacağım, alınacaklarımı".
+6. K: 3 foto (ESP32, UNO, ZK-1002, GX16, pertinaks) "kaybolan resimler bunlardı...
+   eksik şeyler listesi yap... galeriden de kaybolmuş".
+7. K: v1.2 liste resmi "elimdekileri çıkart, sadece alacaklarımı yaz, dükkandayım".
+   C: Metin liste verdi -> K kızdı: "Ne biçim manyaksın, ben resim yap resim".
+   ==> KURAL: Listeler RESİM, RUSÇA, sadece alınacaklar.
+8. K: "38'lik başlık için... 1x1 m başlık için de bunlar olur mu?"
+   C: Aynı devre olur; 1x1 m çerçeve bobin için ayrı Rusça liste resmi yaptı
+   (CERCEVE_BOBIN_1x1m_RU.png).
+9. K: Rubezh resmi: "sarı kırmızı şeyleri söylemedin, onlar yok burada".
+   C: Panel düğmeleri listesi resmi (PANEL_DUGMELER_RU.png).
+10. K: TC4429 işaretli resim: "onun yerine başkası olur mu, bulamıyor".
+    C: TC4426 (ters çeviren) + kod ayarı; TC4429_YERINE_RU.png.
+11. K: "Şunların listesini resim olarak at". C: Liste resimleri.
+12. K: "Hepsini buldum, nasıl yapacağız, kafam karışıyor".
+    C: Adım adım sıra + bağlantı resimleri 01-06 (PI_RUBEZH/2_BAGLANTI_RESIMLERI).
+13. K: "4426, 4427 aldım ama Çin'inki... işimizi görür". C: Görür, TC4426 kullan.
+14. K: "Hepsini aldım, yedek de aldım, sırayla dizip resmini atacağım".
+15. K: "İnternetten iyicene araştır, yanlış yapmayalım".
+    C: Datasheet'lerle kontrol (TC4426 pinleri, ICL7660 1,5-10V, NE5534 ±3-20V);
+    eksik güvenlik: D9-GND 10k pull-down eklendi (v1.4). Hammerhead'e benziyor.
+16. K (ses): toprak ayarı, çöp toplamasın, derine insin, her metal; 1x1 m
+    bobinle 1 litrelik şişe boyu kap ne kadar derin?
+    C: v1.5. Derinlik tahmini 1-1,5 m (temiz toprakta ~2 m'ye yakın), kesin değil.
+17. K: "metal ayrımı, bakırdan başka türlü ayarlayamaz mısın?" / "ekran yok,
+    değişik sinyal, demire ayrı renkli metale ayrı".
+    C: Dürüst: PI demiri güvenilir ayıramaz. Kaba ayrım: İNCE / ALTIN / KALIN ses.
+18. K: "her 10 metrede sıfırlama olmasın, parazit olmasın". C: v1.6 (50 Hz iptal,
+    otomatik eşik, tek sıçrama susar).
+19. K: "topraktan betona, asfalta geçince kendisi ayarlasın". C: v1.7 (zemin
+    değişince ~2,4 sn'de kendini sıfırlar, 2 "tık").
+20. K: "eski tahta, pişmiş tuğla... ötmesin". C: v1.8 tuğla filtresi (BALANCE
+    2 sn = tuğla öğret). Tahtaya PI zaten ötmez.
+21. K: "altın sesi ekle; tuğlanın altında/küpün içinde altın varsa susmasın".
+    C: v1.9 (altın "di-du" sesi, YUKARI 2 sn = altın öğret; tuğla filtresi
+    çıkarma yöntemiyle -> tuğla/küp içindeki metale öter).
+22. K: "ekran yerine Bluetooth, telefon ekran" -> sonra "önce şunu çalıştıralım,
+    başka bir şey ekleme". "Güzel yapıyorsun". ==> ESP32 Bluetooth = İLERİDE.
+23. K: "sohbetin hepsini bir zip yap... hiçbiri eksik olmasın, ne yapacağımız".
+    C: PI_SOHBET zip.
+24. K: "GitHub'a yükle, izin iste ben izin vereyim". C: Ali19810214/gpr (public)
+    PI_DEDEKTOR/ klasörü. K: "Yükle sıkıntı yok" (fotoğraflar public olabilir).
+25. K: "GitHub'da 95 / 60-65 zip'lerimiz var mı?" -> eski ARSIV zip'leri
+    bilgisayarda; "hepsini ne varsa yükle, aradığımızda bulayım" -> bilgisayar
+    bağlanınca yapılacak (BILGISAYAR_ACINCA_YAPILACAKLAR.txt).
+26. K: "bugünkü attığım resimlerin hepsini ekle, zipi açınca hepsini göreyim".
+    C: BUGUN_GONDERDIGIN_HER_SEY/ (numaralı).
+27. K: "Bugün çok güzel işler yaptık... resim yaparken kendin kontrol et".
+    ==> KURAL: Yaptığın resmi açıp kendin kontrol et.
+28. K: 20 parça fotoğrafı + "multimetrem var, lehim şeyim var".
+    C: Hepsini tanıdı. Kod 2.0 (buzzer TMB12A12 aktif -> BUZZER_AKTIF=1).
+29. K: "eksik dediklerinin fotoğrafını at, var mı yok mu söyleyeyim". C: Örnek
+    resimler.
+30. K: 19 + 20 foto (19:09): UNO, ESP32, pertinaks, LM2596, potlar, butonlar,
+    kapaklar, 1000µF, 10µF 16V, 104'ler, МЛТ-2 К39 (=390 Ω), 2W 470/330/680 Ω,
+    buzzer, LED, 1/4W dirençler, cam diyotlar, IRF9640, 7660, NE5534P.
+    C: EKSİK YOK. Kontrol: 10µF x4, küçük dirençleri multimetreyle ayır, büyük
+    potlar 1M -> SENSE için B10K.
+31. K: "20'den fazla atamıyorum". C: 20'şer at, sorun yok.
+32. K: "sigortanın resmini at". C: Örnek resim. K: "F2AL 250V yazıyor".
+    C: Tamam (2A hızlı). Açılışta atarsa T2AL al.
+33. K: "multimetrenin resminde hangi konum, işaretle". C: MULTIMETRE_BOBIN_OLCME.png
+    (Ω konumu, REL, COM/VΩHz).
+34. K: bobin mavi bantlı ek: "içinde şeyler var, açayım mı?" C: Aç, göster.
+35. K: multimetre OL (prob boşta) -> doğru. Sonra 0.1 -> REL -> bobin 0.4 Ω.
+    C: Bobin sağlam, seri parça yok.
+36. K: ek kutusu fotoğrafları: içinde bobine PARALEL 3 direnç (eski sönümleme).
+    C: Sök; sönümleme sadece karttaki 470 Ω. Beyaz-beyaza, örgü-örgüye bağla.
+37. K: "açarken koptu, yeniden bağlayıp test edip göndereceğim".
+    C: Önce bobin tarafı beyaz-örgü ~0,4 Ω, fiş tarafı OL ölç; sonra lehim,
+    ayrı yalıt, fişten tekrar ölç.
+38. K: "yarım saatlik işim var, zip yap". C: Zip + bu dosyalar.
+39. K: "başka hesaba geçince baştan başlatmasın, tam seninle nasıl konuştuysak
+    onunla da öyle devam edelim". C: Bu dosya yazıldı.
+
+=====================================================================
+>>> SIRADAKİ: Kullanıcı bobin kablosunu lehimleyip ölçüm fotoğrafı atacak.
+    ~0,4 Ω ise -> Adım 2: LM2596'yı 5,0 V'a ayarlama (resimli anlat).
+=====================================================================

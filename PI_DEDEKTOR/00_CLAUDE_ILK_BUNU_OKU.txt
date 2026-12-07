@@ -3,7 +3,11 @@
 =====================================================================
 Bu zip, kullanıcıyla (Xoliyor) başka bir hesapta yapılan sohbetin TAMAMI.
 Limit bittiği için sana geçti. Ona "bu ne?" diye SORMA - her şey burada.
-Direkt kaldığı yerden devam et.
+Direkt kaldığı yerden devam et. BAŞTAN BAŞLATMA, sorulmuş şeyleri tekrar
+sorma, yapılmış işi yeniden yapma. Aynı Claude gibi, aynı üslupla devam et.
+OKUMA SIRASI: 1) bu dosya  2) 01_TAM_SOHBET_GECMISI.txt (tüm konuşma, sırayla)
+3) YAPILACAKLAR_VE_TUM_ISTEKLER.txt  4) PI_RUBEZH/0_OKU_BENI.txt
+Kullanıcıya ilk cevabında kısaca "nerede kaldığımızı" söyle ve sıradaki adımı ver.
 
 ---------------------------------------------------------------------
 1) KULLANICI İÇİN KURALLAR
