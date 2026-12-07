@@ -101,4 +101,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kod sürümleri: 1.5 kalın/ince ses, 1.6 parazit (50 Hz, otomatik eşik), 1.7 zemin değişince (toprak/beton/asfalt) kendini sıfırlar, 1.8 tuğla/seramik filtresi (BALANCE 2 sn öğret), 1.9 ALTIN "di-du" sesi (YUKARI 2 sn öğret) + tuğla payını çıkarır (tuğla/küp içindeki metale öter).
 - Yapılamayan: demire ayrı ses (PI'de güvenilir değil → VLF cihazı).
 - Sırada: parça fotoğrafları kontrol, bobin ohm ölçümü, LM2596 5 V, UNO'ya yükleme, ilk deneme. Sonra: ESP32 Bluetooth ile telefon ekranı (sinyal, hedef türü, akü, GPS/Çekim Haritası).
-- Dosyalar: PI_DEDEKTOR/ klasörü (kod, 5 bağlantı resmi, Rusça listeler, YAPILACAKLAR_VE_TUM_ISTEKLER.txt). Tam zip (fotoğraflar + Rubezh videosu dahil): PI_SOHBET_07122026.zip (sohbette, telefonda sakla).
+- Dosyalar: PI_DEDEKTOR/ klasörü (kod, 5 bağlantı resmi, Rusça listeler, 13 parça fotoğrafı ELIMDEKILER_FOTOGRAFLAR, Rubezh videosu REFERANS, YAPILACAKLAR_VE_TUM_ISTEKLER.txt). Aynısı PI_SOHBET_07122026.zip olarak sohbette.
