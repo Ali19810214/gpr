@@ -113,3 +113,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Fotoğrafla doğrulandı: TC4426 EPA (Microchip), TC4427 (yedek), IRF9640 x2 (Vishay), NE5534P (TI), ICL7660 CPA x2, KSP2222A (=2N2222), TMB12A12 12 V aktif buzzer, 1N4148, sigortalar + klipsler, TO-220 soğutucular, DIP-8 soketler, GX16'lar, 2 W dirençler, FNIRSI DSO152 osiloskop, mini-USB kablo, makaron.
 - Kod 2.0: BUZZER_AKTIF = 1 (TMB12A12, +12 V'tan, SOUND potu seri, 1N4148 ters paralel). Resim 6 = direnç renk tablosu.
 - Fotoğrafta görülmeyen: LM2596, kondansatörler (1000 µF, 10 µF, 100 nF), sigorta değeri (2 A?).
+
+- 07.12.2026 19:26: bobin olculdu = ~0.4 ohm (GX16 uclarindan). Mavi bantli eklemde diyot olabilir, acilip bakilacak (paralel diyot olcumde gorunmez).
