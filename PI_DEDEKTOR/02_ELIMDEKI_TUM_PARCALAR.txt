@@ -1,0 +1,55 @@
+ELİMDEKİ TÜM PARÇALAR - ALIŞVERİŞ BİTTİ (07.12.2026)
+=====================================================================
+!!! YENİ CLAUDE: ALIŞVERİŞ LİSTESİ YAPMA. HER ŞEY ALINDI, EKSİK YOK. !!!
+Hepsi fotoğraftan tek tek kontrol edildi. Fotoğraflar:
+  BUGUN_GONDERDIGIN_HER_SEY/  -> 91 fotoğraf (numaralı 01-91) + OKU.txt
+  PI_RUBEZH/ELIMDEKILER_FOTOGRAFLAR/ -> 13 fotoğraf (ilk elimdekiler)
+  REFERANS/ -> Rubezh videosu ve resmi, TC4429 işaretli resim
+Yalnızca yeni bir parça BOZULURSA ya da yanarsa liste yap (Rusça, RESİM).
+
+ANA PARÇALAR (hepsi VAR ✓)
+- Arduino UNO R3 ✓ (+ ESP32 ✓ ileride Bluetooth için)
+- TC4426 EPA (Microchip) ✓  (+ TC4427 yedek)
+- IRF9640 x2 (Vishay) ✓
+- NE5534P (TI) ✓
+- ICL7660 CPA x2 (Intersil) ✓
+- KSP2222A ✓
+- Buzzer TMB12A12 (12 V aktif) ✓
+- LM2596 modül ✓ (henüz 5,0 V'a ayarlanmadı)
+- 12 V 5 Ah akü ✓
+- Sigorta F2AL 250V (2 A hızlı) + tutucu ✓ (açılışta atarsa T2AL alınabilir)
+- 1N4148 / cam diyotlar ✓ (BAT85 yerine kullanılabilir, yazısı kontrol edilebilir)
+- 8 bacak soketler ✓, pin dizisi ✓, TO-220 soğutucular ✓
+- GX16 fiş-soketler ✓
+- Pertinaks 9x14,5 x2 ✓
+- Kablo, makaron (ısıyla daralan) ✓, mini-USB kablo ✓
+
+KONDANSATÖRLER
+- 1000 µF 25 V (Samwha) ✓
+- 10 µF 16 V ✓ (ELZET CD263 / NDA PET olanların değeri arka yüzünden okunacak;
+  4 adet 10 µF lazım)
+- 104 (100 nF) seramik ✓ (10'dan fazla)
+
+DİRENÇLER
+- 470 Ω 2 W (sarı-mor-kahve) ✓ = bobin sönümleme
+- МЛТ-2 К39 = 390 Ω 2 W (yedek sönümleme)
+- 330 Ω 2 W, 680 Ω 2 W (fazla)
+- 1/4 W dirençler (poşette) -> multimetreyle ayrılacak: 1k, 10k, 22k, 100k, 1M
+
+PANEL
+- Cobra 5500 kutusu, düğmeleri, 8 LED ✓
+- Butonlar (yeşil, sarı) ✓, düğme kapakları (sarı, mavi, kırmızı) ✓
+- Potlar: büyük altın renkli 2 adet (1M görünüyor), küçük B10K ✓ -> SENSE = B10K
+- LED tutucu, yeşil LED'ler ✓
+
+BOBİN
+- 38 cm bobin, direnci ~0,4 Ω ✓. Kablo ek kutusundaki 3 direnç SÖKÜLDÜ.
+  Kablo yeniden lehimlenecek (beyaz-beyaz, örgü-örgü).
+- (İsteğe bağlı) 1x1 m çerçeve bobin malzemeleri: CERCEVE_BOBIN_1x1m_RU.png
+
+ALETLER
+- Multimetre VC17B+ ✓, osiloskop FNIRSI DSO152 ✓, havya/lehim ✓
+
+FAZLA / BU PROJEDE KULLANILMAYAN
+- ZK-1002 ses yükselteci (PI için gerek yok)
+=====================================================================
