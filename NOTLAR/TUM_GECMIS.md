@@ -86,3 +86,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Telefon ÇUKUR DESENİ (S92) testi: Lidya örneği doğru (çukur + 114/104). HATA bulundu: tek düzgün izde yan hücre "aynı izde iki tepe" diye yazılıyordu (uydurma uyarı); demirin ters kutbu 2 hücre uzaktaysa "çift kutup" denmiyordu.
 - Düzeltme = site Sürüm 93 (GR-4 CANLI ÇEKİM 61, GPR OTOMATİK 69), GitHub'a yüklendi. Testler: gürültü → hiçbir şey, tek iz → uyarı yok, demir → çift kutup, Lidya → çukur + iki tepe.
 - PROTON BİRLEŞİK "alfa 2"de vardı ama simgesi yapılmamıştı; BIRLESIK_SIMGE_EKLE.bat hazırlandı (Downloads\PROGRAMLAR_KURULUM_07-12-2026).
+
+## 07.12.2026 12:50 — "alfa 2" PROTON BİRLEŞİK açılmıyordu
+- Belirti: PROTON_BIRLESIK.pyw'ye çift tıklayınca açılıp hemen kapanıyor; .html'e tıklayınca sadece Edge'de sayfa (köprüsüz, "COM3 bağlı değil").
+- Sebep: bu bilgisayarda .pyw dosyaları Python'a bağlı değil (assoc .pyw yok). Program hatasız.
+- Çözüm: masaüstü + Başlat'a "PROTON BIRLESIK" simgesi (pythonw ile, BIRLESIK_SIMGE_EKLE.bat). Denendi: B2.6.1 köprü açıldı, pencere geldi, Proton kapalıydı (COM6 semafor zaman aşımı = cihaz kapalı).
+- Ek: PYW_DUZELT.bat (Downloads\PROGRAMLAR_KURULUM_07-12-2026) .pyw'leri kullanıcı düzeyinde pythonw'ye bağlar (henüz çalıştırılmadı).
