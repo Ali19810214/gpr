@@ -1,0 +1,75 @@
+=====================================================================
+ CLAUDE: BU ZIP'I ALDIYSAN ÖNCE BUNU OKU  (son güncelleme 07.12.2026 19:51)
+=====================================================================
+Bu zip, kullanıcıyla (Xoliyor) başka bir hesapta yapılan sohbetin TAMAMI.
+Limit bittiği için sana geçti. Ona "bu ne?" diye SORMA - her şey burada.
+Direkt kaldığı yerden devam et.
+
+---------------------------------------------------------------------
+1) KULLANICI İÇİN KURALLAR
+---------------------------------------------------------------------
+- Hangi dilde yazıyorsa o dilde cevap ver (genelde TÜRKÇE). İngilizce yazma.
+- Sesle yazıyor, kelimeler bozuk gelebilir (ör. "Swarovski Ruby" = Svarog Rubezh).
+- Alınacak parça listelerini METİN olarak verme -> RUSÇA, RESİM (PNG) olarak ver,
+  sadece alınması gerekenler olsun. ("Ben resim yap resim")
+- Ondan iş yaptırma, her şeyi sen hazırla; o sadece takıp çalıştırsın.
+- Gönderdiği her parça fotoğrafını tek tek incele, ne olduğunu söyle.
+- Lehim/bağlantı fotoğraflarını kontrol et, yanlış varsa söyle.
+- Her yeni istek/sürüm -> GitHub Ali19810214/gpr, NOTLAR/TUM_GECMIS.md'ye ekle.
+- Gönderdiği tüm fotoğraflar: BUGUN_GONDERDIGIN_HER_SEY/ (numaralı) + GitHub.
+- Kısa ve net yaz; telefondan okuyor.
+
+---------------------------------------------------------------------
+2) PROJE: PI (Pulse Induction) METAL DEDEKTÖRÜ - "PI_RUBEZH"
+---------------------------------------------------------------------
+Hedef: Rus "Svarog Rubezh" / "Golden Mask" gibi basit kullanımlı PI dedektör.
+Tüm tasarım: PI_RUBEZH/0_OKU_BENI.txt (sürüm geçmişi), kod sürümü 2.0:
+  PI_RUBEZH/3_KOD/PI_RUBEZH_NANO/PI_RUBEZH_NANO.ino  (Arduino UNO R3'e yüklenecek)
+Bağlantı resimleri: PI_RUBEZH/2_BAGLANTI_RESIMLERI/01..06
+Kullanım: PI_RUBEZH/4_KULLANIM.txt
+Tüm istekler (18+) ve durumu: YAPILACAKLAR_VE_TUM_ISTEKLER.txt
+Bilgisayar bağlanınca yapılacaklar: BILGISAYAR_ACINCA_YAPILACAKLAR.txt
+
+DEVRE ÖZETİ:
+- 12V 5Ah akü -> F2AL sigorta -> LM2596 (5.0V'a ayarlanacak) -> UNO, devre
+- Darbe: UNO D9 -> TC4426 (2+4 giriş birleşik, 7+5 çıkış birleşik) -> IRF9640
+  (P-kanal, high-side) -> bobin -> GND. D9-GND arası 10k pull-down.
+- Sönümleme: bobin uçlarına 470 Ω 2W (KARTTA; bobin kutusunda direnç OLMAYACAK)
+- Alıcı: NE5534P kazanç ~1001 (1M/1k + 10µF), ±5V; -5V = ICL7660 (+5V'tan)
+- Çıkış 10k/10k bölücü -> A0, BAT85 kenetleme
+- Panel: eski Cobra 5500 paneli (BALANCE=sıfırla, YUKARI/ASAGI, SENSE pot,
+  SOUND pot, 8 LED bar), buzzer TMB12A12 + KSP2222A (BUZZER_AKTIF=1)
+- Pinler: D2 BALANCE, D3 buzzer, D5 YUKARI, D6 ASAGI, D9 darbe, A0 sinyal,
+  A1 SENSE, A3 akü (100k/22k), LED: D4 D7 D8 D10 D11 D12 D13 A4, SIGNAL LED A5
+
+---------------------------------------------------------------------
+3) ŞU AN NEREDEYİZ (07.12.2026 19:50)
+---------------------------------------------------------------------
+- TÜM PARÇALAR ALINDI ve fotoğraftan kontrol edildi. EKSİK YOK.
+  (NE5534P, 7660CPA x2, TC4426 (+TC4427 yedek), IRF9640 x2, KSP2222A, buzzer,
+   1000µF 25V, 10µF 16V, 104 seramikler, 470Ω 2W, F2AL 250V sigorta, LM2596,
+   UNO R3, ESP32, pertinaks, soketler, GX16, multimetre VC17B+, osiloskop DSO152)
+- Kontrol edilmesi kalan küçük şeyler: 10µF'den 4 adet var mı; 1/4W
+  dirençleri multimetreyle ayırmak (1k,10k,22k,100k,1M); büyük potlar 1M
+  görünüyor -> SENSE için küçük B10K pot kullanılacak.
+- BOBİN: ölçüldü ~0,4 Ω (iyi). Kablo ek kutusunda bobine paralel 3 direnç
+  vardı (eski sönümleme) -> SÖKÜLDÜ. Açarken teller koptu.
+  >>> ŞİMDİKİ ADIM: beyaz damar-beyaza, örgü-örgüye lehim, ayrı ayrı yalıt,
+      fişten tekrar ölç (~0,4 Ω olmalı), fotoğrafını atacak. <<<
+
+SONRAKİ ADIMLAR (sırayla, her birinde fotoğraf iste ve kontrol et):
+  1. Bobin ölçümü (yukarıdaki)          4. Panel bağlantısı
+  2. LM2596'yı tam 5.0V'a ayarla         5. Alıcı kartı (NE5534 + ICL7660)
+     (yükü bağlamadan, multimetreyle)    6. Darbe katı (TC4426 + IRF9640)
+  3. Kodu UNO'ya yükle                   7. İlk test (osiloskopla darbe/sönüm)
+
+İLERİDE: ESP32 Bluetooth ile telefonu ekran yapmak (şimdi değil).
+Bilgisayar bağlanınca: eski ARSIV zip'lerini GitHub ARSIVLER/'e yükle.
+
+---------------------------------------------------------------------
+4) GITHUB
+---------------------------------------------------------------------
+Repo: github.com/Ali19810214/gpr  (public)
+  PI_DEDEKTOR/  -> kod, resimler, listeler, fotoğraflar
+  NOTLAR/TUM_GECMIS.md -> tüm isteklerin geçmişi (önce bunu oku)
+=====================================================================
