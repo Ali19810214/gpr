@@ -43,7 +43,7 @@ PANEL
 - LED tutucu, yeşil LED'ler ✓
 
 BOBİN
-- 38 cm bobin, direnci ~0,4 Ω ✓. Kablo ek kutusundaki 3 direnç SÖKÜLDÜ.
+- 38 cm bobin, direnci ~2,7 Ω ✓. Kablo ek kutusundaki 3 direnç SÖKÜLDÜ.
   Kablo yeniden lehimlenecek (beyaz-beyaz, örgü-örgü).
 - (İsteğe bağlı) 1x1 m çerçeve bobin malzemeleri: CERCEVE_BOBIN_1x1m_RU.png
 

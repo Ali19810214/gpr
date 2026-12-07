@@ -58,10 +58,10 @@ DEVRE ÖZETİ:
 - Kontrol edilmesi kalan küçük şeyler: 10µF'den 4 adet var mı; 1/4W
   dirençleri multimetreyle ayırmak (1k,10k,22k,100k,1M); büyük potlar 1M
   görünüyor -> SENSE için küçük B10K pot kullanılacak.
-- BOBİN: ölçüldü ~0,4 Ω (iyi). Kablo ek kutusunda bobine paralel 3 direnç
+- BOBİN: ölçüldü ~2,7 Ω (iyi). Kablo ek kutusunda bobine paralel 3 direnç
   vardı (eski sönümleme) -> SÖKÜLDÜ. Açarken teller koptu.
   >>> ŞİMDİKİ ADIM: beyaz damar-beyaza, örgü-örgüye lehim, ayrı ayrı yalıt,
-      fişten tekrar ölç (~0,4 Ω olmalı), fotoğrafını atacak. <<<
+      fişten tekrar ölç (~2,7 Ω olmalı), fotoğrafını atacak. <<<
 
 SONRAKİ ADIMLAR (sırayla, her birinde fotoğraf iste ve kontrol et):
   1. Bobin ölçümü (yukarıdaki)          4. Panel bağlantısı

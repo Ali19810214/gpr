@@ -93,7 +93,11 @@ Sırayla: KULLANICI ne dedi -> CLAUDE ne cevap verdi / ne yaptı.
 39. K: "başka hesaba geçince baştan başlatmasın, tam seninle nasıl konuştuysak
     onunla da öyle devam edelim". C: Bu dosya yazıldı.
 
+40. K (20:29): 3 video. Bobin tarafı beyaz-örgü = 2,7-2,8 Ω (REL ile), fiş tarafı
+    kablo = OL. C: Doğru. BOBİN GERÇEK DİRENCİ 2,7 Ω. Önceki 0,4 Ω yanlıştı -> eski
+    ek kutusunda kısa devre vardı (örgü teli beyaza değiyordu). Normal PI değeri.
+
 =====================================================================
->>> SIRADAKİ: Kullanıcı bobin kablosunu lehimleyip ölçüm fotoğrafı atacak.
-    ~0,4 Ω ise -> Adım 2: LM2596'yı 5,0 V'a ayarlama (resimli anlat).
+>>> SIRADAKİ: Kullanıcı beyaz-beyaz, örgü-örgü lehimleyip FİŞTEN ölçecek.
+    ~2,7-3 Ω ise (0,4 çıkarsa yine kısa devre var) -> Adım 2: LM2596'yı 5,0 V'a ayarlama (resimli anlat).
 =====================================================================
