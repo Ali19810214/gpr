@@ -1,0 +1,63 @@
+PI RUBEZH TIPI - BASIT PI DEDEKTOR   (surum 1.9, 07.12.2026)
+=============================================================
+Ornek: Rusya'nin Svarog Rubezh (Сварог Рубеж) dedektoru.
+Ayni mantik: ekran yok, az dugme, otomatik toprak takibi, kucuk cop ayiklama.
+Senin elindekilerle: Arduino UNO, 12 V aku, 38 cm bobin, Cobra 5500 kutusu ve paneli.
+
+KLASORLER
+  1_ELIMDEKILER_VE_ALINACAKLAR.txt .. ne var, ne eksik
+  ALINACAKLAR_LISTESI_RU_v1.2.png ... saticiya gosterilecek Rusca EKSIKLER listesi
+  2_BAGLANTI_RESIMLERI .............. 5 resim, sirayla:
+       01 genel baglanti (aku -> sigorta -> ON/OFF -> kartlar)
+       02 bobin, IRF9640, TC4426 (darbe kismi)
+       03 alici kart NE5534 + ICL7660 (yanki buyutucu)
+       04 Cobra paneli: hangi dugme ne yapar, Nano'nun hangi pinine gider
+       05 senin 38 cm bobini multimetreyle olcme
+  3_KOD/PI_RUBEZH_NANO .............. Arduino programi (Arduino IDE ile Nano'ya)
+  4_KULLANIM.txt .................... sahada nasil kullanilir
+  ELIMDEKILER_FOTOGRAFLAR ........... senin gonderdigin parca fotograflari
+
+KURMA SIRASI
+  1) Bobini olc (resim 5), sonucu Claude'a yaz.
+  2) LM2596'yi bos ayarla: 5.0 V (multimetreyle).
+  3) UNO'ya kodu yukle. Seri ekranda "PI RUBEZH TIPI surum 1.9" yazmali.
+     (Resimlerde "Nano" yazan her pin UNO'da ayni isimle var.)
+  4) Resim 4: Cobra panelini bagla. Acinca LED'ler soldan saga yanar, bip duyulur.
+  5) Resim 3: alici kart. Resim 2: darbe kismi.
+  6) Ilk deneme: bobin havada. Bir tencere ya da demir parcayi yaklastir.
+
+DURUSTCE BILMEN GEREKENLER
+  - Bu surum gercek parcalarla HENUZ denenmedi. Kod hatasiz derleniyor ama
+    sonumleme direnci ve hassasiyet sahada ayarlanacak. Seri ekrandaki satirlari
+    gonder, birlikte duzeltiriz.
+  - 12 V ile 24 V arasinda derinlik farki azdir. Derinligi asil bobin boyu verir.
+  - Rubezh'in fabrika rakamlarini (10 m'ye kadar) bu basit cihazdan bekleme.
+  - PI demiri altindan AYIRMAZ. 8 LED maden turunu degil, sinyal gucunu gosterir.
+  - Cihaz acikken bobin uclarina ve MOSFET'e dokunma (200 V'a kadar darbe).
+
+SURUMLER
+  1.9 (07.12.2026) - ALTIN araligi icin ayri "di-du" sesi (ogretilebilir: YUKARI
+                     2 sn). Tugla filtresi artik susturmuyor, tuglanin payini
+                     cikariyor: tugla/kup icindeki metale yine oter.
+  1.8 (07.12.2026) - Tugla / seramik / sicak tas filtresi, sahada ogretilebilir
+                     (BALANCE 2 sn basili). Tahta zaten otmez.
+  1.7 (07.12.2026) - Zemin degisince (toprak/beton/asfalt) kendini otomatik
+                     sifirlar, iki kisa "tik" calar.
+  1.6 (07.12.2026) - Parazit azaltma: 50 Hz ugultu silinir, gurultu esigi
+                     otomatik, tek sicramalar susar, ses yumusak.
+  1.5 (07.12.2026) - Kaba ayrim: KALIN ses = yavas sonen hedef (buyuk, bakir,
+                     gumus), INCE ses = hizli sonen hedef (folyo, kucuk/ince).
+                     Maden adini kesin soylemez, demiri ayiramaz.
+  1.4 (07.12.2026) - Parcalar datasheet ile kontrol edildi. Resim 2'ye guvenlik
+                     icin D9 -> GND 10 kΩ eklendi (aldigin 4. 10 kΩ).
+  1.3 (07.12.2026) - Surucu cip TC4426 (aldigin). Resim 2 ona gore cizildi.
+                     TC4427 yedek kalsin (onu kullanirsan kod degisir, bana sor).
+  1.2 (07.12.2026) - Elindeki Arduino UNO ile (Nano almana gerek yok). Liste
+                     sadece eksiklere indirildi: Arduino, ESP32, pertinaks,
+                     yukseltec cikti. GX16 sadece elinde yoksa.
+  1.1 (07.12.2026) - Senin parcalarina gore yeniden yapildi: 12 V aku,
+                     P-kanal IRF9640 + TC4429 + ICL7660 (eski v0.3.2 listendeki
+                     parcalar), Cobra 5500 paneli (BALANCE = sifirla, SENSE,
+                     SOUND, YUKARI/ASAGI = hedef boyutu 5 kademe), 8 LED sinyal
+                     cubugu, aku fisi 3-pin. ESP32 ve OLED gerekmez.
+  1.0 (07.12.2026) - ilk taslak (24 V, N-kanal). Iptal, kullanma.

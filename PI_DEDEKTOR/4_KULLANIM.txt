@@ -1,0 +1,95 @@
+PI RUBEZH TIPI - SAHADA KULLANIM  (surum 1.9, Cobra paneliyle)
+==============================================================
+
+ACMA
+   ON/OFF anahtarini ac. 8 LED soldan saga bir kez yanar, sonra
+   hedef boyutu kademesi kadar bip duyarsin (ornegin 3 bip = kademe 3).
+   Yesil SIGNAL isigi yaniyorsa calisiyor. Yanip sonuyorsa aku zayif: sarj et.
+
+BALANCE (sifirla)
+   Bobini metal olmayan bir yerde, aramada tutacagin yukseklikte tut ve bas.
+   Bir bip duyarsin. Cihaz o topragi "sifir" kabul eder.
+   Kendi kendine otmeye baslarsa ya da yer degistirdiysen tekrar bas.
+
+YUKARI / ASAGI (hedef boyutu)
+   1 = her seye oter (civi, kucuk parca da)
+   5 = kucuk copler susar, sadece buyuk hedef oter
+   Her basista kademe kadar bip calar. Cihazi kapatinca unutmaz.
+   Cop dolu yerde 4-5, temiz yerde 2-3 kullan.
+
+SENSE (hassasiyet)
+   Saga cevirdikce daha derini duyar.
+   Ses durmadan oterse biraz sola al, sonra BALANCE'a bas.
+
+SOUND (ses)
+   Sesin yuksekligi.
+
+8 LED
+   Sinyal gucu: ne kadar cok LED yanarsa hedef o kadar guclu ya da yakin.
+   "GOLD / SILVER" yazilari maden turunu GOSTERMEZ.
+
+ARAMA
+   - Bobini yere paralel, ayni yukseklikte, yavas gezdir.
+   - Hedef ustunde ses incelir (pasif buzzer) ya da bip hizlanir (aktif buzzer).
+   - Otomatik toprak takibi var: bobini bir yerde uzun sure tutarsan sinyal
+     yavasca azalir. Bu normal, bobini oynat.
+
+ILK AYAR (bir kere)
+   - Cobra'nin buzzer'i 12 V'ta kendi kendine otuyorsa "aktif"tir:
+     koddaki BUZZER_AKTIF satirini 1 yap. Bilmiyorsan bana sor.
+   - Ses titrek ya da hic sinyal yoksa sonumleme direncini degistir
+     (330 / 390 / 470 / 560 / 680 Ω), en temiz olani birak.
+   - Nano laptopa takiliyken seri ekranda (115200) su satirlar akar:
+       PI;sinyal;gecikme;hassasiyet;aku
+     Bunlari bana gonderirsen ayari birlikte yapariz.
+
+SESIN ANLAMI (surum 1.5'ten itibaren)
+   KALIN ses  = sinyal yavas sonuyor: buyuk kutle ya da iyi iletken metal
+                (bakir, gumus, buyuk kap). Derindeki buyuk hedef de boyle.
+   INCE ses   = sinyal hizli sonuyor: folyo, ince/kucuk parca, kucuk altin.
+   Bu KABA bir ayrimdir: buyuk aluminyum kutu ile altin para benzer cikabilir,
+   demir de ayrilamaz. Supheli yerde kazmadan once birkac yonden gecip bak.
+
+NE ZAMAN SIFIRLA (BALANCE)?  (surum 1.6)
+   - Ise baslarken bir kere.
+   - Toprak cok degisince (kuru -> islak, taslik, eski yanmis toprak).
+   - Ses kendi kendine kaymaya baslarsa.
+   Yol boyunca her 5-10 metrede basmana GEREK YOK: toprak takibi ve
+   otomatik gurultu esigi bunu kendisi yapar.
+   Parazit icin: elektrik hatlarindan uzak dur, telefonu cebinde bobinden
+   uzak tut. Yine de cizirdarsa SENSE'i biraz kis.
+
+ZEMIN DEGISINCE  (surum 1.7)
+   Topraktan betona, betondan asfalta gecince cihaz bunu kendisi anlar:
+   sinyal 2-3 saniye hic degismeden durursa "yeni zemin" der, kendini sifirlar
+   ve iki kisa "tik" calar. BALANCE'a basman gerekmez.
+   DIKKAT: Hedefin ustunde bobini 2-3 sn hareketsiz tutarsan cihaz onu da
+   zemin sanip susar. Hedef ararken bobini hep hareket ettir.
+   Icinde demir hasir olan beton metaldir, ustunde yine oter.
+
+TUGLA, KIREMIT, COMLEK, "SICAK TAS"  (surum 1.8)
+   Pismis tuglanin icinde demir oksit vardir, PI ona hafifce oter. Cihaz
+   bunlari sinyalin sonme seklinden tanir ve susturur (filtre ACIK gelir).
+   EN IYISI SAHADA OGRETMEK:
+     1) O bolgeden bir tugla parcasi bul, yere koy.
+     2) Bobini ustunde gezdirirken BALANCE'a 2 saniye BASILI TUT.
+     3) 3 bip (yukselen) = tuglayi ogrendi. Artik o tur tuglalara otmez.
+   Filtreyi KAPATMAK: hedef yokken BALANCE'a 2 sn basili tut -> 1 uzun kalin bip.
+   Kisa basis eskisi gibi sadece SIFIRLA'dir.
+   TUGLA / KUP ICINDE METAL (surum 1.9): cihaz tuglaya susmaz, tuglanin
+   sinyalini hesaptan cikarir. Tuglanin altinda ya da pismis kupun icinde
+   altin / metal varsa geriye kalan sinyal metalindir ve cihaz oter.
+   DURUST NOT: tugla ile tipatip ayni sekilde sonen kucuk bir metal zayif
+   duyulabilir. Supheli yerde filtreyi kapatip bir kez daha gec.
+   TAHTA: metal degil, PI hic otmez; ayar gerekmez.
+
+UC SES  (surum 1.9)
+   INCE ses        = hizli sonum: folyo, ince / kucuk parca
+   "DI-DU" (cift)  = ALTIN ARALIGI: orta sonum (altin yuzuk, altin para olabilir)
+   KALIN ses       = yavas sonum: bakir, gumus, buyuk kutle
+   ALTIN OGRET (onerilir): bir altin yuzugu yere koy, ustunde gezdirirken
+   YUKARI butonuna 2 sn BASILI TUT -> "di-du" gibi 3 bip. Artik o altina
+   benzeyenler "di-du" verir. Kisa basis eskisi gibi hedef boyutunu arttirir.
+   DURUST NOT: hicbir dedektor altini kesin tanimaz. Ayni sekilde sonen
+   teneke kapak, aluminyum parca da "di-du" verebilir. Tuglanin icindeyken
+   ses turu daha az guvenilirdir.

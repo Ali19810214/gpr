@@ -92,3 +92,13 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sebep: bu bilgisayarda .pyw dosyaları Python'a bağlı değil (assoc .pyw yok). Program hatasız.
 - Çözüm: masaüstü + Başlat'a "PROTON BIRLESIK" simgesi (pythonw ile, BIRLESIK_SIMGE_EKLE.bat). Denendi: B2.6.1 köprü açıldı, pencere geldi, Proton kapalıydı (COM6 semafor zaman aşımı = cihaz kapalı).
 - Ek: PYW_DUZELT.bat (Downloads\PROGRAMLAR_KURULUM_07-12-2026) .pyw'leri kullanıcı düzeyinde pythonw'ye bağlar (henüz çalıştırılmadı).
+
+## 07.12.2026 18:30 — PI DEDEKTÖR "RUBEZH TİPİ" (sürüm 1.9)
+- İstek: PI dedektör basit olsun, Svarog Rubezh (Сварог Рубеж) / Golden Mask gibi; ekransız, az düğme, sıfırla butonu, toprak takibi, küçük çöp ayıklama, derine insin, her metale ötsün.
+- Elinde: Arduino UNO, ESP32, ZK-1002 yükselteç, pertinaks 9x15, GX16 fişler, 12 V 5 Ah akü, 38 cm bobin, Cobra 5500 kutusu (paneli kullanılıyor, kartı değil), VC17B+ multimetre.
+- Alındı (hepsi + yedek): LM2596, IRF9640, TC4426 (TC4429 bulunamadı; TC4427 yedek), NE5534, ICL7660, 2N2222, dirençler/kondansatörler, 1x1 m çerçeve bobin malzemesi.
+- Tasarım datasheet'lerle kontrol edildi; güvenlik: D9 → GND 10 kΩ.
+- Kod sürümleri: 1.5 kalın/ince ses, 1.6 parazit (50 Hz, otomatik eşik), 1.7 zemin değişince (toprak/beton/asfalt) kendini sıfırlar, 1.8 tuğla/seramik filtresi (BALANCE 2 sn öğret), 1.9 ALTIN "di-du" sesi (YUKARI 2 sn öğret) + tuğla payını çıkarır (tuğla/küp içindeki metale öter).
+- Yapılamayan: demire ayrı ses (PI'de güvenilir değil → VLF cihazı).
+- Sırada: parça fotoğrafları kontrol, bobin ohm ölçümü, LM2596 5 V, UNO'ya yükleme, ilk deneme. Sonra: ESP32 Bluetooth ile telefon ekranı (sinyal, hedef türü, akü, GPS/Çekim Haritası).
+- Dosyalar: PI_DEDEKTOR/ klasörü (kod, 5 bağlantı resmi, Rusça listeler, YAPILACAKLAR_VE_TUM_ISTEKLER.txt). Tam zip (fotoğraflar + Rubezh videosu dahil): PI_SOHBET_07122026.zip (sohbette, telefonda sakla).

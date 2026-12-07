@@ -1,0 +1,37 @@
+PI RUBEZH TIPI - ELIMDEKILER VE EKSIKLER  (surum 1.2, 07.12.2026)
+=================================================================
+Fotograflar: ELIMDEKILER_FOTOGRAFLAR klasorunde (13 fotograf, kaybolmasin diye).
+
+ELIMDE VAR
+  Kartlar
+  - Arduino UNO (ATmega328P) ............. PI'nin beyni. Kod UNO'da aynen calisir,
+                                           pin isimleri (D2, A0 ...) ayni.
+  - ESP32 DevKit (WROOM-32) .............. bu cihazda gerekmez; ileride telefona
+                                           Bluetooth ile baglamak icin saklanir.
+  - Wuzhi Audio ZK-1002 ses yukseltec .... PI icin gerekmez (cok buyuk, cok akim
+    (TPA3116, 2x100 W, 5-27 V)             ceker). TOPRAK DIRENC olceri icin ise yarar.
+  - Delikli pertinaks 9x15 cm ............ alici kart ve darbe kismi bunun ustune.
+  - GX16 konnektorler (birkac cift) ...... bobin ve aku fisi icin. Pinlerini say:
+                                           2-pin ve 3-pin varsa yenisini ALMA.
+  - USB kablosu (UNO icin), DC fis kablosu
+
+  Guc, bobin, kutu
+  - 12 V 5 Ah kursun aku ................. cihazin enerjisi
+  - 38 cm yuvarlak bobin (GX16 2-pin) .... arama bobini (once ohm olc, resim 5)
+  - Cobra 5500 kutusu ve paneli .......... ON/OFF, BALANCE (sifirla), SENSE,
+                                           SOUND, YUKARI/ASAGI, 8 LED, buzzer
+  - VC17B+ multimetre
+
+  Cobra'nin kirmizi karti kullanilmaz, cikarilir.
+
+EKSIKLER (saticiya: ALINACAKLAR_LISTESI_RU_v1.2.png)
+  LM2596 x1, IRF9640 x2, TC4426 (alindi; TC4427 yedek), NE5534 x2, ICL7660 x2, 2N2222 x2,
+  DIP-8 soket x3, 1N4148 x4, BAT85 x2,
+  direncler: 10 Ω, 1 k x15, 10 k x4, 22 k, 100 k, 1 M,
+  1 k 0.5 W, 470 Ω 2 W x2, 330/390/560/680 Ω 2 W birer,
+  1000 µF 25 V x2, 10 µF x4, 100 nF x10,
+  sigorta 2 A + yuva, TO-220 sogutucu, makaron, ince kablo, lehim.
+  Sadece elindekilerde yoksa: GX16 2-pin panel soket, GX16 3-pin cift.
+  Istege bagli: cep osiloskobu DSO152.
+
+  Artik ALINMAYACAKLAR (elinde var): Arduino, ESP32, pertinaks, yukseltec.

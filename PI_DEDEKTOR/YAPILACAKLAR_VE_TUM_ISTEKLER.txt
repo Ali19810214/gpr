@@ -1,0 +1,60 @@
+PI DEDEKTOR - TUM ISTEKLER VE YAPILACAKLAR  (07.12.2026)
+=======================================================
+Bu dosya kaybolmasin diye: bu sohbette ISTEDIGIN her sey, YAPILANLAR ve
+SONRA YAPILACAKLAR tek yerde. Yeni sohbette bu zip'i gonder ve
+"devam PI" yaz; buradan devam ederiz.
+
+A) SENIN ISTEKLERIN (sirayla, hepsi)
+   1. PI dedektor basit olsun, Golden Mask / Svarog Rubezh gibi ............ YAPILDI
+   2. Rubezh gibi az dugme: SIFIRLA + 3 dugme ................................ YAPILDI (Cobra paneliyle)
+   3. Parca listesi ve resimli baglanti, elindekiler kullanilsin ............ YAPILDI
+   4. Elindekileri cikar, sadece alinacaklar, RESIM olarak, Rusca ........... YAPILDI
+   5. 1x1 m cerceve bobin icin Rusca liste (resim) ........................... YAPILDI
+   6. Rubezh'in sari dugmeleri ve kirmizi butonu icin liste (resim) .......... YAPILDI
+   7. TC4429 bulunamadi -> yerine gecenler (resim) -> TC4426 alindi ......... YAPILDI
+   8. Internetten iyice arastir, yanlis yapmayalim (datasheet kontrolu) ...... YAPILDI
+   9. Toprak ayari, kucuk copleri elesin, derine insin ....................... YAPILDI
+  10. Metalleri sesle ayirsin (ekran yok) .................................... YAPILDI (ince / di-du / kalin)
+  11. Demire ayri ses .......................................................... YAPILAMADI (PI'de guvenilir degil,
+                                                                                    VLF cihazi gerekir)
+  12. Parazit olmasin, her 5-10 m'de sifirlamak gerekmesin ................... YAPILDI (1.6)
+  13. Topraktan betona/asfalta gecince kendisi ayarlasin ..................... YAPILDI (1.7)
+  14. Eski tahta ve pismis tuglaya otmesin ................................... YAPILDI (1.8; tahta zaten otmez)
+  15. Tuglanin altinda / kupun icinde altin varsa SUSMASIN .................. YAPILDI (1.9)
+  16. Altin icin ayri ses ...................................................... YAPILDI (1.9, ogretilebilir)
+  17. Telefonu ekran olarak kullanmak (Bluetooth) ............................ SONRA (cihaz calisinca)
+  18. Hicbir sey kaybolmasin, hepsi bir zip'te ............................... BU ZIP
+
+B) ALDIGIN PARCALAR (dukkandan, hepsi + yedekler)
+   LISTELER/ALINACAKLAR_RU_v1.3.png icindekilerin hepsi,
+   surucu olarak TC4426 (+ TC4427 yedek), 1x1 m cerceve malzemeleri,
+   (sari dugmeleri aldiysan Claude'a soyle).
+
+C) SIRADAKI ADIMLAR (sirayla)
+   1. Butun parcalari dizip fotograf cek, yazilar okunsun -> Claude kontrol eder.
+   2. 38 cm bobini multimetreyle olc (Ω) -> sonucu yaz.
+   3. LM2596'yi 5.0 V'a ayarla.
+   4. UNO'ya programi (surum 1.9) yukle. Istersen bilgisayari acik birak,
+      Claude yukler.
+   5. Paneli bagla (resim 4) -> acinca LED'ler yanar, bip.
+   6. Alici kart (resim 3), darbe kismi (resim 2), bobin -> ilk deneme.
+   7. Seri ekrandaki satirlari Claude'a gonder -> ayar.
+   8. Sahada: tugla ogret (BALANCE 2 sn), altin ogret (YUKARI 2 sn).
+
+D) SONRA EKLENECEKLER (cihaz calistiktan sonra)
+   - ESP32 + Bluetooth -> telefon ekrani: buyuk sinyal cubugu, hedef turu
+     (INCE / ALTIN olabilir / KALIN / TUGLA), aku, GPS ve Cekim Haritasi'na
+     isaret. Telefon programi TOPRAK DIRENC gibi kendi simgesiyle.
+     Baglanti: UNO TX -> 1k + 2x1k bolucu -> ESP32 RX2 (GPIO16), GND ortak.
+   - Sari dugmeler alindiysa panel Rubezh gibi 4 kontrole cevrilecek.
+   - 1x1 m cerceve bobini sar ve dene (820 Ω / 1 kΩ sonumleme).
+   - Demir ayirmak icin: cok frekansli VLF dedektor (ayri cihaz, listede).
+   - Bu dosyayi arsive (ARSIV_xxx.zip) ve GitHub NOTLAR/TUM_GECMIS.md'ye ekle
+     (bu sohbette GitHub'a yazma izni verilmedi, sonraki sohbette eklenecek).
+
+E) KLASORLER
+   SOHBET_OZETI.txt ............... kisa ozet
+   PI_RUBEZH/ ..................... guncel paket (kod 1.9, 5 baglanti resmi,
+                                    kullanim, elindekiler, 13 fotograf)
+   LISTELER/ ...................... saticiya gosterilen Rusca liste resimleri
+   REFERANS/ ...................... Rubezh videosu ve fotograflari
