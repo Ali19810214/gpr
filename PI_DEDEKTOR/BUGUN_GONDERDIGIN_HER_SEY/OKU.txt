@@ -1,0 +1,5 @@
+07.12.2026 bu sohbette Claude'a gonderdigin HER SEY (18 dosya), gonderdigin sirayla.
+01 Rubezh ekran goruntusu, 02 Rubezh videosu, 03-12 elindeki parcalar (bobin, fis,
+multimetre, Cobra kutusu/karti/paneli, aku) ve eski Rusca liste v0.3.2,
+13-15 ESP32 + UNO + ZK-1002 + GX16, 16 v1.2 liste ekran goruntun,
+17 Rubezh panel (tekrar gonderdigin), 18 TC4429'u kirmiziyla isaretledigin liste.
