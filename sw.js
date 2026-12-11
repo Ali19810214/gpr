@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s94 (11.12.2026): TARAMA ASİSTANI (tarama.html) — Proton Telefon 3.1, 7 hata uyarısı; telefona kaydedilir.
 // s93 (07.12.2026): çukur deseni düzeltme (gr4.html 61, gpr.html 69).
 // s92 (07.12.2026): GR-4 ÇUKUR DESENİ (gr4.html 60, gpr.html 68).
 // s91 (07.12.2026): analizde de NET hacim.
@@ -10,7 +11,7 @@
 //   Önceden (s69) her açılışta önce internet deneniyordu: zayıf/yok internette 6 sn'ye kadar bekleme ve takılma oluyordu.
 const KUTU = "gpr-otomatik";
 const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
-const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
+const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./tarama.html", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
 const anahtarOf = u => u.origin + (u.pathname.endsWith("/") ? u.pathname + "index.html" : u.pathname);
 // internetten al, ama en çok 25 sn bekle (takılan bağlantı programı asla bekletmez: bu sadece arka planda)
 function agdan(u) {

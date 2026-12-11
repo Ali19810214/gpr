@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Proton Tarama Asistanı v1.0</title>
+<style>
+:root{--bg:#0d0f12;--card:#171a1f;--line:#2a2f37;--txt:#e9ecf1;--mut:#8b93a1;--ok:#2fd27a;--bad:#ff3b3b;--warn:#ffb020;--acc:#e8202a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:3px solid var(--acc);background:#000}
+header b{font-size:19px;letter-spacing:.5px}
+header small{color:var(--mut)}
+#sensor{font-size:12px;padding:3px 8px;border-radius:10px;background:#333}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:17px;display:flex;gap:8px;align-items:center}
+.hata{background:var(--acc);color:#fff;font-size:12px;padding:2px 7px;border-radius:5px;font-weight:700}
+.st{margin-left:auto;font-size:20px}
+button{background:#262b33;color:var(--txt);border:1px solid #3a414c;border-radius:10px;padding:12px 14px;font-size:16px;font-weight:600;margin:4px 4px 4px 0;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc)}
+button.go{background:#14632f;border-color:var(--ok)}
+button:disabled{opacity:.35}
+select,input{background:#0d0f12;color:var(--txt);border:1px solid #3a414c;border-radius:8px;padding:10px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.big{font-size:28px;font-weight:800}
+#alarm{position:fixed;left:0;right:0;top:0;padding:16px;text-align:center;font-size:22px;font-weight:800;background:var(--bad);color:#fff;display:none;z-index:9;box-shadow:0 4px 20px #000}
+#alarm.warn{background:var(--warn);color:#000}
+#alarm.ok{background:var(--ok);color:#000}
+canvas{width:100%;background:#000;border-radius:10px;display:block}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border:0}
+.chk input{width:24px;height:24px}
+#log div{font-size:14px;padding:4px 0;border-bottom:1px solid var(--line)}
+.lock{opacity:.4;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="alarm"></div>
+<header><div><b>PROTON TARAMA ASİSTANI</b><br><small>v1.0 · 7 hata uyarısı · internetsiz · Proton'a gömülü</small></div><span id="sensor">Sensör: yok</span></header>
+<main>
+
+<!-- HATA 1 -->
+<div class="card" id="c1">
+<h2><span class="hata">HATA 1</span>Kalibrasyon <span class="st" id="s1">⏳</span></h2>
+<div class="mut">Kalibrasyon yapılmadan çekim kilitli kalır. Kalibrasyon kayarsa çekimler üst üste biner.</div>
+<div class="row"><button id="calW" class="pri">1) SOLA ÇEVİR → W'de sabit</button></div>
+<div class="row"><button id="calE" class="pri" disabled>2) SAĞA ÇEVİR → E'de sabit</button></div>
+<div class="mut" id="calInfo">Sensör varsa cihaz 3 saniye kıpırdamadan durmalı; titrerse kalibrasyon kabul edilmez.</div>
+</div>
+
+<!-- HATA 3,4,5 -->
+<div class="card lock" id="c2">
+<h2><span class="hata">HATA 3·4·5</span>Çekim öncesi kontrol <span class="st" id="s2">⏳</span></h2>
+<div class="chk"><input type="checkbox" id="k5m"><label for="k5m"><b>5 metre kuralı:</b> tarama alanının başlangıcından 5 m geride duruyorum, çekime buradan başlıyorum.</label></div>
+<div class="chk"><input type="checkbox" id="kAlan"><label for="kAlan"><b>Kot farkı (1):</b> önce taranacak alanı belirledim.</label></div>
+<div class="chk" style="display:block">
+ <div class="row"><b>Kot farkı (2):</b> Arazi eğimli mi?
+  <select id="egim"><option value="">— seç —</option><option value="0">Düz</option><option value="1">Eğimli</option></select></div>
+ <div class="row" id="kotRow" style="display:none">Kot farkı (m): <input id="kot" type="number" step="0.5" style="width:90px"> <span class="mut">Kot farkı varsa metraj birebir alınamaz — derinlik buna göre düşünülmeli.</span></div>
+</div>
+<div class="chk" style="display:block">
+ <div class="row"><b>Metal ayrımı:</b> Zemin ayarı
+  <select id="zemin"><option value="">— seç —</option><option>Hava</option><option>Mil</option><option>Kum</option><option>Beton</option><option>Tuzlu</option><option>Mineralli</option></select></div>
+ <div class="mut">Mineralli zemini metal sanmamak için Proton'daki zemin ayarını arazine göre seç; burada seçtiğin de kayda geçer.</div>
+</div>
+<div class="chk" style="display:block">
+ <div class="row"><b>Cihaz yatay mı?</b> <button id="levelSet">Yatay sıfırla</button> <span id="levelTxt" class="mut">sensör yok</span></div>
+</div>
+</div>
+
+<!-- HATA 2,6,7 -->
+<div class="card lock" id="c3">
+<h2><span class="hata">HATA 2·6·7</span>45° açı · Simetri · Halka <span class="st" id="s3">⏳</span></h2>
+<div class="row">Taranacak genişlik: <input id="aw" type="number" value="30" min="1" step="1" style="width:80px"> m
+ &nbsp; Halka genişliği: <select id="hw"><option>1</option><option>2</option><option selected>3</option></select> m</div>
+<div class="row"><span>Halka sayısı: <b id="hnTxt">10</b></span><input type="hidden" id="hn" value="10"><span class="mut" id="geoTxt"></span></div>
+<div class="row"><button id="center" class="pri">Merkez yönü kaydet (önüne bak)</button><span class="mut" id="centerTxt"></span></div>
+<canvas id="cv" width="700" height="420"></canvas>
+<div class="row"><span class="mut">Yön:</span><span class="big" id="dir">—</span><span class="mut" id="dirTxt"></span></div>
+<div class="row">
+ <button id="hStart" class="go" disabled>▶ HALKA BAŞLA</button>
+ <button id="hEnd" disabled>■ HALKA BİTTİ</button>
+ <button id="hUndo">↶ Son halkayı sil</button>
+</div>
+<div class="mut"><b>Telefon Proton'a bağlıysa</b> pusula ile otomatik takip eder. <b>Bilgisayarda / telefon bağlı değilse</b>: her halkada başladığın ve bitirdiğin noktayı elle seçmek için resmin üstüne iki kez dokun (sol→sağ).</div>
+</div>
+
+<div class="card">
+<h2>Kayıt</h2>
+<div class="row"><button id="save">Çekim kaydını indir (.json)</button><button id="reset">Yeni çekim</button></div>
+<div id="log"></div>
+</div>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const S={ver:"1.0",start:new Date().toISOString(),cal:{W:null,E:null},check:{},center:null,rings:[],warnings:[],levelRef:null};
+let heading=null, beta=null, gamma=null, sensorOK=false, absolute=false;
+let hist=[]; // recent headings for stability
+let curRing=null, manualPts=[];
+const CONE=45, HALF=22.5;
+
+/* ---------- ses / titreşim / alarm ---------- */
+let ac=null;
+function beep(f=880,ms=180,n=1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*(ms/1000+.08);g.gain.setValueAtTime(.3,t);o.start(t);o.stop(t+ms/1000);}}catch(e){}}
+let alarmT=null;
+function alarm(msg,type="bad",hata=null){
+ const a=$("alarm");a.textContent=msg;a.className=type==="bad"?"":type;a.style.display="block";
+ clearTimeout(alarmT);alarmT=setTimeout(()=>a.style.display="none",type==="ok"?1500:3500);
+ if(type==="bad"){beep(520,220,3);try{navigator.vibrate&&navigator.vibrate([200,100,200,100,200])}catch(e){}}
+ else if(type==="warn"){beep(700,160,2);try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}}
+ else beep(1200,120,1);
+ if(type!=="ok")addLog((hata?"HATA "+hata+": ":"")+msg,type,hata);
+}
+function addLog(msg,type="info",hata=null){
+ const t=new Date().toLocaleTimeString("tr-TR");
+ if(type==="bad"||type==="warn")S.warnings.push({t,hata,msg,type});
+ const d=document.createElement("div");d.textContent=t+"  "+msg;d.style.color=type==="bad"?"var(--bad)":type==="warn"?"var(--warn)":"var(--mut)";
+ $("log").prepend(d);store();
+}
+function store(){try{localStorage.setItem("protonAsistan",JSON.stringify(S))}catch(e){}}
+
+/* ---------- sensörler ---------- */
+function onOri(e,abs){
+ if(e.alpha==null)return;
+ if(abs) absolute=true; else if(absolute) return;
+ heading=(360-e.alpha)%360; beta=e.beta; gamma=e.gamma;
+ if(!sensorOK){sensorOK=true;$("sensor").textContent=absolute?"Sensör: pusula ✓":"Sensör: göreli yön";$("sensor").style.background=absolute?"#14632f":"#6b5200";}
+ hist.push({t:Date.now(),h:heading});while(hist.length&&Date.now()-hist[0].t>3500)hist.shift();
+}
+window.addEventListener("deviceorientationabsolute",e=>onOri(e,true));
+window.addEventListener("deviceorientation",e=>onOri(e,!!e.absolute));
+function askPerm(){try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})}catch(e){}}
+document.body.addEventListener("click",askPerm,{once:true});
+
+function angDiff(a,b){let d=a-b;while(d>180)d-=360;while(d<-180)d+=360;return d}
+function stable(){ // 3 sn içinde ±2° oynama
+ if(hist.length<5||Date.now()-hist[0].t<2800)return null;
+ const ref=hist[hist.length-1].h;return hist.every(p=>Math.abs(angDiff(p.h,ref))<=2);
+}
+
+/* ---------- HATA 1 kalibrasyon ---------- */
+function calStep(side){
+ if(sensorOK){
+  const s=stable();
+  if(s===null){alarm("Cihazı "+(side==="W"?"sola (W)":"sağa (E)")+" çevir ve 3 sn sabit tut, sonra tekrar bas","warn",1);return}
+  if(!s){alarm("Kalibrasyonda cihaz kaydı! "+side+"'de sabit kalmalı — tekrar yap","bad",1);return}
+  S.cal[side]=Math.round(heading);
+ } else S.cal[side]="elle";
+ addLog("Kalibrasyon "+side+" tamam ("+S.cal[side]+(sensorOK?"°":"")+")");
+ if(side==="W"){$("calE").disabled=false;$("calW").textContent="1) SOLA ÇEVİR ✓";}
+ else{
+  if(sensorOK&&typeof S.cal.W==="number"&&Math.abs(angDiff(S.cal.E,S.cal.W))<60){alarm("Sola ve sağa çevirme arası çok az ("+Math.round(Math.abs(angDiff(S.cal.E,S.cal.W)))+"°). Tam çevir, tekrar yap","bad",1);S.cal.E=null;return}
+  $("calE").textContent="2) SAĞA ÇEVİR ✓";$("s1").textContent="✅";$("c2").classList.remove("lock");alarm("KALİBRASYON TAMAM","ok");
+ }
+ store();
+}
+$("calW").onclick=()=>calStep("W");
+$("calE").onclick=()=>calStep("E");
+
+/* ---------- HATA 3,4,5 kontrol ---------- */
+$("egim").onchange=()=>{$("kotRow").style.display=$("egim").value==="1"?"flex":"none";checkPre()};
+["k5m","kAlan","kot","zemin"].forEach(id=>$(id).addEventListener("input",checkPre));
+$("levelSet").onclick=()=>{if(!sensorOK){alarm("Sensör yok — yatay kontrolü yapılamıyor, cihazı gözle yatay tut","warn",4);return}S.levelRef={b:beta,g:gamma};addLog("Yatay referans kaydedildi");checkPre()};
+function checkPre(){
+ const eg=$("egim").value, kotOk=eg==="0"||(eg==="1"&&$("kot").value!=="");
+ const ok=$("k5m").checked&&$("kAlan").checked&&kotOk&&$("zemin").value!=="";
+ S.check={m5:$("k5m").checked,alan:$("kAlan").checked,egimli:eg==="1",kot:$("kot").value||null,zemin:$("zemin").value};
+ $("s2").textContent=ok?"✅":"⏳";
+ $("c3").classList.toggle("lock",!ok);
+ store();return ok;
+}
+function guardStart(){
+ if(!S.cal.E){alarm("Önce KALİBRASYON yap!","bad",1);return false}
+ if(!$("k5m").checked){alarm("5 METRE KURALI: alanın 5 m gerisinden başla","bad",3);return false}
+ if(!$("kAlan").checked||$("egim").value===""||($("egim").value==="1"&&$("kot").value==="")){alarm("KOT FARKI: önce alanı belirle, kotu ayarla","bad",4);return false}
+ if(!$("zemin").value){alarm("METAL AYRIMI: zemin ayarını seç","bad",5);return false}
+ return true;
+}
+
+/* ---------- HATA 2,6,7 açı / halka ---------- */
+$("center").onclick=()=>{
+ if(!guardStart())return;
+ if(sensorOK){S.center=heading;$("centerTxt").textContent="Merkez: "+Math.round(heading)+"°";}
+ else{S.center=0;$("centerTxt").textContent="Sensörsüz mod (elle işaretle)";}
+ S.rings=[];$("hStart").disabled=!sensorOK;$("hEnd").disabled=true;
+ addLog("Merkez yönü kaydedildi. Alan "+$("aw").value+" m, halka "+$("hw").value+" m × "+$("hn").value);
+ $("aw").disabled=$("hw").disabled=true;
+ store();
+};
+function calcRings(){
+ const aw=Math.max(1,+$("aw").value||1),hw=+$("hw").value,n=Math.max(1,Math.ceil(aw/hw));
+ $("hn").value=n;$("hnTxt").textContent=n+" halka ("+(45/n).toFixed(1)+"° / halka)";
+ const need=aw/(2*Math.tan(HALF*Math.PI/180));
+ $("geoTxt").textContent=aw+" m genişlik 45° içine sığması için alana en az "+need.toFixed(1)+" m uzaklıktan çekilmeli.";
+ S.alan={genislik:aw,halkaM:hw,halka:n,gerekenUzaklik:+need.toFixed(1)};store();
+}
+["aw","hw"].forEach(id=>$(id).addEventListener("input",calcRings));calcRings();
+function rel(){return sensorOK&&S.center!==null?angDiff(heading,S.center):null}
+function ringWidthTarget(){return CONE/(+$("hn").value)} // derece
+$("hStart").onclick=()=>{
+ const r=rel();if(r===null)return;
+ curRing={a:r,b:r,max:r,min:r};$("hStart").disabled=true;$("hEnd").disabled=false;
+ checkStart(r);
+};
+$("hEnd").onclick=()=>{
+ if(!curRing)return;finishRing(curRing.a,rel());curRing=null;
+ $("hStart").disabled=false;$("hEnd").disabled=true;
+};
+$("hUndo").onclick=()=>{S.rings.pop();addLog("Son halka silindi");store()};
+
+function checkStart(a){
+ const last=S.rings[S.rings.length-1];
+ if(Math.abs(a)>HALF){alarm("45° AÇININ DIŞINDASIN! Halkayı açının içinde başlat","bad",2);}
+ if(last){
+  const lastEnd=last.b, tol=Math.max(1.5,ringWidthTarget()*0.15);
+  const dirSign=Math.sign(last.b-last.a)||1;
+  const over=(lastEnd-a)*dirSign;
+  if(over>tol)alarm("HALKALAR ÜST ÜSTE BİNİYOR! Önceki halkanın bittiği yerden başla ("+over.toFixed(1)+"° geride)","bad",7);
+  else if(over<-tol)alarm("Halkalar arasında BOŞLUK kaldı ("+(-over).toFixed(1)+"°). Önceki bittiği yerden başla","warn",7);
+  else alarm("Doğru: önceki halkanın bittiği yerden başladın","ok");
+ } else if(a>-HALF+3){alarm("SİMETRİ: alanın bir ucundan (sol kenar) başla","warn",6);}
+}
+function finishRing(a,b){
+ if(b===null||b===undefined)return;
+ const w=Math.abs(b-a);
+ const ring={a:+a.toFixed(1),b:+b.toFixed(1),w:+w.toFixed(1),t:new Date().toLocaleTimeString("tr-TR"),hata:[]};
+ if(Math.abs(b)>HALF||Math.abs(a)>HALF){ring.hata.push(2);alarm("HALKA 45° AÇININ DIŞINA TAŞTI!","bad",2);}
+ const first=S.rings[0];
+ if(first&&first.w>0){const d=Math.abs(w-first.w)/first.w;if(d>0.2){ring.hata.push(6);alarm("SİMETRİK DEĞİL: bu halka "+w.toFixed(1)+"°, ilki "+first.w.toFixed(1)+"°. Halkalar aynı boyda olmalı","bad",6);}}
+ else{const tgt=ringWidthTarget();if(Math.abs(w-tgt)/tgt>0.35)alarm("Halka genişliği "+w.toFixed(1)+"°, olması gereken ≈"+tgt.toFixed(1)+"° ("+$("hw").value+" m)","warn",6);}
+ const last=S.rings[S.rings.length-1];
+ if(last){const lo=Math.min(last.a,last.b),hi=Math.max(last.a,last.b),lo2=Math.min(a,b),hi2=Math.max(a,b);
+  const ov=Math.min(hi,hi2)-Math.max(lo,lo2);if(ov>Math.max(1.5,w*0.15)){ring.hata.push(7);if(!/ÜST ÜSTE/.test($("alarm").textContent))alarm("HALKA ÖNCEKİNİN ÜSTÜNE BİNDİ ("+ov.toFixed(1)+"°)","bad",7);}}
+ S.rings.push(ring);
+ addLog("Halka "+S.rings.length+": "+ring.a+"° → "+ring.b+"° (genişlik "+ring.w+"°)"+(ring.hata.length?"  ⚠ hata "+ring.hata.join(","):"  ✓"));
+ if(S.rings.length>=+$("hn").value){
+  const span=Math.max(...S.rings.map(r=>Math.max(r.a,r.b)))-Math.min(...S.rings.map(r=>Math.min(r.a,r.b)));
+  addLog("Tüm halkalar bitti. Kapsanan açı "+span.toFixed(1)+"° / 45°");
+  if(span<CONE*0.8)alarm("Alan tam taranmadı: "+span.toFixed(1)+"° / 45°. Öbür uca kadar düzenli git","warn",6);
+  else alarm("TARAMA TAMAM — "+S.rings.length+" halka","ok");
+  $("s3").textContent=S.rings.some(r=>r.hata.length)?"⚠️":"✅";
+ }
+ store();
+}
+
+/* sensörsüz mod: resme dokunarak işaretleme */
+$("cv").addEventListener("click",ev=>{
+ if(sensorOK||S.center===null)return;
+ const r=$("cv").getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*700,y=(ev.clientY-r.top)/r.height*420;
+ const ang=Math.atan2(x-350,400-y)*180/Math.PI;
+ if(manualPts.length===0){manualPts=[ang];checkStart(ang);}
+ else{finishRing(manualPts[0],ang);manualPts=[];}
+});
+
+/* ---------- çizim ---------- */
+const cv=$("cv"),g=cv.getContext("2d");
+function draw(){
+ g.clearRect(0,0,700,420);const ox=350,oy=400,R=360;
+ const toXY=(a,rr)=>[ox+Math.sin(a*Math.PI/180)*rr,oy-Math.cos(a*Math.PI/180)*rr];
+ // koni
+ g.fillStyle="rgba(47,210,122,.10)";g.beginPath();g.moveTo(ox,oy);
+ for(let a=-HALF;a<=HALF;a+=1){const[x,y]=toXY(a,R);g.lineTo(x,y)}g.closePath();g.fill();
+ g.strokeStyle="#fff";g.lineWidth=2;[-HALF,HALF].forEach(a=>{const[x,y]=toXY(a,R+30);g.beginPath();g.moveTo(ox,oy);g.lineTo(x,y);g.stroke()});
+ g.fillStyle="#fff";g.font="bold 22px sans-serif";g.fillText("45°",ox-20,oy-40);
+ // hedef halka sınırları
+ const n=+$("hn").value,step=CONE/n;g.strokeStyle="rgba(255,255,255,.18)";g.setLineDash([6,6]);
+ for(let i=1;i<n;i++){const a=-HALF+i*step,[x,y]=toXY(a,R);g.beginPath();g.moveTo(ox,oy);g.lineTo(x,y);g.stroke()}g.setLineDash([]);
+ // halkalar
+ const drawRing=(a,b,col)=>{const lo=Math.min(a,b),hi=Math.max(a,b),mid=(lo+hi)/2;const[x1,y1]=toXY(lo,R*.55),[x2,y2]=toXY(hi,R*.55),[mx,my]=toXY(mid,R*.95);
+  g.strokeStyle=col;g.lineWidth=5;g.beginPath();g.moveTo(x1,y1);g.bezierCurveTo(x1+(mx-x1)*.1,my-10,x2-(x2-mx)*.1,my-10,x2,y2);g.stroke();
+  g.fillStyle="#fff";[[x1,y1],[x2,y2]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,6,0,7);g.fill()})};
+ S.rings.forEach(r=>drawRing(r.a,r.b,r.hata.length?"#ff3b3b":"#2fd27a"));
+ if(curRing)drawRing(curRing.a,curRing.b,"#ffb020");
+ if(manualPts.length){const[x,y]=toXY(manualPts[0],R*.55);g.fillStyle="#ffb020";g.beginPath();g.arc(x,y,9,0,7);g.fill()}
+ // anlık yön
+ const r=rel();
+ if(r!==null){const out=Math.abs(r)>HALF,[x,y]=toXY(Math.max(-60,Math.min(60,r)),R+20);
+  g.strokeStyle=out?"#ff3b3b":"#ffd400";g.lineWidth=4;g.beginPath();g.moveTo(ox,oy);g.lineTo(x,y);g.stroke();}
+ g.fillStyle="#fff";g.beginPath();g.arc(ox,oy,10,0,7);g.fill();
+}
+let lastOut=0,lastTilt=0;
+function loop(){
+ const r=rel();
+ if(r!==null){$("dir").textContent=(r>0?"+":"")+r.toFixed(1)+"°";$("dir").style.color=Math.abs(r)>HALF?"var(--bad)":"var(--ok)";
+  $("dirTxt").textContent=Math.abs(r)>HALF?"AÇI DIŞI":"açı içinde";
+  if(curRing){curRing.b=r;}
+  if(Math.abs(r)>HALF&&Date.now()-lastOut>2500&&(curRing||S.rings.length)){lastOut=Date.now();alarm("45° AÇININ DIŞINA ÇIKTIN! Geri dön ("+r.toFixed(0)+"°)","bad",2);}
+ }
+ if(sensorOK&&S.levelRef){const db=beta-S.levelRef.b,dg=gamma-S.levelRef.g,t=Math.max(Math.abs(db),Math.abs(dg));
+  $("levelTxt").textContent="sapma "+t.toFixed(1)+"°"+(t>5?" ✗":" ✓");$("levelTxt").style.color=t>5?"var(--bad)":"var(--ok)";
+  if(t>8&&curRing&&Date.now()-lastTilt>4000){lastTilt=Date.now();alarm("Cihaz yatay değil ("+t.toFixed(0)+"°) — düz tut","warn",4);}}
+ draw();requestAnimationFrame(loop);
+}
+loop();
+setTimeout(()=>{if(!sensorOK){$("sensor").textContent="Sensör: yok (elle mod)";addLog("Yön sensörü bulunamadı — elle işaretleme modu");}},2500);
+
+/* ---------- kayıt ---------- */
+$("save").onclick=()=>{S.end=new Date().toISOString();const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="PROTON_TARAMA_"+S.start.slice(0,16).replace(/[:T]/g,"-")+".json";a.click();};
+$("reset").onclick=()=>{if(confirm("Yeni çekim başlasın mı? Bu kayıt silinir.")){try{localStorage.removeItem("protonAsistan")}catch(e){}location.reload()}};
+addLog("Tarama Asistanı v1.0 açıldı");
+</script>
+</body>
+</html>

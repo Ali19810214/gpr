@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 3.0</title>
+<title>PROTON TELEFON · Sürüm 3.1</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -98,10 +98,11 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 .tablo .cub{height:6px;background:#2c3a52;border-radius:3px;position:relative;margin:7px 0 3px}
 .tablo .cub i{position:absolute;top:0;bottom:0;border-radius:3px}
 .tablo small{color:#8ea3c2}
+#asistanOrt{position:fixed;inset:0;z-index:200;background:#000;display:none}#asistanOrt iframe{width:100%;height:100%;border:0}#asistanKap{position:fixed;right:10px;bottom:14px;z-index:201;background:#e8202a;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:18px;font-weight:800;display:none}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.0</span><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.1</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -263,7 +264,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "3.0";
+const SURUM = "3.1";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -796,6 +797,7 @@ let wakeLock = null;
 async function ekranAcikTut(ac) { try { if (ac && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
 function cekimBaslat() {
   if (!IS.son && !DENEME) { uyar("Önce Proton'a bağlan (Menü → Bağlan)"); return; }
+  if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
   if (!IS.hazir) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
   if (Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
   if (VERI.length && !kaydedildi && !confirm("Önceki tarama kaydedilmedi. Silinsin mi?")) return;
@@ -1980,6 +1982,17 @@ setTimeout(basla, 0);
     var q=b.querySelectorAll('button');q[0].onclick=function(){b.remove();ist.prompt();ist.userChoice.finally(function(){ist=null})};q[1].onclick=function(){b.remove();try{localStorage.setItem('pwaSorma','1')}catch(x){}};
     (document.body||document.documentElement).appendChild(b);setTimeout(function(){b.remove()},20000)});
 })();
+</script>
+<div id="asistanOrt"></div><button id="asistanKap">✕ Kapat</button>
+<script>
+/* TARAMA ASİSTANI: 7 hata uyarısı (kalibrasyon, 45°, 5 m, kot farkı, metal ayrımı, simetri, halka bindirme) */
+function asistanAc(){const o=document.getElementById("asistanOrt");if(!o.firstChild){const f=document.createElement("iframe");f.src="tarama.html";f.allow="accelerometer; gyroscope; magnetometer";o.appendChild(f);}o.style.display="block";document.getElementById("asistanKap").style.display="block";}
+function asistanKapat(){document.getElementById("asistanOrt").style.display="none";document.getElementById("asistanKap").style.display="none";}
+document.getElementById("asistanKap").onclick=asistanKapat;
+function asistanHazir(){try{const S=JSON.parse(localStorage.getItem("protonAsistan")||"null");if(!S||!S.cal||!S.cal.E||!S.check||!S.check.m5||!S.check.zemin)return false;return Date.now()-new Date(S.start).getTime()<12*3600e3;}catch(e){return false}}
+function asistanKontrol(){if(asistanHazir())return true;
+ if(confirm("TARAMA ASİSTANI: kalibrasyon ve çekim öncesi kontrol (5 m kuralı, kot farkı, zemin) yapılmadı.\n\nTamam = Asistanı aç\nİptal = yine de taramaya başla"))
+ {asistanAc();return false}return true;}
 </script>
 </body>
 </html>
