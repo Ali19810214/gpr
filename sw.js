@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s110 (13.12.2026): GR-4 DEDEKTÖR 65 — eski bobindeki güçten derinlik de kapatıldı.
 // s109 (13.12.2026): GR-4 DEDEKTÖR 64 — bobinde 3 düğme ve güçten derinlik kaldırıldı (hep 60-70 cm çıkıyordu).
 // s108 (13.12.2026): GR-4 DEDEKTÖR 63 — derinlik hiçbir yerde konuşulmaz, sadece ekranda.
 // s107 (13.12.2026): GR-4 DEDEKTÖR 62 — konuşma sadece gerçek durum, sallamada ötmez, DEMİR/SOY METAL ayrımı %, tuğla/taş tanıma.

@@ -155,3 +155,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sebep: bobinden sadece güç gelir; aynı güç büyük-derin ve küçük-sığ cisimden gelir; cihaz zayıf sinyali eşikte kestiği için (ekranda "boşta güç 0 · derin eşik 12") algılanan her hedef eşik civarı güçte → hep aynı derinlik. Gerçek ölçüm değil.
 - Yapılan: 3 düğme, derinlik rakamı, bobin çapı ayarı gizlendi; eski gr4DerinAyar silinir. Kalan: derin/büyük sinyal, DEMİR/SOY METAL, tuğla/taş tanıma, konuşma süzgeci.
 - Gerçek derinlik için: GR-4 3D sensör çekimi (ızgara, yarı-genişlik + Euler) ya da GPR.
+
+## 13.12.2026 15:20 — GR-4 DEDEKTÖR 65 (site Sürüm 110)
+- Kullanıcı: 25-30 cm'deki kavanoz kapağını bobin çekiminde 55-70 cm gösteriyor. Eşiği 12 yerine 8-9 / 15-16 yapsak değişir mi? (Cevap: eşik derinliği değiştirmez; 8'e inmek ~%8 derinlik, daha çok boşa ötme; cihaz zayıf sinyali kendi kesiyor.)
+- Sebep: bobinde derinlik güçten hesaplanıyordu (ana ekranda S64'te kaldırıldı; eski bobin bbDerinlik hâlâ vardı). bbDerinlik kapatıldı. gr4.html bobin verisi okumaz (çekim = 3D sensör).
+- Elle eşik seçimi (8/12/16) teklif edildi, cevap bekleniyor.
