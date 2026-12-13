@@ -149,3 +149,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 13.12.2026 14:25 — GR-4 DEDEKTÖR 63 (site Sürüm 108)
 - Kullanıcı: hâlâ derinliği konuşuyor; derinlik konuşmasın, sadece rakamla göstersin, diğer konuşmalar kalsın.
 - Sebep: eski bobin (bbKonus) ve sensör derinlik ölçümü kendi konus() çağrısıyla söylüyordu. Çözüm: global konus() içinde santim/metre/derinlik/yaklaşık geçen her söz düşürülür (kaldır/tut talimatları hariç).
+
+## 13.12.2026 14:37 — GR-4 DEDEKTÖR 64 (site Sürüm 109)
+- Kullanıcı (ekran görüntüsü): 3 düğmeyi (Derinlik ayarı, Kaldırarak ölç, Derin ayrım öğret) kaldır. Cihaz her şeyi 60-70 cm gösteriyor, 1,5 m'deki cisimde de — neden?
+- Sebep: bobinden sadece güç gelir; aynı güç büyük-derin ve küçük-sığ cisimden gelir; cihaz zayıf sinyali eşikte kestiği için (ekranda "boşta güç 0 · derin eşik 12") algılanan her hedef eşik civarı güçte → hep aynı derinlik. Gerçek ölçüm değil.
+- Yapılan: 3 düğme, derinlik rakamı, bobin çapı ayarı gizlendi; eski gr4DerinAyar silinir. Kalan: derin/büyük sinyal, DEMİR/SOY METAL, tuğla/taş tanıma, konuşma süzgeci.
+- Gerçek derinlik için: GR-4 3D sensör çekimi (ızgara, yarı-genişlik + Euler) ya da GPR.
