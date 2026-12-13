@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s118 (14.12.2026): HATA DÜZELTMESİ — değişmeyen sayfada da “🆕 Yeni sürüm indi” deyip sayfayı yeniden açıyordu (açık dosya gidiyordu). + ızgara yakınlaştırma (iki parmak, ➕➖⤢) + zayıf iz derinliği (GR-4 ÇEKİM 73, DEDEKTÖR 71).
 // s117 (14.12.2026): DÜZELTME — s116’da GR-4 ÇEKİM / DEDEKTÖR numarası artırılmamıştı → 72 / 70. "Yeni sürüm indi" bildirimi artık sayfanın gerçek rozet numarasını söyler.
 // s116 (14.12.2026): ▲ hedef işareti sayı görünümünde + büyük güncelleme şeridi (Sürüm eski → yeni, değişiklikler, TAMAM).
 // s115 (14.12.2026): GR-4 ÇEKİM 71 — 📏 Derinliği göster düğmesi (haritada her hedefin tahmini derinliği).
@@ -59,11 +60,11 @@ async function arkaYenile(u, anahtar, eski) {
     const r = await agdan(u); if (!r || !r.ok) return;
     const c = await caches.open(KUTU);
     const yeniMetin = await r.clone().text();
-    let farkli = true;
-    if (eski) { try { farkli = (await eski.clone().text()) !== yeniMetin; } catch (er) {} }
+    let farkli = true, emin = !eski;
+    if (eski) { try { farkli = (await eski.text()) !== yeniMetin; emin = true; } catch (er) {} }
     if (!farkli) return;
     await c.put(anahtar, r);
-    if (eski && /\.html$/.test(anahtar)) {
+    if (eski && emin && /\.html$/.test(anahtar)) {   // s118: karşılaştırılamadıysa “yeni sürüm” deme
       const m = yeniMetin.match(/class="surumNo"[^>]*>[^<]*?(\d+)</) || yeniMetin.match(/Sürüm\s+(\d+)/);
       for (const cl of await self.clients.matchAll({ includeUncontrolled: true })) cl.postMessage({ tip: "yeniHazir", sayfa: anahtar.split("/").pop(), surum: m ? m[1] : "" });
     }
@@ -77,7 +78,7 @@ self.addEventListener("fetch", e => {
   e.respondWith((async () => {
     const c = await caches.open(KUTU), anahtar = anahtarOf(u);
     const eski = (await c.match(anahtar)) || (await c.match(anahtar, { ignoreSearch: true }));
-    if (eski) { e.waitUntil(arkaYenile(u, anahtar, eski)); return eski; }   // ANINDA telefondaki kopya
+    if (eski) { const kopya = eski.clone(); e.waitUntil(arkaYenile(u, anahtar, kopya)); return eski; }   // s118: kopya ÖNCE alınır (sayfaya giden gövde okunduktan sonra clone hata veriyordu → her seferinde “yeni sürüm” sanılıyordu)   // ANINDA telefondaki kopya
     try { const r = await agdan(u); if (r && r.ok) await c.put(anahtar, r.clone()); return r; }
     catch (er) { return new Response("<h2 style='font-family:sans-serif'>İnternet yok ve bu sayfa telefonda kayıtlı değil. İnternet varken bir kez aç.</h2>", { headers: { "Content-Type": "text/html; charset=utf-8" } }); }
   })());

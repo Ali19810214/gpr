@@ -63,6 +63,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="yeniHazir"&&!window.__ysHazir)(window.__ysBekleyen=window.__ysBekleyen||[]).push(e.data);}); /* s118: sayfa yüklenmeden gelen “yeni sürüm” haberi kaybolmasın */
   navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm "+(((document.querySelector('.surumNo,.surum')||{}).textContent||'').match(/[\d.]+/)||[''])[0]+" açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
@@ -70,7 +71,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 53</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 54</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -640,6 +641,8 @@ window.__harita={SAHA,sahaOku,sahaSigdir,get KAY(){return KAY},CH,yerelGeo,eksen
     serit("🆕 Yeni"+sn+" indi — "+(dosyaVar?"açık dosyan kaybolmasın diye beklemede; sonraki açılışta kendisi açılır":"çekim bozulmasın diye bekliyor, iş bitince kendisi açılır"),true);
     if(!bekliyor)bekliyor=setInterval(function(){if(dosyaVar)return;try{var G=window.GP_CANLI;if(G&&G.D&&!G.D.bagli&&!G.D.akis&&!G.D.kayit&&!document.getElementById("gArKat")?.style.display.match(/block/)){clearInterval(bekliyor);location.reload()}}catch(x){}},4000)})})();
 </script>
+<script id="ysBekleyenJs">/* s118: yeniSurumJs kurulmadan önce gelen “yeni sürüm indi” haberini şimdi işle (önce kayboluyordu, sayfa eski sürümde kalıyordu) */try{window.__ysHazir=true;(window.__ysBekleyen||[]).splice(0).forEach(function(d){navigator.serviceWorker.dispatchEvent(new MessageEvent("message",{data:d}))});}catch(e){}</script>
+
 <script id="surumGosterJs">
 /* s78: SÜRÜM HER EKRANDA GÖRÜNÜR. Sağ altta küçük "Sürüm N" (dokun → ne değişti). Güncellenince bir kez "✅ Sürüm N'e geçildi" yazar.
    GPR canlı çekim tam ekranında da sağ üstte "S N" yazar. */

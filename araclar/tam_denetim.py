@@ -11,6 +11,9 @@
 #  7) "güncellendi" yazılarında ESKİ SABİT numara kalmış mı
 #  8) güncelleme şeridi gerçekten çıkıyor mu (eski sürüm varsayılıp sayfa açılır)
 #  9) <script> bloklarının sözdizimi (node --check)
+# 10) İNTERNETSİZ: her program telefona kaydedilmiş kopyadan doğru sürümle açılıyor mu
+# 11) değişmeyen sayfa sahte “yeni sürüm indi” deyip kendini yeniden açıyor mu
+# 12) GR-4: eski çekim CSV’si açılır → nokta sayısı, 📏 derinlik, ➕ yakınlaştırma
 # Kullanım: python3 araclar/tam_denetim.py [karşılaştırılacak commit, varsayılan origin/main]
 import re, subprocess, sys, os, glob, tempfile, json
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
@@ -79,6 +82,46 @@ try:
                 if f'→ {v}' not in s and f'→ {v}' not in s.replace('\xa0', ' '): hata.append(f'{f}: güncelleme şeridi çıkmadı (Sürüm {int(v)-1} → {v})')
             for e in err: hata.append(f'{f}: tarayıcıda JS hatası: {e}')
             pg.close()
+        # 10) İNTERNETSİZ: her sayfa telefona kaydedilmiş kopyadan açılıyor mu (arazide internet yok)
+        # 11) SAHTE “yeni sürüm” yok: değişmeyen sayfa kendini yeniden açmamalı (açık dosya kaybolur)
+        cx = br.new_context(viewport={'width': 412, 'height': 900}); pg = cx.new_page(); msj = []
+        pg.add_init_script("navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tip==='yeniHazir')console.log('YENIHAZIR '+e.data.sayfa)})")
+        pg.on('console', lambda m: msj.append(m.text) if m.text.startswith('YENIHAZIR') else None)
+        pg.goto(ADR + 'index.html'); pg.wait_for_timeout(4000)
+        for f in sayfalar:
+            if f not in dosyalar: continue
+            pg.goto(ADR + f); pg.wait_for_timeout(1200)
+        if msj: hata.append('değişmeyen sayfada sahte “yeni sürüm indi” haberi: ' + ', '.join(sorted(set(msj))))
+        cx.set_offline(True)
+        for f in sayfalar:
+            if f not in dosyalar: continue
+            try:
+                pg.goto(ADR + f, timeout=8000); pg.wait_for_timeout(600)
+                if rozet(pg.content()) != rozet(open(f, encoding='utf-8').read()): hata.append(f'{f}: İNTERNETSİZ açılınca doğru sürüm gelmedi')
+            except Exception as e: hata.append(f'{f}: İNTERNETSİZ AÇILMADI ({str(e)[:60]})')
+        cx.close()
+        # 12) GR-4 ÖZEL: eski CSV dosyası açılır → harita, sayılar, ▲, 📏 derinlik, yakınlaştırma (canlıda da aynı fonksiyonlar)
+        if os.path.exists('araclar/test/ESKI_CEKIM_20CM.csv'):
+            cx = br.new_context(viewport={'width': 412, 'height': 900}, has_touch=True, is_mobile=True); pg = cx.new_page(); err = []
+            pg.on('pageerror', lambda e: err.append(str(e)[:150]))
+            pg.goto(ADR + 'gr4.html'); pg.wait_for_timeout(2500)
+            pg.set_input_files('input[type=file][accept^=".csv"]', 'araclar/test/ESKI_CEKIM_20CM.csv'); pg.wait_for_timeout(1500)
+            n = pg.evaluate('noktalar.length')
+            if n != 100: hata.append(f'gr4.html: eski CSV açılınca {n} nokta (100 olmalı)')
+            if pg.query_selector('#derinGosterBtn'):
+                pg.click('#derinGosterBtn'); pg.wait_for_timeout(500)
+                L = pg.inner_text('#derinListe')
+                if 'hat 4 / nokta 1' not in L or 'cm' not in L: hata.append('gr4.html: 📏 Derinliği göster eski dosyada boş/eksik: ' + L[:80])
+                pg.click('#derinGosterBtn')
+            else: hata.append('gr4.html: Derinliği göster düğmesi yok')
+            if pg.query_selector('#zoomArti'):
+                pg.click('#zoomArti'); z = pg.evaluate('window.izZoom'); w = pg.evaluate("document.getElementById('izgara').clientWidth")
+                if not (z > 1.4 and w > 450): hata.append(f'gr4.html: ➕ yakınlaştırma çalışmadı (zoom {z}, genişlik {w})')
+                pg.click('#zoomSigdir')
+            else: hata.append('gr4.html: yakınlaştırma düğmeleri yok')
+            for e in err: hata.append('gr4.html (eski dosya testi): JS hatası: ' + e)
+            tamam.append('gr4.html: eski CSV aç + derinlik + yakınlaştırma denendi')
+            cx.close()
         br.close()
     sv.shutdown()
 except ImportError:
