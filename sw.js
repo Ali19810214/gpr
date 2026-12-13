@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s117 (14.12.2026): DÜZELTME — s116’da GR-4 ÇEKİM / DEDEKTÖR numarası artırılmamıştı → 72 / 70. "Yeni sürüm indi" bildirimi artık sayfanın gerçek rozet numarasını söyler.
 // s116 (14.12.2026): ▲ hedef işareti sayı görünümünde + büyük güncelleme şeridi (Sürüm eski → yeni, değişiklikler, TAMAM).
 // s115 (14.12.2026): GR-4 ÇEKİM 71 — 📏 Derinliği göster düğmesi (haritada her hedefin tahmini derinliği).
 // s114 (14.12.2026): ızgara haritasında ölçülen sayılar noktaların üstünde (GR-4 ÇEKİM 70, DEDEKTÖR 69).
@@ -63,7 +64,7 @@ async function arkaYenile(u, anahtar, eski) {
     if (!farkli) return;
     await c.put(anahtar, r);
     if (eski && /\.html$/.test(anahtar)) {
-      const m = yeniMetin.match(/Sürüm\s+(\d+)/);
+      const m = yeniMetin.match(/class="surumNo"[^>]*>[^<]*?(\d+)</) || yeniMetin.match(/Sürüm\s+(\d+)/);
       for (const cl of await self.clients.matchAll({ includeUncontrolled: true })) cl.postMessage({ tip: "yeniHazir", sayfa: anahtar.split("/").pop(), surum: m ? m[1] : "" });
     }
   } catch (er) {} finally { yenileniyor.delete(anahtar); }

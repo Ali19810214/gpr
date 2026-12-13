@@ -198,3 +198,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 14.12.2026 00:25 — site Sürüm 116
 - Kullanıcı: sayılara göre metal olan yere işaret koy; güncellemede 69 → 70 → 71 değiştiğini anlamam gerek.
 - Yapılan: izgaraHedefIsaret (sarı ▲ + numara, hedefBul); surumGosterJs şeridi: "Sürüm eski → yeni" büyük, aradaki sürümlerin değişiklik listesi (sayfa içi DEG haritası), TAMAM düğmesi (gr4 + dedektor). KURAL: her yeni sürümde DEG haritasına satır ekle.
+
+## 14.12.2026 00:35 — site Sürüm 117 (DÜZELTME + TAM DENETİM)
+- Kullanıcı: "sürümler değişmiyor, işi yarım bıraktın"; "her şeyi baştan sonuna tek tek inceleyen bir denetim ekle".
+- Hata: s116'da gr4.html ve dedektor.html değişti ama rozet numaraları (71 / 69) artırılmadı → telefonda numara değişmedi, "Sürüm eski → yeni" şeridi hiç çıkmadı. Ayrıca gpr/index/harita/gr4/dedektor'da "Program güncellendi: Sürüm N açık" yazısı eski sabit numaradaydı; sw.js "yeni sürüm indi" bildirimi sayfadaki ilk "Sürüm N" yazısını alıyordu (yanlış numara).
+- Yapılan: GR-4 CANLI ÇEKİM 72, GR-4 DEDEKTÖR 70 (DEG şeridine satır), GPR OTOMATİK 73, ÇEKİM HARİTASI 53, menü 117. "güncellendi" yazıları rozetten okunuyor; sw.js rozetteki numarayı söylüyor.
+- YENİ: araclar/tam_denetim.py — HER YÜKLEMEDEN ÖNCE ZORUNLU. 10 sayfanın hepsini tek tek: sürüm arttı mı, DEG satırı, menü değişiklik listesi + sw notu, sw dosya listesi, script sözdizimi (node), gerçek Chromium'da açılış + JS hatası, ekrandaki rozet, güncelleme şeridi gerçekten çıkıyor mu, eski sabit numara. Eski (s116) duruma karşı çalıştırıldı: 4 hatayı yakaladı.
+- KURAL (her sohbette): klonladıktan sonra `cp araclar/surum_kontrol.py .git/hooks/pre-commit` ve pre-push'a `python3 araclar/tam_denetim.py origin/main` koy; denetim ❌ verirse YÜKLEME. Bir sayfanın içi değişirse o sayfanın numarası + DEG + index listesi + sw notu birlikte artar.

@@ -63,14 +63,14 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 (()=>{const bar=()=>{let b=document.getElementById("pwaCubuk");if(!b){b=document.createElement("div");b.id="pwaCubuk";document.body.appendChild(b);}return b;};
  const goster=(m)=>{const b=bar();b.innerHTML=`<span>${m}</span><button class="k" id="pwaK">✕</button>`;b.style.display="flex";document.getElementById("pwaK").onclick=()=>{b.style.display="none";};};
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm 52 açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="guncellendi"){const f=()=>goster("🆕 Program güncellendi: Sürüm "+(((document.querySelector('.surumNo,.surum')||{}).textContent||'').match(/[\d.]+/)||[''])[0]+" açık.");document.body?f():addEventListener("DOMContentLoaded",f);}});try{navigator.serviceWorker.startMessages();}catch(e){}}
 })();
 </script>
 </head>
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 52</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 53</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
