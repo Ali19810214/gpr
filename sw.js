@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s96 (13.12.2026): uydu haritası yakınlaşınca gri "Map data not yet available" yerine üst yakınlıktaki resim büyütülür (tüm sayfalar).
 // s95 (13.12.2026): GR-4 AR ekranına ▶ Çekimi başlat düğmesi (gr4.html 62).
 // s94 (11.12.2026): TARAMA ASİSTANI (tarama.html) — Proton Telefon 3.1, 7 hata uyarısı; telefona kaydedilir.
 // s93 (07.12.2026): çukur deseni düzeltme (gr4.html 61, gpr.html 69).
@@ -61,7 +62,59 @@ self.addEventListener("fetch", e => {
   })());
 });
 
+// s96 (13.12.2026): uydu karosu o yakınlıkta yoksa (Esri "Map data not yet available" gri karosu)
+// bir üst yakınlıktaki gerçek resim kesilip büyütülür; harita her yakınlıkta görünür. Eski gri karolar atılır.
+const UYDU = /\/World_Imagery\/MapServer\/tile\/(\d+)\/(\d+)\/(\d+)/;
+const UYDU_KOK = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/";
+async function zamanli(url, ms) {
+  const ac = new AbortController(), z = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, { mode: "cors", credentials: "omit", signal: ac.signal }); } finally { clearTimeout(z); }
+}
+// gerçek uydu resmi (yoksa null). Önce telefondaki kopya, sonra internet (blankTile=false: gri karo yerine hata döner)
+async function uyduResmi(c, z, y, x) {
+  const k = UYDU_KOK + z + "/" + y + "/" + x, v = await c.match(k);
+  if (v && v.headers.get("x-karo") === "2") return v.blob();
+  try {
+    const r = await zamanli(k + "?blankTile=false", 8000);
+    if (r && r.ok && /image/.test(r.headers.get("content-type") || "")) {
+      const b = await r.blob();
+      c.put(k, new Response(b, { headers: { "Content-Type": b.type || "image/jpeg", "x-karo": "2" } })).then(karoSinirla).catch(() => {});
+      return b;
+    }
+  } catch (er) {}
+  return null;
+}
+async function karoSinirla() {   // telefonda en fazla ~4000 karo
+  if (Math.random() > 0.03) return;
+  const c = await caches.open(KARO), k = await c.keys(); for (let i = 0; i < k.length - 4000; i++) await c.delete(k[i]);
+}
+async function karoBuyut(b, d, ox, oy) {   // üst karonun 1/2^d parçasını 256 piksele büyüt
+  const bm = await createImageBitmap(b), p = 256 / (1 << d), cv = new OffscreenCanvas(256, 256), g = cv.getContext("2d");
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(bm, ox * p, oy * p, p, p, 0, 0, 256, 256); bm.close && bm.close();
+  return cv.convertToBlob({ type: "image/jpeg", quality: 0.9 });
+}
+async function uyduKaro(istek, m) {
+  const z = +m[1], y = +m[2], x = +m[3], c = await caches.open(KARO);
+  const k = UYDU_KOK + z + "/" + y + "/" + x, eski = await c.match(istek.url) || await c.match(k);
+  if (eski && (eski.headers.get("x-karo") === "2" || (eski.headers.get("x-karo") === "b" && Date.now() - (+eski.headers.get("x-t") || 0) < 3 * 864e5))) return eski;
+  const b = await uyduResmi(c, z, y, x);
+  if (b) return new Response(b, { headers: { "Content-Type": b.type || "image/jpeg" } });
+  for (let d = 1; d <= 7 && z - d >= 0; d++) {   // bu yakınlıkta resim yok: üst yakınlıktan kes-büyüt
+    const ub = await uyduResmi(c, z - d, y >> d, x >> d);
+    if (!ub) continue;
+    try {
+      const bb = await karoBuyut(ub, d, x & ((1 << d) - 1), y & ((1 << d) - 1));
+      c.put(k, new Response(bb, { headers: { "Content-Type": "image/jpeg", "x-karo": "b", "x-t": String(Date.now()) } })).then(karoSinirla).catch(() => {});
+      return new Response(bb, { headers: { "Content-Type": "image/jpeg" } });
+    } catch (er) { return new Response(ub, { headers: { "Content-Type": ub.type || "image/jpeg" } }); }
+  }
+  if (eski) return eski;   // internet yok: eldeki kopya
+  try { return await fetch(istek); } catch (er) { return Response.error(); }
+}
 async function karoGetir(istek) {
+  const m = new URL(istek.url).pathname.match(UYDU);
+  if (m) { try { return await uyduKaro(istek, m); } catch (er) {} }
   const c = await caches.open(KARO), var_ = await c.match(istek.url);
   if (var_) return var_;
   try {
