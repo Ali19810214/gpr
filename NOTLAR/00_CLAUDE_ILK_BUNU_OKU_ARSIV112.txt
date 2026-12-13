@@ -1,0 +1,55 @@
+=====================================================================
+ CLAUDE: BU ZIP'I ALDIYSAN ÖNCE BUNU OKU   (ARSIV_112 · 13.12.2026 14:10)
+=====================================================================
+Bu zip Xoliyor'un (kullanıcı) BÜTÜN cihaz işleri: telefon programları (GitHub
+Ali19810214/gpr'nin tam kopyası), PI dedektör yapımı, bilgisayardaki Arduino
+aracı ve 13.12.2026 GR-4 sohbetinin tamamı. Limit bitince başka hesaba geçiyor;
+ona "bu ne?" diye SORMA, baştan başlatma, yapılmış işi tekrar yapma. Aynı üslupla
+kaldığı yerden devam et. İlk cevabında kısaca "nerede kaldığımızı" söyle.
+
+OKUMA SIRASI
+ 1) bu dosya
+ 2) 01_SOHBET_13122026_GR4_DEDEKTOR.txt  (bugünkü GR-4 sohbeti, sırayla)
+ 3) TELEFON_PROGRAMLARI_GITHUB/NOTLAR/TUM_GECMIS.md  (bütün geçmiş, tarih sırası)
+ 4) 02_PI_DEDEKTOR_SON_DURUM.txt  (PI yapımı nerede kaldı: ADIM 40)
+ 5) TELEFON_PROGRAMLARI_GITHUB/PI_DEDEKTOR/00_CLAUDE_ILK_BUNU_OKU.txt (PI kuralları)
+
+KULLANICI KURALLARI (hep geçerli)
+- Hangi dilde yazıyorsa o dilde cevap (genelde TÜRKÇE). İngilizce yazma. Sesle
+  yazıyor, kelimeler bozuk gelebilir ("piyay" = PI, "Swarovski Ruby" = Svarog Rubezh).
+- Ona adım yaptırma: her şeyi hazır ver, o sadece çalıştırsın.
+- SADECE GERÇEK ölçüm gösterilir; analiz/tür/derinlik UYDURULMAZ ("kafadan
+  uydurmasın"). Emin değilsen "belirsiz" de.
+- Yeni özellik/güncellemeyi SORMADAN ekle (telefon + PC + GitHub). Her özellik her
+  yerde çalışsın. Sürüm numarası ekranda, her sürümde ne değişti yazılsın.
+- Programlar kapatınca arkada çalışmaz, port tutmaz. Cihaz bağlanınca kendisi bağlanır.
+- Sahada fare yok: ekran kaydırmadan sığsın. Tuşlar: S başlat, Q durdur, R kaydet.
+- Her yeni istek -> GitHub NOTLAR/TUM_GECMIS.md'ye eklenir. Son 3 yedek kalır.
+- Lehim/montajda: TEK ADIM, kendi EN SON fotoğrafının üstüne çizim, yanında kartın
+  tamamı + kırmızı kare, kart koordinatları (L26 gibi), parça resmi, her multimetre
+  ölçümünde prob yeri + mod + beklenen değer resimde.
+- Alınacak parça listeleri RUSÇA RESİM (PNG), metin değil.
+- Uzun iş bitince/ara verirken tam zip yap (bu zip gibi), içinde ilk-oku + geçmiş.
+
+BİLGİSAYARLAR
+- Eski PC DESKTOP-PT9UQ38 (kullanıcı Ali). 13.12'de bağlandı: masaüstünde ARDUINO_ARAC
+  (UNO'ya PI kodunu yükleme aracı) ve GR4_DEDEKTOR_60 (yeni dedektör yedeği) var.
+  Bu PC'de OneDrive klasörü görünmedi; eski GPR/Proton PC programları ve ARSIV_110
+  bu PC'nin bağlanan masaüstünde YOK (başka klasörde ya da "alfa" laptoplarda olabilir).
+- alfa-620c (torkp) ve "alfa 2" (torkk): Proton Cekim 1.1.40, GPR VIZYON 3.48, ORTAK HARİTA.
+- desktop-v147vaf = OĞLUNUN bilgisayarı, orada ÇALIŞMA.
+
+CİHAZLAR: Proton ELIC, Tork GPR, Groundtech GR-4 Dual (sensör + bobin), Minelab
+Vanquish 540 Pro. Telefon: Samsung S25 Ultra. Aranan: demir dışı (soy) metal.
+
+ŞU AN AÇIK İŞLER
+1) GR-4 DEDEKTÖR 62 (site Sürüm 107) GitHub'da. SAHADA DENENECEK (gerçek GR-4 ile
+   hiç denenmedi, sadece sanal test): o büyük demir borunun üstünde
+   - bobin başlat -> "toprak ayarı tuttu" -> borudan geçiş ("⬇ DERİN / BÜYÜK" + 📏 cm)
+   - 📐 Derinlik ayarı (borunun üstünde metreyle ölç, santimi yaz, 1=büyük)
+   - 🎯 HEDEF ÖĞRET: 1 Demir, 2 Soy metal, 3 Tuğla, 4 Taş öğret
+   - 🧪 Derin ayrım öğret (boru + alüminyum)
+   - Ayarlarda Bobin çapı = GR-4 bobininin gerçek çapı (bilinmiyor, sor/ölçtür)
+   Kullanıcı ekranda ne yazdığını söyleyince eşikleri gerçek veriye göre düzelt.
+2) PI dedektör yapımı: ADIM 40'ta (bkz. 02_PI_DEDEKTOR_SON_DURUM.txt).
+3) Arşivleri GitHub'a yükleme (ARSIV_110/111) hâlâ açık — dosyalar bu PC'de bulunamadı.
