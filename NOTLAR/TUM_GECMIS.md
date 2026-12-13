@@ -219,3 +219,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapılan: SLOT 10 → 30 (gr4Hedefler3 aynı anahtar, eski hedefler korunur). Kartta sadece dolu + 1 boş satır; “📋 Bütün hedefler (dolu/30) ▴” aşağıdan kayan sayfa (hedefSayfa), içinde 30 satır, ✕ Kapat; Öğret’e basınca sayfa kapanır. Checkbox data-sec ile iki listede senkron.
 - Denendi: eski 10’luk kayıt (Altın yüzük, Demir çivi 🔇, 10. Bakır para) → kartta 4 satır, sayfada 30; seçim iki listede aynı; JS hatası yok.
 - Zip: GR4_TAM_14-12-2026_S119.zip (OKU_ONCE.txt + SOHBET_14-12-2026_GR4.txt + DENETIM_SONUCU.txt + bütün site dosyaları + NOTLAR).
+
+## 14.12.2026 01:10 — TAM ARŞİV
+- Kullanıcı: "zip neden bu kadar küçük, eskileri (Proton, GPR, yazışmalar, PI dedektör) eklemedin mi?" (ilk zip sadece GR-4 içindi, PI videoları çıkarılmıştı).
+- Yapılan: TUM_ARSIV_14-12-2026.zip (209 MB, GitHub deposunun 178 dosyasının TAMAMI, eksik 0 kontrol edildi) + TUM_ARSIV_14-12-2026_VIDEOSUZ.zip (44 MB, 6 PI videosu hariç her şey). İçinde 00_OKU_ONCE.txt (konuya göre hangi dosya önce okunur), bugünkü sohbet, denetim sonucu.
+- Bilgisayardaki programlar (GPR VIZYON PC, Proton Cekim, BİRLEŞİK, ARSIV_108–111) GitHub’da yok → bilgisayar bağlanınca yüklenip arşive eklenecek.
