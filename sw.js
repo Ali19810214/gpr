@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s102 (13.12.2026): düzeltme — ayrı METAL AYRIMI bölümü kaldırıldı (ayrım bobin dedektöründe zaten var). Dedektör 57, GR-4 68.
 // s101 (13.12.2026): GR-4 DEDEKTÖR 56 metal ayrımı (sensör + bobin), GR-4 67.
 // s100 (13.12.2026): GR-4 66 — bütün hedefler listesi (tek noktalık küçük/sığ cisimler dahil).
 // s99 (13.12.2026): GR-4 65 + GPR 72 — kaynak modeli (Euler N=3) derinliği, SVD arka plan.
