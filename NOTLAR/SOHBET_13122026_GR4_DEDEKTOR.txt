@@ -1,0 +1,70 @@
+SOHBET 13.12.2026 (13:16 - 14:10) — GR-4 DEDEKTÖR (bobin) — TAM GEÇMİŞ
+K = kullanıcı, C = Claude
+=====================================================================
+1. (13:16) K: Bilgisayara bağlan; GR-4'ün dedektör bobinini iyice incele, eksikleri tamamla.
+   Çok büyük, derindeki şeyleri ayıramıyor; büyük şey 1 m'de zar zor çıkıyor. Bir de
+   derinlik ekle: nesnenin çapına göre, dönen sinyalden tahmini derinlik versin.
+   C: Bilgisayar bağlı değildi; GitHub kopyasında çalıştı. Bulunan: güç 250 altı ölçümler
+   türe hiç katılmıyordu ("ZAYIF — yaklaştır"), eşik altı yavaş geniş sinyal ötmüyordu,
+   bobinde derinlik yoktu. Ayrıca araclar/ayrim.js, hedef.js, kesif.js eskimişti (Sürüm
+   58-59 düzeltmeleri sadece dedektor.html'deydi) -> eşitlendi.
+2. (13:20) K: foto — "şurada büyük boru var, zor ayırıyor, zor görüyor, bobini biraz
+   kaldırsam yukarıyı görmüyor bile". Sonra: "1,5-2 metreden çekmesi gerek".
+   C: Fotoğraf beton boru gibi göründü; PI sadece metali görür dedi, sordu.
+3. (13:21) K: "beton değil, DEMİR boru, betonun içinde".
+   C: Büyük demir; zayıf sinyalde cihaz ferro'yu eksi verdiği için demiri tanıyamıyor.
+   Dürüst sınır: program olmayan sinyali yaratamaz; derin kanal ~%30-40 daha derin;
+   1,5-2 m için büyük çerçeve bobin (PI 1x1 m) ya da GPR.
+4. (13:23) K: "bağlan". Masaüstü uygulamasıyla eski PC (DESKTOP-PT9UQ38) bağlandı,
+   masaüstü klasörüne izin verildi.
+5. C: GR-4 DEDEKTÖR 60 (site Sürüm 105) GitHub'a: derin/büyük kanal, 🧪 Derin ayrım öğret,
+   📏 Derinlik + boyut ölç (kaldırma testi). Masaüstüne GR4_DEDEKTOR_60 kopyası.
+6. (13:34) K: "Ne yapıyorsun, kaldırma testi diye! Derinden görsün diyorum. Demir ayrımını
+   düzelt. Derinliği göstersin: 20, 60, 80 cm gibi, %100 olmasa da; sinyal gidip demire
+   değip dönünce tahmini derinlik söyleyebilir."
+   C: Güç tek başına cismin boyunu bilmez -> bir kez referans gerekir. Gezdirirken otomatik
+   derinlik: 🎯 öğretilen metal (öğretirken gücü kaydedilir) ya da 📐 Derinlik ayarı.
+7. (13:36) K: "ya da ikisini de ekle, ikisi de olsun".
+   C: GR-4 DEDEKTÖR 61 (Sürüm 106): gezdirirken "📏 ≈ 60 cm" + kaldırarak ölç ikisi de.
+   Sanal test: 50 cm'de ayar -> 60 cm ≈ 60, 90 cm ≈ 90.
+8. (13:48) K: "bobini oynatınca kendi kendine ötüp konuşuyor. Konuşmaları sil. Metalin
+   üstünde durdukça sadece derinliğini göstersin, ayrım yapamasa bile."
+9. (13:53) K: "ayrımı iyi yapsın: sadece soy metal ile demir, altın gümüş demesin. Demiri
+   kapatınca direkt soy metale ötsün, çöplere değil. Gerçek algıladığı derinliği ve ayrımı
+   söylesin, kafadan uydurup kendi kendine konuşmasın."
+10. (13:55) K: "bütün konuşmaları kaldırma: toprak ayarı tuttu/tutmadı (gerçeğini), bobin
+    bağlı, yanlış parça takılıysa (sensör/bobin) söylesin. Bobini iyice tanısın."
+11. (13:56) K: "sabit dururken kayboluyorsa 2-5 sn dursun, geçerken/sallarken derinliği
+    bulsun". Sonra: "toprağı, tuğlayı, taşları, demiri, soy metali iyi tanısın".
+    C (bulgu): kaybolma = uzun sallamadan sonra gürültüyü geç unutması; düzeltildi.
+12. C: GR-4 DEDEKTÖR 62 (site Sürüm 107) GitHub'a:
+    - konuşma süzgeci: sadece toprak ayarı / bobin / veri / öğretme-ayar adımları
+    - sallama eşiği (eksi yön oynamasından gürültü, hızlı unutma) -> 20 sn sallamada sessiz
+    - metal üstünde dururken derinlik kalır, sinyal bitince 6 sn ekranda; büyük mavi "📏 70 cm"
+    - "toprak ayarı bozuldu" yanlış uyarısı (metal üstünde 15 sn) kapatıldı
+    - ayrım: ekranda DEMİR / SOY METAL + "ölçümlerin %..'i"; %70 altı = belirsiz
+    - HEDEF ÖĞRET ilk 4 yer: Demir, Soy metal, Tuğla, Taş; tanınan tuğla/taş "TUĞLA / TAŞ"
+    - demir susturulunca sadece SOY METAL öter (demir, tuğla, taş, belirsiz susar)
+    - güçlü metalden sonraki sönen kuyruk "derin sinyal" sayılmaz
+    Sanal testler: sallama sessiz; 70 cm'de 25 sn durma -> 65-70 cm; demir/soy/tuğla doğru;
+    öğretilmemiş -> "tanınmadı"; boş toprak sessiz; ayıramayan cihazda tür söylenmez.
+13. (14:06) K: "sonunda full zip yaz, hiçbir şey eksik olmasın: bilgisayardaki, telefondaki,
+    şimdiki konuşma, değişenler, PI dedektörün yazışmalarının en sonu".
+    C: Bu zip (ARSIV_112_TAM_13-12-2026). PI'nin en son yazışması 09.12 (ADIM 40) bulundu.
+
+DÜRÜST SINIRLAR (kullanıcıya söylendi)
+- Küçük çöp ile büyük metal sadece sinyal gücünden ayrılamaz (cismin boyu bilinmez).
+- Tuğla/taş tanıma öğretilen örneklere göre; öğretilmemişi "tanınmadı" der.
+- Hepsi sanal veriyle denendi; gerçek GR-4 ile sahada denenmedi.
+
+SIRADAKİ
+- Kullanıcı sahada borunun üstünde dener (bkz. 00 dosyası, Açık işler 1) ve ekranda ne
+  yazdığını söyler -> eşikler gerçek veriye göre düzeltilir.
+- Bobin çapı ayarı: GR-4 bobininin gerçek çapı öğrenilmeli (varsayılan 30 cm).
+- Kullanıcıya bilgisayarı kapatıp kapatmama sorulmuştu, cevap gelmedi (kendi açık bırakmış olabilir).
+
+DOSYALAR (değişenler)
+- dedektor.html (GR-4 DEDEKTÖR 62), araclar/ayrim.js, araclar/hedef.js, araclar/kesif.js,
+  YENİ araclar/bobin_mat.js, araclar/dedektor_yap.py (bobin_mat'ı ekler), index.html
+  (Sürüm 105-107 notları), sw.js, NOTLAR/TUM_GECMIS.md.
+- GitHub commitleri: s105 96da433, s106 8c679fb, s107 4af70ad (+ bu zip notu).

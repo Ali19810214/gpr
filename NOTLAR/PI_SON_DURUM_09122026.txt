@@ -1,0 +1,27 @@
+PI DEDEKTÖR ("PI_RUBEZH") — EN SON DURUM (son sohbet 09.12.2026 16:23)
+=====================================================================
+Son PI sohbeti: https://claude.ai/chat/d6d4156a-dd29-42f6-8e99-a448ec5a75d5
+("Direnç bacağı lehimleme"). Önceki: https://claude.ai/chat/3795a06d-2b65-448c-bac0-8edad0d38943
+(08.12 "Lehimleme ve kablo seçimi"), https://claude.ai/chat/c9163920-6318-480a-81c9-0857affc1382 (07.12 tasarım).
+En son PI zip'i: PI_SOHBET_09122026_v14.zip (kullanıcının telefonunda; 08-09.12 fotoğrafları,
+adım resimleri ADIM_1..40 onun içinde. Bu ARSIV'de YOK — kullanıcı gönderirse içine ekle).
+Bu arşivdeki PI_DEDEKTOR/ klasörü (GitHub) 07.12 akşamına kadarki her şeyi içerir
+(tasarım, kod 2.0, bağlantı resimleri, Rusça listeler, 100+ fotoğraf, 01_TAM_SOHBET_GECMISI).
+
+YAPILANLAR (08-09.12): darbe kısmı bitti (TC4426, 10k pull-down, gate direnci, IRF9640,
+390 Ω 2W sönümleme — 470 yerine, osiloskopta kontrol edilecek, 1000 µF, bobin kabloları),
+alıcı: NE5534 ve ICL7660 soketleri, ±5 V beslemesi, 10 µF'ler, 1M, 1k (P26 -> pin3) ...
+ADIM 39 TAMAM (09.12 16:12): 1k P26 -> beyaz tel -> NE5534 pin3; ölçüm pin3-L26 ~0,99k.
+
+KALDIĞIMIZ YER — ADIM 40 (09.12 16:15 verildi, ADIM_40_DIYOT.png):
+ 2 tane 1N4148 (küçük turuncu cam, siyah çizgili), ÖNDEN yatık, NE5534 soketinin altında:
+  D1: P36 <-> T36, SİYAH ÇİZGİ P tarafında
+  D2: P38 <-> T38, SİYAH ÇİZGİ T tarafında (ters)
+ Sonra arkadan: P36-P38 köprü + tel pin3'e; T36-T38 köprü + tel GND rayına.
+ Kullanıcı en son "diyotların orijinal resmini atabilir misin" diye sordu.
+ YENİ SOHBETTE: önce kartın GÜNCEL ÖN fotoğrafını iste, ADIM 40'ı onun üstüne çiz.
+SONRAKİLER: ADIM 41 pin6 -> 10k -> A; A clamp (1N4148: A->+5V, GND->A); A -> UNO A0 teli.
+ 100 nF'ler (pin7-GND, pin4-GND), besleme kabloları (akü -> F2AL -> ON/OFF -> +12V; LM2596 5,0 V),
+ UNO bağlantıları (D9, A0, GND, 5V), yeni gri kutu (19,5x13,5x8,5 cm) delik planı,
+ IC'leri tak (çentik), multimetre genel kontrol, ilk test osiloskopla (FNIRSI DSO152),
+ PI_RUBEZH_NANO.ino 2.0'ı UNO'ya yükle (ARDUINO_ARAC/UNO_YUKLE.bat bu PC'de hazır).

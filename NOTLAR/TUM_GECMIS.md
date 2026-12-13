@@ -142,3 +142,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapılan: konuşma süzgeci (sadece durum/adım); sallama eşiği (− yön oynamasından sigR/sigS, hızlı unutma); durunca derinlik kalır + 6 sn tutma; duz "toprak ayarı bozuldu" kapalı; karar %70 uyuşma şartı, ekranda DEMİR / SOY METAL + yüzde; HEDEF ÖĞRET ilk 4 yer Demir/Soy metal/Tuğla/Taş, tanınan tuğla/taş "TUĞLA / TAŞ" ve demir susturmada susar; demir sus = sadece soy metal öter; güçlü olay sonrası kuyruk derin sayılmaz.
 - Sanal test: 20 sn sallama → sessiz; 70 cm'de 25 sn durma → 65-70 cm sürekli; demir/soy/tuğla doğru, öğretilmemiş → "tanınmadı"; boş toprak sessiz; ayıramayan cihaz → tür söylenmez.
 - Dürüst sınır: küçük çöp ile büyük metal sadece güçten ayrılamaz (boy bilinmez); tuğla/taş tanıma öğretilen örneklere göre.
+
+## 13.12.2026 14:10 — ARSIV_112_TAM_13-12-2026.zip
+- İstek: full zip (telefon + bilgisayar + bu sohbet + PI son yazışmaları). Yapıldı; eski PC masaüstüne kondu. PI son durum NOTLAR/PI_SON_DURUM_09122026.txt (ADIM 40), bu sohbet NOTLAR/SOHBET_13122026_GR4_DEDEKTOR.txt.
