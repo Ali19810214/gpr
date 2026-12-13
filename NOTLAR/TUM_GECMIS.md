@@ -224,3 +224,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: "zip neden bu kadar küçük, eskileri (Proton, GPR, yazışmalar, PI dedektör) eklemedin mi?" (ilk zip sadece GR-4 içindi, PI videoları çıkarılmıştı).
 - Yapılan: TUM_ARSIV_14-12-2026.zip (209 MB, GitHub deposunun 178 dosyasının TAMAMI, eksik 0 kontrol edildi) + TUM_ARSIV_14-12-2026_VIDEOSUZ.zip (44 MB, 6 PI videosu hariç her şey). İçinde 00_OKU_ONCE.txt (konuya göre hangi dosya önce okunur), bugünkü sohbet, denetim sonucu.
 - Bilgisayardaki programlar (GPR VIZYON PC, Proton Cekim, BİRLEŞİK, ARSIV_108–111) GitHub’da yok → bilgisayar bağlanınca yüklenip arşive eklenecek.
+
+## 14.12.2026 01:15 — site 20 dk eski sürümde kaldı
+- Kullanıcı: "hâlâ 72 sürüm duruyor". Sebep: arka arkaya 4 yükleme, GitHub Pages her yenide öncekini iptal etti (depo 200 MB, her yayın ~3 dk). Son yayın 01:15 bitti → site GR-4 ÇEKİM 73.
+- Önlem: .nojekyll (yayın daha hızlı), araclar/yayin_bekle.sh — yüklemeden sonra yayının bittiğini doğrula; işleri birleştirip tek yükleme yap; "yüklendi" demeden önce sitede sürümü gör.
