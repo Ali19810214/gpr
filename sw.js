@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s97 (13.12.2026): GR-4 CANLI ÇEKİM 63 + GPR OTOMATİK 70 — yarı-genişlik derinlik tahmini (taban düzeltmesi).
 // s96 (13.12.2026): uydu haritası yakınlaşınca gri "Map data not yet available" yerine üst yakınlıktaki resim büyütülür (tüm sayfalar).
 // s95 (13.12.2026): GR-4 AR ekranına ▶ Çekimi başlat düğmesi (gr4.html 62).
 // s94 (11.12.2026): TARAMA ASİSTANI (tarama.html) — Proton Telefon 3.1, 7 hata uyarısı; telefona kaydedilir.

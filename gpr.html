@@ -139,7 +139,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 69</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 70</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
@@ -2063,6 +2063,8 @@ function gr4YariGenislik(S, bx, by, dx, dy) {
   const ny = S.length, nx = S[0].length, cer = [];
   for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { if (Math.max(Math.abs(a), Math.abs(b)) !== 2) continue; const q = S[by + b] && S[by + b][bx + a]; if (q !== undefined) cer.push(q); }
   if (cer.length < 4) return null;
+  const hep = []; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (Math.max(Math.abs(x - bx), Math.abs(y - by)) >= 2 && isFinite(S[y][x])) hep.push(S[y][x]);
+  if (hep.length >= 8) cer.splice(0, cer.length, ...hep);   /* Sürüm 97 (GPR 70): taban = tepeden 2+ hücre uzaktaki TÜM ölçümlerin ortancası; geniş izde taban izin içinden alınıp derinlik az çıkıyordu */
   const taban = median(cer), tepe = S[by][bx] - taban, sg = Math.sign(tepe) || 1, yari = Math.abs(tepe) / 2;
   if (Math.abs(tepe) < 1e-9) return null;
   const olc = (deger, n, i0, ad) => { const h = (i) => sg * (deger(i) - taban);
