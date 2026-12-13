@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 3.2</title>
+<title>PROTON TELEFON · Sürüm 3.3</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -102,7 +102,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.2</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.3</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -237,7 +237,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <div class="satir"><label>Satır satır tarama rehberi</label><div class="sec" id="aSatir"><button data-v="1">Açık (sesli)</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Tarama genişliği (her satır)</label><div class="sec" id="aGen"><button data-v="60">60°</button><button data-v="90">90°</button><button data-v="120">120°</button></div></div>
   <div class="satir"><label>Renk ölçeği</label><div class="sec" id="aRenk"><button data-v="orj">Orijinal gibi (en güçlüye göre)</button><button data-v="olcu">Gürültüye göre (eşik)</button></div></div>
-  <div class="satir"><label>Zemin</label><div class="sec" id="aZem"><button data-v="Hava">Hava</button><button data-v="Toprak">Toprak</button><button data-v="Mil">Mil</button><button data-v="Kum">Kum</button><button data-v="Beton">Beton</button><button data-v="Tuzlu">Tuzlu</button><button data-v="Taş">Taş</button></div></div>
+  <div class="satir"><label>Zemin</label><div class="sec" id="aZem" style="flex-wrap:wrap"><button data-v="Hava">Hava (25)</button><button data-v="Mil">Mil (5)</button><button data-v="Kazılıp Kapatılmış Toprak">Kazılıp Kapatılmış Toprak (5)</button><button data-v="Tatlı Su">Tatlı Su (10)</button><button data-v="Tuzlu Su">Tuzlu Su (15)</button><button data-v="Beton">Beton (2)</button><button data-v="Donmuş Toprak">Donmuş Toprak (6,5)</button><button data-v="Kum">Kum (3)</button><button data-v="Kumtaşı">Kumtaşı (5)</button><button data-v="Kalker">Kalker (4,5)</button><button data-v="Şist">Şist (3,5)</button><button data-v="Silis">Silis (2,8)</button><button data-v="Kil">Kil (4)</button><button data-v="Kumlu Toprak">Kumlu Toprak (3)</button><button data-v="Killi Toprak">Killi Toprak (1)</button><button data-v="Kar">Kar (8)</button><button data-v="Kömür">Kömür (2,5)</button><button data-v="Granit">Granit (6)</button><button data-v="Tuz">Tuz (7,5)</button></div></div>
   <div class="satir"><label>Taramada önü video çek</label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Gündüz / Gece</label><div class="sec" id="aGece"><button data-v="0">Gündüz</button><button data-v="1">Gece</button></div></div>
   <div class="satir"><label>Cihaz yüksekliği (m)</label><input type="number" id="aYuk" step="0.1" min="0.3" max="3"></div>
@@ -249,7 +249,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <div class="satir"><label>Kalibrasyon</label><label class="mb" style="flex:1;margin:0;justify-content:center"><input type="file" id="aKalDosya" accept=".json" style="display:none">Bilgisayardan kalibrasyon.json yükle</label></div>
   <div class="satir"><button id="aKalIndir" style="flex:1">Telefondaki ayarı indir</button><button id="aKalSifir" style="flex:1">Varsayılana dön</button></div>
   <p class="not" id="aKalBilgi"></p>
-  <p class="not">Zemin türü (hava / mil / kum…) burada YOK: orijinal programda derinliği sadece bir sayıyla değiştiriyor (aynı küp HAVA'da 8,7 m, MİL'de 1,7 m, gerçek 5 m). Ölçüme dayanmadığı için eklemedim. Uzaklık, cihazın eğiminden ve yüksekliğinden hesaplanır.</p>
+  <p class="not">Zemin: orijinal Tepegöz programındaki 19 zemin ve katsayıları (parantez içi). Derinlik orijinal gibi hesaplanır: <b>|değer − toprak seviyesi| × zemin katsayısı ÷ (en büyük − en küçük değer)</b>. Bu bir ölçüm değil, orijinalin tahmin formülüdür (aynı nokta HAVA'da 25 kat, KİLLİ TOPRAK'ta 1 kat çıkar). Yanında IMU uzaklığı da gösterilir.</p>
 </div></div>
 
 <!-- Pusula ayarı -->
@@ -264,7 +264,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "3.2";
+const SURUM = "3.3";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -834,7 +834,7 @@ function sonucYaz() {
     h += `<div class="an"><b>${i + 1}. ${a.isaret > 0 ? "ARTI (kırmızı)" : "EKSİ (mavi)"}</b> · ${a.kat.toFixed(1)} kat <span class="rozet" style="background:${guv[1]}">${guv[0]}</span><br>
     Yön: <b>${a.yon}° ${YON_UZUN[yonAdi(a.yon)]}</b> · Eğim ${a.egim}°<br>
     Uzaklık (IMU/Gyro): <b>${a.uzaklik ? "≈ " + a.uzaklik.toFixed(1) + " m" : (a.egim >= 0 ? "ufkun üstü (" + (AY.ortam === "İç" ? "duvar/tavan" : "yerde değil") + ")" : "çok yakın / altında")}</b><br>
-    Yanında ters işaretli leke: <b>${a.ciftKutup ? "var" : "yok"}</b> · Tablo <b>${tabloSayi(a.kat).toFixed(0)}</b> · ${tabloAd(a.kat)}</div>`;
+    Yanında ters işaretli leke: <b>${a.ciftKutup ? "var" : "yok"}</b> · Tablo <b>${tabloSayi(a.kat).toFixed(0)}</b> · ${tabloAd(a.kat)}${tgDerin(a.kat) !== null ? ` · Derinlik (Tepegöz, ${tgZemin()}): <b>${mcm(tgDerin(a.kat))}</b>` : ""}</div>`;
   });
   h += ``;
   el.innerHTML = h;
@@ -1210,7 +1210,7 @@ function ayarYaz() {
   secKur("aOrtam", AY.ortam, v => { AY.ortam = v; AY.esik = v === "İç" ? 6 : 4; yaz("proton_ayar", AY); ciz(true); });
   secKur("aOrj", AY.orijinal === 0 ? 0 : 1, v => { AY.orijinal = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aKam", AY.kameraArka ? 1 : 0, v => { AY.kameraArka = +v; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); });
-  secKur("aZem", AY.zemin || "Hava", v => { AY.zemin = v; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aZem", tgZemin(), v => { AY.zemin = v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSatir", String(AY.satir ?? 1), v => { AY.satir = +v; yaz("proton_ayar", AY); });
   secKur("aGen", String(AY.genislik || 90), v => { AY.genislik = +v; yaz("proton_ayar", AY); });
   secKur("aRenk", AY.renk || "orj", v => { AY.renk = v; yaz("proton_ayar", AY); ciz(true); });
@@ -1263,7 +1263,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Deneme modu ve kayıt açma çalışır.", 7), 800);
 // ================= DEĞER TABLOSU (Tepe Göz) + ÖĞRET =================
 const TABLO = [{ad: "Altın", ren: "#e8a33a", min: 550, max: 900}, {ad: "Gümüş", ren: "#e8ecf4", min: 450, max: 550},
-  {ad: "Bakır / Bronz", ren: "#a0582a", min: 380, max: 450}, {ad: "Demirli Cisimler", ren: "#4b5568", min: 0, max: 30}];
+  {ad: "Bakır / Bronz", ren: "#a0582a", min: 300, max: 450}, {ad: "Demirli Cisimler", ren: "#4b5568", min: 0, max: 30}];
 function ogretilenler() { const n = []; for (const t of TABLO) { const v = (AY.tablo || {})[t.ad]; if (v && v.length) n.push([med(v), (t.min + t.max) / 2]); } return n.sort((a, b) => a[0] - b[0]); }
 function tabloSayi(hv) {
   const x = Math.abs(hv), n = ogretilenler();
@@ -1875,6 +1875,17 @@ function noktaSec(c, e) {
 }
 function hedefKonum(lat, lon, yon, m) { const R = 6371000, d = m / R, b = rad(yon), la = rad(lat), lo = rad(lon); const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b)); const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2)); return [der(la2), der(lo2)]; }
 function mcm(m) { return `${Math.floor(m)} m ${Math.round((m - Math.floor(m)) * 100)} cm`; }
+const TG_ZEMIN = {"Hava": 25, "Mil": 5, "Kazılıp Kapatılmış Toprak": 5, "Tatlı Su": 10, "Tuzlu Su": 15, "Beton": 2, "Donmuş Toprak": 6.5, "Kum": 3, "Kumtaşı": 5, "Kalker": 4.5, "Şist": 3.5, "Silis": 2.8, "Kil": 4, "Kumlu Toprak": 3, "Killi Toprak": 1, "Kar": 8, "Kömür": 2.5, "Granit": 6, "Tuz": 7.5};
+const TG_ESKI = {"Toprak": "Kazılıp Kapatılmış Toprak", "Tuzlu": "Tuzlu Su", "Taş": "Granit"};
+function tgZemin() { const z = TG_ESKI[AY.zemin] || AY.zemin || "Hava"; return TG_ZEMIN[z] ? z : "Hava"; }
+// Tepegöz derinliği (orijinal formül): |değer − toprak seviyesi| × katsayı / (dmax − dmin)
+function tgDerin(hv) {
+  if (hv === null || hv === undefined || !HUC.size) return null; const g = gMax(), a = [];
+  for (const h of HUC.values()) a.push(hucreDeger(h.v) / g);
+  if (a.length < 3) return null; a.sort((x, y) => x - y);
+  const dmin = a[0], dmax = a[a.length - 1], zemin = a[a.length >> 1], ar = dmax - dmin; if (!(ar > 0)) return null;
+  const k = TG_ZEMIN[tgZemin()]; return Math.min(Math.abs((hv - zemin) * k / ar), k);
+}
 function secimBilgi() {
   const s = SECIM; if (!s) return null;
   let en = null, ed = 1e9; for (const v of VERI) { const d = Math.hypot(fark(v.yon, s.yon), v.egim - s.egim); if (d < ed) { ed = d; en = v; } }
@@ -1882,8 +1893,8 @@ function secimBilgi() {
   for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hucreDeger(h.v) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
   const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && en.p && en.p.length === 15 ? en.p[10] : 0;
   const gps = (VERI.find(v => v.gps) || {}).gps || GPS, kon = gps && uz ? hedefKonum(gps.lat, gps.lon, s.yon, uz) : null;
-  const og = (AY.derinOgret || {})[AY.zemin || "Hava"];
-  return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, ogretildi: !!og, olculdu: ed <= 2};
+  const og = (AY.derinOgret || {})[tgZemin()];
+  return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, tg: tgDerin(hv), ogretildi: !!og, olculdu: ed <= 2};
 }
 function secimCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
   const b = secimBilgi(); if (!b) return;
@@ -1895,7 +1906,7 @@ function secimCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
     b.kon ? `Enlem: ${b.kon[0].toFixed(6)}   Boylam: ${b.kon[1].toFixed(6)}` : `Enlem/Boylam: ${GPS ? "ufkun üstü – uzaklık yok" : "GPS yok"}`,
     `Hesaplanan uzaklık: ${b.uz ? mcm(b.uz) : "—"}`,
     `Ölçülen uzaklık: ${b.lidar ? mcm(b.lidar / 100) : "cihaz ölçmedi (lidar 0)"}`,
-    `Derinlik (${AY.zemin || "Hava"}): ${b.derin !== null ? mcm(b.derin) : "öğretilmedi (kutuya uzun bas)"}`];
+    `Derinlik (Tepegöz formülü, ${tgZemin()}): ${b.tg !== null ? mcm(b.tg) : "—"}${b.derin !== null ? " · öğretilen: " + mcm(b.derin) : ""}`];
   ctx.font = `${Math.round(10 * kk)}px system-ui`; const w = Math.max(...sat.map(t => ctx.measureText(t).width)) + 14 * kk, hh = sat.length * 14 * kk + 8 * kk;
   let bx = x + 20 * kk, by = y - hh / 2; if (bx + w > Wc) bx = x - 20 * kk - w; by = kis(by, 30 * kk, Hc - hh - 10 * kk); if (bx < 4) bx = 4;
   ctx.fillStyle = "rgba(4,12,30,.88)"; ctx.fillRect(bx, by, w, hh); ctx.strokeStyle = "#3df5a8"; ctx.lineWidth = 1 * kk; ctx.strokeRect(bx, by, w, hh);
