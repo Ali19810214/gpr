@@ -1,4 +1,6 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s124 (14.12.2026): GR-4 CANLI ÇEKİM 77 — G-Portal derinlik formülü (orijinal programdan) + yöntem seçimi.
+// s123 (14.12.2026): GR-4 CANLI ÇEKİM 76 — hücreye dokun bilgi, ±15 metal/boşluk kuralı, akıllı tarama özeti.
 // s122 (14.12.2026): GR-4 DEDEKTÖR 73 — seçili hedefleri ararken benzerlerini de ara (aynı tür, başka boy/ayar/eskilik).
 // s121 (14.12.2026): GR-4 CANLI ÇEKİM 75 — derinlik haritası (her hücrede derinlik), güçlü izlere 🔺 işaret.
 // s120 (14.12.2026): GR-4 CANLI ÇEKİM 74 — derinlik görünümü çok zayıf izlerde de boş kalmaz; kayıtlara ✏ Ad (yeniden adlandır).
