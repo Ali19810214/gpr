@@ -26,7 +26,7 @@
     if(calisiyor){dur=true;return;}
     if(typeof kKomut==='undefined'||!kKomut||!cihaz||!cihaz.gatt.connected){uyar('Önce GR-4\'e bağlan (yukarıdaki BAĞLAN).');konus('Önce GR-4e bağlan.');return;}
     try{if(dedAcik)dedBasla();if(bbAcik)await bobinBasla();}catch(e){}
-    calisiyor=true;dur=false;$k('kesifBtn').textContent='■ Durdur';$k('kesifIndir').disabled=true;$k('kesifOzet').textContent='';
+    calisiyor=true;window.__kesifCalis=1;dur=false;$k('kesifBtn').textContent='■ Durdur';$k('kesifIndir').disabled=true;$k('kesifOzet').textContent='';
     kayit={surum:20,tarih:new Date().toISOString(),cihaz:($k('cihazBilgi')||{}).textContent||'',t0:performance.now(),p:[],adimlar:[],komutlar:[]};
     try{
       // 1) hiçbir komut göndermeden: cihaz kendi dedektör modunda bir şey yolluyor mu?
@@ -48,7 +48,7 @@
       }
       $k('kesifDurum').textContent='✅ Bitti';$k('kesifDurum').style.color='#3fb97a';konus('Keşif bitti. Kaydı telefona al düğmesine bas ve dosyayı bana gönder.');
     }catch(e){$k('kesifDurum').textContent='Durduruldu';log('Keşif: '+e.message);}
-    etiket='-';calisiyor=false;$k('kesifBtn').textContent='▶ Keşfi başlat';
+    etiket='-';calisiyor=false;window.__kesifCalis=0;$k('kesifBtn').textContent='▶ Keşfi başlat';
     // özet: adım başına paket sayısı ve ilk bayt
     const oz={};kayit.p.forEach(([t,e,h])=>{const k=e+' · baş '+h.slice(0,2);oz[k]=(oz[k]||0)+1;});
     kayit.ozet=oz;$k('kesifOzet').textContent=Object.entries(oz).map(([k,n])=>k+' ×'+n).join('\n')||'Hiç paket gelmedi.';
@@ -64,7 +64,7 @@
     if(calisiyor){dur=true;return;}
     if(typeof kKomut==='undefined'||!kKomut||!cihaz||!cihaz.gatt.connected){uyar('Önce GR-4\'e bağlan (yukarıdaki BAĞLAN).');konus('Önce GR-4e bağlan.');return;}
     try{if(dedAcik)dedBasla();if(bbAcik)await bobinBasla();}catch(e){}
-    calisiyor=true;dur=false;$k('kesif2Btn').textContent='■ Durdur';$k('kesifIndir').disabled=true;$k('kesifOzet').textContent='';
+    calisiyor=true;window.__kesifCalis=1;dur=false;$k('kesif2Btn').textContent='■ Durdur';$k('kesifIndir').disabled=true;$k('kesifOzet').textContent='';
     kayit={surum:21,tur:'yoklama',tarih:new Date().toISOString(),cihaz:($k('cihazBilgi')||{}).textContent||'',t0:performance.now(),p:[],adimlar:[],komutlar:[]};
     try{
       for(const m of [0x05,0x06]){const h='4D0'+m;
@@ -77,7 +77,7 @@
         await kom([0x4D,m]);await adim(h,`Deneme ${h}, bobini boşta tut`,1.5);await kom([0x4D,0x00]);await sus(300);}
       $k('kesifDurum').textContent='✅ Bitti';$k('kesifDurum').style.color='#3fb97a';konus('Keşif bitti. Kaydı telefona al düğmesine bas ve dosyayı bana gönder.');
     }catch(e){$k('kesifDurum').textContent='Durduruldu';log('Keşif 2: '+e.message);}
-    etiket='-';calisiyor=false;$k('kesif2Btn').textContent='▶ KEŞİF 2 (yoklama)';
+    etiket='-';calisiyor=false;window.__kesifCalis=0;$k('kesif2Btn').textContent='▶ KEŞİF 2 (yoklama)';
     const oz={};kayit.p.forEach(([t,e,h])=>{const k=e+' · baş '+h.slice(0,2);oz[k]=(oz[k]||0)+1;});
     // her adımda değer aralığı (bayt 2-3)
     const ar={};kayit.p.forEach(([t,e,h])=>{const b=h.split(' ').map(x=>parseInt(x,16));if(b.length>=4&&b[0]!==1){const v=b[2]|(b[3]<<8);const a=ar[e]||(ar[e]=[1e9,-1e9]);a[0]=Math.min(a[0],v);a[1]=Math.max(a[1],v);}});

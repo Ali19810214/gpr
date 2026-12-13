@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 07.12.2026 — site **Sürüm 92**
+Son güncelleme: 13.12.2026 — site **Sürüm 105**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -118,3 +118,15 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 07.12.2026 19:31: bobin ek kutusunda 3 direnc (bobine paralel sonumleme) vardi; bizim devrede sokulecek, sonumleme kartta 470 ohm.
 - 07.12.2026 20:29: bobin gercek direnci 2,7 ohm (onceki 0,4 = ek kutusunda kisa devre). Fis tarafi kablo OL (saglam).
 - 07.12.2026 20:31: fisten tam olcum 2,8 ohm -> bobin+kablo saglam, Adim 1 tamam. Siradaki LM2596 5,0V.
+
+## 13.12.2026 — site Sürüm 94–104 (özet, index.html notlarında ayrıntı)
+- 94 Proton Tarama Asistanı · 95 GR-4 AR'da ▶ Çekimi başlat · 96 uydu haritası gri karo düzeltme · 97 GR-4 yarı-genişlik derinlik · 98 GR-4 veri bekçisi · 99 Euler N=3 derinlik + SVD arka plan · 100 bütün hedefler listesi · 101-102 metal ayrımı (sonra kaldırıldı, bobinde zaten var) · 103 bekçi bobini kesmez, demir susturmada zayıf sinyal öter · 104 yüzdeli tür tahmini + 10 hedef.
+
+## 13.12.2026 13:15 — GR-4 DEDEKTÖR 60 (site Sürüm 105)
+- İstek: GR-4 bobini büyük derin cisimleri (betonun içindeki büyük DEMİR boru) zor görüyor, ~1 m'de zar zor; bobini biraz kaldırınca hiç görmüyor; ayıramıyor. Derinlik tahmini istendi (cismin boyuna göre, dönen sinyalden). Kullanıcı 1,5–2 m bekliyor.
+- Sebep (kodda): güç 250 altı ölçümler türe hiç katılmıyordu ("ZAYIF — yaklaştır"); eşik altı yavaş geniş sinyal hiç ötmüyordu; bobinde derinlik ölçümü yoktu.
+- Yapılan: (1) derin/büyük kanal (0,6 sn yumuşatma, zemin 20 sn izleme, eşik 4σ) → "⬇ DERİN / BÜYÜK SİNYAL", kalın kesik ses; (2) 🧪 Derin ayrım öğret (boştaki güç/ferro çıkarılır, Δferro/Δgüç eğimi; cihaz ayıramıyorsa söyler, tür uydurmaz; localStorage gr4DerinAyrim); (3) 📏 Derinlik + boyut ölç (yerde · 20 cm · 40 cm; model A=K(a²+(d+h)²)^(-n/2); küçük n=6 / boru n=5 / büyük n=3; 3 noktalı çözüm güvenliyse tek değer); bobin çapı ayarı (varsayılan 30 cm — GR-4 bobininin gerçek çapı ölçülüp seçilmeli).
+- Sanal test: eski eşiğin ~4 kat altı sinyal yakalandı; boş toprakta 25 sn yanlış alarm yok; 80 cm boru → "boru ise ≈ 85 cm"; ayıramayan cihaz senaryosunda tür söylemedi.
+- Dürüst sınır: program bobinden gelmeyen sinyali yaratamaz; derin kanal ~%30-40 daha derin yakalar. 1,5–2 m için büyük çerçeve bobin (PI'nin 1x1 m bobini) ya da GPR.
+- Kaynak: araclar/ayrim.js, hedef.js, kesif.js programdaki (58-59) hâliyle eşitlendi; yeni araclar/bobin_mat.js; dedektor_yap.py onu da ekler.
+- Sahada denenecek: kalibrasyon → borunun üstünden geçiş (DERİN yazısı) → 🧪 boru + alüminyum ile öğret → 📏 ölç.

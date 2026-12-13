@@ -149,7 +149,8 @@ s = s[:i] + js.replace("</body>", "") + ek3d.replace("</body>", "") + tani + s[i
 kesif = (kok / "araclar" / "kesif.js").read_text(encoding="utf-8")
 i = s.rfind("</body>")
 ayrim = (kok / "araclar" / "ayrim.js").read_text(encoding="utf-8") + "\n</script>\n<script id=\"hedefJs\">\n" + (kok / "araclar" / "hedef.js").read_text(encoding="utf-8")
-s = s[:i] + '<script id="kesifJs">\n' + kesif + '\n</script>\n<script id="ayrimJs">\n' + ayrim + '\n</script>\n' + s[i:]
+mat = (kok / "araclar" / "bobin_mat.js").read_text(encoding="utf-8")       # Sürüm 60: bobin derinlik / zayıf sinyal hesapları
+s = s[:i] + '<script id="kesifJs">\n' + kesif + '\n</script>\n<script id="bobinMatJs">\n' + mat + '\n</script>\n<script id="ayrimJs">\n' + ayrim + '\n</script>\n' + s[i:]
 parca = (kok / "araclar" / "parca.js").read_text(encoding="utf-8")          # Sürüm 49: takılı parça (sensör / bobin)
 i = s.rfind("</body>")
 s = s[:i] + '<script id="parcaJs">\n' + parca + '\n</script>\n' + s[i:]

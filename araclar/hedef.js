@@ -4,7 +4,7 @@
 (function(){
   const bb=document.getElementById('bbKart');if(!bb)return;
   const $h=id=>document.getElementById(id);
-  const SLOT=5,ANAHTAR='gr4Hedefler3';
+  const SLOT=10,ANAHTAR='gr4Hedefler3'; /* Sürüm 59: 5 → 10 hedef */
   let hedefler=[];try{hedefler=JSON.parse(localStorage.getItem(ANAHTAR)||'[]');}catch(e){}
   while(hedefler.length<SLOT)hedefler.push(null);
   const kaydet=()=>{try{localStorage.setItem(ANAHTAR,JSON.stringify(hedefler));}catch(e){}};
@@ -16,6 +16,7 @@
     '<div id="hedefAlt" class="not" style="text-align:center"></div>'+
     '<div class="not" style="font-size:12px">Öğretmek: <b>✎</b> ile ad ver (ör. "Altın yüzük") → <b>Öğret</b> → program "geçir" deyince hedefi bobinin 5-10 cm üstünden 8 sn boyunca birkaç kez geçir. '+
     'Aramada sadece işaretli hedeflerde öter ve adını söyler, diğer metallerde susar. Parmak izi = cihazın her metal için verdiği ferro (ID) değeri. '+
+    '<b>Ne öğretebilirsin (Sürüm 59):</b> demir çivi, altın yüzük/küpe, gümüş, bakır ya da pirinç para, alüminyum kutu, folyo, kurşun; tuğla, kerpiç, sıcak taş bobinde sinyal veriyorsa onlar da. Öğrettiklerin BOBİN dedektöründe <b>yüzdeli tahmin</b> olarak çıkar (ör. “Altın yüzük %62 · Alüminyum %25 · bilinmeyen %13”). '+
     '<b>Sınır:</b> birbirine çok benzeyen metaller (ör. alüminyum ile bazı altınlar) karışabilir; toprak tuzlu/mineralliyse açı kayar — sahada yeniden öğret.</div>';
   const ayrimP=$h('ayrimPanel');(ayrimP?ayrimP.parentNode:bb).insertBefore(p,ayrimP?ayrimP.nextSibling:null);
   function liste(){$h('hedefListe').innerHTML=hedefler.map((h,i)=>`<div style="display:flex;align-items:center;gap:6px;margin:4px 0">
