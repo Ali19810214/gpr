@@ -139,7 +139,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 71</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 72</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
@@ -245,7 +245,7 @@ const PENCERELER = { 75: "777777", 150: "111111" }; // Tork GPR Pro 4.1 program�
 const PEN_DURUM = [{ p: 150, c: 0, y: "150" }, { p: 75, c: 0, y: "75" }, { p: 150, c: 1, y: "150/75" }, { p: 150, c: 2, y: "150⇄75" }]; /* Sürüm 37: çift ekran (c=1 büyütme, c=2 sırayla gerçek 75+150) */
 const A = { // ayarlar (kalıcı)
   kaz: 1, gen: 125, egri: [0.4, 0.9, 1.4, 2.0, 2.6], pencere: 150, palet: 0, zemin: 0, vElle: 0,
-  fArka: true, fDewow: true, fSifir: true, fZarf: false, fYumus: false, ustKes: 0,
+  fArka: true, fSvd: false, fDewow: true, fSifir: true, fZarf: false, fYumus: false, ustKes: 0,
   aralik: 40, boy: 5, izMetre: 100, desen: "zigzag", ad: "", ozelKomut: "", cift: 0, siraBlok: 8
 };
 try { Object.assign(A, JSON.parse(localStorage.getItem("gpCanliAyar") || "{}")); } catch (e) {}
@@ -297,10 +297,20 @@ function onIsle(ham) { // ham Uint8Array(572) -> merkezlenmiş + dewow
 }
 function ortArka(izler) { if (!A.fArka || !izler || !izler.length) return null;
   const n = izler.length, a = new Float32Array(NS); for (const iz of izler) { const y = onIsle(iz); for (let i = 0; i < NS; i++) a[i] += y[i] / n; } return a; }
-function arkaHazirla(izler) { D.arka = ortArka(izler); } // dosya: bütün hattın ortalaması; canlı: ilk izlerden başla
+/* Sürüm 99 (GPR 72): SVD ARKA PLAN — izlerin en baskın ortak dalga şekli (1. tekil bileşen) her izden kendi genliğiyle çıkarılır.
+   Ortalama izden farkı: yüzey yansıması iz iz güçlenip zayıflasa da (anten yüksekliği, zemin değişimi) yatay bant kalmaz. Sadece ölçülen izlerden hesaplanır. */
+function svdBilesen(izler) { if (!izler || izler.length < 8) return null;
+  const adim = Math.max(1, Math.floor(izler.length / 400)), Y = []; for (let k = 0; k < izler.length; k += adim) Y.push(onIsle(izler[k]));
+  let v = new Float64Array(NS); for (const y of Y) for (let i = 0; i < NS; i++) v[i] += y[i];
+  let nv = Math.hypot(...v); if (!(nv > 0)) return null; for (let i = 0; i < NS; i++) v[i] /= nv;
+  for (let it = 0; it < 30; it++) { const w = new Float64Array(NS); for (const y of Y) { let c = 0; for (let i = 0; i < NS; i++) c += y[i] * v[i]; for (let i = 0; i < NS; i++) w[i] += c * y[i]; }
+    let n2 = 0; for (let i = 0; i < NS; i++) n2 += w[i] * w[i]; n2 = Math.sqrt(n2); if (!(n2 > 0)) return null; let fark = 0; for (let i = 0; i < NS; i++) { const q = w[i] / n2; fark += Math.abs(q - v[i]); v[i] = q; } if (fark < 1e-6) break; }
+  return Float32Array.from(v); }
+function arkaHazirla(izler) { D.arka = ortArka(izler); D.svdU = A.fArka && A.fSvd ? svdBilesen(izler) : null; } // dosya: bütün hattın ortalaması; canlı: ilk izlerden başla
 function isle(ham, arkaGuncelle, k) { // -> ekran için işlenmiş iz (k: alt ekranın kendi arka planı/kazancı)
   const x = onIsle(ham), GG = k ? k.G : G;
-  if (A.fArka) { let ar = k ? k.arka : D.arka; if (!ar) { ar = Float32Array.from(x); if (k) k.arka = ar; else D.arka = ar; } const a = 1 / 48;
+  if (A.fArka && A.fSvd && D.svdU && !k) { const u = D.svdU; let c = 0; for (let i = 0; i < NS; i++) c += x[i] * u[i]; for (let i = 0; i < NS; i++) x[i] -= c * u[i]; }
+  else if (A.fArka) { let ar = k ? k.arka : D.arka; if (!ar) { ar = Float32Array.from(x); if (k) k.arka = ar; else D.arka = ar; } const a = 1 / 48;
     for (let i = 0; i < NS; i++) { const m = ar[i]; if (arkaGuncelle && D.mod === "canli") ar[i] = m + a * (x[i] - m); x[i] -= m; } }
   for (let i = 0; i < NS; i++) x[i] *= GG[i];
   if (A.fZarf) { const y = new Float32Array(NS); for (let i = 0; i < NS; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - 3); j <= Math.min(NS - 1, i + 3); j++) { s += Math.abs(x[j]); n++; } y[i] = s / n * 1.6; } x.set(y); }
@@ -635,11 +645,11 @@ function panel(html) { const p = $("gp_pen"); if (p.classList.contains("acik") &
   p.innerHTML = `<button class="gp-kapat">✕</button>` + html; p.dataset.h = html.slice(0, 40); p.classList.add("acik"); p.querySelector(".gp-kapat").onclick = () => p.classList.remove("acik"); return p; }
 function filtrePanel() {
   const s = (k, ad, not) => `<label><input type="checkbox" data-k="${k}" ${A[k] ? "checked" : ""}> ${ad}${not ? ` <span class="gp-not">${not}</span>` : ""}</label>`;
-  const p = panel(`<h3>Filtreler (ekran için; SGY ham kaydedilir)</h3>${s("fArka", "Arka plan kaldır", "yatay bantları siler, hiperboller öne çıkar")}${s("fDewow", "Dewow", "düşük frekans kaymasını siler")}${s("fSifir", "Otomatik zaman sıfırı", "0 m = toprak yüzeyi")}${s("fZarf", "Zarf (parlak hedef)", "sinyal gücünü gösterir, metal daha belirgin")}${s("fYumus", "Yumuşat (2 iz)")}
+  const p = panel(`<h3>Filtreler (ekran için; SGY ham kaydedilir)</h3>${s("fArka", "Arka plan kaldır", "yatay bantları siler, hiperboller öne çıkar")}${s("fSvd", "SVD arka plan (yeni)", "Arka plan kaldır açıkken: iz iz değişen yüzey yansımasını da siler (dosyada daha temiz)")}${s("fDewow", "Dewow", "düşük frekans kaymasını siler")}${s("fSifir", "Otomatik zaman sıfırı", "0 m = toprak yüzeyi")}${s("fZarf", "Zarf (parlak hedef)", "sinyal gücünü gösterir, metal daha belirgin")}${s("fYumus", "Yumuşat (2 iz)")}
     <label>Üstü kes (doyan yüzey) <input type="number" id="gp_ustKes" min="0" max="40" step="1" value="${A.ustKes}"> ns</label>
     <div class="gp-sec" style="margin-top:8px"><button id="gp_egriSif">Kazanç eğrisini sıfırla</button><button id="gp_egriOto">Otomatik kazanç eğrisi</button></div>`);
   if (!p) return;
-  p.querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = () => { A[c.dataset.k] = c.checked; kaydetAyar(); if (c.dataset.k === "fSifir") D.t0 = sifirBul(D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham); yenidenCiz(); eksenler(); egriCiz(); });
+  p.querySelectorAll("input[type=checkbox]").forEach(c => c.onchange = () => { A[c.dataset.k] = c.checked; kaydetAyar(); if (c.dataset.k === "fSifir") D.t0 = sifirBul(D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham); if (c.dataset.k === "fSvd" || c.dataset.k === "fArka") D.arka = null; yenidenCiz(); eksenler(); egriCiz(); });
   $("gp_ustKes").oninput = e => { A.ustKes = Math.max(0, +e.target.value || 0); kaydetAyar(); tekrarCizGecikmeli(); };
   $("gp_egriSif").onclick = () => { A.egri = [1, 1, 1, 1, 1]; kaydetAyar(); yenidenCiz(); egriCiz(); };
   $("gp_egriOto").onclick = () => { otoEgri(); };
@@ -2059,6 +2069,19 @@ function gr4Seyrek(ad, S, xs, ys, not, zNot, sifirOran) {
 }
 // Ham (yumusatilmamis) izgarada tepe noktasindan yari-genislik: yerel taban = 5x5 cercevenin medyani.
 // Iki yonde (satir + sutun) olculur, ortalamasi alinir. Derinlik ~ FWHM / 1.53 (yari-genislik kurali).
+/* Sürüm 99: 2. DERİNLİK YÖNTEMİ — KAYNAK MODELİ UYDURMA (Euler yapı indeksi N=3: tek, küçük cisim, sinyal ~1/r³).
+   En güçlü izin çevresindeki ölçümlere T = taban + C / ((x−x0)² + (y−y0)² + z²)^1,5 en küçük kareler ile uydurulur; z = derinlik.
+   Saf Euler (FFT dikey türevli) küçük ızgaralarda testte %30–40 derin çıktığı için yerine bu yerel uydurma kullanıldı. Sadece ölçülen değerler. */
+function modelDerin(S,ax,ay,bx,by){try{const a=Math.min(ax,ay);const ny=S.length,nx=ny?S[0].length:0,P=[];
+  for(let y=Math.max(0,by-3);y<=Math.min(ny-1,by+3);y++)for(let x=Math.max(0,bx-3);x<=Math.min(nx-1,bx+3);x++)if(isFinite(S[y][x]))P.push([x*ax,y*ay,S[y][x]]);
+  if(P.length<12)return null;const n=P.length,my=P.reduce((s,p)=>s+p[2],0)/n,sst=P.reduce((s,p)=>s+(p[2]-my)**2,0);if(!(sst>0))return null;
+  const dene=(x0,y0,z)=>{let s1=0,sg=0,sgg=0,sy=0,sgy=0;for(const p of P){const g=1/Math.pow((p[0]-x0)**2+(p[1]-y0)**2+z*z,1.5);s1++;sg+=g;sgg+=g*g;sy+=p[2];sgy+=g*p[2];}
+    const det=s1*sgg-sg*sg;if(Math.abs(det)<1e-30)return null;const C=(s1*sgy-sg*sy)/det,B=(sy-C*sg)/s1;let r=0;for(const p of P){const g=1/Math.pow((p[0]-x0)**2+(p[1]-y0)**2+z*z,1.5);r+=(p[2]-B-C*g)**2;}return {r,B,C,x0,y0,z};};
+  let en=null;const ust=Math.max(nx*ax,ny*ay)*1.5;
+  for(let z=0.05;z<=ust;z*=1.06)for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const d=dene(bx*ax+i*ax/4,by*ay+j*ay/4,z);if(d&&(!en||d.r<en.r))en=d;}
+  if(!en)return null;let st=[a/8,a/8,en.z*0.03];for(let k=0;k<60;k++){let iy=false;for(const [dx,dy,dz] of [[st[0],0,0],[-st[0],0,0],[0,st[1],0],[0,-st[1],0],[0,0,st[2]],[0,0,-st[2]]]){const z=en.z+dz;if(z<=0.02)continue;const d=dene(en.x0+dx,en.y0+dy,z);if(d&&d.r<en.r){en=d;iy=true;}}if(!iy){st=st.map(v=>v/2);if(st[2]<1e-4)break;}}
+  const R2=1-en.r/sst;return {iyi:R2>=0.7&&en.z<ust*0.95&&en.z>0.03,z:en.z,x0:en.x0,y0:en.y0,R2,kenar:en.z>=ust*0.95,n};
+}catch(e){return null;}}
 function gr4YariGenislik(S, bx, by, dx, dy) {
   const ny = S.length, nx = S[0].length, cer = [];
   for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { if (Math.max(Math.abs(a), Math.abs(b)) !== 2) continue; const q = S[by + b] && S[by + b][bx + a]; if (q !== undefined) cer.push(q); }
@@ -2231,6 +2254,7 @@ function gr4Analiz(ad, A, ayar, baslik) {
   const dyA = ys.length > 1 ? ys[1] - ys[0] : dx;
   an.forEach(a => { if (a.tur !== "genis" && (!isFinite(a.derinlik) || a.tur === "nokta")) { const yg = gr4YariGenislik(S, a.bx, a.by, dx, dyA);
     if (yg) { a.fwhm = yg.fwhm; a.derinlik = yg.sinir ? yg.enCok : yg.derinlik; a.derinSinir = yg.sinir; a.derinAcik = yg.acik; a.taban = yg.taban; } } });
+  an.forEach(a => { if (a.tur !== "genis") { const md = modelDerin(S, dx, dyA, a.bx, a.by); if (md && md.iyi) { a.modelZ = md.z; a.modelR2 = md.R2; } } });   /* Sürüm 99 (GPR 72): 2. derinlik yöntemi — kaynak modeli uydurma (Euler N=3) */
   an.sort((a, b) => b.z - a.z); an.forEach((a, i) => { a.no = "G" + (i + 1); a.hucre = yon ? yon.H[a.by][a.bx] : gr4Hucre(a.bx, a.by); });
   // cizgisel izler: butun hat boyunca komsularindan farkli sutun / satir (boru, kablo, tel)
   const cizgi = [];
@@ -2259,7 +2283,7 @@ function gr4Analiz(ad, A, ayar, baslik) {
   cizgi.sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark));
   an.forEach(a => { const c = cizgi.find(q => (q.dik ? q.i === a.bx : q.i === a.by) && Math.sign(q.fark) === a.isaret); if (c) a.cizgide = c.hucreler; });
   const noktalar = an.filter(a => a.tur === "nokta" || a.noktaZ);
-  const noktaNot = noktalar.length ? `Küçük metal için en önemli kısım, tek nokta hedefler: ${noktalar.slice(0, 5).map(a => `${a.no} (hücre ${a.hucre}, ${a.isaret > 0 ? "+" : "−"}${(Math.abs(a.fark || 0) || a.z).toFixed(1)}${isFinite(a.derinlik) ? `, derinlik ${a.derinSinir ? "≤ " : "~"}${a.derinlik.toFixed(2)} m` : ""}${a.cizgide ? `, ${a.cizgide} çizgisinin üstünde` : ""})`).join(", ")}. Yumuşatınca kaybolan dar tepeler bunlar; 30 cm aralıkta küçük ya da sığ bir metal genelde böyle 1–2 hücrelik tepe verir.` : "";
+  const noktaNot = noktalar.length ? `Küçük metal için en önemli kısım, tek nokta hedefler: ${noktalar.slice(0, 5).map(a => `${a.no} (hücre ${a.hucre}, ${a.isaret > 0 ? "+" : "−"}${(Math.abs(a.fark || 0) || a.z).toFixed(1)}${isFinite(a.derinlik) ? `, derinlik ${a.derinSinir ? "≤ " : "~"}${a.derinlik.toFixed(2)} m` : ""}${isFinite(a.modelZ) ? ` (model ~${a.modelZ.toFixed(2)} m)` : ""}${a.cizgide ? `, ${a.cizgide} çizgisinin üstünde` : ""})`).join(", ")}. Yumuşatınca kaybolan dar tepeler bunlar; 30 cm aralıkta küçük ya da sığ bir metal genelde böyle 1–2 hücrelik tepe verir.` : "";
   const desenVar = cizgi.some(c => c.desen);
   let hacim = null; try { const gen = Math.max(xs[nx - 1] - xs[0], ys[ny - 1] - ys[0]); if (nx >= 4 && ny >= 4) hacim = gr4YukariUzanim(S, xs, ys, Math.max(0.6, Math.min(3, 0.6 * gen)), Math.max(0.05, +(gen / 40).toFixed(2))); } catch (e) { console.error(e); }
   let cukur = null; try { cukur = cukurDeseni(S, (x, y) => "hücre " + (yon ? yon.H[y][x] : gr4Hucre(x, y))); } catch (e) {}
@@ -3422,7 +3446,7 @@ function gr4Goster(r) {
     <canvas id="${id}"></canvas>`;
   let t = `<div class="tablo-kap" style="margin-top:8px"><table><tr><th>No</th><th>Hücre</th><th>${r.yon ? r.yon.ex : "Tepe X"}</th><th>${r.yon ? r.yon.ey : "Tepe Y"}</th><th>İşaret</th><th>${r.seyrek ? "Tepe değer" : "Güç"}</th><th>${r.seyrek ? "Nokta (alan)" : "Kaba derinlik"}</th><th>Tür</th><th>Not</th></tr>`;
   r.an.forEach(a => { const g = r.seyrek ? (a.z >= 6 ? "GÜÇLÜ" : a.z >= 3 ? "ORTA" : "ZAYIF") : (a.z > 12 ? "GÜÇLÜ" : a.z > 6 ? "ORTA" : "ZAYIF");
-    t += `<tr><td><b>${a.no}</b></td><td><b>${a.hucre || ""}</b></td><td>${a.X.toFixed(2)}</td><td>${a.Y.toFixed(2)}</td><td>${a.ad}</td><td><span class="etk ${g}">${r.seyrek ? a.deger.toFixed(2) : g}</span></td><td>${r.seyrek ? `${a.alan} (${a.alanM2.toFixed(2)} m²)` : (isFinite(a.derinlik) ? (a.derinSinir ? "≤ " + a.derinlik.toFixed(2) + " m (sığ)" : "~" + a.derinlik.toFixed(2) + " m") : "—")}</td><td>${{ yerel: "yerel", genis: "geniş", esikalti: "eşik altı", nokta: "tek nokta" }[a.tur] || ""}</td><td class="sar">${[a.dipol ? "dipol (+/− yan yana): demir/manyetik metal olabilir" : "", a.tur === "genis" ? "eğim çıkarılmadan bulundu: büyük ya da derin cisim olabilir; derinliği bu alandan hesaplanamaz (kaba tahmin yukarıdaki çift kutup notunda)" : "", a.tur === "esikalti" ? "eşiği geçen yok, en belirgin nokta gösterildi" : "", a.tur === "nokta" ? `tek hücre, komşularından ${a.fark > 0 ? "+" : ""}${a.fark.toFixed(1)}: küçük ya da sığ metal olabilir` : "", a.derinSinir ? `anomali ${(a.fwhm * 100).toFixed(0)} cm genişliğinde, nokta aralığından dar: derinlik en çok bu kadar, gerçekte daha sığ olabilir; daha sık (15 cm) çekimle kesinleşir` : "", a.noktaZ ? "ortasında belirgin tek nokta tepe var" : "", a.cizgide ? `${a.cizgide} çizgisel izinin üstünde` : "", a.kenar ? "alan kenarında: hedef dışarı taşıyor olabilir" : ""].filter(Boolean).join(" · ")}</td></tr>`; });
+    t += `<tr><td><b>${a.no}</b></td><td><b>${a.hucre || ""}</b></td><td>${a.X.toFixed(2)}</td><td>${a.Y.toFixed(2)}</td><td>${a.ad}</td><td><span class="etk ${g}">${r.seyrek ? a.deger.toFixed(2) : g}</span></td><td>${r.seyrek ? `${a.alan} (${a.alanM2.toFixed(2)} m²)` : ((isFinite(a.derinlik) ? (a.derinSinir ? "≤ " + a.derinlik.toFixed(2) + " m (sığ)" : "~" + a.derinlik.toFixed(2) + " m") : "—") + (isFinite(a.modelZ) ? "<br><small>model ~" + a.modelZ.toFixed(2) + " m</small>" : ""))}</td><td>${{ yerel: "yerel", genis: "geniş", esikalti: "eşik altı", nokta: "tek nokta" }[a.tur] || ""}</td><td class="sar">${[a.dipol ? "dipol (+/− yan yana): demir/manyetik metal olabilir" : "", a.tur === "genis" ? "eğim çıkarılmadan bulundu: büyük ya da derin cisim olabilir; derinliği bu alandan hesaplanamaz (kaba tahmin yukarıdaki çift kutup notunda)" : "", a.tur === "esikalti" ? "eşiği geçen yok, en belirgin nokta gösterildi" : "", a.tur === "nokta" ? `tek hücre, komşularından ${a.fark > 0 ? "+" : ""}${a.fark.toFixed(1)}: küçük ya da sığ metal olabilir` : "", a.derinSinir ? `anomali ${(a.fwhm * 100).toFixed(0)} cm genişliğinde, nokta aralığından dar: derinlik en çok bu kadar, gerçekte daha sığ olabilir; daha sık (15 cm) çekimle kesinleşir` : "", a.noktaZ ? "ortasında belirgin tek nokta tepe var" : "", a.cizgide ? `${a.cizgide} çizgisel izinin üstünde` : "", a.kenar ? "alan kenarında: hedef dışarı taşıyor olabilir" : ""].filter(Boolean).join(" · ")}</td></tr>`; });
   k.innerHTML += t + `</table></div><div class="ipucu">${r.seyrek ? "Kümeler büyükten küçüğe (tepe değer × alan)." : `Derinlik yarı-genişlik kuralıyla KABA tahmindir. Eşik ${r.esik} (${r.kaba ? "tam sayı / dar aralıklı ya da küçük alan için yumuşak eşik" : "normal"}); zayıflar da listede.`}</div>`;
   if (r.cizgi && r.cizgi.length) { let c = `<h2 style="margin-top:12px">Çizgisel izler (boru / kablo / tel olabilir)</h2><div class="tablo-kap"><table><tr><th>Yer</th><th>Hücreler</th><th>Uzanım</th><th>Komşudan fark</th><th>Hatların</th><th>Yorum</th></tr>`;
     r.cizgi.forEach(q => (c += `<tr><td><b>${q.konum}</b></td><td>${q.hucreler || ""}</td><td>${q.yon}</td><td>${q.fark > 0 ? "+" : ""}${q.fark.toFixed(2)}</td><td>%${Math.round(q.ayni * 100)}</td><td class="sar">${q.desen ? (q.guclu ? "çift-tek düzeninin içinde ama ondan belirgin güçlü: gerçek çizgisel hedef olabilir, kontrol et" : "çift-tek düzeninin parçası: cihaz izi olabilir") : (q.fark > 0 ? "baştan sona yüksek: boru / kablo / tel / metal şerit olabilir" : "baştan sona düşük: boşluk, hendek ya da eksi kutuplu çizgisel hedef olabilir")}</td></tr>`));
