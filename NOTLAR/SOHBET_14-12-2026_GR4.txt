@@ -1,0 +1,38 @@
+SOHBET GEÇMİŞİ — 14.12.2026 00:30–01:05 ("devam gr4")
+======================================================
+1) 00:30 Kullanıcı: "devam gr4. Burada sürümler değişmiyor, sen eklemedin, iyice bakmadın, işi yarım bıraktın."
+   Bulunan: önceki sohbette (S116, hedef ▲ işareti + büyük güncelleme şeridi) gr4.html ve dedektor.html
+   değişmiş ama rozet numaraları (71 / 69) artırılmamış → telefonda sürüm değişmedi, şerit hiç çıkmadı.
+   Ayrıca 5 sayfada "Program güncellendi: Sürüm N açık" yazısı eski sabit numaradaydı (GPR'de 67 yazıyordu);
+   sw.js "yeni sürüm indi" bildirimi sayfadaki ilk "Sürüm N" yazısını alıyordu.
+   Yapılan (S117): GR-4 ÇEKİM 72, DEDEKTÖR 70, GPR 73, HARİTA 53; yazılar rozetten okunuyor; sw doğru numara.
+2) 00:31 Kullanıcı: "her zaman yarım bırakıyorsun, uğraştırıyorsun, iyice incelemiyorsun."
+   00:32 Kullanıcı: "öyle bir denetim ekle ki her şeyi baştan sonuna kadar tek tek incelesin."
+   Yapılan: araclar/surum_kontrol.py (commit öncesi) + araclar/tam_denetim.py (yükleme öncesi, zorunlu).
+   Eski hatalı duruma karşı çalıştırıldı: 4 hatayı yakaladı.
+3) 00:40 Kullanıcı (2 ekran görüntüsü, GR-4 CANLI ÇEKİM Sürüm 71, 10×10, 20 cm, değerler 135–176):
+   "Derinliği göster deyince boş çıkıyor; sayıları göster çıkıyor. İki parmakla yaklaştırıp sayılara bakmak
+   istiyorum. Lütfen hata yapma, başka şeye zarar verme." + "Eski çektiğim dosyalarda da aynı şekilde olsun."
+   Bulunan: o çekimde belirgin hedef eşiği (3,5σ ≈ +26) aşılmıyor, harita geniş eğimli zemin → "hedef yok".
+   Yapılan (S118):
+   - Yakınlaştırma: iki parmak 1–6×, tek parmak kaydır, çift dokun, ➕ ➖ ⤢ Sığdır; sayılar büyür;
+     gr4 ızgarası + dedektör sensör ızgarası; canlı/CSV/kayıt hepsi aynı çizimden geçtiği için hepsinde çalışır.
+   - Derinlik: belirgin hedef yoksa ZAYIF İZ (5×5 çevreye göre) kesik halka + "kesin değil".
+     O çekimde: hat 4/nokta 1 zayıf yüksek (+15) ≤20 cm, alan kenarında; hat 4/nokta 9 zayıf düşük (−15)
+     ≈40 cm (2. yöntem ≈80 cm, uyum %81).
+   - Denemede bulunan HATA: sw.js değişmeyen sayfada da "🆕 Yeni sürüm indi" deyip sayfayı kendi kendine
+     yeniden açıyordu (açık dosya kayboluyordu); gerçek yeni sürüm haberi de sayfa açılırken kaybolabiliyordu.
+     İkisi düzeltildi. Gerçek güncellemede sayfa 73→74 kendiliğinden açıldı (denendi).
+   - Denetime eklendi: internetsiz açılış (her sayfa), sahte "yeni sürüm" yok, GR-4 eski CSV testi
+     (araclar/test/ESKI_CEKIM_20CM.csv = kullanıcının ekrandaki sayıları).
+   - Sürümler: GR-4 ÇEKİM 73, DEDEKTÖR 71, GPR 74, HARİTA 54, menü 118.
+4) 00:53 Kullanıcı: "gr4 dersem gr4'ün her şeyini incele (gpr dersem gpr'ninkini, proton dersem protonunkini).
+   Hata yapma, sana güveniyorum; arazide internet olmayacak. Neden yarım bırakıyorsun ya da hata yapıyorsun?"
+   Cevap: istememekten değil; sadece değiştirdiği parçayı deneyip etrafını (numara, güncelleme haberi, eski
+   dosyalar) doğru saymıştı. Artık yükleme öncesi otomatik denetim var; gerçek cihaz/Bluetooth buradan denenemez.
+5) 00:58 Kullanıcı (ekran: GR-4 DEDEKTÖR 70, HEDEF ÖĞRET 10 boş satır): "Öğret sayısını 20–30 yap, ama aşağıya
+   kadar uzamasın, toparlansın, aşağıdan yukarı açılsın. Sonra bu sohbetin hepsini tek tek incele, denetim yap,
+   hepsini bir zip yap."
+   Yapılan (S119): 30 yer; kartta sadece öğrettiklerin + 1 boş satır; "📋 Bütün hedefler (dolu/30) ▴" aşağıdan
+   kayan sayfa, ✕ Kapat; eski hedefler korunur. Denendi (eski 10'luk kayıtla). DEDEKTÖR 72, menü 119.
+   Bu zip: OKU_ONCE.txt + bu dosya + DENETIM_SONUCU.txt + PROGRAMLAR/ (sitenin tamamı + NOTLAR).
