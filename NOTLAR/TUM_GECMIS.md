@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 13.12.2026 — site **Sürüm 105**
+Son güncelleme: 13.12.2026 — site **Sürüm 106**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -130,3 +130,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Dürüst sınır: program bobinden gelmeyen sinyali yaratamaz; derin kanal ~%30-40 daha derin yakalar. 1,5–2 m için büyük çerçeve bobin (PI'nin 1x1 m bobini) ya da GPR.
 - Kaynak: araclar/ayrim.js, hedef.js, kesif.js programdaki (58-59) hâliyle eşitlendi; yeni araclar/bobin_mat.js; dedektor_yap.py onu da ekler.
 - Sahada denenecek: kalibrasyon → borunun üstünden geçiş (DERİN yazısı) → 🧪 boru + alüminyum ile öğret → 📏 ölç.
+
+## 13.12.2026 13:35 — GR-4 DEDEKTÖR 61 (site Sürüm 106)
+- Kullanıcı: kaldırma testi yerine NORMAL GEZDİRİRKEN derinlik görsün ("20, 60, 80 cm" yazsın, %100 olmasa da); sonra "ikisi de olsun".
+- Yapılan: gezdirirken mavi "📏 ≈ X cm" + sinyal bitince sesli. Referans: (1) HEDEF ÖĞRET artık amp7 (bobine ~7 cm'deki güç) kaydeder, tanınan hedefte n=6 ile; (2) 📐 Derinlik ayarı (bilinen cisim + metreyle uzaklık, büyük n=5 / küçük n=6; localStorage gr4DerinAyar); (3) 📏 Kaldırarak ölç duruyor, ayar yoksa otomatik derinliği kurar.
+- Sanal test: 50 cm'de ayar → 60 cm ≈ 60, 90 cm ≈ 90; 120 cm'de sinyal gürültü altında (gösterilmez).
+- Sahada: o demir borunun üstünde metreyle ölçüp 📐 ayar, sonra gezdir. Bobin çapı ayarını gerçek çapa göre seç. Eski öğretilmiş hedefler derinlik için yeniden öğretilmeli.

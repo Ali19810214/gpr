@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s106 (13.12.2026): GR-4 DEDEKTÖR 61 — gezdirirken tahmini derinlik (öğretilen hedef / derinlik ayarı / kaldırarak ölç).
 // s105 (13.12.2026): GR-4 DEDEKTÖR 60 — derin/büyük kanal, derin ayrım öğret, bobin derinlik + boyut ölçümü.
 // s104 (13.12.2026): GR-4 DEDEKTÖR 59 yüzdeli tür tahmini + 10 hedef, GR-4 69 eski değerle nokta almaz.
 // s103 (13.12.2026): GR-4 DEDEKTÖR 58 — bekçi bobin/keşifte karışmaz, demir susturmada zayıf sinyal öter.

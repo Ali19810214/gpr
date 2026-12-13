@@ -56,7 +56,8 @@
     if(n<5){$h('hedefDurum').textContent='Öğrenilemedi';$h('hedefDurum').style.color='#ff6b4a';konus('Öğrenilemedi. Hedef sinyal vermedi, daha yakından geçir.');}
     else{const iyi=ogrOrnek.filter(x=>x[0]<800&&x[0]>=50);const en=(iyi.length>=5?iyi:ogrOrnek).slice().sort((x,y)=>y[0]-x[0]).slice(0,Math.max(5,Math.ceil(n/2)));const ids=en.map(idOf);const id=ortanca(ids);
       const sap=ortanca(ids.map(x=>Math.abs(x-id)));const tol=Math.min(Math.max(4,Math.abs(id)*0.3,1.5*1.4826*sap),Math.max(6,Math.abs(id)*0.6));
-      const h=hedefler[ogrIdx]||{ad:'Hedef '+(ogrIdx+1)};Object.assign(h,{aci:id,tol,n,bos:false,sec:true,tarih:new Date().toISOString().slice(0,10),tur:'ferro'});hedefler[ogrIdx]=h;kaydet();liste();
+      const h=hedefler[ogrIdx]||{ad:'Hedef '+(ogrIdx+1)};const amp7=(()=>{const g=ogrOrnek.map(x=>x[0]).filter(x=>x<800).sort((x,y)=>y-x).slice(0,3);return g.length?g[g.length>>1]:0;})(); /* Sürüm 61: ~7 cm'deki güç → otomatik derinlik */
+      Object.assign(h,{amp7,aci:id,tol,n,bos:false,sec:true,tarih:new Date().toISOString().slice(0,10),tur:'ferro'});hedefler[ogrIdx]=h;kaydet();liste();
       const cak=hedefler.filter((x,i)=>x&&!x.bos&&i!==ogrIdx&&Math.sign(x.aci)===Math.sign(id)&&Math.abs(x.aci-id)<Math.max(x.tol,tol)).map(x=>x.ad);
       $h('hedefDurum').textContent=`✅ ${h.ad} öğrenildi`;$h('hedefDurum').style.color='#3fb97a';
       $h('hedefAlt').textContent=`ID ${id} ±${tol.toFixed(0)} · ${n} ölçüm`+(cak.length?` · ⚠ ${cak.join(', ')} ile karışabilir`:'');

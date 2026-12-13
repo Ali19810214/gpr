@@ -17,7 +17,7 @@
   p.innerHTML=
    '<div class="satir"><button id="ayrimBtn" class="yesil" style="flex:2;font-size:18px">▶ Bobin dedektörü başlat</button><button id="ayrimDengeBtn" class="ikinci" disabled>⚖ Kalibrasyon</button></div>'+
    '<div class="satir"><button id="demirSusBtn" class="ikinci" style="flex:1;font-size:16px">🔊 Demir sesi: AÇIK</button></div>'+
-   '<div id="ayrimId" style="text-align:center;font-weight:800;font-size:22px;min-height:30px;margin-top:6px">—</div>'+'<div id="ayrimTahmin" style="text-align:center;font-weight:700;font-size:15px;color:#e2e8f0;min-height:20px"></div>'+
+   '<div id="ayrimId" style="text-align:center;font-weight:800;font-size:22px;min-height:30px;margin-top:6px">—</div>'+'<div id="derinCanli" style="text-align:center;font-weight:800;font-size:30px;color:#38bdf8;min-height:36px"></div>'+'<div id="ayrimTahmin" style="text-align:center;font-weight:700;font-size:15px;color:#e2e8f0;min-height:20px"></div>'+
    '<div style="display:flex;justify-content:space-between;font-weight:700;font-size:12px"><span style="color:#ff6b4a">◀ demirli</span><span style="color:#f2b134">demir dışı ▶</span></div>'+
    '<div style="position:relative;height:30px;border-radius:15px;background:linear-gradient(90deg,#5a1d16,#2a3440 50%,#5a4512);overflow:hidden">'+
      '<div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#8da0b3"></div>'+
@@ -25,13 +25,13 @@
    '<div style="display:flex;align-items:center;gap:10px;margin-top:8px">'+
      '<canvas id="ayrimIz" style="flex:1;height:70px;background:#0d141b;border-radius:8px"></canvas>'+
      '<div style="text-align:center;min-width:86px"><div id="ayrimGuc" style="font-size:44px;font-weight:800;line-height:1">0</div><div class="not" style="margin:0">güç</div></div></div>'+
-   '<div id="derinSatir" class="satir"><button id="derinOlcBtn" class="sari" style="flex:2" disabled>📏 Derinlik + boyut ölç</button><button id="derinOgretBtn" class="ikinci" style="flex:2" disabled>🧪 Derin ayrım öğret</button></div>'+
+   '<div id="derinSatir" class="satir"><button id="derinAyarBtn" class="sari" style="flex:2" disabled>📐 Derinlik ayarı (bir kez)</button><button id="derinOlcBtn" class="ikinci" style="flex:2" disabled>📏 Kaldırarak ölç</button><button id="derinOgretBtn" class="ikinci" style="flex:2" disabled>🧪 Derin ayrım öğret</button></div>'+
    '<div id="derinSonuc" class="not" style="text-align:center;font-weight:700;font-size:15px;min-height:18px"></div>'+
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Başlarken bobini metalsiz yerde / toprağın üstünde tut, kalibrasyon yapılır.</div>'+
    '<div id="ayrimHam" class="not" style="text-align:center;font-family:monospace;font-size:12px"></div>'+
    '<div class="satir ayarSatir" id="ayrimCihazAyar"><label>Kazanç (cihaz hassasiyeti)<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="100"></label><label>Eşik (cihazın kendi alt sınırı)<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="0"></label><input id="ayrimLed" type="hidden" value="100"></div>'+
    '<div class="satir ayarSatir"><label>Derinlik<select id="ayrimDerin"><option value="1">DERİN (kazanç tam, eşik oto)</option><option value="0">Normal (elle sınır)</option></select></label></div><div class="satir ayarSatir"><div id="ayrimAyarNot" class="not" style="font-size:13px;margin:0"></div></div><div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label>Bobin çapı (derinlik hesabı)<select id="ayrimBobinCap"><option value="20">20 cm</option><option value="25">25 cm</option><option value="30" selected>30 cm</option><option value="38">38 cm</option><option value="45">45 cm</option><option value="60">60 cm</option><option value="100">1 m çerçeve</option></select></label><label>Derin / büyük kanal<select id="ayrimDerinKanal"><option value="1">Açık (yavaş büyük sinyali de yakalar)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label id="ayrimSozEt">Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
-   '<div class="not" style="font-size:12px"><b>Sürüm 60:</b> <b>⬇ DERİN / BÜYÜK SİNYAL</b> = normal eşiğin altında kalan yavaş, geniş sinyal (derindeki boru, küp, büyük demir); kalın kesik "bom bom" sesiyle öter. <b>🧪 Derin ayrım öğret</b>: bilinen bir demiri (ör. boru) sonra demir olmayan bir metali zayıf sinyal verecek uzaklıktan 10\'ar sn geçir; cihaz ayırabiliyorsa derinde de “Demir / Renkli metal” der, ayıramıyorsa açıkça söyler ve tür uydurmaz. <b>📏 Derinlik + boyut ölç</b>: sinyalin en güçlü yerinde bobini yerde, sonra 1 karış (20 cm), sonra 2 karış (40 cm) yukarıda sabit tut; program küçük cisim / boru / büyük cisim için ayrı derinlik söyler (tahmindir). Bobin çapını ayarlardan seç.</div>'+
+   '<div class="not" style="font-size:12px"><b>Sürüm 60:</b> <b>⬇ DERİN / BÜYÜK SİNYAL</b> = normal eşiğin altında kalan yavaş, geniş sinyal (derindeki boru, küp, büyük demir); kalın kesik "bom bom" sesiyle öter. <b>🧪 Derin ayrım öğret</b>: bilinen bir demiri (ör. boru) sonra demir olmayan bir metali zayıf sinyal verecek uzaklıktan 10\'ar sn geçir; cihaz ayırabiliyorsa derinde de “Demir / Renkli metal” der, ayıramıyorsa açıkça söyler ve tür uydurmaz. <b>📏 Tahmini derinlik (Sürüm 61)</b>: gezdirirken mavi “📏 ≈ 60 cm” yazar, sinyal bitince söyler — kaldırmak gerekmez. Güç tek başına cismin boyunu bilmez, o yüzden bir kez referans gerekir: 🎯 HEDEF ÖĞRET’te öğrettiğin metal tanınınca onun gücüne göre; yoksa <b>📐 Derinlik ayarı</b>: bobini bilinen bir cismin (ör. borunun) üstünde, metreyle ölçtüğün uzaklıkta 3 sn tut. Ya da <b>📏 Kaldırarak ölç</b>: sinyalin en güçlü yerinde bobini yerde, 1 karış (20 cm), 2 karış (40 cm) yukarıda tut — o noktanın derinliğini söyler ve ayar yoksa otomatik derinliği de buna göre kurar. Tahmindir (±%25 civarı). Bobin çapını ayarlardan seç.</div>'+
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
   let acik=false,iz=[],olay=null,sonSoz=0,sonPk=0,ayarGitti=false;
@@ -44,6 +44,17 @@
   /* Sürüm 60: DERİN / BÜYÜK HEDEF — boştaki güç (g0), ferro (f0) ve gürültü (s0) kalibrasyonda ölçülür; zemin (base) hedef yokken yavaşça izlenir */
   let g0=null,f0=null,s0=8,pkHiz=20,base=null,fbase=null,sEma=0,sigS=3,tPrev=0,dOlay=null,ciftler=[],kt=null,dSoz=0,ogrD=null;
   const M=()=>window.__bobinMat;
+  /* Sürüm 61: OTOMATİK TAHMİNİ DERİNLİK — gezdirirken, kaldırmadan. Güç tek başına derinliği vermez (büyük cisim derinde = küçük cisim sığda),
+     bu yüzden referans: (a) 🎯 HEDEF ÖĞRET'te öğrettiğin metalin bobine ~7 cm'deki gücü (tanınınca o kullanılır), (b) 📐 Derinlik ayarı:
+     bilinen cisim (ör. boru) bilinen uzaklıkta bir kez. Model: güç ∝ (a² + r²)^(-n/2), a = bobin yarıçapı, r = bobin–cisim arası. */
+  let enIyi=null,dSon=null,dSonT=0,dSozT=0;
+  let DAYAR=null;try{DAYAR=JSON.parse(localStorage.getItem('gr4DerinAyar')||'null');}catch(e){}
+  function derinCm(amp){if(!(amp>0))return null;const a=(+$a('ayrimBobinCap').value||30)/2;let r2=null,kay='';
+    if(enIyi&&enIyi.amp7>0){const n=6;r2=(a*a+49)*Math.pow(enIyi.amp7/amp,2/n);kay=enIyi.ad;}
+    else if(DAYAR&&DAYAR.K>0){r2=Math.pow(DAYAR.K/amp,2/DAYAR.n);kay=DAYAR.ad||'ayar';}
+    if(r2==null)return null;const r=Math.sqrt(Math.max(0,r2-a*a));return {cm:Math.max(0,r-3),kay};}
+  const cmY=c=>c>=100?(c/100).toFixed(1).replace('.',',')+' m':Math.round(c/5)*5+' cm';
+  const cmSoz=c=>c>=100?(c/100).toFixed(1).replace('.',' virgül ')+' metre':Math.round(c/5)*5+' santim';
   let DA=null;try{DA=JSON.parse(localStorage.getItem('gr4DerinAyrim')||'null');}catch(e){}
   async function kal(){try{await yaz([0x52,0x0B,0x42]);}catch(e){}try{log('⭕ Kalibrasyon: 52 0B 42');}catch(e){}
     $a('ayrimDurum').textContent='Kalibrasyon… bobini metalsiz yerde sabit tut';$a('ayrimDurum').style.color='#f2b134';
@@ -93,7 +104,8 @@
     const duz=olay&&olay.h&&olay.h.length>5&&(()=>{const v=olay.h.map(x=>x[1]),mx=Math.max(...v),mn=Math.min(...v),ort=v.reduce((a,b)=>a+b,0)/v.length;return mx-mn<Math.max(30,ort*0.25);})();
     if(olay&&duz&&!kt&&!olcuyor&&performance.now()-olay.t0>15000&&performance.now()-uzunT>60000){uzunT=performance.now();$a('ayrimDurum').textContent='⚠ Toprak ayarı bozuldu (sinyal 15 sn düz duruyor — kayma) — metalsiz yerde Kalibrasyon';$a('ayrimDurum').style.color='#ff6b4a';konus('Toprak ayarı bozuldu. Metalsiz yerde kalibrasyon yap.');}
     if(hy>=(olay?sinir*0.6:sinir)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
-    else if(olay){const k=karar(olay.o);try{log(`⭕ ${k?k.tur:'belirsiz'}${k?' · ID '+Math.round(k.m*100):''} · en yüksek güç ${olay.g} · ${olay.o.length} iyi ölçüm`);}catch(e){}olay=null;}
+    else if(olay){if(dSon&&performance.now()-dSozT>3000&&olay.g<DOYMA){dSozT=performance.now();konus('Yaklaşık '+cmSoz(dSon.cm));try{log(`📏 tahmini derinlik ≈ ${cmY(dSon.cm)} (${dSon.kay})`);}catch(e){}}
+      const k=karar(olay.o);try{log(`⭕ ${k?k.tur:'belirsiz'}${k?' · ID '+Math.round(k.m*100):''} · en yüksek güç ${olay.g} · ${olay.o.length} iyi ölçüm`);}catch(e){}olay=null;}
     // ---- Sürüm 60: yavaş DERİN / BÜYÜK kanal + zayıf sinyal ayrımı ----
     const tN=performance.now(),dt=Math.min(0.5,Math.max(0.005,(tN-(tPrev||tN))/1000));tPrev=tN;
     if(base==null){base=ham;fbase=ferro;}
@@ -105,16 +117,23 @@
       const b=Math.min(1,dt/30),e=Math.min(Math.abs(sEma),3*sigS);sigS=Math.max(1.5,Math.sqrt((1-b)*sigS*sigS+b*e*e));}
     const kanal=$a('ayrimDerinKanal').value==='1';
     if(kanal&&!kt&&sEma>Math.max(4*sigS,3)){if(!dOlay)dOlay={t0:tN,mx:0,ok:false,soz:false};dOlay.mx=Math.max(dOlay.mx,sEma);if(tN-dOlay.t0>400)dOlay.ok=true;}
-    else if(dOlay&&(sEma<2*sigS||!kanal)){if(dOlay.ok)try{log(`⬇ Derin/büyük sinyal bitti · en yüksek +${dOlay.mx.toFixed(0)} (gürültü ${sigS.toFixed(1)})`);}catch(e){}dOlay=null;}
+    else if(dOlay&&(sEma<2*sigS||!kanal)){if(dOlay.ok&&dSon&&performance.now()-dSozT>3000){dSozT=performance.now();konus('Yaklaşık '+cmSoz(dSon.cm));}if(dOlay.ok)try{log(`⬇ Derin/büyük sinyal bitti · en yüksek +${dOlay.mx.toFixed(0)} (gürültü ${sigS.toFixed(1)})`);}catch(e){}dOlay=null;}
     if((olay||dOlay)&&!doy&&dlt>Math.max(s0,3)){ciftler.push([dlt,ferro-fbase]);if(ciftler.length>400)ciftler.shift();}
     if(!olay&&!dOlay)ciftler=[];
     // zayıf sinyal türü: öğretilmiş derin ayrıma göre (yoksa söylemez)
     let zt=null;if(DA&&ciftler.length>=10&&M()){const e=M().egim(ciftler);if(e){const z=(e.b-DA.sinir)*DA.yon/Math.max(e.se,1e-4);zt={tur:z>2?'Demir':z<-2?'Renkli metal':'Belirsiz',b:e.b,z};}}
-    window.__derin={sEma,sigS,base,g0,f0,s0,dOlay:!!(dOlay&&dOlay.ok),zt,DA};
+    window.__derin={sEma,sigS,base,g0,f0,s0,dOlay:!!(dOlay&&dOlay.ok),zt,DA,dSon};
     const k0=olay?karar(olay.o):null;
     const k=k0?k0:(olay&&zt&&zt.tur!=='Belirsiz'?{m:zt.b,tur:zt.tur,zayif:true}:null);
     /* Sürüm 59: TÜR TAHMİNİ (%) — 🎯 HEDEF ÖĞRET'te öğrettiğin metallerin ID'sine yakınlığa göre; uzaksa 'bilinmeyen' */
-    let tah='',tah1='';if(k&&!k.zayif){try{const HL=(JSON.parse(localStorage.getItem('gr4Hedefler3')||'[]')||[]).filter(h=>h&&!h.bos&&isFinite(h.aci));if(HL.length){const id=k.m*100,sg=h=>Math.max(3,(h.tol||6)/1.5);const L=HL.map(h=>({ad:h.ad,l:Math.exp(-0.5*((id-h.aci)/sg(h))**2)/sg(h)}));const s0=HL.reduce((a,h)=>a+sg(h),0)/HL.length,l0=Math.exp(-0.5*2.5*2.5)/s0,T=L.reduce((a,x)=>a+x.l,0)+l0;L.sort((a,b)=>b.l-a.l);const P=L.map(x=>({ad:x.ad,p:Math.round(100*x.l/T)})).filter(x=>x.p>=5).slice(0,3);tah=P.map(x=>`${x.ad} %${x.p}`).concat([`bilinmeyen %${Math.round(100*l0/T)}`]).join(' · ');if(P.length&&P[0].p>=40)tah1=`${P[0].ad} yüzde ${P[0].p}`;window.__tahmin={id:Math.round(id),tah};}}catch(e){}}
+    let tah='',tah1='';enIyi=null;if(k&&!k.zayif){try{const HL=(JSON.parse(localStorage.getItem('gr4Hedefler3')||'[]')||[]).filter(h=>h&&!h.bos&&isFinite(h.aci));if(HL.length){const id=k.m*100,sg=h=>Math.max(3,(h.tol||6)/1.5);const L=HL.map(h=>({ad:h.ad,l:Math.exp(-0.5*((id-h.aci)/sg(h))**2)/sg(h)}));const s0=HL.reduce((a,h)=>a+sg(h),0)/HL.length,l0=Math.exp(-0.5*2.5*2.5)/s0,T=L.reduce((a,x)=>a+x.l,0)+l0;L.sort((a,b)=>b.l-a.l);const P=L.map(x=>({ad:x.ad,p:Math.round(100*x.l/T)})).filter(x=>x.p>=5).slice(0,3);tah=P.map(x=>`${x.ad} %${x.p}`).concat([`bilinmeyen %${Math.round(100*l0/T)}`]).join(' · ');if(P.length&&P[0].p>=40){tah1=`${P[0].ad} yüzde ${P[0].p}`;enIyi=HL.find(h=>h.ad===P[0].ad)||null;}window.__tahmin={id:Math.round(id),tah};}}catch(e){}}
+    // canlı derinlik: olayın şimdiye kadarki en güçlü (doymamış) anına göre
+    {let amp=null;if(olay&&olay.g<DOYMA)amp=olay.g-(base||0);else if(dOlay&&dOlay.ok)amp=dOlay.mx;
+      const de=document.getElementById('derinCanli');
+      if(olay&&olay.g>=DOYMA){if(de)de.textContent='📏 çok yakın / sığ (doydu)';dSon=null;}
+      else if(amp!=null){const r=derinCm(amp);if(r){dSon=r;dSonT=tN;if(de)de.innerHTML=`📏 ≈ ${cmY(r.cm)} <span style="font-size:13px;color:#8da0b3;font-weight:600">tahmini · ${r.kay}</span>`;}
+        else if(de)de.innerHTML='<span style="font-size:13px;color:#8da0b3;font-weight:600">derinlik için 📐 Derinlik ayarı ya da 🎯 öğret</span>';}
+      else if(de&&tN-dSonT>5000)de.textContent='';}
     const tur=k?k.tur:null,demir=tur==='Demir',renk=tur==='Renkli metal';
     iz.push(demir?-guc:renk?guc:0);if(iz.length>300)iz.shift();
     $a('ayrimGuc').textContent=guc;
@@ -145,7 +164,7 @@
   window.__pkDinle=b=>{if(eski)eski(b);if(!acik||b.length<6||b[0]!==0x0B)return;let f=b[4]|(b[5]<<8);if(f>=0x8000)f-=0x10000;isle(b[1],b[2]|(b[3]<<8),f);};
   async function basla(){
     if(acik){acik=false;$a('ayrimBtn').textContent='▶ Bobin dedektörü başlat';$a('ayrimBtn').className=$a('ayrimBtn').className.replace(/\btehlike\b/,'yesil');$a('ayrimDengeBtn').disabled=true;
-      $a('derinOlcBtn').disabled=true;$a('derinOgretBtn').disabled=true;kt=null;ogrD=null;
+      $a('derinOlcBtn').disabled=true;$a('derinOgretBtn').disabled=true;$a('derinAyarBtn').disabled=true;kt=null;ogrD=null;
       try{if(kaz)kaz.gain.value=0;await yaz([0x4D,0x00]);}catch(e){}return;}
     if(typeof kKomut==='undefined'||!kKomut||!cihaz||!cihaz.gatt.connected){uyar('Önce GR-4\'e bağlan.');konus('Önce GR-4e bağlan.');return;}
     try{if(dedAcik)dedBasla();if(bbAcik)await bobinBasla();}catch(e){}
@@ -154,7 +173,7 @@
     $a('ayrimDurum').textContent='Başlatılıyor… bobini metalsiz yerde tut';$a('ayrimDurum').style.color='#f2b134';
     try{await yaz([0x4D,0x0B]);}catch(e){}
     await sus(600);await ayarGonder();
-    await sus(300);await kal();$a('derinOlcBtn').disabled=false;$a('derinOgretBtn').disabled=false;
+    await sus(300);await kal();$a('derinOlcBtn').disabled=false;$a('derinOgretBtn').disabled=false;$a('derinAyarBtn').disabled=false;
     sonPk=performance.now();let uy=0;const tok=window.__bbTok=(window.__bbTok||0)+1;
     (async()=>{while(acik&&tok===window.__bbTok){await sus(1000);const t=performance.now();if(acik&&t-sonPk>3000&&t-uy>15000){uy=t;konus(ilkVeri?'Dikkat. Bobinden veri kesildi. Bobin çıktı mı?':'Bobin takılı değil ya da veri gelmiyor.');
       $a('ayrimDurum').textContent='⚠ Bobinden veri gelmiyor — bobin takılı mı?';$a('ayrimDurum').style.color='#ff6b4a';try{await yaz([0x4D,0x0B]);}catch(e){}}}})();
@@ -186,8 +205,24 @@
         ses=`Tahmini derinlik yaklaşık ${cmS(r.orta)}. ${r.boyut.split(' (')[0]}.`;dsY(t,'#3fb97a');}
       else{t=`Tahmini derinlik (cismin boyuna göre): küçük cisimse ≈ ${cm(r.kucuk)} · BORU / uzun cisimse ≈ ${cm(r.boru)} · çok büyük / geniş cisimse ≈ ${cm(r.buyuk)}`+(r.boyut&&r.basari>=0.5?` · ölçüm en çok "${r.boyut.split(' (')[0]}"e uyuyor`:'')+ham;
         ses=`Küçük cisimse yaklaşık ${cmS(r.kucuk)}. Boru gibi uzun cisimse yaklaşık ${cmS(r.boru)}. Çok büyük cisimse yaklaşık ${cmS(r.buyuk)}.`;dsY(t,'#3fb97a');}
-      konus(ses);}
+      konus(ses);
+      if(!DAYAR||DAYAR.kaynak==='kaldirma'){const dd=r.guvenli&&y2.A>2*y2.se?r.orta:r.boru,nn=r.guvenli&&y2.A>2*y2.se?Math.min(6,Math.max(3,r.nOrta)):5;
+        if(dd>0&&isFinite(dd)){const K=y0.A*Math.pow(a*a+(dd+3)**2,nn/2);DAYAR={K,n:nn,r:dd+3,a,ad:'kaldırma ölçümüne göre',kaynak:'kaldirma',tarih:new Date().toISOString().slice(0,10)};try{localStorage.setItem('gr4DerinAyar',JSON.stringify(DAYAR));}catch(e){}}}}
     finally{olcuyor=false;kt=null;uzunT=performance.now();if(olay)olay.t0=performance.now();if(acik)$a('derinOlcBtn').disabled=false;}};
+  /* ===== Sürüm 61: 📐 DERİNLİK AYARI — bilinen cisim, bilinen uzaklık, bir kez ===== */
+  $a('derinAyarBtn').onclick=async()=>{if(!acik||olcuyor)return;
+    const u=prompt('Bobini cismin (ör. borunun) tam üstünde tut. Bobinle cisim arası kaç santim? (metreyle ölç)', DAYAR&&DAYAR.r?String(DAYAR.r):'50');if(u==null)return;const r=parseFloat(String(u).replace(',','.'));
+    if(!(r>0&&r<400)){uyar('Geçerli bir santim gir (ör. 50).');return;}
+    const tip=prompt('Cisim ne? 1 = büyük (boru, küp, levha)  2 = küçük (para, yüzük, parça)','1');if(tip==null)return;const n=String(tip).trim()==='2'?6:5;
+    olcuyor=true;$a('derinAyarBtn').disabled=true;
+    try{dsY(`Bobini cismin üstünde ${r} cm uzaklıkta SABİT tut…`);konus('Bobini cismin üstünde sabit tut.');await sus(1500);kt=[];await sus(3000);const v=kt;kt=null;
+      if(!acik)return;const d=v.map(x=>x[0]),A=ort(d),doyd=v.some(x=>x[1]>=DOYMA);
+      if(doyd){dsY('Sinyal doydu (çok yakın) — bobini biraz daha uzakta tutup tekrar ayarla.','#ff6b4a');konus('Sinyal doydu. Biraz uzaktan tekrar dene.');return;}
+      if(!(A>Math.max(4*s0/Math.sqrt(Math.max(1,d.length/3)),3))){dsY(`Sinyal çok zayıf (+${A.toFixed(0)}) — biraz yaklaş, tekrar ayarla.`,'#ff6b4a');konus('Sinyal çok zayıf. Biraz yaklaşıp tekrar dene.');return;}
+      const a=(+$a('ayrimBobinCap').value||30)/2,K=A*Math.pow(a*a+r*r,n/2);
+      DAYAR={K,n,r,a,ad:n===5?'büyük cisim ayarı':'küçük cisim ayarı',tarih:new Date().toISOString().slice(0,10)};try{localStorage.setItem('gr4DerinAyar',JSON.stringify(DAYAR));}catch(e){}
+      dsY(`✅ Derinlik ayarlandı (${DAYAR.ad}, ${r} cm'de güç +${A.toFixed(0)}). Artık gezdirirken tahmini derinlik yazar ve söyler.`,'#3fb97a');konus('Derinlik ayarlandı.');}
+    finally{olcuyor=false;kt=null;uzunT=performance.now();if(olay)olay.t0=performance.now();if(acik)$a('derinAyarBtn').disabled=false;}};
   /* ===== Sürüm 60: 🧪 DERİN AYRIM ÖĞRET — zayıf sinyalde demir / demir dışı ayrımı, bu cihazla ve bu toprakta ölçülerek ===== */
   async function topla(soz,yazi){dsY(yazi);konus(soz);await sus(1500);ogrD={c:[]};await sus(10000);const c=ogrD.c;ogrD=null;
     return c.filter(x=>x[0]>3*s0&&x[2]<DOYMA&&x[2]<ENAZ*2).map(x=>[x[0],x[1]]);}
