@@ -190,3 +190,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 14.12.2026 00:18 — GR-4 CANLI ÇEKİM 70 / DEDEKTÖR 69 (site Sürüm 114)
 - Kullanıcı (ekran görüntüsü, GR-4 CANLI ÇEKİM 69): üstteki veri sayılarını resmin (ızgara haritası) üzerine tam yerine yerleştir.
 - Yapılan: izgaraSayilari() — her ölçülen noktanın ham/16 değeri noktanın altına (beyaz, siyah kenarlı); hücre <27 px ise tam sayı, <13 px ise yazılmaz. gr4.html + dedektor.html ızgarası.
+
+## 14.12.2026 00:21 — GR-4 CANLI ÇEKİM 71 (site Sürüm 115)
+- Kullanıcı: bir tuşa basınca sayıların yerine derinlik çıksın: hangisi kaç metre/santimde.
+- Yapılan: 📏 Derinliği göster / 🔢 Sayıları göster düğmesi; hedefBul ile bütün hedefler, her birine yarıGenDerin (+ modelDerin) → haritada "N) ≈X cm" etiketi ve liste. Dar izde "≤" (en çok). Deneme: 60 cm → 55 cm, 25 cm → ≤30 cm.
