@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s119 (14.12.2026): GR-4 DEDEKTÖR 72 — 30 hedef, toplu liste + aşağıdan açılan “Bütün hedefler” sayfası.
 // s118 (14.12.2026): HATA DÜZELTMESİ — değişmeyen sayfada da “🆕 Yeni sürüm indi” deyip sayfayı yeniden açıyordu (açık dosya gidiyordu). + ızgara yakınlaştırma (iki parmak, ➕➖⤢) + zayıf iz derinliği (GR-4 ÇEKİM 73, DEDEKTÖR 71).
 // s117 (14.12.2026): DÜZELTME — s116’da GR-4 ÇEKİM / DEDEKTÖR numarası artırılmamıştı → 72 / 70. "Yeni sürüm indi" bildirimi artık sayfanın gerçek rozet numarasını söyler.
 // s116 (14.12.2026): ▲ hedef işareti sayı görünümünde + büyük güncelleme şeridi (Sürüm eski → yeni, değişiklikler, TAMAM).

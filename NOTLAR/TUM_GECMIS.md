@@ -213,3 +213,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - HATA bulundu ve düzeltildi (sw.js): fetch’te eski yanıt sayfaya verildikten sonra clone ediliyordu → karşılaştırma hep başarısız → değişmeyen sayfada “🆕 Yeni sürüm indi” + kendiliğinden yeniden açılma (açık dosya kayboluyordu). Artık kopya önce alınır; karşılaştırılamazsa haber verilmez. Ayrıca sayfa yüklenirken gelen gerçek haber kayboluyordu → __ysBekleyen kuyruğu + ysBekleyenJs (5 sayfa).
 - Denendi: eski CSV aç → 100 nokta, sayılar, iki parmak (CDP touch) 4×, ➕➖ 1–6×, derinlik listesi; gerçek güncellemede sayfa 73 → 74 kendiliğinden açıldı; değişmeyen sayfada sahte haber yok.
 - tam_denetim.py’ye eklendi: (10) İNTERNETSİZ açılış her sayfa, (11) sahte “yeni sürüm” yok, (12) GR-4 eski CSV (araclar/test/ESKI_CEKIM_20CM.csv) → derinlik + yakınlaştırma. Eski sw.js’e karşı çalıştırıldı: sahte haberi yakaladı.
+
+## 14.12.2026 01:05 — site Sürüm 119 (GR-4 DEDEKTÖR 72)
+- Kullanıcı (ekran görüntüsü HEDEF ÖĞRET 10 boş satır): "öğret sayılarını 20-30 yap, ama full aşağıya kadar değil, toparlansın, aşağıdan yukarı açılsın"; ayrıca "bu sohbetin her şeyini tek tek incele, denetim yap, hepsini bir zip yap".
+- Yapılan: SLOT 10 → 30 (gr4Hedefler3 aynı anahtar, eski hedefler korunur). Kartta sadece dolu + 1 boş satır; “📋 Bütün hedefler (dolu/30) ▴” aşağıdan kayan sayfa (hedefSayfa), içinde 30 satır, ✕ Kapat; Öğret’e basınca sayfa kapanır. Checkbox data-sec ile iki listede senkron.
+- Denendi: eski 10’luk kayıt (Altın yüzük, Demir çivi 🔇, 10. Bakır para) → kartta 4 satır, sayfada 30; seçim iki listede aynı; JS hatası yok.
+- Zip: GR4_TAM_14-12-2026_S119.zip (OKU_ONCE.txt + SOHBET_14-12-2026_GR4.txt + DENETIM_SONUCU.txt + bütün site dosyaları + NOTLAR).
