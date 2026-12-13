@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s95 (13.12.2026): GR-4 AR ekranına ▶ Çekimi başlat düğmesi (gr4.html 62).
 // s94 (11.12.2026): TARAMA ASİSTANI (tarama.html) — Proton Telefon 3.1, 7 hata uyarısı; telefona kaydedilir.
 // s93 (07.12.2026): çukur deseni düzeltme (gr4.html 61, gpr.html 69).
 // s92 (07.12.2026): GR-4 ÇUKUR DESENİ (gr4.html 60, gpr.html 68).
