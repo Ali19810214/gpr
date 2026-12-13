@@ -194,3 +194,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 14.12.2026 00:21 — GR-4 CANLI ÇEKİM 71 (site Sürüm 115)
 - Kullanıcı: bir tuşa basınca sayıların yerine derinlik çıksın: hangisi kaç metre/santimde.
 - Yapılan: 📏 Derinliği göster / 🔢 Sayıları göster düğmesi; hedefBul ile bütün hedefler, her birine yarıGenDerin (+ modelDerin) → haritada "N) ≈X cm" etiketi ve liste. Dar izde "≤" (en çok). Deneme: 60 cm → 55 cm, 25 cm → ≤30 cm.
+
+## 14.12.2026 00:25 — site Sürüm 116
+- Kullanıcı: sayılara göre metal olan yere işaret koy; güncellemede 69 → 70 → 71 değiştiğini anlamam gerek.
+- Yapılan: izgaraHedefIsaret (sarı ▲ + numara, hedefBul); surumGosterJs şeridi: "Sürüm eski → yeni" büyük, aradaki sürümlerin değişiklik listesi (sayfa içi DEG haritası), TAMAM düğmesi (gr4 + dedektor). KURAL: her yeni sürümde DEG haritasına satır ekle.

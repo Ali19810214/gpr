@@ -402,6 +402,11 @@ function isiDoldur(img){const w=H(),h=N(),{m,lo,hi}=isiAralik();const IW=img.wid
       const wt=(1-Math.abs(fx-(x0+dx)))*(1-Math.abs(fy-(y0+dy)));if(wt<=0)continue;s+=v*wt;ws+=wt;}
     const k=(py*IW+px)*4;if(ws>0){const c=renk(s/ws,lo,hi);img.data[k]=c[0];img.data[k+1]=c[1];img.data[k+2]=c[2];img.data[k+3]=255;}}
   return img;}
+/* Sürüm 71: ▲ HEDEF İŞARETİ sayı görünümünde de — zeminden belirgin yüksek (metal / manyetik iz) her nokta turuncu üçgen + numara */
+function izgaraHedefIsaret(g,cxf,cyf,cel){try{const w=H(),h=N(),a=(parseFloat($('aralik').value)||30)/100,m={};noktalar.forEach(p=>m[p.x+','+p.y]=p.ham/16);
+  const SG=[];for(let y=0;y<h;y++){const r=[];for(let x=0;x<w;x++){const v=m[x+','+y];r.push(v==null?NaN:v);}SG.push(r);}
+  hedefBul(SG,a).forEach((t,i)=>{const X=cxf(t.x)-cel*.27,Y=cyf(t.y)-cel*.2,s=Math.max(7,cel*.2);g.save();g.beginPath();g.moveTo(X,Y-s);g.lineTo(X+s*.95,Y+s*.65);g.lineTo(X-s*.95,Y+s*.65);g.closePath();
+    g.fillStyle='#fde047';g.strokeStyle='#000';g.lineWidth=2;g.fill();g.stroke();g.fillStyle='#000';g.font=`900 ${Math.max(7,s*.85)}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),X,Y+s*.15);g.restore();});}catch(e){}}
 /* Sürüm 71: 📏 DERİNLİK GÖRÜNÜMÜ — düğmeye basınca haritada sayılar yerine her hedefin tahmini derinliği (yarı-genişlik + kaynak modeli) */
 let derinMod=false;
 function derinMetni(c){return c>=100?'≈'+(c/100).toFixed(2).replace('.',',')+' m':'≈'+Math.max(5,Math.round(c/5)*5)+' cm';}
@@ -438,7 +443,7 @@ function cizIzgara(){ // Sürüm 56: renk skalası sayılı + birim, eksenlerde 
   const cx=x=>ox+(x+.5)*cel,cy=y=>4+(h-1-y+.5)*cel;
   if(noktalar.length){g.fillStyle='rgba(0,0,0,.55)';noktalar.forEach(p=>{g.beginPath();g.arc(cx(p.x),cy(p.y),Math.max(1.5,cel/14),0,7);g.fill();}); // ölçülen yer (aradaki renk = ara değer)
     const VK=veriKontrol();const hl=(L,r)=>{g.strokeStyle=r;g.lineWidth=2.5;L.forEach(p=>{g.beginPath();g.arc(cx(p.x),cy(p.y),cel*.32,0,7);g.stroke();});};hl(VK.enYL,'#ff3b30');hl(VK.enDL,'#2f80ff');}
-  if(derinMod&&noktalar.length)izgaraDerinlik(g,x=>ox+(x+.5)*cel,y=>4+(h-1-y+.5)*cel,cel);else{izgaraSayilari(g,x=>ox+(x+.5)*cel,y=>4+(h-1-y+.5)*cel,cel);const L2=$('derinListe');if(L2)L2.style.display='none';}
+  if(derinMod&&noktalar.length)izgaraDerinlik(g,x=>ox+(x+.5)*cel,y=>4+(h-1-y+.5)*cel,cel);else{izgaraSayilari(g,x=>ox+(x+.5)*cel,y=>4+(h-1-y+.5)*cel,cel);if(noktalar.length)izgaraHedefIsaret(g,x=>ox+(x+.5)*cel,y=>4+(h-1-y+.5)*cel,cel);const L2=$('derinListe');if(L2)L2.style.display='none';}
   const i=noktalar.length;if(cekimde&&i<w*h){const {x,y}=hucre(i);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(ox+x*cel+2,(h-1-y)*cel+6,cel-4,cel-4);}
   // metre ekseni (başlangıç köşesinden)
   const a=(parseFloat($('aralik').value)||30)/100,sag=$('yon').value==='sag';g.fillStyle='#8da0b3';g.font='10px system-ui';
@@ -448,7 +453,7 @@ function cizIzgara(){ // Sürüm 56: renk skalası sayılı + birim, eksenlerde 
   g.fillText((sag?'başlangıç ↑ (sağ alt)':'başlangıç ↑ (sol alt)')+' · eksen: metre',ox,h*cel+(noktalar.length?27:18));
   if(noktalar.length){const {lo,hi}=isiAralik(),gx=ox,gw=Math.min(w*cel,220),gy=h*cel+34;for(let k=0;k<gw;k++){g.fillStyle=`rgb(${renk(lo+(hi-lo)*k/gw,lo,hi)})`;g.fillRect(gx+k,gy,1,9);}
     g.fillStyle='#cfd8e3';g.font='10px system-ui';g.fillText(`≤${(lo/16).toFixed(0)}`,gx,gy+20);g.textAlign='right';g.fillText(`≥${(hi/16).toFixed(0)}`,gx+gw,gy+20);g.textAlign='left';
-    g.fillStyle='#8da0b3';g.fillText('renk = c (ham/16, göreli, nT değil) · aralık %5–%95',gx,gy+32);g.fillText('• = ölçülen nokta · aradaki renk = ara değer',gx,gy+45);}
+    g.fillStyle='#8da0b3';g.fillText('renk = c (ham/16, göreli, nT değil) · aralık %5–%95',gx,gy+32);g.fillText('• ölçülen nokta · ▲ hedef (metal/manyetik iz) · ara renk = ara değer',gx,gy+45);}
 }
 function cizAkis(){
   const cv=$('akis'),W=cv.clientWidth||340,Hh=140;cv.width=W*devicePixelRatio;cv.height=Hh*devicePixelRatio;
@@ -2225,8 +2230,12 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
   p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);var hdr=document.querySelector('body>header');if(hdr)hdr.style.paddingRight='112px';setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
   var gt=document.querySelector('#gpTam .gp-sagust');if(gt){var q=document.createElement('i');q.textContent='S'+v;q.title='GPR OTOMATİK Sürüm '+v;q.style.cssText='font-style:normal;font-weight:800;color:#4ade80;margin-right:6px';gt.insertBefore(q,gt.firstChild)}
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483200;background:#065f46;color:#fff;font:800 15px system-ui;padding:10px 16px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.6);text-align:center';
-    t.innerHTML='✅ '+ad+' güncellendi: <b>Sürüm '+v+'</b> (önce '+once+')<br><span style="font-weight:600;font-size:13px">Dokun → ne değişti</span>';t.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(t);setTimeout(function(){t.remove()},9000)}}
+  /* s115: GÜNCELLEME ŞERİDİ — "Sürüm 69 → 71" büyük yazar, aradaki her sürümde ne değiştiği listelenir, TAMAM'a basana kadar durur */
+  var DEG={71:'📏 Derinliği göster düğmesi: haritada her hedefin tahmini derinliği (ör. 1) ≈55 cm). ▲ metal işareti: sayı görünümünde de hedef bulunan her nokta işaretli. Güncellenince bu şerit.',70:'🔢 Ölçülen sayılar haritanın üstünde, her nokta kendi yerinde.'};
+  if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
+    var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
+    t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';
+    t.querySelector('button').onclick=function(){t.remove()};document.body.appendChild(t)}}
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',bas);else bas()})();
 </script>
 <script id="tamEkranJs">

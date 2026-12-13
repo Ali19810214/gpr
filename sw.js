@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s116 (14.12.2026): ▲ hedef işareti sayı görünümünde + büyük güncelleme şeridi (Sürüm eski → yeni, değişiklikler, TAMAM).
 // s115 (14.12.2026): GR-4 ÇEKİM 71 — 📏 Derinliği göster düğmesi (haritada her hedefin tahmini derinliği).
 // s114 (14.12.2026): ızgara haritasında ölçülen sayılar noktaların üstünde (GR-4 ÇEKİM 70, DEDEKTÖR 69).
 // s113 (13.12.2026): GR-4 DEDEKTÖR 68 — KES (notch): öğretilen hedef 🔇 → ötmez.
