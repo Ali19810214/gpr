@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s103 (13.12.2026): GR-4 DEDEKTÖR 58 — bekçi bobin/keşifte karışmaz, demir susturmada zayıf sinyal öter.
 // s102 (13.12.2026): düzeltme — ayrı METAL AYRIMI bölümü kaldırıldı (ayrım bobin dedektöründe zaten var). Dedektör 57, GR-4 68.
 // s101 (13.12.2026): GR-4 DEDEKTÖR 56 metal ayrımı (sensör + bobin), GR-4 67.
 // s100 (13.12.2026): GR-4 66 — bütün hedefler listesi (tek noktalık küçük/sığ cisimler dahil).
