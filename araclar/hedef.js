@@ -74,7 +74,7 @@
     return true;}
   async function durdur(){acik=false;mod=null;$h('hedefAraBtn').textContent='▶ Seçili hedefleri ara';$h('hedefAraBtn').className=$h('hedefAraBtn').className.replace(/\btehlike\b/,'yesil');
     $h('hedefDengeBtn').disabled=true;try{if(kaz)kaz.gain.value=0;await yaz([0x4D,0x00]);}catch(e){}}
-  async function ogret(i){if(acik)await durdur();if(!hedefler[i]){const a=prompt('Hedefin adı (ör. Altın yüzük):','Hedef '+(i+1));if(a==null)return;hedefler[i]={ad:a.trim()||('Hedef '+(i+1)),aci:0,tol:0,bos:true};kaydet();liste();}
+  async function ogret(i){if(acik)await durdur();if(!hedefler[i]){const a=prompt('Ne öğreteceksin? (Demir, Soy metal, Tuğla, Taş …)',['Demir','Soy metal','Tuğla','Taş'][i]||('Hedef '+(i+1)));if(a==null)return;hedefler[i]={ad:a.trim()||('Hedef '+(i+1)),aci:0,tol:0,bos:true};kaydet();liste();}
     ogrIdx=i;ogrOrnek=[];await baslat('ogret');}
   $h('hedefAraBtn').onclick=async()=>{if(acik){durdur();return;}
     if(!hedefler.some(h=>h&&!h.bos&&h.sec!==false)){uyar('Önce en az bir hedef öğret ve işaretle.');konus('Önce bir hedef öğret.');return;}

@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 13.12.2026 — site **Sürüm 106**
+Son güncelleme: 13.12.2026 — site **Sürüm 107**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -136,3 +136,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapılan: gezdirirken mavi "📏 ≈ X cm" + sinyal bitince sesli. Referans: (1) HEDEF ÖĞRET artık amp7 (bobine ~7 cm'deki güç) kaydeder, tanınan hedefte n=6 ile; (2) 📐 Derinlik ayarı (bilinen cisim + metreyle uzaklık, büyük n=5 / küçük n=6; localStorage gr4DerinAyar); (3) 📏 Kaldırarak ölç duruyor, ayar yoksa otomatik derinliği kurar.
 - Sanal test: 50 cm'de ayar → 60 cm ≈ 60, 90 cm ≈ 90; 120 cm'de sinyal gürültü altında (gösterilmez).
 - Sahada: o demir borunun üstünde metreyle ölçüp 📐 ayar, sonra gezdir. Bobin çapı ayarını gerçek çapa göre seç. Eski öğretilmiş hedefler derinlik için yeniden öğretilmeli.
+
+## 13.12.2026 13:50 — GR-4 DEDEKTÖR 62 (site Sürüm 107)
+- Kullanıcı: bobin sallayınca kendi kendine ötüp konuşuyor; konuşmalar gitsin AMA toprak ayarı tuttu/tutmadı, bobin bağlı, yanlış parça (sensör/bobin) uyarısı kalsın. Metalin üstünde dururken derinliği göstersin (ayıramasa da). Ayrım: sadece demir / soy metal, altın-gümüş demesin, demir kapatınca sadece soy metale ötsün. Toprak, tuğla, taş, demir, soy metali tanısın. "Gerçek algıladığını söylesin, kafadan uydurmasın."
+- Yapılan: konuşma süzgeci (sadece durum/adım); sallama eşiği (− yön oynamasından sigR/sigS, hızlı unutma); durunca derinlik kalır + 6 sn tutma; duz "toprak ayarı bozuldu" kapalı; karar %70 uyuşma şartı, ekranda DEMİR / SOY METAL + yüzde; HEDEF ÖĞRET ilk 4 yer Demir/Soy metal/Tuğla/Taş, tanınan tuğla/taş "TUĞLA / TAŞ" ve demir susturmada susar; demir sus = sadece soy metal öter; güçlü olay sonrası kuyruk derin sayılmaz.
+- Sanal test: 20 sn sallama → sessiz; 70 cm'de 25 sn durma → 65-70 cm sürekli; demir/soy/tuğla doğru, öğretilmemiş → "tanınmadı"; boş toprak sessiz; ayıramayan cihaz → tür söylenmez.
+- Dürüst sınır: küçük çöp ile büyük metal sadece güçten ayrılamaz (boy bilinmez); tuğla/taş tanıma öğretilen örneklere göre.
