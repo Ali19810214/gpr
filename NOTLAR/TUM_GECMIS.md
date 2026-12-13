@@ -145,3 +145,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 13.12.2026 14:10 — ARSIV_112_TAM_13-12-2026.zip
 - İstek: full zip (telefon + bilgisayar + bu sohbet + PI son yazışmaları). Yapıldı; eski PC masaüstüne kondu. PI son durum NOTLAR/PI_SON_DURUM_09122026.txt (ADIM 40), bu sohbet NOTLAR/SOHBET_13122026_GR4_DEDEKTOR.txt.
+
+## 13.12.2026 14:25 — GR-4 DEDEKTÖR 63 (site Sürüm 108)
+- Kullanıcı: hâlâ derinliği konuşuyor; derinlik konuşmasın, sadece rakamla göstersin, diğer konuşmalar kalsın.
+- Sebep: eski bobin (bbKonus) ve sensör derinlik ölçümü kendi konus() çağrısıyla söylüyordu. Çözüm: global konus() içinde santim/metre/derinlik/yaklaşık geçen her söz düşürülür (kaldır/tut talimatları hariç).
