@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s98 (13.12.2026): GR-4 veri bekçisi (GR-4 64, GPR 71, Dedektör 55).
 // s97 (13.12.2026): GR-4 CANLI ÇEKİM 63 + GPR OTOMATİK 70 — yarı-genişlik derinlik tahmini (taban düzeltmesi).
 // s96 (13.12.2026): uydu haritası yakınlaşınca gri "Map data not yet available" yerine üst yakınlıktaki resim büyütülür (tüm sayfalar).
 // s95 (13.12.2026): GR-4 AR ekranına ▶ Çekimi başlat düğmesi (gr4.html 62).

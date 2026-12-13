@@ -139,7 +139,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 70</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 71</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
@@ -3993,7 +3993,7 @@ async function baglan(){
     kVeri=await s.getCharacteristic(VERI);kKomut=await s.getCharacteristic(KOMUT);
     kVeri.addEventListener('characteristicvaluechanged',paketGeldi);
     await kVeri.startNotifications();log('Bildirim açıldı');
-    await yaz(K_BILGI);await bekle(400);
+    window.__pk04T=performance.now()+2000;window.__akisDene=0;window.__akisUyari=0;await yaz(K_BILGI);await bekle(400);
     await yaz(K_3D);log('3D akış başlatıldı (4D04)');
     durum('bağlı','bagli');$('baglanBtn').disabled=true;$('kesBtn').disabled=false;$('baslaBtn').disabled=false;$('dedBtn').disabled=false;$('dengeBtn').disabled=false;$('pinBtn').disabled=false;$('bbBulBtn').disabled=false;$('bbBtn').disabled=false;
     pil(s).catch(()=>{});
@@ -4011,7 +4011,7 @@ function koptu(){durum('bağlı değil');try{if(bbAcik){bbAcik=false;if(kaz)kaz.
 function paketGeldi(ev){
   const dv=ev.target.value;const b=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
   if(bobinPaket(b))return;
-  if(b.length>=4&&b[0]===0x04){
+  if(b.length>=4&&b[0]===0x04){window.__pk04T=performance.now();window.__akisDene=0;if(window.__akisUyari){window.__akisUyari=0;try{uyar('');}catch(e){}log('GR-4 ölçüm göndermeye başladı');}
     const ham=b[2]|(b[3]<<8), dugme=b[1]===1;
     const t=performance.now();
     akis.push({t,dugme,ham});if(akis.length>200000)akis.shift();
@@ -4157,6 +4157,15 @@ function bbModKaydet(m,b){bbMod=m;bbBas=b;try{localStorage.setItem('gr4BobinMod'
 $('bbModSec').onchange=()=>{const v=$('bbModSec').value;if(!v)return;const [m,b]=v.split(':').map(Number);bbModKaydet(m,b);log('Bobin modu seçildi: 4D-'+hx(m));};
 
 // paketGeldi en başta bunu çağırır; true dönerse paket bobin tarafından işlendi
+/* Sürüm 98: VERİ BEKÇİSİ — GR-4 bağlıyken 3 sn ölçüm gelmezse 3D akışı (4D00 → 4D04) kendisi yeniden başlatır; 3 denemede gelmezse ekranda ve sesle söyler */
+setInterval(async()=>{if(window.__akisMesgul)return;try{
+  if(!cihaz||!cihaz.gatt||!cihaz.gatt.connected||!kKomut||bbAcik||bbTarama||window.DED_3D_YOK)return;
+  const s=performance.now();if(s-(window.__pk04T||s)<3000)return;
+  if((window.__akisDene||0)>=3){if(!window.__akisUyari){window.__akisUyari=1;log('GR-4 bağlı ama ölçüm göndermiyor (3 deneme)');uyar('GR-4 bağlı görünüyor ama ölçüm göndermiyor.<br>1) GR-4\'ü kapatıp açın. 2) "Bağlantıyı kes" → "🔗 GR-4\'e bağlan". Orijinal GR-4 uygulaması açıksa kapatın.');try{konus('G R 4 veri göndermiyor. Cihazı kapatıp açın, sonra tekrar bağlanın.');}catch(e){}}return;}
+  window.__akisMesgul=1;window.__akisDene=(window.__akisDene||0)+1;log('Veri gelmiyor — 3D akış yeniden başlatılıyor ('+window.__akisDene+'/3)');
+  try{await yaz(K_DUR);}catch(e){}await bekle(400);try{await yaz(K_3D);}catch(e){log('Komut gönderilemedi: '+e.message);}
+  window.__pk04T=performance.now();
+}catch(e){}finally{window.__akisMesgul=0;}},1500);
 function bobinPaket(b){
   if(bbTarama){const s=new TextDecoder().decode(b);
     if(/^ERR/.test(s)){bbTarama.err++;return true;}
