@@ -1,4 +1,6 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s122 (14.12.2026): GR-4 DEDEKTÖR 73 — seçili hedefleri ararken benzerlerini de ara (aynı tür, başka boy/ayar/eskilik).
+// s121 (14.12.2026): GR-4 CANLI ÇEKİM 75 — derinlik haritası (her hücrede derinlik), güçlü izlere 🔺 işaret.
 // s120 (14.12.2026): GR-4 CANLI ÇEKİM 74 — derinlik görünümü çok zayıf izlerde de boş kalmaz; kayıtlara ✏ Ad (yeniden adlandır).
 // s119 (14.12.2026): GR-4 DEDEKTÖR 72 — 30 hedef, toplu liste + aşağıdan açılan “Bütün hedefler” sayfası.
 // s118 (14.12.2026): HATA DÜZELTMESİ — değişmeyen sayfada da “🆕 Yeni sürüm indi” deyip sayfayı yeniden açıyordu (açık dosya gidiyordu). + ızgara yakınlaştırma (iki parmak, ➕➖⤢) + zayıf iz derinliği (GR-4 ÇEKİM 73, DEDEKTÖR 71).
