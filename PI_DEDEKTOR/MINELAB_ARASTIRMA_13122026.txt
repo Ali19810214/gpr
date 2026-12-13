@@ -1,0 +1,19 @@
+MINELAB / NOKTA ARASTIRMASI -> BIZIM PI ICIN (13.12.2026)
+=========================================================
+- Minelab MPS (Multi Period Sensing): farkli uzunlukta darbeler sirayla gonderilir, donus birden
+  cok zamanda orneklenir -> toprak ve hedef ayrilir, kucuk ve derin altina birlikte duyarli.
+  BIZDE: 2.1'de kisa+uzun darbe ve 3 ornek (yapilabilir, sadece kod).
+- Minelab DVT (Dual Voltage): iki voltaj seviyesinde darbe -> daha cok guc, daha iyi toprak dengesi.
+  BIZDE: ikinci voltaj icin ek devre gerekir (simdilik yok).
+- Minelab SETA: zamanlama hizalama / dinamik gurultu telafisi. BIZDE: otomatik gurultu takibi var.
+- Minelab MPF (SDC 2300): cok hizli Tx->Rx gecisi, cok kucuk altin. BIZDE: kisa gecikme (10-12 us)
+  sonum direnci ve osiloskop testine bagli.
+- Minelab ZVT (GPZ 7000): sabit yuksek guclu zit kutuplu alan - ozel donanim, bizde yok.
+- Multi-IQ / FBS (VLF, cok frekans): dusuk frekans (~5 kHz) buyuk gumus, yuksek (20-40 kHz) kucuk altin.
+  BIZIM 4. cihaz plani (cok frekansli VLF) icin.
+- Patent US5506506 (Minelab, Candy): kisa ve uzun darbeye cevaplarin orani demirde ve demir disinda
+  %50-400 farkli -> demir/demir disi ayrimi (2.1 DEMIR KONTROLU bunun basit hali).
+- Patent US6586938: sonum egrisi ussel mi / us yasasi mi -> demir ayrimi (2.1 SEKIL).
+- Patent US7701204: PI'de ayrim genelde en fazla derinligin ~1/4'une kadar guvenilir (durust sinir).
+- Nokta Legend: es zamanli cok frekans 4-40 kHz, Target ID + notch (park modunda ID 11'e kadar = demir
+  + folyo reddi), FerroCheck, kapak reddi. GR-4 DEDEKTOR 68'e notch (🔇 KES) eklendi.

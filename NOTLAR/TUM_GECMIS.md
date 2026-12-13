@@ -174,3 +174,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: Nokta Makro Legend folyo/kapakları kesiyor (ötmüyor), demiri gösteriyor — araştır, bizimkine yapılabilir mi?
 - Araştırma: Legend eşzamanlı çok frekanslı VLF (4/10/15/20/40 kHz), Target ID + notch ayrım (park modunda 11'e kadar ID reddi demir+folyo), Iron Filter, FerroCheck, kapak reddi. GR-4 bobin tek ölçü (ferro/güç) verir → çok frekans/FerroCheck/kapak reddi yapılamaz; notch yapılabilir.
 - Yapılan: HEDEF ÖĞRET her hedefe 🔊/🔇 (sus); bobinde tanınan 🔇 hedef ötmez. Not: altın folyoya yakın.
+
+## 13.12.2026 16:50 — PI kod 2.1 KENARDA + Minelab araştırması
+- Kullanıcı: bizim PI kaç Hz? (450 Hz, 100 µs darbe, 12-50 µs gecikme, 2 örnek, ALTIN sesi var). Altına öten Hz? (PIde frekans değil sönüm hızı). Kod 2.1i hazırla kenara koy; Minelabı araştır.
+- Yapılan: PI_DEDEKTOR/3_KOD/KENARDA_2_1 (kısa+uzun darbe, 3 örnek, DEMİR ÖĞRET = AŞAĞI 2 sn, homurtu sesi, seri fo/sk/dr). PI_DEDEKTOR/MINELAB_ARASTIRMA_13122026.txt. UNOya YÜKLENMEDİ: önce kart + 2.0 testi.
