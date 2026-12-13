@@ -165,3 +165,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: eşik seçimini ekle; biraz daha derine insin (güçlendir); demir / soy metal ayrımı iyi olsun, her tuğlaya ötmesin, parazitsiz çalışsın.
 - Yapılan: Derin eşik (Oto/8/12/16/20, sallama payı kE 3/4/5/6), 3 ölçüm ortancası + 2 ardışık ölçüm şartı, derin kanal süzgeçli, öğretilen tuğla/taş her zaman sessiz.
 - Dürüst sınır: cihaz zayıf sinyali kendi kesiyor (boşta güç 0); 8 eşiği ancak biraz daha derin (~%8). Daha fazla derinlik = daha büyük bobin.
+
+## 13.12.2026 16:11 — GR-4 DEDEKTÖR 67 (site Sürüm 112)
+- Kullanıcı: tuğlaya ötmüyorsa, yerin altındaki küpün içindeki altın/gümüş/bakır sikkelere öter mi?
+- Bulunan risk: tanınan tuğla ID'si soy metale yakınsa içindeki sikke de susabilirdi; "küp" adı susturma listesindeydi. Düzeltme: mineral susturma sadece cihaz kararı SOY METAL değilse; "küp" listeden çıktı.

@@ -154,7 +154,9 @@
       else if(amp!=null){const r=derinCm(amp);if(r){dSon=r;dSonT=tN;if(de)de.innerHTML=`📏 ${cmY(r.cm)}<div style="font-size:13px;color:#8da0b3;font-weight:600">tahmini derinlik · ${r.kay}</div>`;}
         else if(de)de.innerHTML='📏 ?<div style="font-size:13px;color:#8da0b3;font-weight:600">derinlik sayısı için bir kez 📐 Derinlik ayarı yap</div>';}
       else if(de&&tN-dSonT>6000)de.textContent='';}
-    const mineral=!!(enIyi&&enIyiP>=55&&/tuğla|tugla|taş|tas\b|kerpiç|seramik|küp|toprak/i.test(enIyi.ad));
+    /* Sürüm 67: tuğla/taş susturması SADECE cihaz açıkça SOY METAL demiyorsa — küp/tuğla içindeki ya da altındaki altın, gümüş, bakır sikke
+       cihazın kendi ölçüsünde soy metal çıkar ve HER ZAMAN öter. ("küp" adı listeden çıkarıldı.) */
+    const mineral=!!(enIyi&&enIyiP>=55&&/tuğla|tugla|taş|tas\b|kerpiç|seramik|toprak/i.test(enIyi.ad))&&!(k&&k.tur==='Renkli metal');
     const tur=k?k.tur:null,demir=tur==='Demir'||mineral,renk=tur==='Renkli metal'&&!mineral;
     iz.push(demir?-guc:renk?guc:0);if(iz.length>300)iz.shift();
     $a('ayrimGuc').textContent=guc;

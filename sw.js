@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s112 (13.12.2026): GR-4 DEDEKTÖR 67 — küp/tuğla içindeki soy metal her zaman öter.
 // s111 (13.12.2026): GR-4 DEDEKTÖR 66 — elle derin eşik, parazit süzgeci, tuğla/taş sessiz.
 // s110 (13.12.2026): GR-4 DEDEKTÖR 65 — eski bobindeki güçten derinlik de kapatıldı.
 // s109 (13.12.2026): GR-4 DEDEKTÖR 64 — bobinde 3 düğme ve güçten derinlik kaldırıldı (hep 60-70 cm çıkıyordu).
