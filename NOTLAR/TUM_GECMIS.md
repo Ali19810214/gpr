@@ -160,3 +160,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: 25-30 cm'deki kavanoz kapağını bobin çekiminde 55-70 cm gösteriyor. Eşiği 12 yerine 8-9 / 15-16 yapsak değişir mi? (Cevap: eşik derinliği değiştirmez; 8'e inmek ~%8 derinlik, daha çok boşa ötme; cihaz zayıf sinyali kendi kesiyor.)
 - Sebep: bobinde derinlik güçten hesaplanıyordu (ana ekranda S64'te kaldırıldı; eski bobin bbDerinlik hâlâ vardı). bbDerinlik kapatıldı. gr4.html bobin verisi okumaz (çekim = 3D sensör).
 - Elle eşik seçimi (8/12/16) teklif edildi, cevap bekleniyor.
+
+## 13.12.2026 15:57 — GR-4 DEDEKTÖR 66 (site Sürüm 111)
+- Kullanıcı: eşik seçimini ekle; biraz daha derine insin (güçlendir); demir / soy metal ayrımı iyi olsun, her tuğlaya ötmesin, parazitsiz çalışsın.
+- Yapılan: Derin eşik (Oto/8/12/16/20, sallama payı kE 3/4/5/6), 3 ölçüm ortancası + 2 ardışık ölçüm şartı, derin kanal süzgeçli, öğretilen tuğla/taş her zaman sessiz.
+- Dürüst sınır: cihaz zayıf sinyali kendi kesiyor (boşta güç 0); 8 eşiği ancak biraz daha derin (~%8). Daha fazla derinlik = daha büyük bobin.

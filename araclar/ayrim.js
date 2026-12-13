@@ -33,7 +33,7 @@
    '<div id="ayrimDurum" class="not" style="text-align:center;font-weight:700;font-size:15px">Bağlan → başlat. Başlarken bobini metalsiz yerde / toprağın üstünde tut, kalibrasyon yapılır.</div>'+
    '<div id="ayrimHam" class="not" style="text-align:center;font-family:monospace;font-size:12px"></div>'+
    '<div class="satir ayarSatir" id="ayrimCihazAyar"><label>Kazanç (cihaz hassasiyeti)<input id="ayrimKazanc" type="range" min="0" max="100" step="20" value="100"></label><label>Eşik (cihazın kendi alt sınırı)<input id="ayrimEsik" type="range" min="0" max="100" step="20" value="0"></label><input id="ayrimLed" type="hidden" value="100"></div>'+
-   '<div class="satir ayarSatir"><label>Derinlik<select id="ayrimDerin"><option value="1">DERİN (kazanç tam, eşik oto)</option><option value="0">Normal (elle sınır)</option></select></label></div><div class="satir ayarSatir"><div id="ayrimAyarNot" class="not" style="font-size:13px;margin:0"></div></div><div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label style="display:none">Bobin çapı (derinlik hesabı)<select id="ayrimBobinCap"><option value="20">20 cm</option><option value="25">25 cm</option><option value="30" selected>30 cm</option><option value="38">38 cm</option><option value="45">45 cm</option><option value="60">60 cm</option><option value="100">1 m çerçeve</option></select></label><label>Derin / büyük kanal<select id="ayrimDerinKanal"><option value="1">Açık (yavaş büyük sinyali de yakalar)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label id="ayrimSozEt">Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
+   '<div class="satir ayarSatir"><label>Derin eşik<select id="ayrimEsikSec"><option value="oto">Oto (kalibrasyonda kurulur)</option><option value="8">8 — en derin (biraz parazit olabilir)</option><option value="12">12</option><option value="16">16 — sakin</option><option value="20">20 — çok sakin</option></select></label><label>Derinlik<select id="ayrimDerin"><option value="1">DERİN (kazanç tam, eşik oto)</option><option value="0">Normal (elle sınır)</option></select></label></div><div class="satir ayarSatir"><div id="ayrimAyarNot" class="not" style="font-size:13px;margin:0"></div></div><div class="satir ayarSatir"><label>Ses<select id="ayrimSes"><option value="1">Açık (demirli kalın, demir dışı ince)</option><option value="0">Kapalı</option></select></label><label style="display:none">Bobin çapı (derinlik hesabı)<select id="ayrimBobinCap"><option value="20">20 cm</option><option value="25">25 cm</option><option value="30" selected>30 cm</option><option value="38">38 cm</option><option value="45">45 cm</option><option value="60">60 cm</option><option value="100">1 m çerçeve</option></select></label><label>Derin / büyük kanal<select id="ayrimDerinKanal"><option value="1">Açık (yavaş büyük sinyali de yakalar)</option><option value="0">Kapalı</option></select></label><label>Metal türünü söyle<select id="ayrimKonus"><option value="0">Söyleme (sadece durum)</option><option value="1">Demir / renkli metal de</option></select></label><label id="ayrimSozEt">Algılama sınırı (güç)<input id="ayrimSoz" type="range" min="3" max="60" step="1" value="5"></label></div>'+
    '<div class="not" style="font-size:12px"><b>Sürüm 60:</b> <b>⬇ DERİN / BÜYÜK SİNYAL</b> = normal eşiğin altında kalan yavaş, geniş sinyal (derindeki boru, küp, büyük demir); kalın kesik "bom bom" sesiyle öter. <b>🧪 Derin ayrım öğret</b>: bilinen bir demiri (ör. boru) sonra demir olmayan bir metali zayıf sinyal verecek uzaklıktan 10\'ar sn geçir; cihaz ayırabiliyorsa derinde de “Demir / Renkli metal” der, ayıramıyorsa açıkça söyler ve tür uydurmaz. <b>(Sürüm 64: güçten derinlik ve 3 düğme kaldırıldı — gerçek ölçüm değildi.)</b> <b>Eski not — 📏 Tahmini derinlik (Sürüm 61-62)</b>: metal yakalayınca ve üstünde durdukça mavi büyük “📏 60 cm” yazar (ayrım yapamasa da) — konuşmaz, kaldırmak gerekmez. Güç tek başına cismin boyunu bilmez, o yüzden bir kez referans gerekir: 🎯 HEDEF ÖĞRET’te öğrettiğin metal tanınınca onun gücüne göre; yoksa <b>📐 Derinlik ayarı</b>: bobini bilinen bir cismin (ör. borunun) üstünde, metreyle ölçtüğün uzaklıkta 3 sn tut. Ya da <b>📏 Kaldırarak ölç</b>: sinyalin en güçlü yerinde bobini yerde, 1 karış (20 cm), 2 karış (40 cm) yukarıda tut — o noktanın derinliğini söyler ve ayar yoksa otomatik derinliği de buna göre kurar. Tahmindir (±%25 civarı). Bobin çapını ayarlardan seç.</div>'+
    '<div class="not" style="font-size:12px">Bu, G-Portal\'ın "Gelişmiş Tarama"sının aynısı: komutlar ve paket düzeni G-Portal\'ın kendi kodundan alındı. Güç ve DEMİRLİ / DEMİR DIŞI kararını <b>cihaz</b> veriyor, program gösteriyor. Kazanç / Eşik / Led değiştirilince cihaza gönderilir (⚙). Kalibrasyon = G-Portal\'daki "Kalibrasyon" (toprak dengesi).</div>';
   bb.insertBefore(p,det);
@@ -77,7 +77,7 @@
   async function ayarGonder(){const dr=$a('ayrimDerin').value==='1',g=dr?100:+$a('ayrimKazanc').value,t=dr?0:+$a('ayrimEsik').value,l=100;ayarGitti=true;
     if(!acik)return;try{await yaz([0x52,0x0B,0x41,g,t,l]);log(`⭕ Ayar: kazanç ${g} · eşik ${t} · led ${l}`);}catch(e){}}
   // Sürüm 35 DERİN: ayarlar telefonda saklanır ve HER başlatmada cihaza gönderilir (kazanç 100, eşik 0 varsayılan)
-  ['ayrimKazanc','ayrimEsik','ayrimLed','ayrimDerin','ayrimSoz','ayrimBobinCap','ayrimDerinKanal'].forEach(id=>{try{const v=localStorage.getItem('gr4A_'+id);if(v!==null)$a(id).value=v;}catch(e){}
+  ['ayrimKazanc','ayrimEsik','ayrimLed','ayrimDerin','ayrimSoz','ayrimBobinCap','ayrimDerinKanal','ayrimEsikSec'].forEach(id=>{try{const v=localStorage.getItem('gr4A_'+id);if(v!==null)$a(id).value=v;}catch(e){}
     $a(id).addEventListener('change',()=>{try{localStorage.setItem('gr4A_'+id,$a(id).value);}catch(e){}});});
   ['ayrimKazanc','ayrimEsik','ayrimLed'].forEach(id=>$a(id).addEventListener('change',ayarGonder));
   // Sürüm 36: ayarlar sadeleşti. DERİN'de kazanç/eşik/sınır gizli (program en derine kendisi ayarlar); Normal'de görünür. Led = cihazın ışığı, algılamaya etkisi yok → kaldırıldı (100 gider).
@@ -87,7 +87,9 @@
   $a('ayrimDerin').addEventListener('change',()=>{ayarGorunum();ayarGonder();});ayarGorunum();
   let otoSinir=0,yum=[];
   const derin=()=>$a('ayrimDerin').value==='1';
-  const sinirAl=()=>derin()&&otoSinir?otoSinir:+$a('ayrimSoz').value*10;
+  /* Sürüm 66: DERİN EŞİK elle seçilir (Oto / 8 / 12 / 16 / 20), boştaki gücün üstüne eklenir */
+  const sinirAl=()=>{if(derin()){const v=$a('ayrimEsikSec').value;if(v&&v!=='oto')return (g0||0)+(+v);return otoSinir||12;}return +$a('ayrimSoz').value*10;};
+  let ustSay=0;
   let tusT=0;
   // Sürüm 28 (gerçek deneme 30.11 16:36): güç ~800'ün üstünde DOYUYOR (825-842'de takılıyor) ve doymuşken ferro anlamsız
   //   (kola kutusu yakında +0,3…+0,9 "demirli" görünüyor). Karar = olayın DOYMAMIŞ (güç 50-799) ölçümlerinin oran ortancası;
@@ -106,7 +108,7 @@
     if(!ilkVeri){ilkVeri=true;konus('Bobin bağlı, veri geliyor.');}const guc=Math.min(100,Math.round(ham/10)),oran=ham>0?ferro/ham:0,doy=ham>=DOYMA;
     $a('ayrimHam').textContent=`güç ${ham} · ferro ${ferro} · oran ${oran.toFixed(2)} · tuş ${btn}`+(doy?' · DOYDU':'');
     if(btn===1&&performance.now()-tusT>3000){tusT=performance.now();$a('ayrimDurum').textContent='Cihazın tuşuyla kalibrasyon';$a('ayrimDurum').style.color='#3fb97a';}
-    const sinir=sinirAl();yum.push(ham);if(yum.length>3)yum.shift();const hy=derin()?yum.reduce((a,b)=>a+b,0)/yum.length:ham;
+    const sinir=sinirAl();yum.push(ham);if(yum.length>3)yum.shift();const hy=derin()?(yum.length>=3?yum.slice().sort((a,b)=>a-b)[1]:yum.reduce((a,b)=>a+b,0)/yum.length):ham; /* Sürüm 66: 3 ölçüm ORTANCASI — tek ölçümlük parazit sıçraması öttürmez */
     if(olay){olay.h=olay.h||[];olay.h.push([performance.now(),ham]);while(olay.h.length&&performance.now()-olay.h[0][0]>5000)olay.h.shift();}
     // Sürüm 34: 'bozuldu' sadece sinyal 15 sn sürer VE son 5 sn DÜZ ise (kayma); elde gezdirilen metal düz olmaz. En sık 60 sn'de bir.
     const duz=olay&&olay.h&&olay.h.length>5&&(()=>{const v=olay.h.map(x=>x[1]),mx=Math.max(...v),mn=Math.min(...v),ort=v.reduce((a,b)=>a+b,0)/v.length;return mx-mn<Math.max(30,ort*0.25);})();
@@ -114,14 +116,16 @@
     /* Sürüm 62: SALLAMA EŞİĞİ — bobin sallanınca güç zemin etrafında iki yöne oynar; − yöndeki oynamadan ölçülür, eşik ona göre kendiliğinden yükselir */
     if(base!=null&&!kt&&!ogrD&&!olay){const dn=base-hy;if(dn>0){const b=Math.min(1,(performance.now()-(tPrev||performance.now()))/1000/4+0.002),e=Math.min(dn,10*sigR);sigR=Math.sqrt((1-b)*sigR*sigR+b*e*e);}
       else sigR=Math.max(s0,sigR*0.993);}
-    const sinirE=Math.max(sinir,base!=null?base+4.5*sigR:0);
-    if(hy>=(olay?Math.max(sinir*0.6,base!=null?base+2.5*sigR:0):sinirE)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
+    const kE={'8':3,'12':4,'16':5,'20':6}[$a('ayrimEsikSec').value]||4.5; /* Sürüm 66: elle eşikte sallama payı da ona göre */
+    const sinirE=Math.max(sinir,base!=null?base+kE*sigR:0);
+    const ustte=hy>=(olay?Math.max(sinir*0.6,base!=null?base+2.5*sigR:0):sinirE);ustSay=ustte?ustSay+1:0; /* Sürüm 66: başlamak için 2 ardışık ölçüm (parazit süzgeci) */
+    if(ustte&&(olay||ustSay>=2)){if(!olay)olay={t0:performance.now(),soz:false,f:[],o:[],g:0};olay.f.push(ferro);olay.g=Math.max(olay.g,ham);if(!doy&&ham>=ENAZ)olay.o.push(oran);}
     else if(olay){olayBitT=performance.now();dOlay=null;if(dSon&&performance.now()-dSozT>3000&&olay.g<DOYMA){dSozT=performance.now();konus('Yaklaşık '+cmSoz(dSon.cm));try{log(`📏 tahmini derinlik ≈ ${cmY(dSon.cm)} (${dSon.kay})`);}catch(e){}}
       const k=karar(olay.o);try{log(`⭕ ${k?k.tur:'belirsiz'}${k?' · ID '+Math.round(k.m*100):''} · en yüksek güç ${olay.g} · ${olay.o.length} iyi ölçüm`);}catch(e){}olay=null;}
     // ---- Sürüm 60: yavaş DERİN / BÜYÜK kanal + zayıf sinyal ayrımı ----
     const tN=performance.now(),dt=Math.min(0.5,Math.max(0.005,(tN-(tPrev||tN))/1000));tPrev=tN;
     if(base==null){base=ham;fbase=ferro;}
-    const dlt=ham-base;sEma+=(dlt-sEma)*Math.min(1,dt/0.6);
+    const dlt=ham-base;sEma+=((derin()?hy:ham)-base-sEma)*Math.min(1,dt/0.6); /* Sürüm 66: derin kanal da parazit süzgecinden (ortanca) geçer */
     if(kt)kt.push([dlt,ham]);
     if(ogrD)ogrD.c.push([dlt,ferro-fbase,ham]);
     const sakin=!olay&&!dOlay&&!kt&&!ogrD;
@@ -158,15 +162,15 @@
     const cub=$a('ayrimCubuk'),w=Math.min(50,guc/2);
     if(olay&&demir&&demirSus){cub.style.width=w+'%';cub.style.left=(50-w)+'%';cub.style.background='#5a3a36';$a('ayrimId').textContent='demir (susturuldu)';$a('ayrimId').style.color='#8da0b3';}
     else if(olay&&(demir||renk)){cub.style.width=w+'%';cub.style.left=demir?(50-w)+'%':'50%';cub.style.background=demir?'#ff6b4a':'#f2b134';
-      $a('ayrimId').textContent=(mineral?'TUĞLA / TAŞ':demir?'DEMİR':'SOY METAL')+(k.zayif?' (zayıf sinyal)':k.ay?` · ölçümlerin %${k.ay}'i`:'')+(doy?' · ÇOK YAKIN':'');$a('ayrimId').style.color=demir?'#ff6b4a':'#f2b134';}
+      $a('ayrimId').textContent=(mineral?'TUĞLA / TAŞ (sessiz)':demir?'DEMİR':'SOY METAL')+(k.zayif?' (zayıf sinyal)':k.ay?` · ölçümlerin %${k.ay}'i`:'')+(doy?' · ÇOK YAKIN':'');$a('ayrimId').style.color=demir?'#ff6b4a':'#f2b134';}
     else if(olay&&!(dOlay&&dOlay.ok&&!k&&olay.g<ENAZ)){cub.style.width=w+'%';cub.style.left='50%';cub.style.background='#8da0b3';$a('ayrimId').textContent=doy?'ÇOK YAKIN — biraz uzaklaştır':(k?`belirsiz · ID ${Math.round(k.m*100)}`:(olay.g<ENAZ?'ZAYIF — tür için yaklaştır':'bakıyor…'));$a('ayrimId').style.color='';}
     else if(dOlay&&dOlay.ok&&(!olay||(!k&&olay.g<ENAZ))){const w2=Math.min(50,8+sEma/Math.max(1,sinir)*40);cub.style.width=w2+'%';cub.style.left=zt&&zt.tur==='Demir'?(50-w2)+'%':'50%';cub.style.background='#7c5cff';
-      $a('ayrimId').textContent='⬇ DERİN / BÜYÜK SİNYAL'+(zt?(zt.tur==='Belirsiz'?' · tür belirsiz':' · '+(zt.tur==='Demir'?'DEMİR':'SOY METAL')+'?'):(DA?' · bakıyor…':' · tür için 🧪 öğret'));$a('ayrimId').style.color='#a78bfa';
+      $a('ayrimId').textContent='⬇ DERİN / BÜYÜK SİNYAL'+(zt?(zt.tur==='Belirsiz'?' · tür belirsiz':' · '+(zt.tur==='Demir'?'DEMİR':'SOY METAL')+'?'):(DA?' · bakıyor…':' · tür belirsiz (yaklaştır)'));$a('ayrimId').style.color='#a78bfa';
       if(!dOlay.soz&&tN-dSoz>6000){dOlay.soz=true;dSoz=tN;konus(zt&&zt.tur!=='Belirsiz'?'Derin büyük sinyal. '+zt.tur+' olabilir.':'Derin büyük sinyal.');}}
     else{cub.style.width='0';$a('ayrimId').textContent='—';$a('ayrimId').style.color='';}
     // konuşma: karar çıkar çıkmaz (≥3 iyi ölçüm), olay başına bir kez; tür değişirse beklemeden
     if(olay&&(demir||renk)&&!(demir&&demirSus)&&!olay.soz&&$a('ayrimKonus').value==='1'){const t=performance.now();if(t-sonSoz>2000||tur!==window.__sonTur){olay.soz=true;sonSoz=t;window.__sonTur=tur;konus(tah1?tur+'. '+tah1:tur);}}
-    try{if($a('ayrimSes').value==='1'&&kaz&&osc&&olay&&guc>0&&!(demirSus&&!renk)){const v=Math.min(0.5,0.1+guc/220),fr=demir?200+guc*3:renk?600+guc*6:400+guc*2;
+    try{if($a('ayrimSes').value==='1'&&kaz&&osc&&olay&&guc>0&&!mineral&&!(demirSus&&!renk)){const v=Math.min(0.5,0.1+guc/220),fr=demir?200+guc*3:renk?600+guc*6:400+guc*2;
         kaz.gain.setTargetAtTime(v,actx.currentTime,0.03);osc.frequency.setTargetAtTime(fr,actx.currentTime,0.05);}
       else if($a('ayrimSes').value==='1'&&kaz&&osc&&!olay&&dOlay&&dOlay.ok&&!(demirSus&&!(zt&&zt.tur==='Renkli metal'))){const on=Math.floor(tN/260)%2===0; // derin: kalın kesik "bom bom"
         osc.frequency.setTargetAtTime(150+Math.min(80,sEma),actx.currentTime,0.03);kaz.gain.setTargetAtTime(on?0.35:0.04,actx.currentTime,0.02);}
