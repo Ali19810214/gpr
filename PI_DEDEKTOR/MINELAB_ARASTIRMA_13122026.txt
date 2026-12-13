@@ -17,3 +17,17 @@ MINELAB / NOKTA ARASTIRMASI -> BIZIM PI ICIN (13.12.2026)
 - Patent US7701204: PI'de ayrim genelde en fazla derinligin ~1/4'une kadar guvenilir (durust sinir).
 - Nokta Legend: es zamanli cok frekans 4-40 kHz, Target ID + notch (park modunda ID 11'e kadar = demir
   + folyo reddi), FerroCheck, kapak reddi. GR-4 DEDEKTOR 68'e notch (🔇 KES) eklendi.
+
+EK (16:56) — LORENZ / GARRETT / WHITE'S
+- Lorenz Deepmax Z1/Z2 (Almanya): hareketsiz (non-motion) Pulse GBS toprak dengesi; buyuk cerceve
+  bobin + yuksek guc derinlik icin; 5 farkli bobine otomatik uyum; darbe hizi kucuk/buyuk bobinde
+  ~1270/600 darbe/sn; sebeke parazitini bastiran devre; "PST" darbe sekillendirme; metal sinifi.
+  Forumda bir kullanici: Z2'nin ayrimini "pazarlama" diye kucumsemis (PI'de ayrim sinirli).
+  BIZDE: 2.1'e BUYUK BOBIN MODU (A2-GND teli: 200/60 us, 225 Hz). Hareketsiz mod: 2.0'da toprak
+  takibi zaten cok yavas (sabit tutunca hedef kaybolmaz); sebeke parazitini 450 Hz/40 ms ortalama siliyor.
+- Garrett ATX: ayrim = ayarlanabilir darbe gecikmesi (bizde 5 kademe gecikme var); Iron Check
+  dugmesi ayri yontem; demirde kalin "grunt" sesi. BIZDE: 2.1 DEMIR OGRET + homurtu sesi.
+- White's TDI: iki ornekli toprak dengesi (gec ornegin bir katini erkenden cikarir) ve iletkenlik
+  tonlari. BIZDE: tugla/zemin filtresi ayni mantik (1/t zemin modeli, ogretilebilir oran).
+- Patent US6326791: 3 zamanda olcum (log-log) metal ile manyetik topragi daha iyi ayirir; 2 nokta
+  daha az kesin. BIZDE: 2.1'de 3 ornek + SEKIL.

@@ -36,6 +36,10 @@
           (4) SEKIL: 3 ornekten sonum egrisinin ussel mi (soy metal) yoksa
               yavas/ussel olmayan mi (demir, sicak tas) oldugu - seri portta.
           Seri port satirina eklendi: ;fo=ferroOran;sk=sekil;dr=demirRef
+          (5) BUYUK BOBIN MODU (Lorenz Z1/Z2 gibi: buyuk bobinde daha az darbe/sn,
+              daha uzun darbe): A2 ile GND arasina tel (jumper) takilirsa 1x1 m
+              cerceve bobin modu: uzun darbe 200 us, kisa 60 us, 225 Hz
+              (9 darbe = 40 ms, 50 Hz yine silinir). Tel yoksa 38 cm bobin modu.
           Not: bu oranlar ILK TESTTE gercek parcalarla (demir, bakir, altin
           yuzuk, tugla) seri porttan okunup esikler ayarlanacak.
     2.0 - Aldigin parcalara gore: buzzer TMB12A12 (12 V AKTIF) -> BUZZER_AKTIF = 1.
@@ -93,6 +97,7 @@ const uint8_t BUZZER_AKTIF = 1;          // senin buzzer: TMB12A12 (12 V aktif)
 
 const uint8_t PIN_SIFIRLA = 2, PIN_SES = 3, PIN_YUKARI = 5, PIN_ASAGI = 6;
 const uint8_t PIN_SENSE = A1, PIN_AKU = A3, PIN_SIGNAL_LED = A5;
+const uint8_t PIN_BUYUK = A2;           // 2.1: GND'ye tel = 1x1 m buyuk bobin modu
 const uint8_t CUBUK[8] = {4, 7, 8, 10, 11, 12, 13, A4};
 const uint8_t GECIKME[5] = {12, 18, 25, 35, 50};   // us, kademe 1..5
 
@@ -124,6 +129,8 @@ const uint8_t GEC_EK = 40;            // ikinci (gec) ornek: +40 us sonra
 const uint8_t GEC_EK3 = 90;           // 2.1: ucuncu ornek: +90 us sonra
 uint16_t sonGec = 0, sonGec3 = 0;
 float tabanK = 0, tabanS3 = 0;        // 2.1: kisa darbe ve 3. ornek tabani
+uint16_t uzunUs = 100, kisaUs = 30, periyotUs = 2222;   // 2.1: bobine gore (setup'ta)
+bool buyukBobin = false;
 float demirRef = -1;                  // 2.1: ogretilen demirin ferroOran'i (-1 = yok)
 float ferroOran = 0, sekil = 0;       // 2.1: son olculen
 bool demirGibi = false;
@@ -211,12 +218,17 @@ void setup() {
   pinMode(9, OUTPUT); digitalWrite(9, LOW);
   pinMode(PIN_SES, OUTPUT);
   pinMode(PIN_SIFIRLA, INPUT_PULLUP);
+  pinMode(PIN_BUYUK, INPUT_PULLUP);                  // 2.1
+  delay(5);
+  buyukBobin = (digitalRead(PIN_BUYUK) == LOW);
+  if (buyukBobin) { uzunUs = 200; kisaUs = 60; periyotUs = 4444; }
   pinMode(PIN_YUKARI, INPUT_PULLUP);
   pinMode(PIN_ASAGI, INPUT_PULLUP);
   pinMode(PIN_SIGNAL_LED, OUTPUT); digitalWrite(PIN_SIGNAL_LED, HIGH);
   for (uint8_t i = 0; i < 8; i++) pinMode(CUBUK[i], OUTPUT);
   Serial.begin(115200);
   Serial.print(F("PI RUBEZH TIPI surum ")); Serial.println(SURUM);
+  Serial.println(buyukBobin ? F("BOBIN: BUYUK (1x1 m) 200/60 us 225 Hz") : F("BOBIN: NORMAL (38 cm) 100/30 us 450 Hz"));
   uint8_t k = EEPROM.read(0);
   kademe = (k >= 1 && k <= 5) ? k : 3;
   // acilis: LED cubugu bir kez soldan saga yanar, sonra kademe kadar bip
@@ -269,12 +281,12 @@ void loop() {
   unsigned long t0 = micros();
   for (uint8_t i = 0; i < ORTALAMA; i++) {
     if (i & 1) {                                   // 2.1: tek siradakiler KISA darbe
-      toplamK += darbeVeOrnek(GECIKME[kademe - 1], KISA_US);
+      toplamK += darbeVeOrnek(GECIKME[kademe - 1], kisaUs);
     } else {                                       // cift siradakiler UZUN darbe (2.0 ile ayni)
-      toplam += darbeVeOrnek(GECIKME[kademe - 1], DARBE_US);
+      toplam += darbeVeOrnek(GECIKME[kademe - 1], uzunUs);
       toplamGec += sonGec; toplam3 += sonGec3;
     }
-    while (micros() - t0 < (unsigned long)PERIYOT_US * (i + 1)) {}
+    while (micros() - t0 < (unsigned long)periyotUs * (i + 1)) {}
   }
   const float N = ORTALAMA / 2;
   float okuma = (float)toplam / N;

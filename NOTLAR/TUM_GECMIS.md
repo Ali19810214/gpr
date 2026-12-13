@@ -178,3 +178,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 13.12.2026 16:50 — PI kod 2.1 KENARDA + Minelab araştırması
 - Kullanıcı: bizim PI kaç Hz? (450 Hz, 100 µs darbe, 12-50 µs gecikme, 2 örnek, ALTIN sesi var). Altına öten Hz? (PIde frekans değil sönüm hızı). Kod 2.1i hazırla kenara koy; Minelabı araştır.
 - Yapılan: PI_DEDEKTOR/3_KOD/KENARDA_2_1 (kısa+uzun darbe, 3 örnek, DEMİR ÖĞRET = AŞAĞI 2 sn, homurtu sesi, seri fo/sk/dr). PI_DEDEKTOR/MINELAB_ARASTIRMA_13122026.txt. UNOya YÜKLENMEDİ: önce kart + 2.0 testi.
+
+## 13.12.2026 17:00 — Lorenz / Garrett / Whites araştırması
+- Kullanıcı: Lorenz Z1/Z2 ve dünyanın en derin/ayrımı güçlü dedektörlerini araştır, işe yarayanı ekle.
+- Eklendi: kod 2.1 BÜYÜK BOBİN MODU (A2-GND teli: 200/60 µs, 225 Hz). Notlar PI_DEDEKTOR/MINELAB_ARASTIRMA_13122026.txt (EK).
