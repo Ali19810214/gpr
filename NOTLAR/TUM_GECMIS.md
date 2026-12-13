@@ -186,3 +186,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 13.12.2026 17:02 — Demire hiç ötmesin
 - Kullanıcı: en önemlisi at nalı, çivi, eski demir boşuna kazdırmasın; soy metali iyi ayırsın; demire hiç ötmemesi daha iyi.
 - PI 2.1: DEMIR_SESSIZ=1 (öğretilen demire hiç ötmez). GR-4 için öneri: HEDEF ÖĞRETte "At nalı" + "Çivi" öğret ve 🔇 KES; Demir sesi kapalı.
+
+## 14.12.2026 00:18 — GR-4 CANLI ÇEKİM 70 / DEDEKTÖR 69 (site Sürüm 114)
+- Kullanıcı (ekran görüntüsü, GR-4 CANLI ÇEKİM 69): üstteki veri sayılarını resmin (ızgara haritası) üzerine tam yerine yerleştir.
+- Yapılan: izgaraSayilari() — her ölçülen noktanın ham/16 değeri noktanın altına (beyaz, siyah kenarlı); hücre <27 px ise tam sayı, <13 px ise yazılmaz. gr4.html + dedektor.html ızgarası.
