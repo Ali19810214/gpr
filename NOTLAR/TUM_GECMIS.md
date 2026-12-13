@@ -182,3 +182,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 13.12.2026 17:00 — Lorenz / Garrett / Whites araştırması
 - Kullanıcı: Lorenz Z1/Z2 ve dünyanın en derin/ayrımı güçlü dedektörlerini araştır, işe yarayanı ekle.
 - Eklendi: kod 2.1 BÜYÜK BOBİN MODU (A2-GND teli: 200/60 µs, 225 Hz). Notlar PI_DEDEKTOR/MINELAB_ARASTIRMA_13122026.txt (EK).
+
+## 13.12.2026 17:02 — Demire hiç ötmesin
+- Kullanıcı: en önemlisi at nalı, çivi, eski demir boşuna kazdırmasın; soy metali iyi ayırsın; demire hiç ötmemesi daha iyi.
+- PI 2.1: DEMIR_SESSIZ=1 (öğretilen demire hiç ötmez). GR-4 için öneri: HEDEF ÖĞRETte "At nalı" + "Çivi" öğret ve 🔇 KES; Demir sesi kapalı.

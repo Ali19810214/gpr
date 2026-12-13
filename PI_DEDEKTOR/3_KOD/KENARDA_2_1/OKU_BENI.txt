@@ -7,7 +7,7 @@ UNO'YA SIMDI YUKLEME. Once kart bitecek, 2.0 ile ilk test (osiloskop) yapilacak.
 1) KISA (30 us) + UZUN (100 us) darbe sirayla. Uzun = derin/buyuk, kisa = kucuk altin.
 2) Her darbede 3 ornek (gecikme, +40, +90 us) = sonum egrisi.
 3) DEMIR KONTROLU: kisa/uzun cevap orani (fo). ASAGI butonu 2 sn = DEMIR OGRET
-   (bilinen demirin ustunde). Sonra demire benzeyen hedef kalin kesik "homurtu" ile oter.
+   (bilinen demirin ustunde: at nali, civi). Sonra demire benzeyen hedef HIC OTMEZ (DEMIR_SESSIZ=1).
 4) SEKIL (sk): sonum ussel mi (soy metal ~1) yoksa farkli mi (demir/sicak tas) - seri portta.
 5) BUYUK BOBIN MODU: A2 ile GND arasina tel = 1x1 m bobin (200/60 us, 225 Hz). Tel yok = 38 cm.
 Seri satir sonuna eklenen: ;fo=..;sk=..;dr=..;DEMIR/-

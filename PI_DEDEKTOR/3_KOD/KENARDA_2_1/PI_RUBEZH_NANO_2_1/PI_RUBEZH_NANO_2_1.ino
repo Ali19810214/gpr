@@ -32,7 +32,8 @@
           (3) DEMIR KONTROLU: kisa/uzun darbe cevap orani (ferroOran) demirde
               ve demir disinda farkli cikar. ASAGI 2 sn basili = DEMIR OGRET
               (bilinen demir parcasinin ustunde). Ogretince demire benzeyen
-              hedef KALIN KESIK "homurtu" sesiyle oter (altin/soy metalden ayri).
+              hedef HIC OTMEZ (DEMIR_SESSIZ=1, at nali/civi/eski demir kazdirmasin);
+              DEMIR_SESSIZ=0 yapilirsa kalin kesik "homurtu" ile oter.
           (4) SEKIL: 3 ornekten sonum egrisinin ussel mi (soy metal) yoksa
               yavas/ussel olmayan mi (demir, sicak tas) oldugu - seri portta.
           Seri port satirina eklendi: ;fo=ferroOran;sk=sekil;dr=demirRef
@@ -93,6 +94,7 @@ const char SURUM[] = "2.1";
 
 // Buzzer tipi: 0 = pasif buzzer / hoparlor (ses incelir)
 //              1 = aktif buzzer (12 V'ta kendi oter) -> bip hizlanir
+const uint8_t DEMIR_SESSIZ = 1;          // 2.1: 1 = ogretilen demire (at nali, civi) HIC OTMEZ, 0 = kalin homurtu
 const uint8_t BUZZER_AKTIF = 1;          // senin buzzer: TMB12A12 (12 V aktif)
 
 const uint8_t PIN_SIFIRLA = 2, PIN_SES = 3, PIN_YUKARI = 5, PIN_ASAGI = 6;
@@ -173,6 +175,10 @@ void bipler(uint8_t n) {               // kademe bildirimi
 
 void sesCal(float s, unsigned long simdi) {
   if (s <= 0) {
+    if (BUZZER_AKTIF) digitalWrite(PIN_SES, LOW); else noTone(PIN_SES);
+    return;
+  }
+  if (demirGibi && DEMIR_SESSIZ) {     // 2.1: kullanici istegi - demire hic otme
     if (BUZZER_AKTIF) digitalWrite(PIN_SES, LOW); else noTone(PIN_SES);
     return;
   }
