@@ -169,3 +169,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 13.12.2026 16:11 — GR-4 DEDEKTÖR 67 (site Sürüm 112)
 - Kullanıcı: tuğlaya ötmüyorsa, yerin altındaki küpün içindeki altın/gümüş/bakır sikkelere öter mi?
 - Bulunan risk: tanınan tuğla ID'si soy metale yakınsa içindeki sikke de susabilirdi; "küp" adı susturma listesindeydi. Düzeltme: mineral susturma sadece cihaz kararı SOY METAL değilse; "küp" listeden çıktı.
+
+## 13.12.2026 16:36 — GR-4 DEDEKTÖR 68 (site Sürüm 113)
+- Kullanıcı: Nokta Makro Legend folyo/kapakları kesiyor (ötmüyor), demiri gösteriyor — araştır, bizimkine yapılabilir mi?
+- Araştırma: Legend eşzamanlı çok frekanslı VLF (4/10/15/20/40 kHz), Target ID + notch ayrım (park modunda 11'e kadar ID reddi demir+folyo), Iron Filter, FerroCheck, kapak reddi. GR-4 bobin tek ölçü (ferro/güç) verir → çok frekans/FerroCheck/kapak reddi yapılamaz; notch yapılabilir.
+- Yapılan: HEDEF ÖĞRET her hedefe 🔊/🔇 (sus); bobinde tanınan 🔇 hedef ötmez. Not: altın folyoya yakın.

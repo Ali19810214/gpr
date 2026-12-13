@@ -17,16 +17,19 @@
     '<div class="not" style="font-size:12px">Öğretmek: <b>✎</b> ile ad ver (ör. "Altın yüzük") → <b>Öğret</b> → program "geçir" deyince hedefi bobinin 5-10 cm üstünden 8 sn boyunca birkaç kez geçir. '+
     'Aramada sadece işaretli hedeflerde öter ve adını söyler, diğer metallerde susar. Parmak izi = cihazın her metal için verdiği ferro (ID) değeri. '+
     '<b>Ne öğretebilirsin (Sürüm 59):</b> demir çivi, altın yüzük/küpe, gümüş, bakır ya da pirinç para, alüminyum kutu, folyo, kurşun; tuğla, kerpiç, sıcak taş bobinde sinyal veriyorsa onlar da. Öğrettiklerin BOBİN dedektöründe <b>yüzdeli tahmin</b> olarak çıkar (ör. “Altın yüzük %62 · Alüminyum %25 · bilinmeyen %13”). '+
+    '<b>🔇 KES (Sürüm 68):</b> öğrettiğin hedefin yanındaki 🔊 düğmesine basınca 🔇 olur: bobin dedektörü onu tanıyınca ötmez (folyo, kapak, alüminyum gibi). Dikkat: altın folyoya çok yakın çıkabilir — folyoyu kesersen küçük altın da susabilir; öğretirken “karışabilir” uyarısına bak. '+
     '<b>Sınır:</b> birbirine çok benzeyen metaller (ör. alüminyum ile bazı altınlar) karışabilir; toprak tuzlu/mineralliyse açı kayar — sahada yeniden öğret.</div>';
   const ayrimP=$h('ayrimPanel');(ayrimP?ayrimP.parentNode:bb).insertBefore(p,ayrimP?ayrimP.nextSibling:null);
   function liste(){$h('hedefListe').innerHTML=hedefler.map((h,i)=>`<div style="display:flex;align-items:center;gap:6px;margin:4px 0">
       <input type="checkbox" id="hSec${i}" ${h&&h.sec!==false?'checked':''} ${h?'':'disabled'} style="width:22px;height:22px">
       <span style="flex:1;font-weight:700">${i+1}. ${h?h.ad:'<span style="color:#8da0b3">— boş —</span>'}${h?` <small style="color:#8da0b3">(ID ${Math.round(h.aci)} ±${h.tol.toFixed(0)})</small>`:''}</span>
-      <button class="ikinci" data-ad="${i}" style="padding:6px 10px">✎</button><button class="sari" data-og="${i}" style="padding:6px 10px">Öğret</button>${h?`<button class="ikinci" data-sil="${i}" style="padding:6px 8px">🗑</button>`:''}</div>`).join('');
+      <button class="ikinci" data-ad="${i}" style="padding:6px 10px">✎</button><button class="sari" data-og="${i}" style="padding:6px 10px">Öğret</button>${h&&!h.bos?`<button class="${h.sus?'tehlike':'ikinci'}" data-sus="${i}" style="padding:6px 8px" title="Tanınınca ötmesin (KES)">${h.sus?'🔇':'🔊'}</button>`:''}${h?`<button class="ikinci" data-sil="${i}" style="padding:6px 8px">🗑</button>`:''}</div>`).join('');
     hedefler.forEach((h,i)=>{const c=$h('hSec'+i);if(c)c.onchange=()=>{if(hedefler[i]){hedefler[i].sec=c.checked;kaydet();}};});
     p.querySelectorAll('[data-ad]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ad;const a=prompt('Hedefin adı (ör. Altın yüzük, Bakır para):',(hedefler[i]&&hedefler[i].ad)||'');
       if(a==null)return;if(hedefler[i])hedefler[i].ad=a.trim()||hedefler[i].ad;else hedefler[i]={ad:a.trim()||('Hedef '+(i+1)),aci:0,tol:0,bos:true};kaydet();liste();});
     p.querySelectorAll('[data-og]').forEach(b=>b.onclick=()=>ogret(+b.dataset.og));
+    /* Sürüm 68: KES (notch, Nokta Legend'deki gibi): öğretilen hedef 🔇 yapılırsa bobin dedektöründe tanınınca ötmez */
+    p.querySelectorAll('[data-sus]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sus;if(!hedefler[i])return;hedefler[i].sus=!hedefler[i].sus;kaydet();liste();try{konus(hedefler[i].sus?hedefler[i].ad+' kesildi, ötmeyecek.':hedefler[i].ad+' tekrar ötecek.');}catch(e){}});
     p.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{if(confirm('Bu hedef silinsin mi?')){hedefler[+b.dataset.sil]=null;kaydet();liste();}});}
   // ---- veri: G-Portal Gelişmiş Tarama akışı (4D 0B) → [0x0B, tuş, güç LE16, ferro int16] ----
   // Parmak izi (Sürüm 27) = ID = 100 × ferro / güç (oran). Gerçek denemede ferro güçle büyüyordu; oran uzaklıktan daha az etkilenir. 990+ güç (doyma) katılmaz.

@@ -157,10 +157,11 @@
     /* Sürüm 67: tuğla/taş susturması SADECE cihaz açıkça SOY METAL demiyorsa — küp/tuğla içindeki ya da altındaki altın, gümüş, bakır sikke
        cihazın kendi ölçüsünde soy metal çıkar ve HER ZAMAN öter. ("küp" adı listeden çıkarıldı.) */
     const mineral=!!(enIyi&&enIyiP>=55&&/tuğla|tugla|taş|tas\b|kerpiç|seramik|toprak/i.test(enIyi.ad))&&!(k&&k.tur==='Renkli metal');
+    const kes=!!(enIyi&&enIyi.sus&&enIyiP>=55); /* Sürüm 68: 🔇 KES işaretli öğretilmiş hedef tanındı → ötmez */
     const tur=k?k.tur:null,demir=tur==='Demir'||mineral,renk=tur==='Renkli metal'&&!mineral;
     iz.push(demir?-guc:renk?guc:0);if(iz.length>300)iz.shift();
     $a('ayrimGuc').textContent=guc;
-    try{const te=$a('ayrimTahmin');if(te)te.textContent=olay&&k?(enIyiP>=55&&enIyi?'Tanıdı: '+enIyi.ad+` (%${enIyiP})`:(tah?'Tanınmadı (öğrettiklerine benzemiyor)':'Tanıma için 🎯 öğret: Demir · Soy metal · Tuğla · Taş')):'';}catch(e){}
+    try{const te=$a('ayrimTahmin');if(te)te.textContent=olay&&k?(enIyiP>=55&&enIyi?'Tanıdı: '+enIyi.ad+` (%${enIyiP})`+(enIyi.sus?' — KESİLDİ (ötmez)':''):(tah?'Tanınmadı (öğrettiklerine benzemiyor)':'Tanıma için 🎯 öğret: Demir · Soy metal · Tuğla · Taş')):'';}catch(e){}
     const cub=$a('ayrimCubuk'),w=Math.min(50,guc/2);
     if(olay&&demir&&demirSus){cub.style.width=w+'%';cub.style.left=(50-w)+'%';cub.style.background='#5a3a36';$a('ayrimId').textContent='demir (susturuldu)';$a('ayrimId').style.color='#8da0b3';}
     else if(olay&&(demir||renk)){cub.style.width=w+'%';cub.style.left=demir?(50-w)+'%':'50%';cub.style.background=demir?'#ff6b4a':'#f2b134';
@@ -172,7 +173,7 @@
     else{cub.style.width='0';$a('ayrimId').textContent='—';$a('ayrimId').style.color='';}
     // konuşma: karar çıkar çıkmaz (≥3 iyi ölçüm), olay başına bir kez; tür değişirse beklemeden
     if(olay&&(demir||renk)&&!(demir&&demirSus)&&!olay.soz&&$a('ayrimKonus').value==='1'){const t=performance.now();if(t-sonSoz>2000||tur!==window.__sonTur){olay.soz=true;sonSoz=t;window.__sonTur=tur;konus(tah1?tur+'. '+tah1:tur);}}
-    try{if($a('ayrimSes').value==='1'&&kaz&&osc&&olay&&guc>0&&!mineral&&!(demirSus&&!renk)){const v=Math.min(0.5,0.1+guc/220),fr=demir?200+guc*3:renk?600+guc*6:400+guc*2;
+    try{if($a('ayrimSes').value==='1'&&kaz&&osc&&olay&&guc>0&&!mineral&&!kes&&!(demirSus&&!renk)){const v=Math.min(0.5,0.1+guc/220),fr=demir?200+guc*3:renk?600+guc*6:400+guc*2;
         kaz.gain.setTargetAtTime(v,actx.currentTime,0.03);osc.frequency.setTargetAtTime(fr,actx.currentTime,0.05);}
       else if($a('ayrimSes').value==='1'&&kaz&&osc&&!olay&&dOlay&&dOlay.ok&&!(demirSus&&!(zt&&zt.tur==='Renkli metal'))){const on=Math.floor(tN/260)%2===0; // derin: kalın kesik "bom bom"
         osc.frequency.setTargetAtTime(150+Math.min(80,sEma),actx.currentTime,0.03);kaz.gain.setTargetAtTime(on?0.35:0.04,actx.currentTime,0.02);}
