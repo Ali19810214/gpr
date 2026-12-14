@@ -228,3 +228,18 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 14.12.2026 01:15 — site 20 dk eski sürümde kaldı
 - Kullanıcı: "hâlâ 72 sürüm duruyor". Sebep: arka arkaya 4 yükleme, GitHub Pages her yenide öncekini iptal etti (depo 200 MB, her yayın ~3 dk). Son yayın 01:15 bitti → site GR-4 ÇEKİM 73.
 - Önlem: .nojekyll (yayın daha hızlı), araclar/yayin_bekle.sh — yüklemeden sonra yayının bittiğini doğrula; işleri birleştirip tek yükleme yap; "yüklendi" demeden önce sitede sürümü gör.
+
+## !!! KULLANICININ ASIL İSTEĞİ (14.12.2026 06:00, kızarak tekrar söyledi) — HER SOHBETTE İLK BUNU OKU !!!
+- Yeni program = ORİJİNAL PROGRAMIN AYNISI: ekranı, düğmeleri, menüleri, yerleri (Tork GPR, Tepe Göz, G-Portal).
+- Bizim programlarımızdaki HER ŞEY (kazanç, filtreler, harita, AR, 3D/5D, analiz, kayıtlar, GPS) onun İÇİNE eklenir.
+- Orijinal uygulamalar telefonda olduğu gibi kalır; bizimki ayrı program.
+- Orijinalin çekimleri bizimkinde açılır, bizimkinin çekimleri orijinalde açılır (Tork SGY, Tepe Göz .tpgz, G-Portal ?).
+- "Orijinalden öğrenip bizim sayfaya ekle" YANLIŞ (s129 KÜRE+ ve s130 KÜRE+ 1.1 bu yanlışla yapıldı → yeniden yapılacak).
+- YÜKLEMEDEN ÖNCE api.github.com'dan son commit'e bak: başka hesap/sohbet önceden yüklemiş olabilir (s130 iki kez yapıldı).
+
+## s131 (14.12.2026) — RADAR+ Sürüm 4: ORİJİNAL TORK EKRANI — commit 9fc1c87
+- Solda metre+ns cetveli, üstte metre + "Trace N/M", gri radar (x1,0 rozeti, paylaş + beklet yuvarlakları), sağda dikey dalga + 5 mavi TVG sürgüsü (Tork eğrisi),
+  altta yuvarlak düğmeler: Kayıtlar · Başlat/Durdur · KAYIT · Reset · 150 (pencere) · Ayar/Filtre · Palet · Zemin; sağ altta Sinyal Genliği − / +.
+- Sağa kaydırınca BİZİM: 🗺 Harita, 📱 AR, 🧊 3D/5D, 📊 ANALİZ → gpr.html aynı ekranın içinde (iframe) açılır, çekim SGY(+KML) olarak verilir; 📐 Hız ölç, Beklet, Durdur, ＋ － ⤢, ⌂.
+- Sıradaki: KÜRE+ = Tepe Göz'ün aynısı (sol koyu menü, yıldızlı Dünya küresi, Küre/Sonar/3D Harita) + bizim Proton; .tpgz aç/kaydet.
+  PORTAL+ = G-Portal'ın aynısı (xapk: Downloads\GPR_APKLAR) + bizim GR-4; G-Portal dosya biçimi.
