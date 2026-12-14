@@ -303,3 +303,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - KÖK SEBEP: #radarKutu pointerdown'da setPointerCapture yapıyordu → içindeki #radarDug düğmelerine (▶ tutYuv, Paylaş payYuv) click HİÇ ulaşmıyordu. Ayrıca tutYuv sadece Beklet'e bağlıydı (ekranı donduruyordu).
 - Düzeltme (tork_birlesik.html 8): dugmede(e) → düğmeye dokunuşu radar yakalamaz. tutYuv: canlı çekimde (D.akis) Beklet/Devam; kayıt/SGY açıkken OYNAT/DURAKLAT (basBtn ile aynı). Simge: oynarken ⏸, dururken ▶. Alttaki Beklet de oynatırken duraklat/devam yapar (ekran donmaz).
 - Denendi (y5 SGY 517 iz, 412×915 dokunmatik + 1280×720): radar ▶ → 79/517 oynuyor, ⏸ → 81'de sabit, ▶ devam, alt Beklet/Başlat, 320 iz/sn 517/517 bitti, bitince ▶ baştan, Reset; Paylaş yuvarlağı açılıyor; radara dokununca derinlik okuma eskisi gibi; canlı taklidinde ▶ = Beklet/Devam. JS hata yok. KÜRE+/PORTAL+'ta aynı hata yok (yakalama yalnız canvas'ta). tam_denetim 0 hata.
+
+## PI 14.12.2026 16:40 — 10.12 sonrası kayıp kalan PI işi kaydedildi
+- Kullanıcının zip'leri (v18, v21) 10.12 20:55'te bitiyor; sonraki çalışma (başka hesap) hiçbir zip'e konmamış. Ayrıntı ve videoların içeriği: PI_DEDEKTOR/DURUM_14122026/00_PI_EN_SON_DURUM_OKU.txt (+ kareler/).
+- Durum: gate darbesi var, bobine 440 Hz ~13,7 V darbe gidiyor, ama osiloskopta geri tepme (Vmin) 0 V; tencere kapağı testinde tepki yok. Sıradaki: aynı noktada 20uS ile Vmin ölçümü (ADIM_GERI_TEPME_20uS.jpg).
