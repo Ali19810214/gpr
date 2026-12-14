@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.5</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.6</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -109,7 +109,7 @@ body.tg{--sw:clamp(230px,24vw,300px);background:#05070d}
 body.tg #orijinalAc{position:static!important;margin:8px 0!important;width:100%}body.tg #ust,body.tg #modlar,body.tg #komut,body.tg #perde,body.tg #menuBtn{display:none!important}
 body.tg #yan{transform:none;transition:none;width:var(--sw);z-index:12;background:#1a1f2b;border-right:1px solid #2a3142;padding:0 0 8px;display:flex;flex-direction:column}
 body.tg #yan>.bas,body.tg #yan>.mb{display:none}
-body.tg #yan.bizimAcik>.bas,body.tg #yan.bizimAcik>.mb{display:flex}body.tg #yan.bizimAcik>.bas{display:block}
+body.tg #yan.bizimAcik>.bas,body.tg #yan.bizimAcik>.mb{display:flex}body.tg #tgMenuKapat{position:sticky;top:0;z-index:5;background:#c62828!important;color:#fff;font:800 14px system-ui;border:0;border-radius:10px;margin:6px 8px;padding:10px;justify-content:center}body.tg #yan.bizimAcik>.bas{display:block}
 body.tg #pusula{margin-left:var(--sw);height:30px}
 body.tg #tgHud{position:fixed!important;right:10px;top:40px;z-index:14!important;flex-direction:column;gap:2px!important;width:210px;background:#0d1626ee!important;border:1px solid #2a3c5c!important;border-radius:10px;padding:6px 8px!important}
 body.tg #tgHud::before{content:"KAYIT RAPORU";font:800 10px system-ui;color:#8fa3c4;letter-spacing:.5px}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.5</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.6</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.5";
+const SURUM = "3.6";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1006,10 +1006,11 @@ function yonBagimsiz() {
 let wakeLock = null;
 async function ekranAcikTut(ac) { try { if (ac && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
 function cekimBaslat() {
-  if (!IS.son && !DENEME) { uyar("Önce Proton'a bağlan (Menü → Bağlan)"); return; }
+  const TRM = document.body.classList.contains("termalMod");
+  if (!IS.son && !DENEME && !(TRM && TER.son)) { uyar(TRM ? "Termal veri gelmiyor: cihazda TERMAL SENSOR ekranını aç" : "Önce Proton'a bağlan (Menü → Bağlan)"); return; }
   if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
-  if (!IS.hazir) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
-  if (Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
+  if (!IS.hazir && !TRM) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
+  if (!TRM && Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
   VERI = []; HUC = new Map(); GECIS = 0; sonYonDeg = null; sonYonYon = 0; YB_HAZIR = false; AKTIF_KAYIT = null; kaydedildi = false;
   TG.q = {n: 0, pos: 0, kn: 0, kuzey: 0, dmin: null, kal: tgKalibre()}; TG.rapor = null;
   CEKIM = true; CEKIM_BAS = Date.now(); GOR.oto = true; satirSifirla(); if (HEDEF) hedefKapat(); KAYIT_GPS = null; aciBasla(); konumOto();
@@ -1853,7 +1854,7 @@ function termalGeldi(t, nums) {
   const g = nums.slice(-64), ek = nums.slice(0, nums.length - 64);
   let yon = null, egim = null;
   if (ek.length >= 9) { const a = acilar(ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))); yon = a.yon; egim = a.egim; }
-  else if (IS.son && t - IS.son.t < 1.5) { yon = IS.son.yon; egim = IS.son.egim; }
+  else if (IS.son && t - IS.son.t < 4) { yon = IS.son.yon; egim = IS.son.egim; }
   let mn = Infinity, mx = -Infinity, top = 0; for (const v of g) { mn = Math.min(mn, v); mx = Math.max(mx, v); top += v; }
   const merkez = (g[23] + g[24] + g[39] + g[40]) / 4;   // 16×4: orta iki satır × orta iki sütun
   TER.son = {t, g, ek, yon, egim, merkez, mn, mx, ort: top / 64};
@@ -2333,7 +2334,10 @@ setTimeout(basla, 0);
   $("tgAci").onclick = () => aciSec(); $("tgFilt").onclick = () => filtPanel(); $("tgHedef").onclick = () => hedefHaritaAc();
   $("tgInt").onclick = tikla("mInt"); $("tgYaz").onclick = () => magKalAc(); $("tgYon").onclick = tikla("mTam"); $("tgEgt").onclick = tikla("mEgitim"); $("tgGel").onclick = tikla("mAyar");
   $("tgCanli").onclick = $("tgIz").onclick = () => sekmeAc("ekTer"); $("tgBilgi").onclick = () => uyar("Termal: Canlı Kamera = cihazın o an gördüğü ısı görüntüsü; Hareket İzi = gezdirirken geride kalan sıcaklık izi.", 6);
-  const bizim = () => { yan.classList.toggle("bizimAcik"); if (yan.classList.contains("bizimAcik")) $("mDeneme").scrollIntoView({block: "start"}); };
+  const mk = document.createElement("button"); mk.id = "tgMenuKapat"; mk.className = "mb"; mk.textContent = "✕  Menüyü kapat"; const ilkMb = yan.querySelector(".mb"); if (ilkMb) yan.insertBefore(mk, ilkMb); else yan.appendChild(mk);
+  const bizim = () => { yan.classList.toggle("bizimAcik"); if (yan.classList.contains("bizimAcik")) mk.scrollIntoView({block: "start"}); else yan.scrollTop = 0; };
+  mk.onclick = e => { e.stopPropagation(); yan.classList.remove("bizimAcik"); yan.scrollTop = 0; };
+  yan.addEventListener("click", e => { if (!yan.classList.contains("bizimAcik")) return; const b = e.target.closest(".mb"); if (b && b !== mk) setTimeout(() => { yan.classList.remove("bizimAcik"); yan.scrollTop = 0; }, 150); });
   $("tgBizim").onclick = bizim; $("tgMenu").onclick = bizim;
   const otoYaz = () => { $("tgOtoD").textContent = AY.otoBag ? "Açık — cihaz açılınca kendisi bağlanır" : "Kapalı"; $("tgOto").querySelector(".ik2").style.color = AY.otoBag ? "#4df0c0" : "#8592a8"; };
   $("tgOto").onclick = () => { AY.otoBag = !AY.otoBag; yaz("proton_ayar", AY); otoYaz(); if (AY.otoBag) try { otoBaglan(); } catch (e) {} }; otoYaz();
@@ -3096,14 +3100,14 @@ const TWIN = {kam: true, iz: true, gec: []};
 { const ek = document.getElementById("ekKure"), d = document.createElement("div"); d.id = "tgTerWin";
   d.innerHTML = `<div class="tw" id="twKam"><div class="twB">Canlı Kamera<button data-x="kam">✕</button></div><canvas id="twKamC"></canvas></div><div class="tw" id="twIz"><div class="twB">Termal Hareket İzi<button data-x="iz">✕</button></div><canvas id="twIzC"></canvas></div>`;
   ek.appendChild(d);
-  const st = document.createElement("style"); st.textContent = `#tgTerWin{display:none} body.tg.termalMod:not(.tgDis) #tgTerWin{display:flex;flex-direction:column;gap:6px;position:absolute;left:104px;top:58px;bottom:8px;width:min(27%,250px);z-index:4;pointer-events:none}
+  const st = document.createElement("style"); st.textContent = `#tgTerWin{display:none} body.tg.termalMod:not(.tgDis) #tgTerWin{display:flex;flex-direction:column;gap:6px;position:absolute;left:104px;top:58px;bottom:8px;width:min(27%,250px);z-index:7;pointer-events:none}
   #tgTerWin .tw{flex:1;min-height:0;background:#0b1424ee;border:1px solid #2c4166;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
   #tgTerWin .tw.kapali{display:none} #tgTerWin .twB{font:800 11px system-ui;color:#cfe3ff;padding:3px 6px;display:flex;justify-content:space-between;align-items:center;background:#122039}
   #tgTerWin .twB button{background:#c62828;color:#fff;border:0;border-radius:4px;font:800 10px system-ui;padding:1px 6px} #tgTerWin canvas{flex:1;width:100%;min-height:0;display:block}`;
   document.head.appendChild(st);
   d.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { TWIN[b.dataset.x] = false; twGoster(); });
   const tik = (id, ad) => { const e = document.getElementById(id); if (e) e.onclick = () => { TWIN[ad] = !TWIN[ad]; if (EKRAN !== "ekKure") { const b = document.querySelector('#sekmeler button[data-ek="ekKure"]'); if (b) b.click(); } twGoster(); }; };
-  tik("tgCanli", "kam"); tik("tgIz", "iz");
+  const bagla = () => { tik("tgCanli", "kam"); tik("tgIz", "iz"); }; bagla(); setTimeout(bagla, 0); setTimeout(bagla, 1500);
 }
 function twGoster() { document.getElementById("twKam").classList.toggle("kapali", !TWIN.kam); document.getElementById("twIz").classList.toggle("kapali", !TWIN.iz);
   for (const [id, ad] of [["tgCanli", "kam"], ["tgIz", "iz"]]) { const e = document.getElementById(id); if (e) e.style.opacity = TWIN[ad] ? 1 : 0.5; } }
