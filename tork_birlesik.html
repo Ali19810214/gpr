@@ -80,7 +80,7 @@ body{display:block;height:100%;overflow:hidden}
 #tkUstOrta{position:relative;flex:1;height:100%}
 #ustEksen{position:absolute;inset:0;width:100%;height:100%}
 #izNo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;font-weight:600;color:#fff;pointer-events:none;white-space:nowrap}
-#tkUstSag{width:24%;display:flex;gap:4px;justify-content:flex-end;padding-right:118px;overflow:hidden}
+#tkUstSag{width:auto;flex:0 1 auto;min-width:0;display:flex;gap:4px;justify-content:flex-end;padding-right:118px;overflow:hidden}
 #tkUstSag .cip{font-size:10px;padding:2px 6px;background:#141e31;border-color:#24324c}
 #tkOrta{flex:1 1 auto;display:flex;gap:8px;padding:0 8px;min-height:0}
 #tkDerin{width:11%;min-width:92px;background:#141b2b;border:1px solid #1f2a40;border-radius:2px}
@@ -133,8 +133,8 @@ body{display:block;height:100%;overflow:hidden}
 .perde .kart{margin:6px 0}
 @media (orientation:portrait){
  #tkUst{flex:0 0 auto;flex-wrap:wrap;height:auto}
- #tkSol0{order:1;width:auto;min-width:0;flex:1;padding:6px 8px 2px}
- #tkUstSag{order:2;width:auto;padding:6px 100px 2px 8px}
+ #tkSol0{order:1;width:auto;min-width:0;flex:0 0 auto;padding:6px 8px 2px}
+ #tkUstSag{order:2;width:auto;flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-start;overflow:visible;padding:6px 96px 2px 4px}
  #tkUstOrta{order:3;flex:0 0 100%;height:30px;margin-left:80px}
  #izNo{font-size:15px}
  #tkOrta{display:grid;grid-template-columns:72px 1fr;grid-template-rows:minmax(0,1fr) 22vh;gap:6px;padding:0 6px}
@@ -156,7 +156,7 @@ body{display:block;height:100%;overflow:hidden}
 <body>
 <div id="tk">
  <div id="tkUst">
-  <div id="tkSol0"><b>RADAR+</b> <span class="surumNo">Sürüm 6</span></div>
+  <div id="tkSol0"><b>RADAR+</b> <span class="surumNo">Sürüm 7</span></div>
   <div id="tkUstOrta"><canvas id="ustEksen"></canvas><div id="izNo">Trace 0/0</div></div>
   <div id="tkUstSag"><span class="cip" id="usbCip" title="USB">USB · bağlı değil</span><span class="cip" id="gpsCip" title="Konum">📍 —</span><span class="cip" id="hizCip">0 iz/sn</span></div>
  </div>
@@ -472,7 +472,8 @@ function lutYap() { const st = PALETLER[A.palet] ? PALETLER[A.palet][1] : PALETL
 const cv = $("radar"), ctx = cv.getContext("2d"), ust = $("ust1"), uctx = ust.getContext("2d");
 let onbellek = new Map(), anahtar = "";
 function ayarAnahtar() { return [A.filtre, A.kaz, A.gen, A.pencere, A.tvg.join(), A.tvgMod, A.tvgMod === "veri" ? tvgVeriSay : 0, ornekSay(), D.ogrenArka ? "o" : arkaSay].join("|"); }
-function gorunurAralik() { const N = D.izler.length, w = Math.max(50, Math.min(A.gorunen, 4000, N || 50)); let son = Math.max(Math.min(N, w), Math.min(N, N - D.kaydir)); return [Math.max(0, son - w), son, w]; }
+/* Sürüm 7: oynatırken ölçek sabit, ekran soldan sağa dolar */ function oynatEkran() { return typeof OY !== "undefined" && OY.tum && D.izler === OY.goster; }
+function gorunurAralik() { const N = D.izler.length, w = Math.max(50, Math.min(A.gorunen, 4000, oynatEkran() ? OY.tum.length : (N || 50))); let son = Math.max(Math.min(N, w), Math.min(N, N - D.kaydir)); return [Math.max(0, son - w), son, w]; }
 function satirlar() { const n = ornekSay(); let yh = Math.round(D.yh || n); yh = Math.max(16, Math.min(n, yh)); let y0 = Math.round(D.y0 || 0); y0 = Math.max(0, Math.min(n - yh, y0)); D.yh = yh; D.y0 = y0; return [y0, yh]; }
 function ciz() {
   const N = D.izler.length; const [bas, son, w] = gorunurAralik(); const n = ornekSay();
@@ -487,9 +488,9 @@ function ciz() {
   if (onbellek.size > 6000) { for (const key of onbellek.keys()) { if (key < bas - 200 || key > son + 200) onbellek.delete(key); if (onbellek.size < 4000) break; } }
   otoHesapla(sutunlar); lutYap();
   $("otoDeg").textContent = A.oto ? `kontrast ×${OTO.k.toFixed(2)}, parlaklık ${(OTO.p * 100).toFixed(0)}%` : "";
-  const ofs = w - sutunlar.length;
+  const ofs = oynatEkran() ? 0 : w - sutunlar.length;
   for (let x = 0; x < sutunlar.length; x++) { const s = sutunlar[x]; for (let y = 0; y < yh; y++) { const v = s[y + y0], o = 4 * (y * w + x + ofs); d[o] = LUT[3 * v]; d[o + 1] = LUT[3 * v + 1]; d[o + 2] = LUT[3 * v + 2]; d[o + 3] = 255; } }
-  for (let x = 0; x < ofs; x++) for (let y = 0; y < yh; y++) { const o = 4 * (y * w + x); d[o + 3] = 255; }
+  for (let x = 0; x < w; x++) { if (x >= ofs && x < ofs + sutunlar.length) continue; for (let y = 0; y < yh; y++) { const o = 4 * (y * w + x); d[o + 3] = 255; } }
   ctx.putImageData(img, 0, 0); D.cizBas = bas; D.cizOfs = ofs; D.cizW = w;
   eksenCiz(); ustCiz(); oscCiz();
 }
@@ -564,7 +565,7 @@ async function ch340Ac(dev) {
 function durumYaz(s) {
   const c = $("usbCip"); c.textContent = "USB · " + (D.bagli ? (D.akis ? "canlı" : "bağlı") : "bağlı değil"); c.className = "cip" + (D.bagli ? (D.kayit ? " kirmizi" : " ok") : "");
   $("basDurum").textContent = s || (D.bagli ? "Bağlantı kuruldu" : "USB cihazı bekleniyor");
-  $("basBtn").querySelector("span").textContent = D.akis || !D.izler.length || D.kaynak !== "canli" ? t("action_start") : t("action_continue");
+  $("basBtn").querySelector("small span").textContent = D.oynat ? "Duraklat" : (typeof OY !== "undefined" && OY.tum && OY.k && !D.bagli) ? t("action_continue") : D.akis || !D.izler.length || D.kaynak !== "canli" ? t("action_start") : t("action_continue");
   $("kayBtn").classList.toggle("kayitta", D.kayit); $("tutBtn").classList.toggle("acik", D.tut);
 }
 async function baglan(dev) {
@@ -679,6 +680,7 @@ async function kayitListe() {
 }
 const kayitIzleri = k => { const u = new Uint8Array(k.veri), ns = k.ns || NS, L = []; for (let j = 0; j < k.n; j++) L.push(u.subarray(j * ns, (j + 1) * ns)); return L; };
 function kayitAc(k) {
+  D.oynat = false; if (typeof OY !== "undefined") OY.tum = null;
   if (D.akis) durdur(); D.kaynak = "dosya"; D.izler = kayitIzleri(k); D.gps = (k.gps || []).slice(); D.zaman = []; D.dosyaPen = k.cihazPen || CIHAZ_PEN[k.pencere] || 150; D.dosyaAd = k.dosya;
   A.pencere = k.pencere; A.zemin = k.zemin; A.izAralik = k.izAralik || A.izAralik; D.kaydir = 0; D.imlec = null; D.ogrenArka = null; arkaSay = -1; anahtar = ""; D.acikKayit = k;
   arayuz(); sifirBul(); yenile(); mesaj(k.dosya + " açıldı (" + k.n + " iz)");
@@ -770,6 +772,7 @@ async function gprGonder(ks) {
 
 // ---------- düğmeler
 async function baslat() {
+  D.oynat = false; if (typeof OY !== "undefined" && OY.tum) { D.izler = OY.tum; D.gps = OY.gps || []; OY.tum = null; }
   if (D.kaynak !== "canli") { D.kaynak = "canli"; D.izler = []; D.gps = []; D.zaman = []; D.dosyaAd = ""; D.acikKayit = null; D.kaydir = 0; anahtar = ""; arkaSay = -1; }
   if (!D.bagli) { const ok = await baglan(); if (!ok) return; }
   konumBaslat(); await pencereGonder(true); await gonder("START\n"); D.akis = true; D.tut = false; durumYaz(); yenile();
@@ -801,7 +804,7 @@ function kur() {
     for (let j = N - k; j < N; j++) { const x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = D.izler[j][i] - 128; dewow(x); for (let i = 0; i < n; i++) a[i] += x[i] / k; }
     D.ogrenArka = Float32Array.from(a); ARKA = D.ogrenArka; anahtar = ""; yenile(); mesaj("Zemin öğrenildi (son " + k + " iz)"); };
   $("arkaSil").onclick = () => { D.ogrenArka = null; arkaSay = -1; anahtar = ""; yenile(); mesaj("Öğrenilen zemin silindi"); };
-  $("resBtn").onclick = () => { if (D.kayit) { mesaj("Önce kaydı bitir"); return; } D.izler = []; D.gps = []; D.zaman = []; D.ogrenArka = null; D.imlec = null; D.olcum = null; D.kaydir = 0; arkaSay = -1; anahtar = ""; onbellek.clear(); if (D.kaynak === "dosya") { D.kaynak = "canli"; D.acikKayit = null; D.dosyaAd = ""; } arayuz(); yenile(); mesaj("Ekran temizlendi"); };
+  $("resBtn").onclick = () => { if (D.kayit) { mesaj("Önce kaydı bitir"); return; } D.oynat = false; if (typeof OY !== "undefined") OY.tum = null; D.izler = []; D.gps = []; D.zaman = []; D.ogrenArka = null; D.imlec = null; D.olcum = null; D.kaydir = 0; arkaSay = -1; anahtar = ""; onbellek.clear(); if (D.kaynak === "dosya") { D.kaynak = "canli"; D.acikKayit = null; D.dosyaAd = ""; } arayuz(); yenile(); mesaj("Ekran temizlendi"); };
   $("kazEksi").onclick = () => { A.kaz = Math.max(0.25, +(A.kaz / 1.25).toFixed(3)); kaydet(); arayuz(); yenile(); }; $("kazArti").onclick = () => { A.kaz = Math.min(8, +(A.kaz * 1.25).toFixed(3)); kaydet(); arayuz(); yenile(); };
   $("genEksi").onclick = () => { if (A.gen > 10) { A.gen = Math.max(10, A.gen - 10); kaydet(); arayuz(); yenile(); } }; $("genArti").onclick = () => { if (A.gen < 800) { A.gen = Math.min(800, A.gen + 10); kaydet(); arayuz(); yenile(); } };
   $("paletSec").onchange = e => { A.palet = +e.target.value; kaydet(); yenile(); }; $("otoKontrast").onchange = e => { A.oto = e.target.checked; kaydet(); yenile(); };
@@ -886,9 +889,10 @@ eksenCiz = function () {
   const ek = $("ekran").getBoundingClientRect(), ust = ek.top - r.top + 2, boy = ek.height - 4, fs = Math.max(10, Math.min(17, r.width / 8.6));
   g.font = `500 ${fs}px system-ui`; g.fillStyle = "#e5edf7"; g.strokeStyle = "#a8b3c7"; g.lineWidth = 1.4; g.textBaseline = "middle";
   const xs = r.width - 8; g.beginPath(); g.moveTo(xs, ust); g.lineTo(xs, ust + boy); g.stroke();
+  const ikiSatir = g.measureText("0,0m 150ns").width + 22 >= xs, atla = ikiSatir && boy / 10 < fs * 2.6 ? 2 : 1, pay = ikiSatir ? fs * 1.15 : fs * .6; // Sürüm 7: dar cetvelde yazılar üst üste binmesin
   for (let k = 0; k <= 10; k++) { const i = y0 + yh * k / 10, y = ust + boy * k / 10, ns = i * dt, m = Math.max(0, (i - t0) * dt * v / 2);
-    g.beginPath(); g.moveTo(xs - 12, y); g.lineTo(xs, y); g.stroke();
-    const yy = Math.min(Math.max(y, ust + fs), ust + boy - fs), mt = m.toFixed(1).replace(".", ",") + "m", nt = Math.round(ns) + "ns";
+    g.beginPath(); g.moveTo(xs - 12, y); g.lineTo(xs, y); g.stroke(); if (k % atla) continue;
+    const yy = Math.min(Math.max(y, ust + pay), ust + boy - pay), mt = m.toFixed(1).replace(".", ",") + "m", nt = Math.round(ns) + "ns";
     if (g.measureText(mt + " " + nt).width + 22 < xs) { g.textAlign = "left"; g.fillText(mt, 6, yy); g.textAlign = "right"; g.fillText(nt, xs - 14, yy); }
     else { g.textAlign = "right"; g.fillText(mt, xs - 14, yy - fs * 0.55); g.fillStyle = "#8fa3c2"; g.fillText(nt, xs - 14, yy + fs * 0.55); g.fillStyle = "#e5edf7"; } }
   $("hizNot").textContent = `v = ${hiz().toFixed(3)} m/ns`;
@@ -900,7 +904,7 @@ function torkUstCiz() {
   const N = D.izler.length, w = D.cizW || 1, bas = (D.cizBas || 0) - (D.cizOfs || 0), mPer = A.izAralik / 100, x0 = bas * mPer, x1 = (bas + w) * mPer, gen = x1 - x0;
   const adim = gen > 40 ? 10 : gen > 16 ? 5 : gen > 7 ? 2 : gen > 3 ? 1 : 0.5; g.fillStyle = "#c8d3e3"; g.font = "16px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
   for (let m = Math.ceil(Math.max(0, x0) / adim) * adim; m <= x1; m += adim) { const x = (m - x0) / gen * r.width; if (x < 20 || x > r.width - 20) continue; if (Math.abs(x - r.width / 2) < 90) continue; g.fillText(m.toFixed(1).replace(".", ",") + "m", x, r.height / 2); }
-  const j = D.imlec ? D.imlec.j + 1 : N; $("izNo").textContent = `Trace ${j}/${N}`;
+  const j = D.imlec ? D.imlec.j + 1 : N, TN = typeof OY !== "undefined" && OY.tum && D.izler === OY.goster ? OY.tum.length : N; $("izNo").textContent = `Trace ${j}/${TN}`;
   const z = ornekSay() / (D.yh || ornekSay()); $("kazRozet").textContent = "x" + z.toFixed(1).replace(".", ",");
 }
 oscCiz = function () {
@@ -921,7 +925,7 @@ function surCiz() {
   [...k.children].forEach((d, i) => { d.querySelector(".dol").style.width = (A.tvg[i] * 100).toFixed(1) + "%"; d.classList.toggle("pasif", A.tvgMod !== "tork"); });
 }
 function torkDurum() {
-  const b = $("basBtn"); b.querySelector(".ic").innerHTML = D.akis ? '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#34c759"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#34c759"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#34c759"/></svg>';
+  const b = $("basBtn"); b.querySelector(".ic").innerHTML = D.akis || D.oynat ? '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#34c759"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#34c759"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#34c759"/></svg>';
   const p = D.kaynak === "dosya" ? D.dosyaPen : +A.pencere; $("penYaz").textContent = p || 150;
   $("tutYuv").innerHTML = D.tut ? '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#34c759"/></svg>' : '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" fill="#2dd4bf"/><rect x="14" y="5" width="4" height="14" rx="1" fill="#2dd4bf"/></svg>';
   surCiz();
@@ -941,7 +945,26 @@ $("menuBtn").onclick = () => { location.href = "index.html"; };
 $("dilBtn").onclick = () => { const d = ["tr", "en", "ar"], s2 = d[(d.indexOf(A.dil) + 1) % 3]; $("dilSec").value = s2; $("dilSec").onchange({target: $("dilSec")}); };
 $("orjBtn").onclick = () => $("orijinalAc").click();
 $("tamEkranBtn").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {}); } catch (e) {} };
-setTimeout(() => { $("basBtn").onclick = () => D.akis ? durdur() : baslat(); torkDurum(); paletOrnekCiz(); }, 0);
+// Sürüm 7: OYNAT — cihaz bağlı değilken açık kayıtta ▶ Başlat: çekim baştan, yürür gibi iz iz ekrana gelir (radar, dalga, Trace sayacı, metre). Tekrar bas = duraklat, bir daha = devam.
+var OY = {tum: null, gps: null, k: 0, goster: null, hiz: +(localStorage.getItem("radarOynatHiz") || 40)};
+function oynatVar() { return !D.bagli && !D.akis && (D.kaynak === "dosya" || OY.tum) && (D.izler.length || (OY.tum && OY.tum.length)); }
+function oynatBasla() {
+  if (!OY.tum || D.izler !== OY.goster) { OY.tum = D.izler; OY.gps = D.gps; OY.k = 0; }
+  if (OY.k >= OY.tum.length) OY.k = 0;
+  D.izler = OY.tum.slice(0, OY.k); D.gps = (OY.gps || []).slice(0, OY.k); OY.goster = D.izler; D.imlec = null; D.olcum = null; D.kaydir = 0; D.tut = false; D.oynat = true; arkaSay = -1;
+  let son = performance.now(), bir = 0; mesaj(`▶ Oynatılıyor: ${OY.tum.length} iz · ${OY.hiz} iz/sn (hızı değiştirmek için üstteki iz/sn’ye dokun)`, 3);
+  const adim = () => { if (!D.oynat || D.izler !== OY.goster) { D.oynat = false; durumYaz(); return; }
+    const tt = performance.now(); bir += (tt - son) / 1000 * OY.hiz; son = tt; let n = Math.min(400, Math.floor(bir)); bir -= Math.floor(bir);
+    while (n-- > 0 && OY.k < OY.tum.length) { D.izler.push(OY.tum[OY.k]); D.gps.push((OY.gps && OY.gps[OY.k]) || null); OY.k++; }
+    for (const key of onbellek.keys()) if (key > D.izler.length - 41) onbellek.delete(key); // komşu izli filtreler (yatay yumuş, göç) son izleri yeniden hesaplasın
+    $("hizCip").textContent = OY.hiz + " iz/sn ▶"; yenile();
+    if (OY.k >= OY.tum.length) { D.oynat = false; D.izler = OY.tum; D.gps = OY.gps || []; OY.goster = null; OY.tum = null; onbellek.clear(); anahtar = ""; yenile(); durumYaz(); $("hizCip").textContent = "0 iz/sn"; mesaj("■ Oynatma bitti — çekimin tamamı ekranda", 3); return; }
+    requestAnimationFrame(adim); };
+  durumYaz(); requestAnimationFrame(adim);
+}
+function oynatDur() { D.oynat = false; durumYaz(); $("hizCip").textContent = "0 iz/sn"; mesaj(`⏸ Duraklatıldı: iz ${OY.k} / ${OY.tum ? OY.tum.length : D.izler.length} — ▶ ile devam`, 3); }
+$("hizCip").addEventListener("click", () => { if (!D.oynat && !oynatVar()) return; const L = [10, 20, 40, 80, 160, 320]; OY.hiz = L[(L.indexOf(OY.hiz) + 1) % L.length] || 40; try { localStorage.setItem("radarOynatHiz", OY.hiz); } catch (e) {} mesaj("Oynatma hızı: " + OY.hiz + " iz/sn", 2); });
+setTimeout(() => { $("basBtn").onclick = () => D.oynat ? oynatDur() : D.akis ? durdur() : oynatVar() ? oynatBasla() : baslat(); torkDurum(); paletOrnekCiz(); }, 0);
 addEventListener("resize", () => setTimeout(yenile, 60));
 
 // ===================== BİZİM GPR OTOMATİK özellikleri RADAR+ İÇİNDE (harita · AR · 3D/5D · ANALİZ) =====================
@@ -976,7 +999,7 @@ $("haritaBtn").onclick = () => gprIcinde("harita"); $("arBtn").onclick = () => g
 $("gprGeri").onclick = () => { $("gprKat").classList.remove("acik"); $("gprCer").src = "about:blank"; setTimeout(yenile, 60); };
 setTimeout(() => { arayuz(); yenile(); }, 30);
 window.RADAR_ARTI = { D, A, sgyYap, sgyOku, filtreUygula, sutun, tvgDizi, izGeldi, baytGeldi, dosyaAc, kayitAc, gprGonder, ciz, kanca: null };
-window.GP_CANLI = { D }; // güncelleme bekçisi: bağlı/çekim/kayıt sürerken sayfa kendini yenilemez
+window.GP_CANLI = { D: { get bagli() { return D.bagli; }, get akis() { return D.akis || D.oynat; }, get kayit() { return D.kayit; } } }; // güncelleme bekçisi: bağlı/çekim/kayıt sürerken sayfa kendini yenilemez
 })();
 
 </script>
@@ -1005,7 +1028,7 @@ window.GP_CANLI = { D }; // güncelleme bekçisi: bağlı/çekim/kayıt sürerke
   p.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
   p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  var DEG={6:'🖥 BİLGİSAYARDAKİ TORK GPR PRO 4.1 FİLTRELERİ eklendi (Ayar/Filtre): Dewow Pro, Butterworth, Erken Sustur (doğrudan dalga), Hilbert Pro (gerçek zarf), Metal Çıkar, Dikey Yumuş, Yatay Yumuş, Göç (Kirchhoff: ters U hedefte toplanır). Telefondaki 15 orijinal filtre aynen duruyor.',5:'📱 DİK EKRAN DÜZELTMESİ: telefon dik tutulunca yazılar ve düğmeler üst üste biniyordu. Artık: üstte RADAR+ / Trace, solda cetvel (metre üstte, ns altında), ortada radar, altında dalga + 5 sürgü, en altta düğmeler ve Sinyal Genliği. Az iz varken radarın solu boş siyah kalmıyor, iz ekranı dolduruyor.',4:'🖥 ORİJİNAL TORK EKRANI: soldaki metre + ns cetveli, üstte metre ve Trace N/M, gri radar, sağda dikey dalga + 5 mavi TVG sürgüsü, altta yuvarlak düğmeler (Kayıtlar, Başlat, KAYIT, Reset, 150, Ayar, Palet, Zemin) ve Sinyal Genliği − / +. İÇİNE bizim GPR OTOMATİK: 🗺 Harita, 📱 AR, 🧊 3D/5D, 📊 ANALİZ (aynı ekranın içinde açılır), 📐 Hız ölç, kazanç/filtreler (Ayar), zemin öğren (Zemin).',3:'🔧 DÜZELTME: derin kısım yüzeyden parlak görünüyordu (orijinal Tork kazanç eğrisi bu cihazda derini ~350 kat büyütüyordu, veri ise 60 kat zayıflıyor). Yeni varsayılan: VERİYE GÖRE kazanç — yüzey en güçlü kalır, derin görünür, gürültü büyütülmez. Panelde TVG: Veriye göre / Tork eğrisi / Kapalı.',2:'📱 Düğmeler artık hep ekranın altında görünür; radar alanı telefona sığar. 🔍 Radar İKİ PARMAKLA yaklaşır/uzaklaşır (yatay açınca izler, dikey açınca derinlik büyür), tek parmakla kaydır, ÇİFT DOKUN = sığdır; ＋ － ⤢ Sığdır düğmeleri.',1:'🆕 RADAR+ ilk sürüm: orijinal Tork GPR programının (APK) ekranı ve işlemleri — 15 filtre (Ham, Dewow, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı, BP, Hedef, Analiz, Yapı), 5 noktalı TVG, Kazanç, Sinyal Genliği, 50–150 ns, 21 palet, osiloskop, Başlat/Beklet/Durdur/Kayıt/Zemin/Reset, tarihe göre kayıtlar, SGY/ekran paylaşma — ve bizim özellikler: her ize GPS, KML, derinlik cetveli, hiperbolden hız ölçme, GPR OTOMATİK’e analize aktarma.'};
+  var DEG={7:'▶ OYNAT: kayıt (ya da SGY) açıkken Başlat’a basınca çekim orijinal Tork gibi BAŞTAN iz iz oynar — radar soldan dolar, dalga ve Trace sayacı yürür. Tekrar bas = duraklat, bir daha = devam. Hız: üstteki “iz/sn”ye dokun (10–320). Ayrıca dik ekranda sol üstteki yazıların ve sol cetvelin (m / ns) üst üste binmesi düzeltildi.',6:'🖥 BİLGİSAYARDAKİ TORK GPR PRO 4.1 FİLTRELERİ eklendi (Ayar/Filtre): Dewow Pro, Butterworth, Erken Sustur (doğrudan dalga), Hilbert Pro (gerçek zarf), Metal Çıkar, Dikey Yumuş, Yatay Yumuş, Göç (Kirchhoff: ters U hedefte toplanır). Telefondaki 15 orijinal filtre aynen duruyor.',5:'📱 DİK EKRAN DÜZELTMESİ: telefon dik tutulunca yazılar ve düğmeler üst üste biniyordu. Artık: üstte RADAR+ / Trace, solda cetvel (metre üstte, ns altında), ortada radar, altında dalga + 5 sürgü, en altta düğmeler ve Sinyal Genliği. Az iz varken radarın solu boş siyah kalmıyor, iz ekranı dolduruyor.',4:'🖥 ORİJİNAL TORK EKRANI: soldaki metre + ns cetveli, üstte metre ve Trace N/M, gri radar, sağda dikey dalga + 5 mavi TVG sürgüsü, altta yuvarlak düğmeler (Kayıtlar, Başlat, KAYIT, Reset, 150, Ayar, Palet, Zemin) ve Sinyal Genliği − / +. İÇİNE bizim GPR OTOMATİK: 🗺 Harita, 📱 AR, 🧊 3D/5D, 📊 ANALİZ (aynı ekranın içinde açılır), 📐 Hız ölç, kazanç/filtreler (Ayar), zemin öğren (Zemin).',3:'🔧 DÜZELTME: derin kısım yüzeyden parlak görünüyordu (orijinal Tork kazanç eğrisi bu cihazda derini ~350 kat büyütüyordu, veri ise 60 kat zayıflıyor). Yeni varsayılan: VERİYE GÖRE kazanç — yüzey en güçlü kalır, derin görünür, gürültü büyütülmez. Panelde TVG: Veriye göre / Tork eğrisi / Kapalı.',2:'📱 Düğmeler artık hep ekranın altında görünür; radar alanı telefona sığar. 🔍 Radar İKİ PARMAKLA yaklaşır/uzaklaşır (yatay açınca izler, dikey açınca derinlik büyür), tek parmakla kaydır, ÇİFT DOKUN = sığdır; ＋ － ⤢ Sığdır düğmeleri.',1:'🆕 RADAR+ ilk sürüm: orijinal Tork GPR programının (APK) ekranı ve işlemleri — 15 filtre (Ham, Dewow, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı, BP, Hedef, Analiz, Yapı), 5 noktalı TVG, Kazanç, Sinyal Genliği, 50–150 ns, 21 palet, osiloskop, Başlat/Beklet/Durdur/Kayıt/Zemin/Reset, tarihe göre kayıtlar, SGY/ekran paylaşma — ve bizim özellikler: her ize GPS, KML, derinlik cetveli, hiperbolden hız ölçme, GPR OTOMATİK’e analize aktarma.'};
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
     var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
     t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';
