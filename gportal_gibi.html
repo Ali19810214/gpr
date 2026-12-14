@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>G-PORTAL GİBİ · Sürüm 1</title>
+<link rel="manifest" href="portal.webmanifest">
+<link rel="icon" href="portal-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#101010;color:#f2f2f2;font:14px system-ui,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#ust{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#1b1b1b;flex-wrap:wrap}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+button,select,label.btn{background:#2b2b2b;color:#f2f2f2;border:0;border-radius:8px;padding:8px 10px;font:inherit;cursor:pointer}
+button.ac,label.btn{background:#026afc}
+#cv{flex:1;min-height:0;width:100%;display:block;touch-action:none}
+#serit{display:flex;justify-content:space-between;gap:6px;padding:4px 10px;font-size:13px;color:#bbb}
+#yog{display:flex;gap:4px;padding:0 10px 4px}
+#yog div{flex:1;text-align:center;border-radius:6px;padding:3px 0;font-weight:700;color:#000;font-size:12px}
+#alt{display:flex;gap:4px;padding:6px;background:#1b1b1b;flex-wrap:wrap}
+#alt button{flex:1}
+#bilgi{padding:4px 10px;min-height:24px;font-size:13px;color:#e5e5e5}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#modal.acik{display:flex}
+#mic{width:100%;max-width:520px;background:#1b1b1b;border-radius:16px 16px 0 0;padding:16px}
+#mic .izg{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:60vh;overflow:auto}
+</style>
+</head>
+<body>
+<div id="ust"><b>G-PORTAL GİBİ</b><span class="surumNo">Sürüm 1</span>
+  <label class="btn">📂 CSV aç<input type="file" id="dosya" accept=".csv,.txt,text/csv" style="display:none"></label>
+  <span id="ad" style="color:#bbb"></span><a href="index.html" style="margin-left:auto;color:#7fb2ff">⌂ Menü</a></div>
+<canvas id="cv"></canvas>
+<div id="serit"><span id="sMin">min —</span><span id="sOrt">Toprak Seviyesi —</span><span id="sMax">max —</span></div>
+<div id="yog"></div>
+<div id="bilgi">G-Portal CSV’si (x,y,z,c) ya da PORTAL+ / GR-4 CSV’si aç. Hesaplar G-Portal 2.0.3 tarama görüntüleyicisinin kendi formülleriyle yapılır.</div>
+<div id="alt">
+  <button id="b3d" class="ac">3D</button><button id="b2d">▦ Veri</button><button id="bDer">⛰ Derinlik Izgarası</button>
+  <button id="bGen">Genel Derinlik</button><button id="bTop">Toprak Tipini Seçin</button>
+  <span style="display:flex;align-items:center;gap:4px;flex:2"><small>Yumuşatma</small><input type="range" id="yum" min="0" max="10" step="1" value="10" style="flex:1"><b id="yumY">10</b></span>
+</div>
+<div id="modal"><div id="mic"></div></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// G-Portal 2.0.3 (assets/webview/gr4/scan-viewer/main.js) sabitleri
+const TOPRAK = [["Nötr", 25], ["Beton", 2], ["Alüvyon", 5], ["Kumlu", 3], ["Killi", 4], ["Az Mineral", 4], ["Çok Mineral", 1], ["Taşlık", 5],
+  ["Tatlı Su", 10], ["Tuzlu Su", 15], ["Karlı", 8], ["Donmuş Toprak", 6.5], ["Kömür", 2.5], ["Granit", 6], ["Tuz", 7.5]];
+const YUM_CARP = [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 199];   // smoothMultiplierMap
+const JET = [[0, 0, 0.5], [0, 0, 1], [0, 1, 1], [1, 1, 0], [1, 0, 0], [0.5, 0, 0]];
+const jet = t => { t = Math.min(1, Math.max(0, t)); const f = t * (JET.length - 1), i = Math.min(JET.length - 2, Math.floor(f)), r = f - i; return JET[i].map((a, k) => Math.round((a + (JET[i + 1][k] - a) * r) * 255)); };
+let V = null, gor = "3d", toprak = null, rot = {a: -0.6, e: 0.75, z: 1}, im = null;
+// ---- CSV ----
+function csvOku(t) {
+  const sat = t.replace(/^﻿/, "").split(/\r?\n/).map(s => s.trim()).filter(Boolean); let bas = sat[0].toLowerCase().split(/[,;\t]/).map(s => s.trim());
+  const iX = bas.indexOf("x"), iY = bas.indexOf("y"), iC = bas.indexOf("c") >= 0 ? bas.indexOf("c") : bas.findIndex(b => /^(deger|değer|value|v)$/.test(b));
+  if (iX < 0 || iY < 0 || iC < 0) { // başlıksız sayı ızgarası
+    const M = sat.map(s => s.split(/[,;\t ]+/).map(Number)).filter(r => r.length && r.every(isFinite)); if (!M.length) throw new Error("tanınmayan CSV"); return M; }
+  const P = sat.slice(1).map(s => s.split(/[,;\t]/).map(Number)).filter(r => isFinite(r[iX]) && isFinite(r[iY]) && isFinite(r[iC]));
+  const xs = [...new Set(P.map(r => r[iX]))].sort((a, b) => a - b), ys = [...new Set(P.map(r => r[iY]))].sort((a, b) => a - b);
+  const M = ys.map(() => xs.map(() => null)); for (const r of P) M[ys.indexOf(r[iY])][xs.indexOf(r[iX])] = r[iC];
+  for (const row of M) for (let i = 0; i < row.length; i++) if (row[i] == null) row[i] = row[i - 1] != null ? row[i - 1] : (row.find(v => v != null) ?? 0);
+  return M;
+}
+// ---- G-Portal işlem hattı (afterFetch) ----
+function interpolate(M, k) { // her hücre arası k−1 ara nokta (çift doğrusal)
+  const h = M.length, w = M[0].length, H = (h - 1) * k + 1, W = (w - 1) * k + 1, O = [];
+  for (let y = 0; y < H; y++) { const fy = y / k, y0 = Math.min(h - 1, Math.floor(fy)), y1 = Math.min(h - 1, y0 + 1), ry = fy - y0, r = [];
+    for (let x = 0; x < W; x++) { const fx = x / k, x0 = Math.min(w - 1, Math.floor(fx)), x1 = Math.min(w - 1, x0 + 1), rx = fx - x0;
+      r.push((M[y0][x0] * (1 - rx) + M[y0][x1] * rx) * (1 - ry) + (M[y1][x0] * (1 - rx) + M[y1][x1] * rx) * ry); } O.push(r); }
+  return O;
+}
+function hazirla(M, ad) {
+  const flat = M.flat(), top = flat.reduce((a, b) => a + b, 0), ort = top / flat.length, max = Math.max(...flat), min = Math.min(...flat);
+  const lvl = +$("yum").value, carp = YUM_CARP[lvl], posMax = Math.abs(min - ort) || 1;
+  const red = M.map(r => r.map(v => (v - ort) / posMax * carp)), I = interpolate(red, 3), IR = interpolate(M, 3);
+  // MorphGeometryGR4: z = −|e/adım|, adım 60'tan başlar, en derin −2'yi geçerse 300'e kadar artar
+  let adim = 60, minZ = Math.min(...I.flat().map(e => -Math.abs(e / adim))); while (minZ < -2 && adim <= 300) { adim += 10; minZ = Math.min(...I.flat().map(e => -Math.abs(e / adim))); }
+  V = {M, ad, ort, max, min, I, IR, adim, w: M[0].length, h: M.length};
+  $("sMin").textContent = "min " + min; $("sMax").textContent = "max " + max; $("sOrt").textContent = "Toprak Seviyesi " + ort.toFixed(1);
+  const yz = yogunluk(flat, max, min, ort), R = [[0, 0, 255], [0, 255, 255], [0, 200, 0], [255, 255, 0], [255, 0, 0]];
+  $("yog").innerHTML = yz.map((p, i) => `<div style="background:rgb(${R[i]})">${p}%</div>`).join("");
+}
+function yogunluk(a, max, min, ort) { // calculateColorDensity birebir
+  const dmn = ort - min, dmx = max - ort, L = []; for (let i = 0; i < 4; i++) L.push(min + dmn / 4 * i); for (let i = 0; i < 4; i++) L.push(ort + dmx / 4 * i); L.push(max);
+  const d = [0, 0, 0, 0, 0]; for (const e of a) { if (e >= L[0] && e < L[1]) d[0]++; if (e > L[1] && e <= L[3]) d[1]++; if (e > L[3] && e <= L[5]) d[2]++; if (e > L[5] && e <= L[7]) d[3]++; if (e > L[7] && e <= L[8]) d[4]++; }
+  return d.map(x => Math.round(x / a.length * 100));
+}
+// calculateDepth birebir
+const derin = (p, k) => { const d = Math.abs(parseInt(p) - Math.floor(V.ort)) / (V.max - V.min) * k; return isFinite(d) ? d : 0; };
+// ---- çizim ----
+function boyut() { const cv = $("cv"), r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, Math.round(r.width * k)); cv.height = Math.max(1, Math.round(r.height * k)); return k; }
+function ciz() {
+  const cv = $("cv"), k = boyut(), g = cv.getContext("2d"), W = cv.width, H = cv.height; g.fillStyle = "#101010"; g.fillRect(0, 0, W, H); if (!V) return;
+  const tR = v => (v - V.min) / ((V.max - V.min) || 1);
+  if (gor !== "3d") {
+    const cel = Math.min((W - 20) / V.w, (H - 20) / V.h), ox = (W - cel * V.w) / 2, oy = (H - cel * V.h) / 2; V.lay = {cel, ox, oy, k};
+    for (let y = 0; y < V.h; y++) for (let x = 0; x < V.w; x++) { const v = V.M[y][x], X = ox + x * cel, Y = oy + (V.h - 1 - y) * cel;
+      g.fillStyle = `rgb(${jet(tR(v))})`; g.fillRect(X, Y, cel - 1, cel - 1);
+      if (cel > 22 * k) { g.fillStyle = "#000"; g.font = `700 ${Math.min(13 * k, cel * .3)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(gor === "der" ? (toprak == null ? "-" : derin(v, TOPRAK[toprak][1]).toFixed(1) + " m") : String(v), X + cel / 2, Y + cel / 2); } }
+    if (im) { g.strokeStyle = "#fff"; g.lineWidth = 3 * k; g.strokeRect(ox + im.x * cel + 1, oy + (V.h - 1 - im.y) * cel + 1, cel - 3, cel - 3); }
+    return;
+  }
+  // 3D yüzey: düzlem (genişlik/10 × yükseklik/10), z = −|e/adım|, kendi çizicimiz (arkadan öne dörtgenler)
+  const I = V.I, h = I.length, w = I[0].length, sx = 4 / Math.max(w, h), ca = Math.cos(rot.a), sa = Math.sin(rot.a), ce = Math.cos(rot.e), se = Math.sin(rot.e), S = Math.min(W, H) * 0.32 * rot.z;
+  const P = (x, y, z) => { const X = (x - w / 2) * sx, Y = (y - h / 2) * sx, Z = z * 1.2; const x1 = X * ca - Y * sa, y1 = X * sa + Y * ca; return [W / 2 + x1 * S, H / 2 + (y1 * se - Z * ce) * S * 0.9 + H * 0.05, y1 * ce + Z * se]; };
+  const Q = []; for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) { const z = (i, j) => -Math.abs(I[j][i] / V.adim);
+    const p = [P(x, y, z(x, y)), P(x + 1, y, z(x + 1, y)), P(x + 1, y + 1, z(x + 1, y + 1)), P(x, y + 1, z(x, y + 1))];
+    Q.push([p, (p[0][2] + p[1][2] + p[2][2] + p[3][2]) / 4, V.IR[y][x]]); }
+  Q.sort((a, b) => b[1] - a[1]);
+  for (const [p, , v] of Q) { g.beginPath(); g.moveTo(p[0][0], p[0][1]); for (let i = 1; i < 4; i++) g.lineTo(p[i][0], p[i][1]); g.closePath(); const c = jet(tR(v)); g.fillStyle = `rgb(${c})`; g.fill(); g.strokeStyle = `rgba(${c},.9)`; g.stroke(); }
+  g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 1; const kose = [[0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1]];
+  g.beginPath(); kose.forEach((c, i) => { const p = P(c[0], c[1], 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.stroke();
+}
+// ---- toprak seçimi ----
+function toprakSec() { return new Promise(res => { const m = $("mic");
+  m.innerHTML = `<h3 style="margin:0 0 8px">Toprak Tipini Seçin</h3><div class="izg"></div><button style="width:100%;margin-top:8px" id="mIptal">İptal</button>`;
+  TOPRAK.forEach((t, i) => { const b = document.createElement("button"); b.textContent = `${t[0]} (${String(t[1]).replace(".", ",")})`; if (toprak === i) b.className = "ac";
+    b.onclick = () => { toprak = i; $("modal").classList.remove("acik"); $("bTop").textContent = "Toprak: " + t[0]; res(i); ciz(); }; m.querySelector(".izg").appendChild(b); });
+  $("mIptal").onclick = () => { $("modal").classList.remove("acik"); res(null); }; $("modal").classList.add("acik"); }); }
+$("bTop").onclick = toprakSec;
+$("bGen").onclick = async () => { if (!V) return; if (toprak == null && (await toprakSec()) == null) return; const k = TOPRAK[toprak][1];
+  $("bilgi").innerHTML = `Genel Derinlik (${TOPRAK[toprak][0]}): en yüksek ${V.max} → <b>${derin(V.max, k).toFixed(1)} m</b> · en düşük ${V.min} → <b>${derin(V.min, k).toFixed(1)} m</b> · formül: |değer − ortalama| ÷ (max − min) × ${k} (tahmin, ölçüm değil)`; };
+const gorAyar = g => { gor = g; ["b3d", "b2d", "bDer"].forEach(b => $(b).classList.toggle("ac", (b === "b3d" && g === "3d") || (b === "b2d" && g === "veri") || (b === "bDer" && g === "der"))); ciz(); };
+$("b3d").onclick = () => gorAyar("3d"); $("b2d").onclick = () => gorAyar("veri");
+$("bDer").onclick = async () => { if (toprak == null && (await toprakSec()) == null) return; gorAyar("der"); };
+$("yum").oninput = e => { $("yumY").textContent = e.target.value; if (V) { hazirla(V.M, V.ad); ciz(); } };
+// dokunma: 3D'de döndür / iki parmak büyüt; 2D'de kareye dokun → derinlik
+(() => { const cv = $("cv"), P = new Map(); let d0 = 0, z0 = 1, bas = null;
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); bas = [e.clientX, e.clientY]; if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = rot.z; } });
+  cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (gor === "3d" && P.size === 1) { rot.a += (e.clientX - o[0]) * 0.01; rot.e = Math.min(1.5, Math.max(0.1, rot.e + (e.clientY - o[1]) * 0.01)); ciz(); }
+    else if (P.size === 2) { const [a, b] = [...P.values()]; rot.z = Math.min(4, Math.max(0.4, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); ciz(); } });
+  cv.addEventListener("pointerup", async e => { P.delete(e.pointerId); if (!V || gor === "3d" || !bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 8 || !V.lay) return;
+    const r = cv.getBoundingClientRect(), L = V.lay, x = Math.floor(((e.clientX - r.left) * L.k - L.ox) / L.cel), y = V.h - 1 - Math.floor(((e.clientY - r.top) * L.k - L.oy) / L.cel);
+    if (x < 0 || y < 0 || x >= V.w || y >= V.h) return; im = {x, y}; if (toprak == null && (await toprakSec()) == null) return; const v = V.M[y][x];
+    $("bilgi").innerHTML = `Nokta ${x + 1}·${y + 1} · Toprak Seviyesi ${V.ort.toFixed(1)} · Veri Değeri ${v} · <b>Derinlik: ${derin(v, TOPRAK[toprak][1]).toFixed(1)} m</b> (${TOPRAK[toprak][0]})`; ciz(); }); })();
+$("dosya").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { const M = csvOku(await f.text()); if (M.length < 2 || M[0].length < 1) throw new Error("en az 2 satır gerekli"); if (M[0].length === 1) M.forEach(r => r.push(r[0]));
+    toprak = null; $("bTop").textContent = "Toprak Tipini Seçin"; im = null; hazirla(M, f.name); $("ad").textContent = `${f.name} · ${M[0].length}×${M.length}`; ciz(); }
+  catch (x) { $("bilgi").textContent = "Açılamadı: " + x.message; } e.target.value = ""; };
+addEventListener("resize", ciz); ciz();
+</script>
+</body>
+</html>

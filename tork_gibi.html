@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1424">
+<title>TORK GİBİ · Sürüm 1</title>
+<link rel="manifest" href="radar.webmanifest">
+<link rel="icon" href="radar-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0c1424;color:#e5edf7;font:14px system-ui,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+#ust{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#101b30;flex-wrap:wrap}
+#ust b{font-size:16px}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+button,select,label.btn{background:#1d2b45;color:#e5edf7;border:1px solid #2e4166;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}
+button.mavi,label.btn{background:#026afc;border-color:#026afc}
+#orta{flex:1;display:flex;min-height:0}
+#cetvel{width:64px;flex:none}
+#radarKut{flex:1;position:relative;min-width:0}
+#radar{width:100%;height:100%;display:block;background:#222;touch-action:none}
+#yan{width:250px;flex:none;overflow:auto;background:#101b30;padding:8px;border-left:1px solid #22324f}
+#yan h3{margin:10px 0 4px;font-size:13px;color:#93c5fd}
+.sat{display:flex;align-items:center;gap:6px;margin:4px 0}
+.sat input[type=range]{flex:1}
+.not{color:#93a4bd;font-size:12px;line-height:1.35}
+#bilgi{padding:5px 8px;background:#0a1220;font-size:13px;min-height:26px}
+#bos{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#93a4bd;padding:20px}
+@media (max-width:760px){#orta{flex-direction:column}#yan{width:auto;max-height:42vh;border-left:0;border-top:1px solid #22324f}#cetvel{display:none}}
+</style>
+</head>
+<body>
+<div id="ust">
+  <b>TORK GİBİ</b><span class="surumNo">Sürüm 1</span>
+  <label class="btn">📂 SGY aç<input type="file" id="dosya" accept=".sgy,.segy,.SGY,.SEGY,application/octet-stream" style="display:none"></label>
+  <select id="filtre"></select>
+  <select id="zemin"></select>
+  <button id="sgyVer" disabled>⇪ SGY ver (Tork düzeni)</button>
+  <a href="index.html" style="margin-left:auto;color:#93c5fd">⌂ Menü</a>
+</div>
+<div id="orta">
+  <canvas id="cetvel"></canvas>
+  <div id="radarKut"><canvas id="radar"></canvas><div id="bos">Tork GPR’ın SGY kaydını aç.<br>Bütün işlem adımları orijinal Tork GPR uygulamasından okunan sırayla ve sayılarla, kendi kodumuzla yapılır.</div></div>
+  <div id="yan">
+    <h3>Kazanç</h3>
+    <div class="sat"><span>Ekran kazancı</span><input type="range" id="kaz" min="0.8" max="2.5" step="0.01"><b id="kazY"></b></div>
+    <div class="sat"><label><input type="checkbox" id="kazOto" checked> Otomatik (Tork SgyGainDecision)</label></div>
+    <div class="not" id="kazKay"></div>
+    <h3>TVG (derinlik kazancı, 5 nokta)</h3>
+    <div id="tvgK"></div>
+    <div class="sat"><label><input type="checkbox" id="tvgUs" checked> Derine doğru ek kazanç (e<sup>1,5·t</sup>)</label></div>
+    <h3>Görüntü</h3>
+    <div class="sat"><label><input type="checkbox" id="otoKon" checked> Otomatik kontrast / parlaklık</label></div>
+    <div class="sat"><span>Palet</span><select id="palet"><option value="0">Gri (Tork)</option><option value="1">Renkli</option></select></div>
+    <h3>Bilgi</h3>
+    <div class="not" id="dosyaBilgi">—</div>
+    <h3>Orijinal adımlar</h3>
+    <div class="not" id="adimNot"></div>
+  </div>
+</div>
+<div id="bilgi">Radara dokun: iz no, zaman (ns), derinlik (m)</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// ---------- Orijinal Tork GPR (com.torkgpr.android) APK'sından okunan sabitler ----------
+// Filtre ön ayarları (enum Ol) sırası ve her birinin adımları (V2.s)
+const FILTRE = [
+  ["Raw", "Ham", "işlem yok"],
+  ["General", "Genel", "dewow (±10)"],
+  ["Clear", "Temiz", "dewow · arka plan · AGC (±18) · yumuşat (±3)"],
+  ["Bgr", "BGR", "dewow · arka plan (ortalama iz) çıkar"],
+  ["Phase", "Faz", "dewow · faz ters"],
+  ["Edge", "Kenar", "dewow · arka plan · kenar"],
+  ["Metal", "Metal", "dewow · arka plan · kenar · işaret×|x|^0,8×1,35"],
+  ["Smooth", "Yumuş", "yumuşat (±5)"],
+  ["Hilbert", "Hilbert", "dewow · arka plan · |x| · yumuşat (±3)"],
+  ["Agc", "AGC", "dewow · arka plan · AGC (±16)"],
+  ["SmartGain", "Akıllı Kazanç", "dewow · arka plan · ×(1+1,8·t) · yumuşat (±3)"],
+  ["Bandpass", "Bant Geçiren", "dewow · bant (±2 ort − ±14 ort)"],
+  ["SmartTarget", "Akıllı Hedef", "dewow · arka plan · bant · AGC (±14)"],
+  ["ProAnalytical", "Pro Analitik", "ilk %6 sıfır · bant · dewow · arka plan · metal · |x| · yumuşat (±3)"],
+  ["ProStructure", "Pro Yapı", "ilk %5 sıfır · bant · dewow · yumuşat (±7) · 0,35|x|+0,65x"]];
+// Zemin malzemeleri (enum ip): ad, hız cm/ns — derinlik (m) = zaman (ns) × hız ÷ 200
+const ZEMIN = [["Kum (Kuru)", 15], ["Toprak", 12], ["Beton", 10], ["Islak Toprak", 6], ["Hava", 30], ["Kireçtaşı", 12], ["Çamur", 7], ["Kil", 6], ["Granit", 13], ["Buz", 16]];
+const TVG_VARS = [0.12, 0.2, 0.31, 0.43, 0.58];
+const A = Object.assign({filtre: 3, zemin: 1, kaz: 1, kazOto: true, tvg: TVG_VARS.slice(), tvgUs: true, otoKon: true, palet: 0}, (() => { try { return JSON.parse(localStorage.getItem("torkGibiAyar") || "{}"); } catch (e) { return {}; } })());
+const kaydet = () => { try { localStorage.setItem("torkGibiAyar", JSON.stringify(A)); } catch (e) {} };
+let D = null; // {ad, izler: Float32Array[], ns, pencere, aralikCm, basKaz, ort}
+
+// ---------- tek iz işlemleri (V2.java birebir) ----------
+function kayan(x, w) { const n = x.length, o = new Float32Array(n); for (let i = 0; i < n; i++) { const a = Math.max(0, i - w), b = Math.min(n - 1, i + w); let s = 0; for (let j = a; j <= b; j++) s += x[j]; o[i] = s / (b - a + 1); } return o; }
+function dewow(x) { if (x.length < 3) return; const m = kayan(x, 10); for (let i = 0; i < x.length; i++) x[i] -= m[i]; }         // V2.I
+function arka(x, ort) { if (!ort) return; for (let i = 0; i < x.length; i++) x[i] -= i < ort.length ? ort[i] : 0; }            // V2.i0
+function agc(x, w) { const n = x.length, c = Float32Array.from(x); for (let i = 0; i < n; i++) { const a = Math.max(0, i - w), b = Math.min(n - 1, i + w); let s = 0; for (let j = a; j <= b; j++) s += c[j] * c[j];
+  x[i] = c[i] * Math.min(6, Math.max(0.5, 0.35 / Math.sqrt(Math.max(s / (b - a + 1), 1e-6)))); } }                                   // V2.q
+function yum(x, w) { if (x.length < 3 || w <= 0) return; x.set(kayan(x, w)); }                                                      // V2.h0
+function kenar(x) { if (x.length < 3) return; const c = Float32Array.from(x); for (let i = 1; i < x.length - 1; i++) x[i] = c[i] - (c[i - 1] + c[i + 1]) * 0.5; } // V2.L
+function metal(x) { kenar(x); for (let i = 0; i < x.length; i++) x[i] = (x[i] >= 0 ? 1 : -1) * Math.pow(Math.abs(x[i]), 0.8) * 1.35; } // V2.R
+function bant(x) { if (x.length < 5) return; const a = kayan(x, 2), b = kayan(x, 14); for (let i = 0; i < x.length; i++) x[i] = a[i] - b[i]; } // V2.u
+function isle(iz, f, ort) {                                                                                                         // V2.s
+  const x = Float32Array.from(iz), n = x.length; if (f === 0 || !n) return x;
+  switch (f) {
+    case 1: dewow(x); break;
+    case 2: dewow(x); arka(x, ort); agc(x, 18); yum(x, 3); break;
+    case 3: dewow(x); arka(x, ort); break;
+    case 4: dewow(x); for (let i = 0; i < n; i++) x[i] = -x[i]; break;
+    case 5: dewow(x); arka(x, ort); kenar(x); break;
+    case 6: dewow(x); arka(x, ort); metal(x); break;
+    case 7: yum(x, 5); break;
+    case 8: dewow(x); arka(x, ort); for (let i = 0; i < n; i++) x[i] = Math.abs(x[i]); yum(x, 3); break;
+    case 9: dewow(x); arka(x, ort); agc(x, 16); break;
+    case 10: dewow(x); arka(x, ort); if (n > 1) for (let i = 0; i < n; i++) x[i] *= (i / (n - 1)) * 1.8 + 1; yum(x, 3); break;
+    case 11: dewow(x); bant(x); break;
+    case 12: dewow(x); arka(x, ort); bant(x); agc(x, 14); break;
+    case 13: { const k = Math.min(n, Math.max(0, Math.floor(n * 0.06))); for (let i = 0; i < k; i++) x[i] = 0; bant(x); dewow(x); arka(x, ort); metal(x); for (let i = 0; i < n; i++) x[i] = Math.abs(x[i]); yum(x, 3); break; }
+    case 14: { const k = Math.min(n, Math.max(0, Math.floor(n * 0.05))); for (let i = 0; i < k; i++) x[i] = 0; bant(x); dewow(x); yum(x, 7); for (let i = 0; i < n; i++) x[i] = Math.abs(x[i]) * 0.35 + 0.65 * x[i]; break; }
+  }
+  return x;
+}
+// ortalama iz (V2.w) — HAM izlerden
+function ortIz(izler) { if (!izler.length) return null; const n = Math.max(...izler.map(z => z.length)), s = new Float64Array(n), c = new Int32Array(n);
+  for (const z of izler) for (let i = 0; i < z.length; i++) { s[i] += z[i]; c[i]++; } return Float32Array.from(s, (v, i) => c[i] ? v / c[i] : 0); }
+// otomatik ekran kazancı (AbstractC0893dt.I = SgyGainDecision)
+function otoKazanc(izler, basKaz) {
+  if (basKaz > 0 && isFinite(basKaz)) return {g: Math.min(2.5, Math.max(0.8, basKaz)), kay: "dosya başlığı (TORK_DISPLAY_GAIN)"};
+  const adim = Math.max(1, Math.floor(izler.length / 160)), L = [];
+  for (let j = 0; j < izler.length; j += adim) { const z = izler[j]; let m = 0; for (const v of z) m = Math.max(m, Math.abs(v)); if (m <= 1e-6) continue;
+    const st = Math.max(1, Math.floor(z.length / 192)); for (let i = 0; i < z.length; i += st) { const a = Math.abs(z[i]) / m; if (isFinite(a)) L.push(a); } }
+  if (!L.length) return {g: 1, kay: "otomatik"}; L.sort((a, b) => a - b); const p90 = L[Math.min(L.length - 1, Math.floor(L.length * 90 / 100))];
+  return {g: Math.min(2.5, Math.max(0.8, 0.58 / Math.max(0.08, p90))), kay: "otomatik (%90 genlik)"};
+}
+// TVG eğrisi (V2.x): 5 nokta dB arası log-doğrusal + istenirse e^(1,5·t)
+function tvgEgri(n, us) { const L = A.tvg.map(x => Math.pow(10, (x * 100 - 20) / 20)), U = L.length - 1, o = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, fs = t * U, a = Math.min(U, Math.floor(fs)), b = Math.min(U, a + 1), r = fs - a;
+    let g = Math.pow(10, (20 * Math.log10(Math.max(L[b], 1e-6)) * r + (1 - r) * 20 * Math.log10(Math.max(L[a], 1e-6))) / 20); if (us) g *= Math.exp(t * 1.5); o[i] = g; } return o; }
+// izden piksel sütunu (V2.D)
+function sutun(iz, rows, tvg, gain, f, durum, ilk) {
+  const hil = f === 8, sab = hil ? 0 : 127, olc = hil ? 255 : 128, n = iz.length, o = new Int16Array(rows);
+  let mx = 0; for (const v of iz) mx = Math.max(mx, Math.abs(v)); let F;
+  if (mx <= 1e-6) F = 1; else if (f === 13) { const a = ilk ? 1 : 0.12; durum[0] = mx * a + (1 - a) * durum[0]; F = 1024 / Math.max(durum[0], 1e-6); } else F = 1024 / mx;
+  for (let r = 0; r < rows; r++) { const q = Math.round((rows > 1 ? r / (rows - 1) : 0) * Math.max(0, n - 1)), v = n ? iz[Math.min(n - 1, q)] : 0;
+    const k = Math.max(-1, Math.min(1, v * F * tvg[r] * gain / 1024)); o[r] = Math.round(Math.max(0, Math.min(255, k * olc + sab))); }
+  if (hil) { let m = 0; for (const v of o) m = Math.max(m, v); if (m >= 4) { const c = Math.min(235 / m, 56); for (let r = 0; r < rows; r++) o[r] = Math.round(Math.max(0, Math.min(255, o[r] * c))); } }
+  else { let m = 0; for (const v of o) m = Math.max(m, Math.abs(v - 127)); if (m > 1e-4) { const c = Math.min(126 / m, 36); for (let r = 0; r < rows; r++) o[r] = Math.round(Math.max(0, Math.min(255, (o[r] - 127) * c + 127))); } }
+  return o;
+}
+// otomatik kontrast/parlaklık (AbstractC2173yU.l sonu)
+function otoKP(cols, f) { let s = 0, s2 = 0, c = 0; for (const o of cols) for (let i = 0; i < o.length; i += 2) { s += o[i]; s2 += o[i] * o[i]; c++; }
+  if (c < 2) return {k: 1, p: 0}; const m = s / c, sd = Math.sqrt(Math.max(0, (s2 - c * m * m) / (c - 1)));
+  return {k: Math.min(2.5, Math.max(0.3, (34 - Math.min(85, Math.max(4, sd))) * 0.028 + 1)), p: Math.min(0.25, Math.max(-0.25, ((f === 8 ? 100 : 127) - m) / 180))}; }
+const PAL = [[[0, 0, 0], [255, 255, 255]], [[0, 0, 140], [0, 120, 255], [0, 230, 255], [240, 240, 240], [255, 220, 0], [255, 90, 0], [150, 0, 0]]];
+function lut(kp) { const st = PAL[A.palet] || PAL[0], m = st.length - 1, L = new Uint8Array(768);
+  for (let j = 0; j < 256; j++) { let v = j / 255; if (A.otoKon) v = Math.min(1, Math.max(0, (v - 0.5) * kp.k + 0.5 + kp.p)); const p = v * m, a = Math.min(m, Math.floor(p)), b = Math.min(m, a + 1), r = p - a;
+    for (let c = 0; c < 3; c++) L[3 * j + c] = Math.round(st[a][c] * (1 - r) + st[b][c] * r); } return L; }
+
+// ---------- SEG-Y oku ----------
+function ibm2f(u) { if (!u) return 0; const s = u >>> 31 ? -1 : 1, e = (u >>> 24) & 0x7f, m = (u & 0xffffff) / 16777216; return s * m * Math.pow(16, e - 64); }
+function sgyOku(buf, ad) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf); if (buf.byteLength < 3600) throw new Error("dosya çok kısa");
+  let metin = ""; for (let i = 0; i < 3200; i++) metin += String.fromCharCode(u8[i] >= 32 && u8[i] < 127 ? u8[i] : 10);
+  for (const le of [false, true]) {
+    const ns = dv.getUint16(3220, le), dtPs = dv.getUint16(3216, le), fmt = dv.getUint16(3224, le), bpS = {1: 4, 2: 4, 3: 2, 5: 4, 8: 1}[fmt];
+    if (!ns || ns > 32000 || !bpS) continue; const boy = 240 + ns * bpS, n = Math.floor((buf.byteLength - 3600) / boy); if (n < 1) continue;
+    const izler = [], xs = [];
+    for (let j = 0; j < n; j++) { const b = 3600 + j * boy, z = new Float32Array(ns);
+      const sk = dv.getInt16(b + 70, le), xc = dv.getInt32(b + 72, le); xs.push(sk < 0 ? xc / -sk : sk > 0 ? xc * sk : xc);
+      for (let i = 0; i < ns; i++) { const o = b + 240 + i * bpS; z[i] = fmt === 3 ? dv.getInt16(o, le) / 32767 : fmt === 2 ? dv.getInt32(o, le) / 2147483647 : fmt === 5 ? dv.getFloat32(o, le) : fmt === 8 ? dv.getInt8(o) / 127 : ibm2f(dv.getUint32(o, le)); }
+      izler.push(z); }
+    const g = metin.match(/TORK_DISPLAY_GAIN=([\d.]+)/), pen = dtPs * ns / 1000;
+    const dx = n > 1 ? Math.abs(xs[n - 1] - xs[0]) / (n - 1) : 0;
+    return {ad, izler, ns, pencere: pen > 0 ? pen : 150, aralikCm: dx > 0.05 && dx < 50 ? dx : 1.25, basKaz: g ? +g[1] : 0, tork: /TORK GPR/.test(metin), ort: ortIz(izler)};
+  }
+  throw new Error("SEG-Y başlığı okunamadı");
+}
+// ---------- SGY yaz (orijinal Tork düzeni: DM.e / DM.f / Fx) ----------
+function sgyYaz() {
+  if (!D) return; const n = D.izler.length, ns = D.ns, buf = new ArrayBuffer(3600 + n * (240 + ns * 2)), dv = new DataView(buf), u8 = new Uint8Array(buf); u8.fill(32, 0, 3200);
+  const t = new Date(), iki = x => String(x).padStart(2, "0"), tarih = `${t.getFullYear()}-${iki(t.getMonth() + 1)}-${iki(t.getDate())} ${iki(t.getHours())}:${iki(t.getMinutes())}:${iki(t.getSeconds())}`;
+  const metin = `C 1 SEGY RECORDING FROM TORK GPR\nC 2 DATE: ${tarih}\nC 3 TORK_DISPLAY_GAIN=${kazanc().toFixed(3)}`; for (let i = 0; i < metin.length && i < 3200; i++) u8[i] = metin.charCodeAt(i) & 0x7f;
+  u8[3203] = 1; dv.setInt16(3212, 125); dv.setInt16(3216, Math.max(1, Math.round(D.pencere * 1000 / ns))); dv.setInt16(3220, ns); dv.setInt16(3224, 3);
+  let mx = 0; for (const z of D.izler) for (const v of z) mx = Math.max(mx, Math.abs(v)); if (mx <= 1e-30) mx = 1;
+  for (let j = 0; j < n; j++) { const b = 3600 + j * (240 + ns * 2); dv.setInt32(b, j + 1); dv.setInt32(b + 20, j + 1); u8[b + 29] = 1; dv.setInt16(b + 70, -100);
+    const xc = Math.max(0, Math.round(j * 1.25 * 100)); dv.setInt32(b + 72, xc); dv.setInt32(b + 80, xc); dv.setInt16(b + 114, ns); dv.setInt16(b + 116, 1);
+    const z = D.izler[j]; for (let i = 0; i < ns; i++) dv.setInt16(b + 240 + i * 2, Math.max(-32768, Math.min(32767, Math.round((i < z.length ? z[i] : 0) * 32767 / mx)))); }
+  const ad = `${(D.ad || "kayit").replace(/\.(sgy|segy)$/i, "")}_${t.getFullYear()}${iki(t.getMonth() + 1)}${iki(t.getDate())}_${iki(t.getHours())}${iki(t.getMinutes())}${iki(t.getSeconds())}_${Math.round(D.pencere)}ns.sgy`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], {type: "application/octet-stream"})); a.download = ad; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+// ---------- çizim ----------
+let KAZ = {g: 1, kay: ""};
+const kazanc = () => A.kazOto ? KAZ.g : +A.kaz;
+const hiz = () => ZEMIN[A.zemin][1];                 // cm/ns
+const derinlik = ns => ns * hiz() / 200;              // m
+function ciz() {
+  const cv = $("radar"), r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1), W = Math.max(1, Math.round(r.width * k)), H = Math.max(1, Math.round(r.height * k));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const g = cv.getContext("2d"); g.fillStyle = "#222"; g.fillRect(0, 0, W, H);
+  cetvelCiz(); if (!D) return; $("bos").style.display = "none";
+  const n = D.izler.length, rows = Math.min(H, Math.max(64, D.ns)), tvg = tvgEgri(rows, A.tvgUs), gain = kazanc(), durum = [1024], cols = [];
+  const adim = Math.max(1, n / W), say = Math.min(W, n);
+  for (let x = 0; x < say; x++) { const j = Math.min(n - 1, Math.floor(x * adim)); cols.push(sutun(isle(D.izler[j], A.filtre, D.ort), rows, tvg, gain, A.filtre, durum, x === 0)); }
+  const L = lut(otoKP(cols, A.filtre)), img = g.createImageData(say, rows), d = img.data;
+  for (let x = 0; x < say; x++) { const c = cols[x]; for (let y = 0; y < rows; y++) { const o = 4 * (y * say + x), v = c[y]; d[o] = L[3 * v]; d[o + 1] = L[3 * v + 1]; d[o + 2] = L[3 * v + 2]; d[o + 3] = 255; } }
+  const tmp = document.createElement("canvas"); tmp.width = say; tmp.height = rows; tmp.getContext("2d").putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = false; g.drawImage(tmp, 0, 0, W, H);
+  if (IM) { g.strokeStyle = "#fde047"; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(IM.x * k, 0); g.lineTo(IM.x * k, H); g.moveTo(0, IM.y * k); g.lineTo(W, IM.y * k); g.stroke(); }
+}
+function cetvelCiz() {
+  const cv = $("cetvel"), r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1), W = Math.max(1, Math.round(r.width * k)), H = Math.max(1, Math.round(r.height * k));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const g = cv.getContext("2d"); g.fillStyle = "#0c1424"; g.fillRect(0, 0, W, H); if (!D) return;
+  g.fillStyle = "#cbd5e1"; g.font = `${11 * k}px system-ui`; g.textAlign = "right"; const adim = 10;
+  for (let t = 0; t <= D.pencere + 0.01; t += adim) { const y = t / D.pencere * H; g.fillRect(W - 8 * k, y, 8 * k, 1);
+    if ((t / adim) % 2 === 0) { g.fillText(derinlik(t).toFixed(1) + "m", W - 10 * k, Math.min(H - 14 * k, y + 11 * k)); g.fillStyle = "#64748b"; g.fillText(t + "ns", W - 10 * k, Math.min(H - 2 * k, y + 22 * k)); g.fillStyle = "#cbd5e1"; } }
+}
+let IM = null;
+$("radar").addEventListener("pointerdown", e => { if (!D) return; const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; IM = {x, y};
+  const j = Math.min(D.izler.length - 1, Math.floor(x / r.width * D.izler.length)), t = y / r.height * D.pencere;
+  $("bilgi").textContent = `İz ${j + 1}/${D.izler.length} · ${(j * D.aralikCm / 100).toFixed(2)} m · ${t.toFixed(1)} ns · derinlik ${derinlik(t).toFixed(2)} m (${ZEMIN[A.zemin][0]}, ${hiz()} cm/ns)`; ciz(); });
+
+// ---------- arayüz ----------
+FILTRE.forEach((f, i) => { const o = document.createElement("option"); o.value = i; o.textContent = "Filtre: " + f[1]; $("filtre").appendChild(o); });
+ZEMIN.forEach((z, i) => { const o = document.createElement("option"); o.value = i; o.textContent = `Zemin: ${z[0]} (${z[1]} cm/ns)`; $("zemin").appendChild(o); });
+function tvgKur() { $("tvgK").innerHTML = ""; A.tvg.forEach((v, i) => { const s = document.createElement("div"); s.className = "sat";
+  s.innerHTML = `<span style="width:44px">${["Üst", "", "Orta", "", "Alt"][i] || ""}</span><input type="range" min="0" max="1" step="0.01" value="${v}"><b style="width:52px">${(v * 100 - 20).toFixed(0)} dB</b>`;
+  s.querySelector("input").oninput = e => { A.tvg[i] = +e.target.value; s.querySelector("b").textContent = (A.tvg[i] * 100 - 20).toFixed(0) + " dB"; kaydet(); ciz(); }; $("tvgK").appendChild(s); }); }
+function arayuz() { $("filtre").value = A.filtre; $("zemin").value = A.zemin; $("kazOto").checked = A.kazOto; $("kaz").value = kazanc(); $("kaz").disabled = A.kazOto; $("kazY").textContent = "×" + kazanc().toFixed(2);
+  $("kazKay").textContent = A.kazOto ? "Kaynak: " + (KAZ.kay || "—") : "Elle"; $("tvgUs").checked = A.tvgUs; $("otoKon").checked = A.otoKon; $("palet").value = A.palet;
+  $("adimNot").textContent = FILTRE[A.filtre][1] + ": " + FILTRE[A.filtre][2] + ". Sonra her iz 1024’e ölçeklenir × TVG × kazanç, 127 ± 128 gri, kontrast germe (en çok ×36)."; }
+$("filtre").onchange = e => { A.filtre = +e.target.value; kaydet(); arayuz(); ciz(); };
+$("zemin").onchange = e => { A.zemin = +e.target.value; kaydet(); arayuz(); ciz(); };
+$("kazOto").onchange = e => { A.kazOto = e.target.checked; if (!A.kazOto) A.kaz = KAZ.g; kaydet(); arayuz(); ciz(); };
+$("kaz").oninput = e => { A.kaz = +e.target.value; kaydet(); arayuz(); ciz(); };
+$("tvgUs").onchange = e => { A.tvgUs = e.target.checked; kaydet(); ciz(); };
+$("otoKon").onchange = e => { A.otoKon = e.target.checked; kaydet(); ciz(); };
+$("palet").onchange = e => { A.palet = +e.target.value; kaydet(); ciz(); };
+$("sgyVer").onclick = sgyYaz;
+$("dosya").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { D = sgyOku(await f.arrayBuffer(), f.name); KAZ = otoKazanc(D.izler, D.basKaz); IM = null;
+    $("dosyaBilgi").innerHTML = `${f.name}<br>${D.izler.length} iz × ${D.ns} örnek · pencere ${D.pencere.toFixed(0)} ns · iz aralığı ${D.aralikCm.toFixed(2)} cm · hat ${(D.izler.length * D.aralikCm / 100).toFixed(2)} m${D.tork ? "<br>Tork GPR kaydı" : ""}`;
+    $("sgyVer").disabled = false; arayuz(); ciz(); $("bilgi").textContent = `${f.name} açıldı (${D.izler.length} iz)`; }
+  catch (x) { $("bilgi").textContent = "Açılamadı: " + x.message; } e.target.value = ""; };
+addEventListener("resize", () => ciz());
+tvgKur(); arayuz(); ciz();
+</script>
+</body>
+</html>

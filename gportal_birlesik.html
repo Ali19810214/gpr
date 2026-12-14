@@ -130,7 +130,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
 
 <!-- ===================== ANA SAYFA ===================== -->
 <section class="ekran acik" id="eAna">
-  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 1</span></div>
+  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 2</span></div>
   <h2 id="hosgeldin">Hoş geldiniz</h2>
   <div class="not">G-Portal’ın ekranları + içinde bizim GR-4 (harita, AR, derinlik, analiz). Hesap gerekmez, internetsiz çalışır.</div>
   <div class="kart ipucu">
@@ -210,7 +210,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
     <button id="u3Sifirla">⟳ Sıfırla</button><button id="u3Geri">↶ Geri</button><button id="u3Veri">▦ Veri</button><button id="u3Kaydet">💾 Kaydet</button>
   </div>
   <div class="arac" id="u3AracDosya" style="display:none">
-    <button id="u3Paylas">⇪ Paylaş</button><button id="u3Harita">📍 Harita</button><button id="u3Veri2">▦ Veri</button><button id="u3Derin" class="mavi">📏 Derinlik</button>
+    <button id="u3Paylas">⇪ Paylaş</button><button id="u3Harita">📍 Harita</button><button id="u3Veri2">▦ Veri</button><button id="u3GenDer">⛰ Genel Derinlik</button><button id="u3Studyo">🎬 Stüdyo</button><button id="u3Derin" class="mavi">📏 Derinlik</button>
   </div>
   <div class="arac" id="u3AracNokta" style="margin-top:0">
     <button id="u3Nokta" class="mavi" style="flex:2;font-weight:700">● NOKTA AL</button><button id="u3Bitir">■ Bitir</button>
@@ -268,7 +268,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
 "use strict";
 (function () {
 const $ = id => document.getElementById(id);
-const SURUM = 1;
+const SURUM = 2;
 // ===================== AYARLAR =====================
 const AY = Object.assign({tema: "koyu", mod: "manuel", yon: "sol", yol: "zikzak", w: 10, h: 10, aralik: 30, hiz: 1.5, ses: true, zemin: "toprak", sesAc: true,
   pin: {hass: 10, esik: 5}, ded: {gnd: 5, hass: 5, takip: 3, ses: 5}, sonCihaz: ""}, (() => { try { return JSON.parse(localStorage.getItem("portal_ayar") || "{}"); } catch (e) { return {}; } })());
@@ -572,10 +572,58 @@ async function dosyaMenu(f) {
   else if (r.d === "sil") { const a = await modal("Bu taramayı silmek istediğinizden emin misiniz?", f.ad, [{ad: "Evet", deger: 1, renk: "#e50c0c"}, {ad: "Hayır", ikinci: true, deger: 0}]); if (a.d === 1) { await DB.sil(f.id); tost("Dosyanız silindi."); dosyaCiz(); } }
 }
 function dosyaAc(f) {
-  T3.dosya = {ad: f.ad, w: f.w, h: f.h, c: (f.ince || f.c).slice(), aralik: f.aralik || 30, yon: f.yon || "sol", yol: f.yol || "zikzak", kayit: f}; T3.aktif = false; T3.gorunum = "3d"; T3.esik = 0; C.dinle = null;
+  T3.dosya = {ad: f.ad, w: f.w, h: f.h, c: (f.ince || f.c).slice(), aralik: f.aralik || 30, yon: f.yon || "sol", yol: f.yol || "zikzak", kayit: f}; T3.gpToprak = null; T3.aktif = false; T3.gorunum = "3d"; T3.esik = 0; C.dinle = null;
   u3Kip("dosya"); if (!$("t3d").classList.contains("acik")) tamAc("t3d"); $("u3Uyari").style.display = "none"; $("u3Deger").textContent = f.konum ? "📍 konum var" : ""; u3Ciz();
 }
 $("u3Paylas").onclick = () => T3.dosya && paylas(T3.dosya.kayit);
+async function studyoAktar(L) { try { const db = await new Promise((r, j) => { const q = indexedDB.open("studyoAktar", 1); q.onupgradeneeded = () => q.result.createObjectStore("v"); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
+  await new Promise((r, j) => { const t = db.transaction("v", "readwrite"); t.objectStore("v").put(L, 1); t.oncomplete = r; t.onerror = () => j(t.error); }); location.href = "studyo.html?aktar=1"; } catch (e) { alert("Stüdyoya aktarılamadı: " + (e.message || e)); } }
+$("u3Studyo").onclick = () => { const f = T3.dosya && T3.dosya.kayit; if (f) studyoAktar([{ad: (f.ad || "tarama") + ".csv", veri: siraliCsv(f)}]); };
+// ===================== PORTAL+ 2: G-PORTAL DERİNLİĞİ (orijinal scan-viewer main.js formülü) =====================
+// dirtTypes (G-Portal 2.0.3 gr4/scan-viewer): ad (Türkçe dil tablosundan) + katsayı
+const GP_TOPRAK = [["Nötr", 25], ["Beton", 2], ["Alüvyon", 5], ["Kumlu", 3], ["Killi", 4], ["Az Mineral", 4], ["Çok Mineral", 1], ["Taşlık", 5],
+  ["Tatlı Su", 10], ["Tuzlu Su", 15], ["Karlı", 8], ["Donmuş Toprak", 6.5], ["Kömür", 2.5], ["Granit", 6], ["Tuz", 7.5]];
+function gpVeri() { const f = T3.dosya && T3.dosya.kayit; if (!f) return null; const c = (f.c || []).filter(v => v != null).map(v => parseInt(v));
+  if (c.length < 2) return null; let top = 0, mx = -Infinity, mn = Infinity; for (const v of c) { top += v; if (v > mx) mx = v; if (v < mn) mn = v; }
+  return {c, ort: top / c.length, max: mx, min: mn, f}; }
+// calculateDepth(point, max, min, average, dirtType) birebir
+function gpDerin(v, S, k) { const d = Math.abs(parseInt(v) - Math.floor(S.ort)) / (S.max - S.min) * k; return isNaN(d) || !isFinite(d) ? 0 : d; }
+// calculateColorDensity birebir: ortalamanın altı 4, üstü 4 parça → 5 renk bandı
+function gpYogunluk(S) { const dmn = S.ort - S.min, dmx = S.max - S.ort, L = []; for (let i = 0; i < 4; i++) L.push(S.min + dmn / 4 * i); for (let i = 0; i < 4; i++) L.push(S.ort + dmx / 4 * i); L.push(S.max);
+  const d = [0, 0, 0, 0, 0]; for (const e of S.c) { if (e >= L[0] && e < L[1]) d[0]++; if (e > L[1] && e <= L[3]) d[1]++; if (e > L[3] && e <= L[5]) d[2]++; if (e > L[5] && e <= L[7]) d[3]++; if (e > L[7] && e <= L[8]) d[4]++; }
+  return d.map(x => Math.round(x / S.c.length * 100)); }
+function gpToprakSec() {
+  return new Promise(res => { const ic = $("modalIc");
+    ic.innerHTML = `<h4>Toprak Tipini Seçin</h4><p>Derinlik, seçilen toprağın katsayısıyla hesaplanır (G-Portal’ın kendi listesi).</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:55vh;overflow:auto"></div>`;
+    const kut = ic.querySelector("div"); GP_TOPRAK.forEach((t, i) => { const b = document.createElement("button"); b.className = "dugme" + (T3.gpToprak === i ? "" : " ikinci"); b.style.margin = "0"; b.style.padding = "10px 6px";
+      b.textContent = `${t[0]} (${String(t[1]).replace(".", ",")})`; b.onclick = () => { $("modal").classList.remove("acik"); T3.gpToprak = i; res(i); }; kut.appendChild(b); });
+    const ip = document.createElement("button"); ip.className = "dugme ikinci"; ip.textContent = "İptal"; ip.onclick = () => { $("modal").classList.remove("acik"); res(null); }; ic.appendChild(ip);
+    $("modal").classList.add("acik"); $("modal").onclick = e => { if (e.target === $("modal")) { $("modal").classList.remove("acik"); res(null); } }; });
+}
+async function gpToprakIste() { if (T3.gpToprak != null) return T3.gpToprak; return await gpToprakSec(); }
+$("u3GenDer").onclick = async () => {
+  const S = gpVeri(); if (!S) { tost("Derinlik için en az 2 ölçüm gerekli"); return; }
+  const ti = await gpToprakSec(); if (ti == null) return; const [ad, k] = GP_TOPRAK[ti], yz = gpYogunluk(S), m = v => gpDerin(v, S, k).toFixed(1) + " m";
+  modal("Genel Derinlik", `Toprak: <b>${ad}</b> (katsayı ${String(k).replace(".", ",")})<br>Toprak Seviyesi: <b>${S.ort.toFixed(1)}</b><br>` +
+    `En yüksek nokta (${S.max}): <b>${m(S.max)}</b><br>En düşük nokta (${S.min}): <b>${m(S.min)}</b><br>` +
+    `Renk yoğunluğu (mavi → kırmızı): ${yz.map(x => x + "%").join(" · ")}<br><small>Formül G-Portal’ın kendisi: |değer − ortalama| ÷ (en büyük − en küçük) × katsayı. Bu bir tahmin, ölçüm değil.</small>`,
+    [{ad: "▦ Kareye dokunarak derinlik", deger: 1}, {ad: "Kapat", ikinci: true, deger: 0}]).then(r => { if (r.d === 1) { T3.gorunum = "veri"; u3Ciz(); tost("Bir kareye dokun"); } });
+};
+// ▦ Veri görünümünde kareye dokun → o noktanın derinliği (depth-click paneli gibi)
+(function () { const cv = $("u3Cv"); let bas = null;
+  cv.addEventListener("pointerdown", e => { bas = [e.clientX, e.clientY]; });
+  cv.addEventListener("pointerup", async e => {
+    if (!bas || Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 8) { bas = null; return; } bas = null;
+    if (!T3.dosya || T3.gorunum === "3d") return; const f = T3.dosya.kayit, w = f.w, h = f.h; if (!w || !h) return;
+    const r = cv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * k), H = Math.round(r.height * k);
+    const cel = Math.min((W - 20 * k) / w, (H - 20 * k) / h), ox = (W - cel * w) / 2, oy = (H - cel * h) / 2;
+    const px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k, x = Math.floor((px - ox) / cel), y = h - 1 - Math.floor((py - oy) / cel);
+    if (x < 0 || y < 0 || x >= w || y >= h) return; const v = (f.c || [])[y * w + x]; if (v == null) { tost("Bu karede ölçüm yok"); return; }
+    const S = gpVeri(); if (!S) return; const ti = await gpToprakIste(); if (ti == null) return; const [ad, kat] = GP_TOPRAK[ti];
+    $("u3Deger").textContent = `${x + 1}. hat · ${y + 1}. nokta · Değer ${v} · Toprak Seviyesi ${S.ort.toFixed(1)} · ${ad} · Derinlik: ${gpDerin(v, S, kat).toFixed(1)} m`;
+  });
+})();
+
 $("u3Harita").onclick = () => { const f = T3.dosya && T3.dosya.kayit; if (!f) return; if (f.konum) bizimMenu(f, "harita"); else modal("Bilinmeyen Konum", "Bu taramada GPS konumu yok (telefonun konumu kapalıydı ya da dosya G-Portal’dan geldi). Bizim GR-4 haritası telefonun ŞİMDİKİ konumunu kullanır.", [{ad: "Bizim haritada aç", deger: 1}, {ad: "Kapat", ikinci: true, deger: 0}]).then(r => { if (r.d === 1) bizimMenu(f, "harita"); }); };
 $("u3Derin").onclick = () => T3.dosya && bizimMenu(T3.dosya.kayit, "derin");
 $("u3Bizim").onclick = () => { const f = T3.dosya ? T3.dosya.kayit : null; if (f) bizimMenu(f); else if (T3.nok.length) modal("Önce kaydet", "Bizim programlar kayıtlı dosyayı açar. Taramayı kaydet, sonra ＋ BİZİM.", [{ad: "💾 Kaydet", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}]).then(r => { if (r.d === 1) taramaKaydet(); }); else bizimAc("gr4.html", null, null); };
@@ -778,7 +826,7 @@ window.PORTAL_ARTI = {C, T3, AY, DB, MOD, paketGeldi, csvCoz, siraliCsv, grd, iz
 (function(){function bas(){var e=document.querySelector('.surumNo,.surum');var v=e&&(e.textContent.match(/(\d+)/)||[])[1];if(!v)return;
   var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  var DEG={1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
+  var DEG={2:'🎬 Açılan taramada yeni 🎬 Stüdyo düğmesi: tarama ANALİZ STÜDYOSU+’da açılır (ISO hacim, 3B yüzey, Derinlik Sineması, yeraltı izometrik). ⛰ G-PORTAL DERİNLİĞİ ORİJİNAL GİBİ: açılan taramada alttaki ⛰ Genel Derinlik → önce “Toprak Tipini Seçin” (G-Portal’ın 15 toprağı ve katsayıları: Nötr 25 · Beton 2 · Alüvyon 5 · Kumlu 3 · Killi 4 · Az Mineral 4 · Çok Mineral 1 · Taşlık 5 · Tatlı Su 10 · Tuzlu Su 15 · Karlı 8 · Donmuş Toprak 6,5 · Kömür 2,5 · Granit 6 · Tuz 7,5). Sonra Toprak Seviyesi (ortalama), en yüksek / en düşük noktanın derinliği ve 5 renk bandının yüzdesi çıkar. ▦ Veri görünümünde bir kareye dokun → “Derinlik: X m”. Formül G-Portal’ın kendisi: derinlik = |değer − ortalama| ÷ (en büyük − en küçük) × toprak katsayısı. Toprak seçilmeden sayı gösterilmez (orijinal gibi), her taramada yeniden sorulur.',1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
     var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
     t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';

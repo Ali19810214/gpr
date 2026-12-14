@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090c12">
+<title>TEPE GÖZ GİBİ · Sürüm 1</title>
+<link rel="manifest" href="kure.webmanifest">
+<link rel="icon" href="kure-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#090c12;color:#e8eef8;font:14px system-ui,Segoe UI,Roboto,sans-serif}
+body{display:flex;overflow:hidden}
+#sol{width:270px;flex:none;background:#161a24;padding:8px;overflow:auto}
+#sag{flex:1;display:flex;flex-direction:column;min-width:0}
+#cv{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+h3{margin:12px 0 4px;font-size:12px;color:#5fffcd;letter-spacing:.5px}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+button,select,label.btn{background:#222839;color:#e8eef8;border:1px solid #2d3550;border-radius:8px;padding:7px 9px;font:inherit;cursor:pointer;width:100%;margin:2px 0;display:block;text-align:center}
+label.btn{background:#2d73f0;border-color:#2d73f0}
+.sat{display:flex;align-items:center;gap:6px;margin:3px 0}.sat input{flex:1}
+.not{color:#8ea3c2;font-size:12px;line-height:1.35}
+.tb{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0}.tb i{width:12px;height:12px;border-radius:3px;display:inline-block}.tb span:last-child{margin-left:auto;color:#8ea3c2}
+#bilgi{padding:5px 8px;background:#0d111a;font-size:13px;min-height:26px}
+#liste{font-size:12px;max-height:30vh;overflow:auto}
+#liste div{padding:3px 0;border-bottom:1px solid #222a3c}
+@media (max-width:760px){body{flex-direction:column}#sol{width:auto;max-height:40vh}}
+</style>
+</head>
+<body>
+<div id="sol">
+  <b>TEPE GÖZ GİBİ</b> <span class="surumNo">Sürüm 1</span> <a href="index.html" style="color:#7fb2ff;float:right">⌂</a>
+  <label class="btn">📂 Kayıt aç (CSV / .dat)<input type="file" id="dosya" accept=".csv,.txt,.dat" style="display:none"></label>
+  <div class="not">KÜRE+ / PROTON_CEKIM <b>veri_tum_olcumler.csv</b> ya da <b>proton_kure.dat</b> (X Y Z Data).</div>
+  <h3>İNTERPOLASYON</h3>
+  <div class="sat"><span style="width:60px">Eşik</span><input type="range" id="esik" min="0" max="0.3" step="0.01" value="0.05"><b id="esikY"></b></div>
+  <div class="sat"><span style="width:60px">Güç</span><input type="range" id="guc" min="1" max="8" step="0.5" value="3"><b id="gucY"></b></div>
+  <div class="sat"><span style="width:60px">Yumuşat</span><input type="range" id="yum" min="0.5" max="8" step="0.5" value="2"><b id="yumY"></b></div>
+  <h3>ZEMİN TİPİ</h3><select id="zemin"></select>
+  <h3>DEĞER TABLOSU</h3><div id="tablo"></div>
+  <h3>TESPİTLER</h3><div id="liste" class="not">—</div>
+</div>
+<div id="sag"><canvas id="cv"></canvas><div id="bilgi">Kayıt aç. Hesaplar orijinal Tepe Göz’ün (tr.assuva.tepegoz) formülleriyle kendi kodumuzla yapılır.</div></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// ---- Orijinal Tepe Göz APK sabitleri ----
+const ZEMIN = [["Hava", 25], ["Mil", 5], ["Kazılıp Kapatılmış Toprak", 5], ["Tatlı Su", 10], ["Tuzlu Su", 15], ["Beton", 2], ["Donmuş Toprak", 6.5], ["Kum", 3], ["Kumtaşı", 5], ["Kalker", 4.5],
+  ["Şist", 3.5], ["Silis", 2.8], ["Kil", 4], ["Kumlu Toprak", 3], ["Killi Toprak", 1], ["Kar", 8], ["Kömür", 2.5], ["Granit", 6], ["Tuz", 7.5]];
+const TAB_MAN = [["Demirli Cisimler", 0, 28000, [74, 87, 107]], ["Bakır / Bronz", 28000, 29000, [153, 87, 41]], ["Gümüş", 29000, 31000, [230, 237, 245]], ["Altın", 31000, 37000, [230, 153, 51]]];
+const TAB_TER = [["Demirli Cisimler", 0, 30, [74, 87, 107]], ["Bakır / Bronz", 300, 450, [153, 87, 41]], ["Gümüş", 450, 550, [230, 237, 245]], ["Altın", 550, 900, [230, 153, 51]]];
+const TAVAN = 2.0;  // derinlik tavan çarpanı (PC _max_depth_multiplier)
+// 7 duraklı renk haritası (mavi → yeşil 0,127,0 → kırmızı); 8-bit doğrusal, kesme
+const DUR = [[0, 0, 0, 139], [0.17, 0, 0, 255], [0.33, 0, 200, 255], [0.5, 0, 127, 0], [0.67, 255, 255, 0], [0.83, 255, 120, 0], [1, 255, 0, 0]];
+function renk(l) { if (l === 1.5) return [0, 50, 0]; l = Math.min(1, Math.max(0, l)); let i = 0; while (i < DUR.length - 2 && l > DUR[i + 1][0]) i++;
+  const a = DUR[i], b = DUR[i + 1], r = (l - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(k => Math.floor(a[k] + (b[k] - a[k]) * r)); }
+let K = null, IM = null, IZ = null;
+const rad = d => d * Math.PI / 180;
+// ---- dosya ----
+function oku(t) {
+  const sat = t.replace(/^﻿/, "").split(/\r?\n/).filter(s => s.trim()); const ay = sat[0].includes(";") ? ";" : sat[0].includes("\t") ? "\t" : ",";
+  const bas = sat[0].split(ay).map(s => s.replace(/"/g, "").trim().toLowerCase()); const P = [];
+  if (bas.includes("x") && bas.includes("y") && bas.includes("z")) { // proton_kure.dat: X=−300cos(el)cos(az), Y=300 sin(el), Z=300 cos(el) sin(az)
+    const ix = bas.indexOf("x"), iy = bas.indexOf("y"), iz = bas.indexOf("z"), id = bas.findIndex(b => b === "data" || b === "deger" || b === "değer");
+    for (const s of sat.slice(1)) { const p = s.split(ay).map(Number); const el = Math.asin(Math.max(-1, Math.min(1, p[iy] / 300))) * 180 / Math.PI, az = (Math.atan2(p[iz], -p[ix]) * 180 / Math.PI + 360) % 360; if (isFinite(p[id])) P.push({yon: az, egim: el, v: p[id]}); }
+  } else {
+    const iy = bas.findIndex(b => /yon|yön|yaw|azim/.test(b)), ie = bas.findIndex(b => /egim|eğim|pitch|elev/.test(b)), iv = bas.findIndex(b => /en_guclu_sinyal|deger|değer|value|sinyal/.test(b));
+    if (iy < 0 || ie < 0 || iv < 0) throw new Error("yön / eğim / değer sütunu bulunamadı");
+    for (const s of sat.slice(1)) { const p = s.split(ay).map(x => parseFloat(x.replace(",", "."))); if (isFinite(p[iy]) && isFinite(p[ie]) && isFinite(p[iv])) P.push({yon: (p[iy] % 360 + 360) % 360, egim: p[ie], v: p[iv]}); }
+  }
+  if (P.length < 3) throw new Error("en az 3 ölçüm gerekli"); return P;
+}
+// ---- orijinal hücre yazma (write_value): 1° hücre, ilk yazım toplam+=v, tekrar = (eski+yeni)/2; 0 atlanır ----
+function hucreler(P) { const H = new Map(); for (const p of P) { if (!p.v) continue; const k = Math.round(p.yon) % 360 * 1000 + Math.round(p.egim) + 90, e = H.get(k);
+  H.set(k, e === undefined ? p.v : (e + p.v) / 2); } return H; }
+// running_baseline: zemin = yazılı hücrelerin ORTALAMASI (medyan değil)
+function taban(H) { let s = 0, n = 0, mn = Infinity, mx = -Infinity; for (const v of H.values()) { if (!isFinite(v) || v === 0) continue; s += v; n++; mn = Math.min(mn, v); mx = Math.max(mx, v); } return n ? {g: s / n, mn, mx} : {g: 0, mn: 0, mx: 0}; }
+// compute_lambda (bipolar): v>zemin → (0.5,1] metal, v<zemin → [0,0.5) boşluk, |v−zemin|<eşik → 0.5
+function lambda(v, T, esik) { if (!isFinite(v)) return 1.5; const d = v - T.g; if (Math.abs(d) < esik) return 0.5;
+  return d > 0 ? 0.5 + 0.5 * Math.min(1, d / ((T.mx - T.g) || 1)) : 0.5 - 0.5 * Math.min(1, -d / ((T.g - T.mn) || 1)); }
+// elic_depth: |(v − zemin)·coef/(dmax − dmin)|, tavan coef·2
+function derin(v, T) { const c = ZEMIN[+$("zemin").value][1], ar = T.mx - T.mn; if (!(ar > 0)) return 0; return Math.min(Math.abs((v - T.g) * c / ar), c * TAVAN); }
+// rbf_fill: Shepard IDW, d = √(kiriş² + yumuşatma²), ağırlık 1/d^güç
+function idw(H, guc, yum) { const ix = [], s2 = Math.pow(rad(yum), 2), p2 = guc / 2;
+  for (const [k, v] of H) { const a = rad(Math.floor(k / 1000)), e = rad(k % 1000 - 90); ix.push([Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e), v]); }
+  const GW = 180, GH = 90, G = new Float32Array(GW * GH);
+  for (let j = 0; j < GH; j++) { const e = rad(-90 + (j + 0.5) * 2), ce = Math.cos(e), se = Math.sin(e);
+    for (let i = 0; i < GW; i++) { const a = rad((i + 0.5) * 2), qx = ce * Math.cos(a), qy = ce * Math.sin(a); let n = 0, d = 0, tam = null;
+      for (const p of ix) { const dx = qx - p[0], dy = qy - p[1], dz = se - p[2], r2 = dx * dx + dy * dy + dz * dz + s2; if (r2 < 1e-16) { tam = p[3]; break; } const w = 1 / Math.pow(r2, p2); n += w * p[3]; d += w; }
+      G[j * GW + i] = tam !== null ? tam : d > 0 ? n / d : 0; } }
+  return {G, GW, GH};
+}
+function hesapla() { if (!K) return; K.H = hucreler(K.P); K.T = taban(K.H); K.esik = (K.T.mx - K.T.mn) * +$("esik").value;  // esik = (max−min)·esik_orani (0,05)
+  IZ = idw(K.H, +$("guc").value, +$("yum").value); tespit(); ciz(); }
+// sonar hedefleri gibi: yerel en uçlar, eşiği geçen; kind metal/boşluk, strength |v−zemin|/max
+function tespit() { const {G, GW, GH} = IZ, T = K.T, L = [];
+  for (let j = 1; j < GH - 1; j++) for (let i = 0; i < GW; i++) { const v = G[j * GW + i], d = v - T.g; if (Math.abs(d) < K.esik) continue; let uc = true;
+    for (let b = -1; b <= 1 && uc; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const w = G[(j + b) * GW + (i + a + GW) % GW] - T.g; if (Math.sign(w) === Math.sign(d) && Math.abs(w) > Math.abs(d)) { uc = false; break; } }
+    if (uc) L.push({yon: (i + 0.5) * 2, egim: -90 + (j + 0.5) * 2, v, d, tur: d > 0 ? "metal" : "boşluk"}); }
+  const mx = Math.max(...L.map(x => Math.abs(x.d)), 1e-9); L.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  $("liste").innerHTML = L.length ? L.slice(0, 12).map((x, n) => `<div><b style="color:${x.d > 0 ? "#f2706a" : "#5aa0ff"}">${n + 1}. ${x.tur}</b> · yön ${x.yon.toFixed(0)}° · eğim ${x.egim.toFixed(0)}° · güç ${(Math.abs(x.d) / mx).toFixed(2)} · derinlik ${derin(x.v, T).toFixed(2)} m</div>`).join("") : "Eşiği geçen yer yok.";
+}
+function ciz() { const cv = $("cv"), r = cv.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(1, Math.round(r.width * k)); cv.height = Math.max(1, Math.round(r.height * k));
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height; g.fillStyle = "#090c12"; g.fillRect(0, 0, W, H); if (!IZ) return;
+  const {G, GW, GH} = IZ, img = g.createImageData(GW, GH); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const c = renk(lambda(G[j * GW + i], K.T, K.esik)), o = 4 * ((GH - 1 - j) * GW + i); img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
+  const t = document.createElement("canvas"); t.width = GW; t.height = GH; t.getContext("2d").putImageData(img, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(t, 0, 0, W, H);
+  g.fillStyle = "rgba(255,255,255,.75)"; for (const key of K.H.keys()) { const a = Math.floor(key / 1000), e = key % 1000 - 90; g.fillRect(a / 360 * W - k, (90 - e) / 180 * H - k, 2 * k, 2 * k); }
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke(); g.fillStyle = "#e8eef8"; g.font = `${11 * k}px system-ui`;
+  ["K", "D", "G", "B"].forEach((s, i) => g.fillText(s, i * W / 4 + 4, 14 * k)); g.fillText("ufuk", 4, H / 2 - 4);
+  if (IM) { g.strokeStyle = "#fde047"; g.lineWidth = 2 * k; g.strokeRect(IM.x * k - 8 * k, IM.y * k - 8 * k, 16 * k, 16 * k); } }
+$("cv").addEventListener("pointerdown", e => { if (!IZ) return; const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; IM = {x, y};
+  const yon = x / r.width * 360, egim = 90 - y / r.height * 180, i = Math.min(IZ.GW - 1, Math.floor(yon / 2)), j = Math.min(IZ.GH - 1, Math.floor((egim + 90) / 2)), v = IZ.G[j * IZ.GW + i], l = lambda(v, K.T, K.esik);
+  const olcu = K.H.get(Math.round(yon) % 360 * 1000 + Math.round(egim) + 90);
+  $("bilgi").innerHTML = `Yön ${yon.toFixed(0)}° · eğim ${egim.toFixed(0)}° · değer ${v.toFixed(1)}${olcu === undefined ? " (interpolasyon)" : " (ölçüldü)"} · zemin ${K.T.g.toFixed(1)} · ${l > 0.5 ? "metal tarafı" : l < 0.5 ? "boşluk tarafı" : "zemin"} · <b>derinlik ${derin(v, K.T).toFixed(2)} m</b> (${ZEMIN[+$("zemin").value][0]}, tahmin)`; ciz(); });
+// ---- arayüz ----
+ZEMIN.forEach((z, i) => { const o = document.createElement("option"); o.value = i; o.textContent = `${z[0]} (${String(z[1]).replace(".", ",")})`; $("zemin").appendChild(o); });
+$("zemin").value = 2;
+const tb = (b, L, mx) => `<div class="not" style="margin-top:4px"><b>${b}</b> (0–${mx})</div>` + L.map(t => `<div class="tb"><i style="background:rgb(${t[3]})"></i><span>${t[0]}</span><span>${t[1]} – ${t[2]}</span></div>`).join("");
+$("tablo").innerHTML = tb("V-1 Serileri — Manyetik Sensör", TAB_MAN, 40000) + tb("64 Px — Termal Değerleri", TAB_TER, 900) + `<div class="not">Orijinalde tablo yalnız başvuru içindir; ölçüme kendisi metal adı vermez.</div>`;
+for (const [id, f] of [["esik", v => "%" + Math.round(v * 100)], ["guc", v => v], ["yum", v => v + "°"]]) { const u = () => $(id + "Y").textContent = f(+$(id).value); u(); $(id).oninput = () => { u(); hesapla(); }; }
+$("zemin").onchange = () => { tespit(); };
+$("dosya").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { K = {P: oku(await f.text()), ad: f.name}; IM = null; hesapla(); $("bilgi").textContent = `${f.name}: ${K.P.length} ölçüm, ${K.H.size} hücre · zemin (ortalama) ${K.T.g.toFixed(1)}`; } catch (x) { $("bilgi").textContent = "Açılamadı: " + x.message; } e.target.value = ""; };
+addEventListener("resize", ciz); ciz();
+</script>
+</body>
+</html>

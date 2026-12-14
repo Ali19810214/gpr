@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.8</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.9</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -99,6 +99,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 .tablo .cub{height:6px;background:#2c3a52;border-radius:3px;position:relative;margin:7px 0 3px}
 .tablo .cub i{position:absolute;top:0;bottom:0;border-radius:3px}
 .tablo small{color:#8ea3c2}
+.tbBas{font-weight:800;font-size:13px;color:#5fffcd;margin:10px 2px 2px}.tbBas small{color:#8ea3c2;font-weight:400}
 #asistanOrt{position:fixed;inset:0;z-index:200;background:#000;display:none}#asistanOrt iframe{width:100%;height:100%;border:0}#asistanKap{position:fixed;right:10px;bottom:14px;z-index:201;background:#e8202a;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:18px;font-weight:800;display:none}
 #tgHud .hc{flex:1;min-width:0;background:#0f1a2c;border:1px solid #2a3a57;border-radius:8px;padding:2px 4px;text-align:center;line-height:1.15}
 #tgHud .hc i{display:block;font-style:normal;font-size:9px;color:#8fa3c0;letter-spacing:.3px}#tgHud .hc b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -182,7 +183,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.8</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.9</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -325,7 +326,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 <!-- Değer tablosu -->
 <div class="pen" id="pTablo"><div class="kutu"><button class="kapat">✕</button><h3>Değer Tablosu</h3>
   <div id="tabloIc"></div>
-  <p class="not">Sayılar Tepe Göz'ün tablosu (0–1000). Nişangâhtaki <b>Tablo</b> sayısı da bu ölçekte gösterilir. Bilinen bir cisme (örn. altın yüzük, gümüş para, demir) cihazı tutup <b>Öğret</b>'e basarsan program o cismin senin cihazındaki gerçek değerini kaydeder ve aralığı ona göre düzeltir.</p>
+  <p class="not">İki tablo da orijinal Tepe Göz programındaki sayıların aynısı (Manyetik 0–40000, Termal 0–900). Orijinalde bu tablo sadece başvuru içindir, ölçümlere kendisi metal adı vermez. Nişangâhtaki <b>Tablo</b> sayısı Termal ölçeğindedir (0–900). Bilinen bir cisme (örn. altın yüzük, gümüş para, demir) cihazı tutup <b>Öğret</b>'e basarsan program o cismin senin cihazındaki gerçek değerini kaydeder ve aralığı ona göre düzeltir.</p>
   <button id="tabloSifir" style="width:100%">Öğretilenleri sil (Tepe Göz değerlerine dön)</button>
 </div></div>
 
@@ -403,7 +404,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.8";
+const SURUM = "3.9";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1498,22 +1499,30 @@ if (window.speechSynthesis) speechSynthesis.getVoices();
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { CEVRIMDISI = true; }).catch(() => {});
 if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Deneme modu ve kayıt açma çalışır.", 7), 800);
 // ================= DEĞER TABLOSU (Tepe Göz) + ÖĞRET =================
-const TABLO = [{ad: "Altın", ren: "#e8a33a", min: 550, max: 900}, {ad: "Gümüş", ren: "#e8ecf4", min: 450, max: 550},
-  {ad: "Bakır / Bronz", ren: "#a0582a", min: 300, max: 450}, {ad: "Demirli Cisimler", ren: "#4b5568", min: 0, max: 30}];
+// KÜRE+ 3.9: orijinal Tepe Göz APK'sındaki (theme.pyc) İKİ tablo birebir; renkler orijinalin RGB'si.
+// Manyetik: "V-1 Serileri — Manyetik Sensör", ölçek 0–40000 (_METALS, _VT_MAX). Termal: "64 Px — Termal Değerleri", ölçek 0–900 (_METALS_TERM, _VT_MAX_TERM).
+// Orijinalde termal 30–300 arası hiçbir metale ait değil — aynen bırakıldı.
+const TABLO_MAN = [{ad: "Demirli Cisimler", ren: "#4a576b", min: 0, max: 28000}, {ad: "Bakır / Bronz", ren: "#995729", min: 28000, max: 29000},
+  {ad: "Gümüş", ren: "#e6edf5", min: 29000, max: 31000}, {ad: "Altın", ren: "#e69933", min: 31000, max: 37000}], TABLO_MAN_MAX = 40000;
+const TABLO = [{ad: "Altın", ren: "#e69933", min: 550, max: 900}, {ad: "Gümüş", ren: "#e6edf5", min: 450, max: 550},
+  {ad: "Bakır / Bronz", ren: "#995729", min: 300, max: 450}, {ad: "Demirli Cisimler", ren: "#4a576b", min: 0, max: 30}], TABLO_MAX = 900;
 function ogretilenler() { const n = []; for (const t of TABLO) { const v = (AY.tablo || {})[t.ad]; if (v && v.length) n.push([med(v), (t.min + t.max) / 2]); } return n.sort((a, b) => a[0] - b[0]); }
 function tabloSayi(hv) {
   const x = Math.abs(hv), n = ogretilenler();
-  if (!n.length) return kis(x / (2 * AY.guc) * 1000, 0, 1000);
-  if (n.length === 1) return kis(x * n[0][1] / (n[0][0] || 1), 0, 1000);
+  if (!n.length) return kis(x / (2 * AY.guc) * TABLO_MAX, 0, TABLO_MAX);
+  if (n.length === 1) return kis(x * n[0][1] / (n[0][0] || 1), 0, TABLO_MAX);
   let i = 0; while (i < n.length - 2 && x > n[i + 1][0]) i++;
   const [x0, y0] = n[i], [x1, y1] = n[i + 1];
-  return kis(y0 + (x - x0) * (y1 - y0) / ((x1 - x0) || 1), 0, 1000);
+  return kis(y0 + (x - x0) * (y1 - y0) / ((x1 - x0) || 1), 0, TABLO_MAX);
 }
 function tabloAd(hv) { const t = tabloSayi(hv); const b = TABLO.find(o => t >= o.min && t <= o.max); return (b ? b.ad : "aralık dışı"); }
 function tabloYaz() {
-  $("tabloIc").innerHTML = TABLO.map((t, i) => { const v = (AY.tablo || {})[t.ad] || [];
+  const bant = (t, mx) => `<div class="cub"><i style="left:${t.min / mx * 100}%;width:${Math.max(1.5, (t.max - t.min) / mx * 100)}%;background:${t.ren}"></i></div>`;
+  const man = `<div class="tbBas">V-1 Serileri — Manyetik Sensör <small>(0 – ${TABLO_MAN_MAX})</small></div>` + TABLO_MAN.map(t =>
+    `<div class="tablo"><div class="ust"><span class="ren" style="background:${t.ren}"></span>${t.ad}<span style="margin-left:auto;color:#8ea3c2;font-weight:400">${t.min} – ${t.max}</span></div>${bant(t, TABLO_MAN_MAX)}</div>`).join("");
+  $("tabloIc").innerHTML = man + `<div class="tbBas">64 Px — Termal Değerleri <small>(0 – ${TABLO_MAX}) · nişangâhtaki Tablo sayısı bu ölçekte</small></div>` + TABLO.map((t, i) => { const v = (AY.tablo || {})[t.ad] || [];
     return `<div class="tablo"><div class="ust"><span class="ren" style="background:${t.ren}"></span>${t.ad}<span style="margin-left:auto;color:#8ea3c2;font-weight:400">${t.min} – ${t.max}</span></div>
-    <div class="cub"><i style="left:${t.min / 10}%;width:${Math.max(1.5, (t.max - t.min) / 10)}%;background:${t.ren}"></i></div>
+    ${bant(t, TABLO_MAX)}
     <div style="display:flex;align-items:center;gap:8px"><small>${v.length ? `Öğretildi: ${v.length} kez, cihazında ${med(v).toFixed(1)} kat` : "Öğretilmedi"}</small><button data-og="${i}" style="margin-left:auto;padding:6px 12px">Öğret</button></div></div>`; }).join("");
   $("tabloIc").querySelectorAll("button[data-og]").forEach(b => b.onclick = () => tabloOgret(TABLO[+b.dataset.og]));
 }
@@ -2214,6 +2223,7 @@ function noktaSec(c, e) {
 function hedefKonum(lat, lon, yon, m) { const R = 6371000, d = m / R, b = rad(yon), la = rad(lat), lo = rad(lon); const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b)); const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2)); return [der(la2), der(lo2)]; }
 function mcm(m) { return `${Math.floor(m)} m ${Math.round((m - Math.floor(m)) * 100)} cm`; }
 const TG_ZEMIN = {"Hava": 25, "Mil": 5, "Kazılıp Kapatılmış Toprak": 5, "Tatlı Su": 10, "Tuzlu Su": 15, "Beton": 2, "Donmuş Toprak": 6.5, "Kum": 3, "Kumtaşı": 5, "Kalker": 4.5, "Şist": 3.5, "Silis": 2.8, "Kil": 4, "Kumlu Toprak": 3, "Killi Toprak": 1, "Kar": 8, "Kömür": 2.5, "Granit": 6, "Tuz": 7.5};
+const TG_TAVAN = 2.0;  // orijinal derinlik tavan çarpanı
 const TG_ESKI = {"Toprak": "Kazılıp Kapatılmış Toprak", "Tuzlu": "Tuzlu Su", "Taş": "Granit"};
 function tgZemin() { const z = TG_ESKI[AY.zemin] || AY.zemin || "Hava"; return TG_ZEMIN[z] ? z : "Hava"; }
 // Tepegöz derinliği (orijinal formül): |değer − toprak seviyesi| × katsayı / (dmax − dmin)
@@ -2221,8 +2231,9 @@ function tgDerin(hv) {
   if (hv === null || hv === undefined || !HUC.size) return null; const g = gMax(), a = [];
   for (const h of HUC.values()) a.push(hd(h) / g);
   if (a.length < 3) return null; a.sort((x, y) => x - y);
-  const dmin = a[0], dmax = a[a.length - 1], zemin = a[a.length >> 1], ar = dmax - dmin; if (!(ar > 0)) return null;
-  const k = TG_ZEMIN[tgZemin()]; return Math.min(Math.abs((hv - zemin) * k / ar), k);
+  // KÜRE+ 3.9: orijinal elic_depth birebir: zemin = yazılı hücrelerin ORTALAMASI (medyan değil), tavan = katsayı × 2 (PC _max_depth_multiplier 2.0)
+  let top = 0; for (const x of a) top += x; const dmin = a[0], dmax = a[a.length - 1], zemin = top / a.length, ar = dmax - dmin; if (!(ar > 0)) return null;
+  const k = TG_ZEMIN[tgZemin()]; return Math.min(Math.abs((hv - zemin) * k / ar), k * TG_TAVAN);
 }
 function secimBilgi() {
   const s = SECIM; if (!s) return null;
