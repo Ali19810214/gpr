@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 13.12.2026 — site **Sürüm 107**
+Son güncelleme: 15.12.2026 — site **Sürüm 156**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -374,3 +374,16 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Masaüstüne "KURE+ ORIJINAL KUREYE OYNAT.bat" konuldu (pythonw ile açar).
 - Denendi (bulutta, sahte port): KÜRE+ biçimli zip 200 satır, 79/15 sayılı satırlar, Voxler .dat yazıldı. GERÇEK Küre ile DENENMEDİ; com0com eski PC'de kurulu mu bilinmiyor.
 - KULLANICI DENEYECEK: masaüstü "KURE+ ORIJINAL KUREYE OYNAT" → (gerekirse COM0COM KUR, Evet) → Küre'de COM21 + BAŞLA → araçta KÜRE+ zip'i seç → OYNAT → Küre'de KAYDET = .elic.
+
+## s156 (15.12.2026 ~01:40) — APK'lar decompile + orijinal formüller + ANALİZ STÜDYOSU+ (site Sürüm 156)
+- Kullanıcı 13.12 isteği (bu sohbette "devam" + 3 APK): Tepegöz base.apk (Kivy + Python 3.14; private.tar içi .pyc marshal/dis ile okundu, ÇALIŞTIRILMADI; Cython .so'ların açıklama yazıları), Tork 098a752c-base.apk (jadx), G-Portal 2.0.3 xapk (assets/webview/gr4/scan-viewer/main.js).
+- ÇIKAN FORMÜLLER:
+  * Tepe Göz Değer Tablosu (theme.pyc): Manyetik "V-1 Serileri" Demir 0–28000, Bakır/Bronz 28000–29000, Gümüş 29000–31000, Altın 31000–37000, ölçek 40000. Termal "64 Px" Demir 0–30, Bakır/Bronz 300–450, Gümüş 450–550, Altın 550–900 (ölçek 900). Tablo orijinalde SADECE başvuru (ölçüme metal adı vermez).
+  * Tepe Göz derinlik (elic_geo/scene3d_data): |v − zemin|·katsayı/(max−min), zemin = yazılı hücrelerin ORTALAMASI, tavan = katsayı × 2 (3D harita snapshot'ında 1). Katsayı varsayılan 3; 19 zemin tablosu. Eşik = (max−min)×0,05. IDW: d = √(kiriş² + yumuşatma²), ağırlık 1/d^güç (renk: güç/yumuşat ayardan; derinlik: 2/2). Hücre: ilk yazım, tekrar = (eski+yeni)/2, 0 atlanır.
+  * Tork: 15 filtre ön ayarı (Ham, Genel, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı Kazanç, Bant, Akıllı Hedef, Pro Analitik, Pro Yapı) adımları; otomatik kazanç = 0,58 / %90 genlik (0,8–2,5) ya da SGY başlığı TORK_DISPLAY_GAIN; TVG 5 nokta + e^(1,5t); piksel = 127 ± 128, kontrast germe en çok ×36; oto kontrast/parlaklık; zeminler cm/ns: Kum 15, Toprak 12, Beton 10, Islak 6, Hava 30, Kireçtaşı 12, Çamur 7, Kil 6, Granit 13, Buz 16; derinlik m = ns × cm/ns ÷ 200. SGY: 3200 ASCII + 400 (byte3=1, 3213=125, örnek aralığı ps, örnek sayısı, biçim 3 int16) + iz başlığı (seq, skaler −100, X = iz×125), değer ×32767/max.
+  * G-Portal: 15 toprak (Nötr 25, Beton 2, Alüvyon 5, Kumlu 3, Killi 4, Az Mineral 4, Çok Mineral 1, Taşlık 5, Tatlı Su 10, Tuzlu Su 15, Karlı 8, Donmuş 6,5, Kömür 2,5, Granit 6, Tuz 7,5); derinlik = |parseInt(v) − floor(ort)|/(max−min)×katsayı; toprak seçilmeden sayı yok, her taramada sorulur; renk yoğunluğu 5 bant; yumuşatma çarpanı [0,20..199]; Interpolate ×3; yüzey z = −|e/60|.
+- YAPILAN: KÜRE+ 3.9 (iki tablo, derinlik ortalama + tavan×2) · RADAR+ 9 (Tork 10 zemini, 🎬 Stüdyo) · PORTAL+ 2 (15 toprak, Genel Derinlik, kareye dokun derinlik, 🎬 Stüdyo) · yeni: tork_gibi.html, gportal_gibi.html, tepegoz_gibi.html, studyo.html (ANALİZ STÜDYOSU+).
+- Kullanıcı 01:12 3 video gönderdi (32761: 6D/5D yeşil IsoSurface + Akış; 32762: "Analiz Stüdyosu" bronz küp 11×11, 3B yüzey, Vitrin, Anomali, 7D Sinema; 32764: PC TerraScan izometrik) — "birebir aynısı, cihazın kendi verisinden". O programlar ölçülmemiş şey de yazıyor ("temsili görsel", 11×11 GR-4'ten 2083 cm, "gizli yapı %83") → kuralımız gereği kopyalanmadı, yerine veriden hesaplanan yazıldı.
+  studyo.html 1: 6D ISO Hacim, 3B Yüzey, 7D Derinlik Sineması, Yeraltı İzometrik, Özet. Kaynak: GR-4/G-Portal CSV (derinlik = G-Portal formülü, "tahmin") ya da Tork SGY (birkaç hat = 3B hacim; işlem dewow + arka plan + zarf).
+- DENENDİ: sahte SGY (3 hat) ve araclar/test/ESKI_CEKIM_20CM.csv ile bütün sayfalar, JS hata yok; tork_gibi SGY yaz → geri aç aynı.
+- SIRADA: studyo'yu kullanıcının gerçek çekimleriyle videolardaki ekranlarla yan yana karşılaştırıp düzelt (Vitrin, Anomali sekmesi, 9D Saha, Akış düğüm görünümü). Bilgisayar bağlı değildi → TELEFON_PROGRAMLARI güncellenmedi, yükleme tarayıcıdan bekliyor.
