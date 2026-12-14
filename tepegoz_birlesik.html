@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.2</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.3</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -128,6 +128,7 @@ body.tg #durumSatir{position:static;color:#9aa6bb;font-size:12px;padding:8px 14p
 body.tg #oklar{bottom:176px}body.tg #nisan{left:40px}
 body.tg #rapor{top:auto;bottom:8px;right:auto;left:34px;display:none}
 #tgYan{display:none}
+body.tg #tgBasYer{position:sticky;bottom:0;z-index:5;padding:6px 0 8px;background:#1a1f2b}
 body.tg #tgYan{display:flex;flex-direction:column;flex:1;overflow-y:auto;padding:0 12px}
 .tgBas{display:flex;align-items:center;gap:10px;padding:12px 2px 8px;position:sticky;top:0;background:#1a1f2b;z-index:2}
 .tgBas img{width:46px;height:46px;border-radius:10px}.tgBas b{display:block;font-size:19px;letter-spacing:.5px;color:#fff}.tgBas small{color:#8fa0b8;font-weight:700;font-size:12px;letter-spacing:.5px}
@@ -154,7 +155,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.2</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.3</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -349,6 +350,17 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </div></div>
 
 <!-- Pusula ayarı -->
+<div class="pen" id="pMagKal"><div class="kutu" style="max-width:860px"><button class="kapat" onclick="magKalKapat()">✕</button><h3>∞ Yazılım Kalibrasyonu</h3>
+  <div class="not">Cihazı her yönde 8 (∞) çizer gibi çevirin: XY, YZ ve XZ düzlemlerinde yavaşça 360° dönerek tüm yönleri kapsayın. En az 100 örnek toplanınca noktalar daire (küre) şekli alır. Demirden, arabadan, telefon/hoparlörden uzak durun.</div>
+  <div style="background:#3a2a05;border:1px solid #b45309;color:#ffd27a;border-radius:8px;padding:6px 10px;margin:6px 0;font-weight:700;text-align:center">Doğru tarama için sırtınızı kuzeye dönün!</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"><div><div class="not" style="text-align:center">XY (Mx-My)</div><canvas id="mkXY" style="width:100%;aspect-ratio:1;background:#0c1118;border:1px solid #2a3142;border-radius:6px"></canvas></div><div><div class="not" style="text-align:center">YZ (My-Mz)</div><canvas id="mkYZ" style="width:100%;aspect-ratio:1;background:#0c1118;border:1px solid #2a3142;border-radius:6px"></canvas></div><div><div class="not" style="text-align:center">XZ (Mx-Mz)</div><canvas id="mkXZ" style="width:100%;aspect-ratio:1;background:#0c1118;border:1px solid #2a3142;border-radius:6px"></canvas></div></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap"><b id="mkSay" style="font-size:18px">Örnek: 0</b><span id="mkKap" class="not"></span><span style="flex:1"></span><button id="mkBtn" class="yesil" style="padding:12px 22px;font-weight:800;border-radius:12px;border:0;background:#1f9d55;color:#fff">▶ BAŞLA</button></div>
+  <div id="mkSonuc" style="margin-top:8px"></div>
+</div></div>
+<div class="pen" id="pKalGerek"><div class="kutu" style="max-width:520px"><button class="kapat">✕</button><h3>⚠ Kalibrasyon Gerekli</h3>
+  <div>Kalibrasyon yapılmadan tarama doğru olmaz (yön kayar).<br><br>Sol panel → <b>Yazılım Kalibrasyonu</b> — cihazı 8 çizer gibi çevirin. Bir kez yeter, ayar saklanır.</div>
+  <div style="display:flex;gap:8px;margin-top:12px"><button id="kgKal" style="flex:2;padding:12px;border:0;border-radius:12px;background:#5ff5c8;color:#0b1f1a;font-weight:800">∞ Kalibrasyon Yap</button><button id="kgAtla" style="flex:1;padding:12px;border:1px solid #475569;border-radius:12px;background:transparent;color:#cbd5e1">Kalibrasyonsuz başla</button></div>
+</div></div>
 <div class="pen" id="pPus"><div class="kutu"><button class="kapat">✕</button><h3>Pusula Ayarı (4 yön)</h3>
   <p class="not">Telefonu cihazdan en az 1 m uzağa koy (telefonun mıknatısı pusulayı bozar). Başlat'a bas: 10 sn sonra çift bip gelince cihazı kendi ekranındaki <b>N</b> harfine çevir ve tut. Her 12 sn'de bir program kendisi kaydeder ve sıradaki harfi söyler: N → E → S → W.</p>
   <div id="pusAdim" style="font-size:26px;font-weight:800;text-align:center;margin:14px 0">—</div>
@@ -360,7 +372,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "2.2";
+const SURUM = "2.3";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -431,7 +443,8 @@ function acilar(p) {
   egim -= KAL.egim_ofset || 0;
   const yana = der(Math.atan2(p[0], p[1]));
   const mo = KAL.mag_ofset || [0, 0, 0];
-  const mx = p[6] - mo[0], my = p[7] - mo[1], mz = p[8] - mo[2];
+  const mo2 = KAL.mag_olcek || [1, 1, 1];   // 2.3: Yazılım Kalibrasyonu (elipsoid) ölçeği
+  const mx = (p[6] - mo[0]) * mo2[0], my = (p[7] - mo[1]) * mo2[1], mz = (p[8] - mo[2]) * mo2[2];
   const d = mx * up[0] + my * up[1] + mz * up[2];
   const hx = mx - d * up[0], hy = my - d * up[1], hz = mz - d * up[2];
   const fx = -up[2] * up[0], fy = -up[2] * up[1], fz = 1 - up[2] * up[2];
@@ -463,6 +476,7 @@ function isle(t, p) {
   const a = acilar(p), gyro = Math.hypot(p[3], p[4], p[5]);
   const ham = {}, temiz = {}, hamd = {}, doymus = [];
   if (p.length === 15) for (const k of KAN) { const v = p[k - 1]; ham[k] = v; temiz[k] = IS.hazir ? v - model(k, p) : 0; hamd[k] = IS.hazir ? v - IS.ofsetHam[k] : 0; if (Math.abs(v) >= DOYMA) doymus.push(k); }
+  if (typeof MAGKAL !== "undefined" && MAGKAL.on && p.length >= 9) magKalEkle(p);
   if (IS.kalib && p.length === 15) IS.kalib.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]); if (IS.kalib) (IS.kalibGyro = IS.kalibGyro || []).push(gyro);
   const s = {t, p, egim: a.egim, yana: a.yana, yon: a.yon, ham_yon: a.ham, gyro, temiz, hamd, doymus, manyetik: p.length === 15};
   s.uzaklik = s.egim < -1 ? AY.yuk / Math.tan(rad(-s.egim)) : null;
@@ -491,12 +505,13 @@ function tgMesafe(egim) { // orijinal elic_calc_distance: aşağı bakış ≥3�
 function tgYerlestir() { const h = $("tgHud"), a = $("ana"); if (!h || !a) return; const par = a.offsetParent || document.body, alt = Math.round(h.getBoundingClientRect().bottom - par.getBoundingClientRect().top);
   if (alt > 40 && a.style.top !== alt + "px") { a.style.top = alt + "px"; try { ciz(true); } catch (e) {} } $("tgBant").style.top = (h.getBoundingClientRect().bottom + 6) + "px"; }
 addEventListener("resize", () => setTimeout(tgYerlestir, 50)); addEventListener("load", () => setTimeout(tgYerlestir, 300));
-function tgKalibre() { return !!(KAL.pusula_tablo || KAL.tarih); }
+function tgKalibre() { return !!(KAL.magkal && KAL.magkal.kalite !== "KÖTÜ"); }   // 2.3: önceden varsayılan tablo yüzünden kalibrasyonsuz da TAMAM görünüyordu
+function tgKalYaz() { const k = KAL.magkal; if (!tgKalibre()) { tgHucre("hKal", "kt", "GEREKLİ", "Sol panel → Yazılım Kalibrasyonu"); return; } tgHucre("hKal", k.kalite === "İYİ" ? "ok" : "uy", k.kalite === "İYİ" ? "TAMAM" : "TAMAM (ORTA)", `Kalibrasyon ${k.kalite} · ${k.n} örnek · kapsama %${k.kapsama} · hata %${k.hata}`); }
 function tgHucre(id, sinif, yazi, title) { const e = $(id); if (!e) return; e.className = "hc " + sinif; e.querySelector("b").textContent = yazi; if (title) e.title = title; }
 function tgHud(s) {
   tgYerlestir();
   const now = performance.now(); if (now - TG.sonT < 200) return; TG.sonT = now;
-  if (!s) { ["hPoz", "hYon", "hMes"].forEach(i => tgHucre(i, "", "—")); tgHucre("hKal", tgKalibre() ? "ok" : "kt", tgKalibre() ? "TAMAM" : "GEREKLİ"); return; }
+  if (!s) { ["hPoz", "hYon", "hMes"].forEach(i => tgHucre(i, "", "—")); tgKalYaz(); return; }
   const posOk = Math.abs(s.yana || 0) <= TG.ROLL && s.egim <= TG.PITCH;
   const d180 = Math.abs((((s.yon - 180 + 540) % 360) + 360) % 360 - 180), kuzeyOk = d180 <= TG.KUZEY; // sırt kuzeye = yüz güneye (pusula 180°); orijinal _d180
   const ic = AY.ortam === "İç", dist = tgMesafe(s.egim);
@@ -504,7 +519,7 @@ function tgHud(s) {
   tgHucre("hPoz", posOk ? "ok" : "kt", posOk ? "DOĞRU" : "YANLIŞ", posOk ? "" : "Cihaz eğik — değerler sapmış olabilir");
   tgHucre("hYon", kuzeyOk ? "ok" : "kt", kuzeyOk ? "SIRT KUZEYE" : "KUZEYE DÖN", `pusula ${Math.round(s.yon)}° · sırt kuzeyden sapma ${Math.round(d180)}°`);
   tgHucre("hMes", dist == null ? "" : distOk ? "ok" : "kt", dist == null ? "—" : (dist >= 999 ? "∞" : dist.toFixed(1) + " m"), dist == null ? "Cihaz yukarı bakıyor" : (distOk ? "5 m kuralı uygun" : `En yakın ${dist.toFixed(1)} m — 5 m'den yakın`));
-  tgHucre("hKal", tgKalibre() ? "ok" : "kt", tgKalibre() ? "TAMAM" : "GEREKLİ");
+  tgKalYaz();
   const b = $("tgBant"); let msj = "";
   if (!ic && dist != null && !distOk) msj = "⚠ ÇEKİM YAPMAYIN — mesafe 5 metrenin altında (" + dist.toFixed(1) + " m). Cihazı biraz kaldır.";
   else if (CEKIM && !posOk) msj = "⚠ DİKKAT POZİSYONUNUZU BOZMAYIN";
@@ -958,6 +973,7 @@ let wakeLock = null;
 async function ekranAcikTut(ac) { try { if (ac && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
 function cekimBaslat() {
   if (!IS.son && !DENEME) { uyar("Önce Proton'a bağlan (Menü → Bağlan)"); return; }
+  if (!DENEME && !tgKalibre() && !MAGKAL.atla) { pAc("pKalGerek"); return; }   // 2.3: orijinal Tepe Göz gibi "Kalibrasyon Gerekli"
   if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
   if (!IS.hazir) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
   if (Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
@@ -1324,7 +1340,11 @@ function pusulaAyari() {
 function boyutla(cv) { const r = cv.getBoundingClientRect(), w = Math.round(r.width * EKRAN_KAT), h = Math.round(r.height * EKRAN_KAT); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
 let EKRAN = "ekKure", sonCiz = 0;
 function ciz(zorla) {
-  const sim = performance.now(); if (!zorla && sim - sonCiz < (CEKIM ? 300 : 500)) return; sonCiz = sim;
+  const sim = performance.now(); if (!zorla && sim - sonCiz < cizAra()) return; sonCiz = sim; const cizT0 = performance.now(); try { cizIc(); } finally { const d = performance.now() - cizT0; CIZ_SURE[EKRAN] = (CIZ_SURE[EKRAN] || d) * 0.8 + d * 0.2; }
+}
+/* 2.3: orijinal Tepe Göz gibi akıcı: çizim aralığı = çizim süresinin 2,5 katı (en az 33 ms ≈ 30 kare/sn, en çok 250 ms). Önceden sabit 300/500 ms = saniyede 2–3 kare. */
+const CIZ_SURE = {}; function cizAra() { return Math.max(33, Math.min(250, 2.5 * (CIZ_SURE[EKRAN] || 10))); }
+function cizIc() {
   boyutla($("pusulaC")); pusulaCiz(); barCiz(); raporCiz();
   if (EKRAN === "ekKure") { const c = $("kureC"); boyutla(c); kureCiz(c); }
   else if (EKRAN === "ekSonar") { const c = $("sonarC"); boyutla(c); if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); kureHesap(); if (HARITA) haritaCiz(c); else sonarCiz(c); }
@@ -2256,12 +2276,12 @@ setTimeout(basla, 0);
     <div id="tgDurumYer"></div>`;
   yan.insertBefore(d, yan.firstChild);
   const orjTasi = () => { const o = $("orijinalAc"); if (o && o.parentNode !== $("tgYan")) $("tgDurumYer").before(o); }; setTimeout(orjTasi, 300); addEventListener("load", orjTasi);
-  $("tgBasYer").appendChild($("basBtn")); $("tgDurumYer").appendChild($("durumSatir"));
+  /* 2.3: Başlat düğmesi her zaman görünsün — yatayda sol panelde (altta sabit), dikte alttaki Kaydet/Sıfırla çubuğunda */ const basYerlestir = () => { const tg = document.body.classList.contains("tg"); if (tg) { if ($("basBtn").parentNode !== $("tgBasYer")) $("tgBasYer").appendChild($("basBtn")); } else if ($("basBtn").parentNode !== $("komut")) $("komut").prepend($("basBtn")); }; basYerlestir(); addEventListener("resize", () => setTimeout(basYerlestir, 120)); $("tgDurumYer").appendChild($("durumSatir"));
   const tikla = id => () => { const e = $(id); if (e) e.click(); };
   $("tgCihaz").onclick = tikla("mBaglan"); $("tgBagla").onclick = tikla("mBaglan");
   $("tgYeni").onclick = tikla("mYeni"); $("tgAc").onclick = tikla("mAc"); $("tgKay").onclick = tikla("mKaydet");
   $("tgAci").onclick = () => aciSec(); $("tgFilt").onclick = () => filtPanel(); $("tgHedef").onclick = () => hedefHaritaAc();
-  $("tgInt").onclick = tikla("mInt"); $("tgYaz").onclick = tikla("mPus"); $("tgYon").onclick = tikla("mTam"); $("tgEgt").onclick = tikla("mEgitim"); $("tgGel").onclick = tikla("mAyar");
+  $("tgInt").onclick = tikla("mInt"); $("tgYaz").onclick = () => magKalAc(); $("tgYon").onclick = tikla("mTam"); $("tgEgt").onclick = tikla("mEgitim"); $("tgGel").onclick = tikla("mAyar");
   $("tgCanli").onclick = $("tgIz").onclick = () => sekmeAc("ekTer"); $("tgBilgi").onclick = () => uyar("Termal: Canlı Kamera = cihazın o an gördüğü ısı görüntüsü; Hareket İzi = gezdirirken geride kalan sıcaklık izi.", 6);
   const bizim = () => { yan.classList.toggle("bizimAcik"); if (yan.classList.contains("bizimAcik")) $("mDeneme").scrollIntoView({block: "start"}); };
   $("tgBizim").onclick = bizim; $("tgMenu").onclick = bizim;
@@ -2294,7 +2314,7 @@ setTimeout(basla, 0);
     g.restore(); g.fillStyle = "#9fb6d6"; g.font = `${13 * k}px system-ui`; g.textAlign = "center"; g.fillText("Taramayı Başlat ile küre boyanır · eski kayıt için soldan Aç", cx, H - 18 * k); }
   function bosMu() { const b = !CEKIM && (!HUC || HUC.size === 0) && !(typeof OYNAT !== "undefined" && OYNAT.aktif), once = $("ekKure").classList.contains("bos"); $("ekKure").classList.toggle("bos", b); if (b && (!once || !dc.width || Math.abs(dc.width - dc.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2)) > 2)) dunyaCiz(); }
   // yatay / dikey: Tepe Göz görünümü yatayda (tablet / telefon yatay), dikeyde eski düzen
-  function duzen() { const tg = innerWidth > innerHeight && innerWidth >= 640; const once = document.body.classList.contains("tg"); document.body.classList.toggle("tg", tg); yerlestir(); if (!tg) bl.forEach(b => b.innerHTML = b.dataset.orj);
+  function duzen() { const tg = innerWidth > innerHeight && innerWidth >= 640; const once = document.body.classList.contains("tg"); document.body.classList.toggle("tg", tg); yerlestir(); try { basYerlestir(); } catch (e) {} if (!tg) bl.forEach(b => b.innerHTML = b.dataset.orj);
     if (tg !== once) setTimeout(() => { try { ciz(true); } catch (e) {} }, 60); dunyaCiz(); }
   const eskiYer = window.tgYerlestir; window.tgYerlestir = function () { if (document.body.classList.contains("tg")) { const b = $("tgBant"); if (b) b.style.top = "40px"; return; } if (eskiYer) eskiYer(); };
   try { tgYerlestir = window.tgYerlestir; } catch (e) {}
@@ -2620,6 +2640,69 @@ function asistanKontrol(){if(asistanHazir())return true;
 </script>
 <script id="orijinalAcJs">/* Orijinal programı aç: telefonda yüklü orijinal uygulamayı açar (yoksa Play Store) */
 (function(){try{if(document.getElementById("orijinalAc"))return;var a=document.createElement("a");a.id="orijinalAc";a.textContent="📲 Orijinal programı aç (Tepegöz)";a.href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=tr.assuva.tepegoz.tepegozmag;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dtr.assuva.tepegoz.tepegozmag;end";a.style.cssText="display:block;margin:6px 10px;padding:8px 12px;border-radius:10px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font:700 14px system-ui;text-align:center;text-decoration:none";var h=document.querySelector("header");if(h&&h.parentNode)h.parentNode.insertBefore(a,h.nextSibling);else document.body.insertBefore(a,document.body.firstChild);}catch(e){}})();
+</script>
+
+<script id="magKalJs">
+/* KÜRE+ 2.3 — YAZILIM KALİBRASYONU (orijinal Tepe Göz gibi: 8 çiz, ≥100 örnek, elipsoid) + BİZİM: KALİBRASYON KALİTESİ
+   Kalite: örnek sayısı · kapsama (14 yönden kaçı dolu) · küresellik hatası (düzeltilmiş |m|'nin % sapması) · eksen oranı. */
+const MAGKAL = {on: false, ornek: [], atla: false};
+function magKalEkle(p) { const m = [p[6], p[7], p[8]], L = MAGKAL.ornek, son = L[L.length - 1];
+  if (son) { const d = Math.hypot(m[0] - son[0], m[1] - son[1], m[2] - son[2]), r = Math.hypot(...son) || 1; if (d < r * 0.02) return; }
+  L.push(m); if (L.length > 1500) L.splice(0, L.length - 1500); }
+function magKalHesap(L) {
+  if (L.length < 100) return {ok: false, neden: `Yetersiz örnek: ${L.length}/100 — daha çok çevir`};
+  // sayısal kararlılık için önce ortala ve ölçekle (ham değerler ~±1000, kareleri 1e6)
+  const mo = [0, 1, 2].map(i => L.reduce((a, m) => a + m[i], 0) / L.length); let sk = 1; for (const m of L) for (let i = 0; i < 3; i++) sk = Math.max(sk, Math.abs(m[i] - mo[i]));
+  const N = L.map(m => [(m[0] - mo[0]) / sk, (m[1] - mo[1]) / sk, (m[2] - mo[2]) / sk]);
+  const X = N.map(m => [m[0] * m[0], m[1] * m[1], m[2] * m[2], m[0], m[1], m[2]]), y = N.map(() => 1);
+  let A, B, C, D, E, F; try { [A, B, C, D, E, F] = lstsq4(X, y); } catch (e) { return {ok: false, neden: "Hesap hatası — tekrar dene"}; }
+  if (!(A > 0 && B > 0 && C > 0)) return {ok: false, neden: "Elipsoid oluşmadı (NaN/eksi) — daha fazla ve düzgün yönde örnek topla"};
+  const bN = [-D / (2 * A), -E / (2 * B), -F / (2 * C)], G = 1 + D * D / (4 * A) + E * E / (4 * B) + F * F / (4 * C);
+  if (!(G > 0)) return {ok: false, neden: "Elipsoid geçersiz — tekrar dene"};
+  const b = bN.map((v, i) => mo[i] + v * sk), r = [Math.sqrt(G / A) * sk, Math.sqrt(G / B) * sk, Math.sqrt(G / C) * sk]; if (r.some(v => !isFinite(v) || v <= 0)) return {ok: false, neden: "Elipsoid geçersiz — tekrar dene"};
+  const rm = (r[0] + r[1] + r[2]) / 3, sc = r.map(v => rm / v);
+  const U = L.map(m => [(m[0] - b[0]) * sc[0], (m[1] - b[1]) * sc[1], (m[2] - b[2]) * sc[2]]), boy = U.map(u => Math.hypot(...u));
+  const ort = boy.reduce((a, v) => a + v, 0) / boy.length, sd = Math.sqrt(boy.reduce((a, v) => a + (v - ort) ** 2, 0) / boy.length), hata = 100 * sd / ort;
+  const Y = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]; const k3 = 1 / Math.sqrt(3); for (const a of [1, -1]) for (const bb of [1, -1]) for (const c of [1, -1]) Y.push([a * k3, bb * k3, c * k3]);
+  const say = new Array(Y.length).fill(0); for (const u of U) { const n = Math.hypot(...u) || 1; let en = 0, ed = -2; Y.forEach((v, i) => { const d = (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / n; if (d > ed) { ed = d; en = i; } }); say[en]++; }
+  const kapsama = Math.round(100 * say.filter(v => v >= 3).length / Y.length), oran = Math.max(...r) / Math.min(...r);
+  let kalite = "KÖTÜ"; if (kapsama >= 70 && hata <= 4 && oran <= 1.5) kalite = "İYİ"; else if (kapsama >= 40 && hata <= 8 && oran <= 1.8) kalite = "ORTA";
+  const oneri = []; if (kapsama < 70) oneri.push(`Her yöne çevrilmedi (kapsama %${kapsama}): 8'i daha geniş çiz, cihazı yan ve ters de çevir`);
+  if (hata > 4) oneri.push(`Daire düzgün değil (hata %${hata.toFixed(1)}): yavaş ve düzgün çevir, sarsma`);
+  if (oran > 1.5) oneri.push(`Manyetik bozulma var (eksen oranı ${oran.toFixed(2)}): yakında demir/araba/hoparlör olabilir, uzaklaş`);
+  return {ok: true, b, sc, n: L.length, hata: +hata.toFixed(1), kapsama, oran: +oran.toFixed(2), kalite, oneri, U, rm: ort};
+}
+function magKalCiz(R) { const L = MAGKAL.ornek; [["mkXY", 0, 1], ["mkYZ", 1, 2], ["mkXZ", 0, 2]].forEach(([id, i, j]) => { const c = $(id); if (!c) return; const w = c.clientWidth || 200; c.width = w * 2; c.height = w * 2; const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height);
+  const P = R && R.ok ? R.U : L; if (!P.length) return; let m = 1; for (const q of P) m = Math.max(m, Math.abs(q[i] - (R && R.ok ? 0 : ort(i))), Math.abs(q[j] - (R && R.ok ? 0 : ort(j)))); const k = c.width * 0.45 / m, cx = c.width / 2;
+  g.strokeStyle = "#2a3142"; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, c.height); g.moveTo(0, cx); g.lineTo(c.width, cx); g.stroke();
+  if (R && R.ok) { g.strokeStyle = "#22c55e88"; g.lineWidth = 3; g.beginPath(); g.arc(cx, cx, R.rm * k, 0, 7); g.stroke(); }
+  g.fillStyle = R && R.ok ? "#6eeba5" : "#ff4d5e"; for (const q of P) { g.beginPath(); g.arc(cx + (q[i] - (R && R.ok ? 0 : ort(i))) * k, cx - (q[j] - (R && R.ok ? 0 : ort(j))) * k, 4, 0, 7); g.fill(); } });
+  function ort(i) { let a = 0; for (const q of L) a += q[i]; return L.length ? a / L.length : 0; } }
+function magKalSayYaz() { const n = MAGKAL.ornek.length; $("mkSay").textContent = "Örnek: " + n; $("mkSay").style.color = n >= 100 ? "#6eeba5" : "#e5e7eb";
+  if (MAGKAL.on && n >= 20) { const R = magKalHesap(MAGKAL.ornek.length >= 100 ? MAGKAL.ornek : MAGKAL.ornek.concat(new Array(0))); $("mkKap").textContent = R.ok ? `şu an: kapsama %${R.kapsama} · hata %${R.hata}` : ""; } }
+function magKalAc() { pAc("pMagKal"); MAGKAL.ornek = []; MAGKAL.on = false; $("mkBtn").textContent = "▶ BAŞLA"; $("mkBtn").style.background = "#1f9d55"; $("mkSonuc").innerHTML = magKalDurumHtml(); magKalSayYaz(); setTimeout(() => magKalCiz(null), 50); }
+function magKalKapat() { MAGKAL.on = false; clearInterval(MAGKAL.z); pKapat("pMagKal"); }
+function magKalDurumHtml() { const k = KAL.magkal; if (!k) return '<div class="not">Henüz Yazılım Kalibrasyonu yapılmamış.</div>'; const renk = k.kalite === "İYİ" ? "#22c55e" : k.kalite === "ORTA" ? "#f59e0b" : "#ef4444";
+  return `<div style="border:2px solid ${renk};border-radius:10px;padding:8px 10px">Son kalibrasyon: <b style="color:${renk}">${k.kalite}</b> · ${new Date(k.tarih).toLocaleString("tr-TR")}<br><span class="not">${k.n} örnek · kapsama %${k.kapsama} · daire hatası %${k.hata} · eksen oranı ${k.oran}</span></div>`; }
+$("mkBtn").onclick = () => {
+  if (!MAGKAL.on) { if (!IS.son && !DENEME) { uyar("Önce Proton'a bağlan"); return; } MAGKAL.ornek = []; MAGKAL.on = true; $("mkBtn").textContent = "■ Durdur ve Hesapla"; $("mkBtn").style.background = "#b91c1c"; $("mkSonuc").innerHTML = ""; soyle("Cihazı sekiz çizer gibi her yöne çevir");
+    clearInterval(MAGKAL.z); MAGKAL.z = setInterval(() => { magKalSayYaz(); magKalCiz(null); }, 250); return; }
+  MAGKAL.on = false; clearInterval(MAGKAL.z); $("mkBtn").textContent = "▶ BAŞLA"; $("mkBtn").style.background = "#1f9d55";
+  const R = magKalHesap(MAGKAL.ornek); magKalCiz(R.ok ? R : null);
+  if (!R.ok) { $("mkSonuc").innerHTML = `<div style="border:2px solid #ef4444;border-radius:10px;padding:8px 10px"><b style="color:#ff6060">Kalibrasyon başarısız</b><br>${R.neden}</div>`; bip("uzun"); soyle("Kalibrasyon başarısız. Daha çok çevir."); return; }
+  const renk = R.kalite === "İYİ" ? "#22c55e" : R.kalite === "ORTA" ? "#f59e0b" : "#ef4444";
+  const eskiB = KAL.mag_ofset || [0, 0, 0], kayma = Math.hypot(R.b[0] - eskiB[0], R.b[1] - eskiB[1], R.b[2] - eskiB[2]) / (R.rm || 1);
+  let h = `<div style="border:2px solid ${renk};border-radius:10px;padding:8px 10px"><b style="font-size:18px;color:${renk}">KALİBRASYON ${R.kalite === "İYİ" ? "İYİ ✓" : R.kalite === "ORTA" ? "ORTA (kullanılabilir)" : "KÖTÜ ✕"}</b><br>${R.n} örnek · kapsama <b>%${R.kapsama}</b> · daire hatası <b>%${R.hata}</b> · eksen oranı <b>${R.oran}</b>`;
+  if (R.oneri.length) h += "<br>" + R.oneri.map(t => "• " + t).join("<br>");
+  if (R.kalite === "KÖTÜ") { h += '<br><b style="color:#ff6060">Uygulanmadı — tekrar yap.</b></div>'; $("mkSonuc").innerHTML = h; bip("uzun"); soyle("Kalibrasyon kötü. Uygulanmadı. Tekrar yap."); return; }
+  KAL.mag_ofset = R.b; KAL.mag_olcek = R.sc; KAL.magkal = {tarih: new Date().toISOString(), n: R.n, kapsama: R.kapsama, hata: R.hata, oran: R.oran, kalite: R.kalite}; yaz("proton_kal", KAL);
+  h += `<br><b style="color:#6eeba5">Uygulandı ve kaydedildi.</b> Yön/pusula doğruluğu arttı.${kayma > 0.15 && KAL.pusula_tablo ? '<br><span style="color:#ffd27a">Not: manyetik merkez çok değişti — Yön Kalibrasyonu’nu (4 yön) bir kez yenilemen önerilir.</span>' : ""}<br><span style="color:#ffd27a">Doğru tarama için sırtınızı kuzeye dönün!</span></div>`;
+  $("mkSonuc").innerHTML = h; bip("iyi"); soyle(R.kalite === "İYİ" ? "Kalibrasyon iyi. Kaydedildi." : "Kalibrasyon orta. Kullanılabilir.");
+  try { tgHud(IS.son); } catch (e) {}
+};
+{ const _pk = pKapat; pKapat = function (id) { if (id === "pMagKal") { MAGKAL.on = false; clearInterval(MAGKAL.z); } return _pk(id); }; }   // panel nasıl kapanırsa kapansın örnek toplama durur
+$("kgKal").onclick = () => { pKapat("pKalGerek"); magKalAc(); };
+$("kgAtla").onclick = () => { pKapat("pKalGerek"); MAGKAL.atla = true; cekimBaslat(); MAGKAL.atla = false; };
 </script>
 </body>
 </html>

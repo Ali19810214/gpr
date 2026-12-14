@@ -308,3 +308,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcının zip'leri (v18, v21) 10.12 20:55'te bitiyor; sonraki çalışma (başka hesap) hiçbir zip'e konmamış. Ayrıntı ve videoların içeriği: PI_DEDEKTOR/DURUM_14122026/00_PI_EN_SON_DURUM_OKU.txt (+ kareler/).
 - Durum: gate darbesi var, bobine 440 Hz ~13,7 V darbe gidiyor, ama osiloskopta geri tepme (Vmin) 0 V; tencere kapağı testinde tepki yok. Sıradaki: aynı noktada 20uS ile Vmin ölçümü (ADIM_GERI_TEPME_20uS.jpg).
 - 14.12 17:00 DEVAM_PAKETI/ eklendi: 00_ILK_BUNU_OKU + PROJE_PI / GR4_PORTAL / GPR_RADAR / PROTON_KURE + KULLANICI_KURALLARI + PI_KUTU_PLANI. Yeni hesap 'devam pi/gr4/gpr/proton' derse oradan başla.
+
+## s140 (14.12.2026 18:20) — KÜRE+ 2.3: akıcı ekran · Başlat her zaman görünür · Yazılım Kalibrasyonu + kalite
+- Kullanıcı 17:56: KÜRE+ (XRecorder_01) ile orijinal Tepe Göz (XRecorder_03) yan yana: "seninki çok yavaş, bununki hızlı"; "çekimi nereden başlatacağım, başlama tuşu nerede". 18:00 (XRecorder_04/05): orijinal önce kalibrasyon istiyor; "kalibrasyon düzgün oldu mu olmadı mı onu da ekle".
+- Ölçüm: orijinal ekran ~10–18 kez/sn değişiyor, KÜRE+ ~1–3. Sebep: ciz() sabit 300 ms (çekimde) / 500 ms kısıtı. Yeni: cizAra() = çizim süresi × 2,5 (en az 33 ms, en çok 250 ms), ekran başına ölçülür (CIZ_SURE). Telefon boyutu: ~20 kare/sn (4× yavaş CPU'da ~8).
+- Başlat: dikte #basBtn gizli #tgYan içine taşınıyordu (basılamıyordu — eski sürümde test zaman aşımı), yatayda panelin altına taşıp ekran dışında kalıyordu. Yeni: dikte alt çubukta (Başlat · Kaydet · Sıfırla), yatayda sol panelin altına yapışık (sticky).
+- Yazılım Kalibrasyonu (orijinal mag_pipeline: ≥100 örnek, elipsoid, "Uygulandı (N örnek)"): pMagKal paneli — 8 çiz metni, "Doğru tarama için sırtınızı kuzeye dönün!", XY/YZ/XZ saçılım, Örnek: N (100'de yeşil), BAŞLA / Durdur ve Hesapla. Eksen hizalı elipsoid (ortalanmış+ölçekli en küçük kareler) → KAL.mag_ofset (sapma) + KAL.mag_olcek (eksen ölçeği, acilar()'da uygulanır).
+  BİZİM: kalite = kapsama (14 yönden ≥3 örnekli olanlar %), daire hatası (düzeltilmiş |m| % sapma), eksen oranı. İYİ: kapsama ≥70, hata ≤4, oran ≤1,5; ORTA: ≥40, ≤8, ≤1,8; KÖTÜ → uygulanmaz + ne yapılacağı yazılır. KAL.magkal kaydı.
+  tgKalibre() artık sadece KAL.magkal (İYİ/ORTA) varsa → önceden VARSAYILAN_KAL.pusula_tablo yüzünden hep TAMAM görünüyordu. HUD: TAMAM / TAMAM (ORTA) / GEREKLİ.
+  Kalibrasyonsuz Başlat → "Kalibrasyon Gerekli" (Kalibrasyon Yap / Kalibrasyonsuz başla). Deneme modunda sorulmaz. Merkez çok değişirse "Yön Kalibrasyonu (4 yön) yenile" notu.
+- Denendi: sahte manyetometre (merkez −100/−175/610, eksen 420/380/470) → merkez birebir, İYİ; yarım küre → KÖTÜ (kapsama %50); gürültülü → ORTA/İYİ sınırında. 412×915 ve 915×412: panel, akış, HUD; JS hata yok. tam_denetim 0 hata.
+- DENENMEDİ: gerçek Proton ile (8 çizme, sonra yön doğruluğu). Kullanıcı denesin; 4 yön tablosu eski merkezle yapılmıştı — yön kayarsa Yön Kalibrasyonu yenilensin.
