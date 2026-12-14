@@ -18,3 +18,7 @@ GÜNCELLEME 14.12.2026 18:20 — KÜRE+ 2.4 (2.3 commit ab5ccf6 + 2.4 *start/*st
  elipsoid) + BİZİM kalite İYİ/ORTA/KÖTÜ (kapsama, daire hatası, eksen oranı); kalibrasyonsuz Başlat → "Kalibrasyon Gerekli".
  2.5: kalibrasyon OTOMATİK (arka planda), Başlat’ta soru/liste yok, 7 Hata düğmesi gizli.
  KULLANICI DENEYECEK: gerçek Proton ile; yön kayarsa Yön Kalibrasyonu (4 yön) yenilensin.
+
+GÜNCELLEME 14.12.2026 21:15 — KÜRE+ kaydı orijinal Küre'de: Küre'nin Aç'ı SADECE şifreli .elic (Voxler .dat sadece kaydetme).
+ Çözüm: eski PC'de PROTON_KUREYE_OYNAT.pyw 1.1 (masaüstü "KURE+ ORIJINAL KUREYE OYNAT") KÜRE+ zip'ini COM20→COM21 (com0com) ile Küre'ye canlı oynatır,
+ Küre'de KAYDET = .elic. Gerçek Küre ile denenmedi (kullanıcı deneyecek). Ayrıntı: TUM_GECMIS.md sonu.
