@@ -255,3 +255,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   Menü: .tpgz olarak ver · Tarama açısı · Hedefe git · KML kaydet. Sol panel: TARAMA AÇISI, KONUM (Hedefe git · KML).
 - DENENMEDİ: üretilen .tpgz'nin GERÇEK Tepe Göz uygulamasında açılması (kullanıcı denemeli). Tepe Göz telefon yükleyicisi vertex_values yoksa readings_raw'dan kurar (app_ui _load_tpgz).
 - SIRADAKİ: yeni filtreler (KÜRE+), PORTAL+ (G-Portal xapk), RADAR+'a Tork Pro 4.1 filtreleri, bilgisayar (Windows) sürümleri.
+
+## s135 (14.12.2026 ~07:50) — KÜRE+ 2.2: ARAZİ FİLTRELERİ
+- Kullanıcı 07:25 "Devam" (s134 zip), 07:26 "Hani o programlar nerede, nereden kullanabilirim" → cevap: https://ali19810214.github.io/gpr/ (KÜRE+, RADAR+; "📲 Telefona yükle"); PORTAL+ ve bilgisayar sürümleri henüz yok.
+- Yapılan (tepegoz_birlesik.html 2.2): hücre değerine her ekrandan ÖNCE uygulanan filtreler — hd(h) (eski hucreDeger(h.v) yerine, 8 yerde): Küre, 3D Küre, Sonar, Harita, 3D Harita, AR, nişangâh, seçim, Tepe Göz derinliği, Sonuç.
+  Kıvılcım (3×3 ortanca) · Şerit (her eğim satırının ortancası çıkar) · Zemin Normal r=8° / Güçlü r=4° (komşu ortancası çıkar; komşu azsa 2r, 3r, yoksa genel ortanca) · Keskinleştir (+0,8×(v−5×5 ort.)) · Sadece tekrarlı (2+ geçiş) · Metal/Boşluk.
+  ⛰ Arazi önerisi = kıvılcım+şerit+zemin. Hepsini kapat = orijinal. Ayar AY.filt (proton_ayar). Çekim sırasında saniyede bir yeniden hesap.
+  Filtre açıkken tepeler() ham VERI'den "tekrarlı" ek yer katmaz ve kat'ı ham tk.ort ile büyütmez (filtre her yerde aynı olsun).
+  Rapor (0_BILGI) ve sonuç satırına + durum satırına açık filtreler yazılır. Filtreden sonra eşiği geçen yer yoksa uyarı.
+  Yerler: sol panel ANALİZ → "ARAZİ FİLTRELERİ" satırı, Menü → Arazi Filtreleri. Orijinal İnterpolasyon (Eşik/Güç/Yumuşat) değişmedi.
+- Denendi: d1.tpgz (7862 ölçüm): filtre yok 14 yer; arazi önerisi → en güçlü 3,2 kat (geniş leke zemin çıktı), 0 yer + uyarı, Sonuç'ta 8 ORTA. Yapay test: geniş eğimli zemin/şerit/kıvılcım ≈0, 5° hedef kalır (≈370–560). JS hata yok (1280×720 ve 412×915). tam_denetim 0 hata.
+- SIRADAKİ: PORTAL+ (G-Portal xapk) · RADAR+'a Tork Pro 4.1 filtreleri · bilgisayar (Windows) sürümleri · kullanıcı: KÜRE+ .tpgz'nin gerçek Tepe Göz'de açıldığını denesin.

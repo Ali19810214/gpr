@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.1</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.2</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -154,7 +154,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.1</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.2</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -234,6 +234,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <button class="mb" id="mKml" onclick="kmlHepsi()"><span class="ik">🌍</span><div>KML kaydet<small>Bütün kayıtların yeri + hedefleri (Google Earth)</small></div></button>
   <div class="bas">Görüntü</div>
   <button class="mb" id="mInt"><span class="ik">◐</span><div>İnterpolasyon<small>Eşik · Güç · Yumuşat</small></div></button>
+  <button class="mb" id="mFilt"><span class="ik">⧩</span><div>Arazi Filtreleri<small>KÜRE+ 2.2 · kıvılcım · şerit · zemin · tekrarlı · metal/boşluk</small></div></button>
   <button class="mb" id="mTablo"><span class="ik">▤</span><div>Değer Tablosu<small>Renk ve sayılar ne demek</small></div></button>
   <div class="bas">Kalibrasyon</div>
   <button class="mb" id="mSif"><span class="ik">⊙</span><div>Sıfırla (2 sn)<small>Cihazı sabit tut, sıfır alınır</small></div></button>
@@ -276,6 +277,19 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <div class="satir"><label>Yumuşat (derece)</label><button data-a="yum" data-d="-0.25">−</button><input type="range" id="iYum" min="0" max="4" step="0.25"><button data-a="yum" data-d="0.25">+</button><b id="iYumY"></b></div>
   <button id="iSifirla" class="yesil" style="width:100%;margin-top:8px">Sıfırla</button>
   <p class="not">Eşik: bunun altındaki zayıf yerler boyanmaz (dışarıda 4, içeride 6 önerilir). Güç: renk kaç katta tam kırmızı/mavi olur. Yumuşat: renk geçişleri. Bu ayarlar sadece görüntüyü değiştirir; ölçülen veri değişmez, olmayan şey eklenmez.</p>
+</div></div>
+
+<!-- KÜRE+ 2.2: Arazi filtreleri -->
+<div class="pen" id="pFilt"><div class="kutu"><button class="kapat">✕</button><h3>Arazi Filtreleri <small id="fDurum" style="color:#9fb3c8;font-weight:400"></small></h3>
+  <div class="satir"><label>Kıvılcım temizle (tek nokta sıçramaları)</label><div class="sec" data-f="med"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+  <div class="satir"><label>Şerit / eğim düzelt (yatay çizgileri siler)</label><div class="sec" data-f="satir"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+  <div class="satir"><label>Zemini çıkar (toprak, kaya, geniş yatak)</label><div class="sec" data-f="zemin"><button data-v="0">Kapalı</button><button data-v="1">Normal</button><button data-v="2">Güçlü</button></div></div>
+  <div class="satir"><label>Keskinleştir (yan yana iki hedefi ayır)</label><div class="sec" data-f="keskin"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+  <div class="satir"><label>Sadece tekrarlı yerler (2+ geçişte görülen)</label><div class="sec" data-f="tekrar"><button data-v="0">Kapalı</button><button data-v="1">Açık</button></div></div>
+  <div class="satir"><label>Göster</label><div class="sec" data-f="tur"><button data-v="ikisi">Metal + Boşluk</button><button data-v="metal">Sadece metal (+)</button><button data-v="bosluk">Sadece boşluk (−)</button></div></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button id="fArazi" class="yesil" style="flex:1">⛰ Arazi önerisi</button><button id="fKapat" style="flex:1">Hepsini kapat (orijinal)</button></div>
+  <p class="not">Orijinal Tepe Göz ayarları (İnterpolasyon: Eşik · Güç · Yumuşat) aynen yerinde. Bu filtreler onlardan ÖNCE çalışır; Küre, 3D Küre, Sonar, Harita, 3D Harita, AR, Sonuç, Hedefe git, açılan eski kayıtlar ve .tpgz dosyaları — hepsinde aynı uygulanır. Ölçülen veri değişmez, kayda ham haliyle yazılır; filtreyi kapatınca eski görüntü geri gelir.<br>
+  <b>Arazi önerisi</b> = kıvılcım + şerit + zemin (normal). Toprak çok “karışık” görünüyorsa Zemin → Güçlü. Tek geçişli taramada “Sadece tekrarlı” her şeyi siler: en az 2 kez git-gel yap.</p>
 </div></div>
 
 <!-- Değer tablosu -->
@@ -346,7 +360,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "2.1";
+const SURUM = "2.2";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -548,6 +562,29 @@ function hucreEkle(s) {
   h.v.push(s.v); if (h.v.length > 300) h.v.splice(0, 100); h.g.add(s.gecis || 0);
 }
 function hucreDeger(v) { if (v.length < 8) return v.reduce((a, b) => a + b, 0) / v.length; const b = [...v].sort((x, y) => Math.abs(x) - Math.abs(y)); return b[b.length - 5]; }
+// ===== KÜRE+ 2.2: ARAZİ FİLTRELERİ (hücre değerine, her ekrandan önce) =====
+const FILT_VAR = {med: 0, satir: 0, zemin: 0, keskin: 0, tekrar: 0, tur: "ikisi"};
+let FILT_ON = false, FILT_K = "", FC = {huc: null, say: -1, k: "", t: 0};
+function filt() { return Object.assign({}, FILT_VAR, (typeof AY !== "undefined" && AY.filt) || {}); }
+function filtTazele() { const f = filt(); FILT_ON = !!(+f.med || +f.satir || +f.zemin || +f.keskin || +f.tekrar || f.tur !== "ikisi"); FILT_K = FILT_ON ? JSON.stringify(f) : ""; }
+function filtAdlari() { const f = filt(), a = []; if (+f.med) a.push("kıvılcım"); if (+f.satir) a.push("şerit"); if (+f.zemin) a.push("zemin" + (+f.zemin === 2 ? " güçlü" : "")); if (+f.keskin) a.push("keskin"); if (+f.tekrar) a.push("tekrarlı"); if (f.tur === "metal") a.push("sadece metal"); if (f.tur === "bosluk") a.push("sadece boşluk"); return a; }
+function filtreHazirla() {
+  if (FC.huc === HUC && FC.k === FILT_K && FC.say === HUC_SAY) return;
+  if (FC.huc === HUC && FC.k === FILT_K && CEKIM && Date.now() - FC.t < 1000) return;   // çekim sırasında saniyede bir (kasma olmasın)
+  const f = filt(), N = W * H, G = new Float32Array(N).fill(NaN), L = [];
+  for (const h of HUC.values()) { const i = (h.e + 90) * W + h.a; G[i] = hucreDeger(h.v); L.push([h, i]); }
+  const kom = (src, i, r, ben) => { const y0 = (i / W) | 0, x0 = i - y0 * W, o = []; for (let dy = -r; dy <= r; dy++) { const y = y0 + dy; if (y < 0 || y >= H) continue; for (let dx = -r; dx <= r; dx++) { if (!ben && !dx && !dy) continue; const v = src[y * W + (x0 + dx + W) % W]; if (v === v) o.push(v); } } return o; };
+  const ort = a => { a.sort((x, y) => x - y); return a[a.length >> 1]; };
+  let A = G;
+  if (+f.med) { const B = Float32Array.from(A); for (const [, i] of L) { const o = kom(A, i, 1, true); if (o.length >= 4) B[i] = ort(o); } A = B; }
+  if (+f.satir) { const B = Float32Array.from(A); for (let y = 0; y < H; y++) { const o = []; for (let x = 0; x < W; x++) { const v = A[y * W + x]; if (v === v) o.push(v); } if (o.length < 5) continue; const m = ort(o); for (let x = 0; x < W; x++) { const i = y * W + x; if (B[i] === B[i]) B[i] -= m; } } A = B; }
+  if (+f.zemin) { const r = +f.zemin === 2 ? 4 : 8, B = Float32Array.from(A), GM = ort(L.map(([, i]) => A[i]));
+    for (const [, i] of L) { let o = []; for (const R of [r, 2 * r, 3 * r]) { o = kom(A, i, R, false); if (o.length >= 8) break; } B[i] = A[i] - (o.length >= 8 ? ort(o) : GM); } A = B; }   // komşu azsa daha geniş bak, yoksa genel ortanca (seyrek yerde ham kalmasın)
+  if (+f.keskin) { const B = Float32Array.from(A); for (const [, i] of L) { const o = kom(A, i, 2, false); if (o.length >= 3) B[i] = A[i] + 0.8 * (A[i] - o.reduce((p, q) => p + q, 0) / o.length); } A = B; }
+  for (const [h, i] of L) { let v = A[i]; if (+f.tekrar && h.g.size < 2) v = 0; if (f.tur === "metal" && v < 0) v = 0; if (f.tur === "bosluk" && v > 0) v = 0; h.fv = v; }
+  FC = {huc: HUC, say: HUC_SAY, k: FILT_K, t: Date.now()};
+}
+function hd(h) { if (!FILT_ON) return hucreDeger(h.v); filtreHazirla(); return h.fv === undefined ? hucreDeger(h.v) : h.fv; }
 function hucreleriYenidenKur() { HUC = new Map(); for (const s of VERI) if (s.manyetik) { s.v = deger(s); s.kat = s.v / gMax(); hucreEkle(s); } }
 
 // kutu bulanıklığı (az sarmal, el kenar), ağırlıklı
@@ -570,7 +607,7 @@ let KUREDATA = null;   // son hesap
 function kureHesap() {
   const val = new Float32Array(W * H), w = new Float32Array(W * H), absv = new Float32Array(W * H);
   const g = gMax(), list = [];
-  for (const h of HUC.values()) { const v = hucreDeger(h.v) / g, i = (h.e + 90) * W + h.a; val[i] = v; w[i] = 1; absv[i] = Math.abs(hucreDeger(h.v.map(Math.abs))) / g; list.push([h, v, absv[i]]); }
+  for (const h of HUC.values()) { const v = hd(h) / g, i = (h.e + 90) * W + h.a; val[i] = v; w[i] = 1; absv[i] = FILT_ON ? Math.abs(hd(h)) / g : Math.abs(hucreDeger(h.v.map(Math.abs))) / g; list.push([h, v, absv[i]]); }
   const sig = AY.yum;
   const bv = bulanik(val, sig + 0.6), bw = bulanik(w, sig + 0.6);
   const V = new Float32Array(W * H); for (let i = 0; i < V.length; i++) V[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0;
@@ -626,7 +663,7 @@ function arkaHazirla() {
   return ARKA;
 }
 function kureResmi() {
-  const dolu = doluMu(), anahtar = `${AY.renk}|${AY.yum}|${AY.guc}|${AY.gece}|${AY.ortam}|${AY.gosterim}|${esik()}|${aktifK().join()}|${dolu}`;
+  const dolu = doluMu(), anahtar = `${AY.renk}|${AY.yum}|${AY.guc}|${AY.gece}|${AY.ortam}|${AY.gosterim}|${esik()}|${aktifK().join()}|${dolu}|${FILT_K}`;
   if (KR_ON.D && KR_ON.huc === HUC && KR_ON.say === HUC_SAY && KR_ON.anahtar === anahtar) { KUREDATA = KR_ON.D; return KR_ON.D; }
   KUREDATA = null;
   const D = kureHesap(), A = arkaHazirla(), ctx = off.getContext("2d"), img = ctx.createImageData(W, H), d = img.data;
@@ -720,7 +757,7 @@ function nisangah() {
   const az = ((GOR.merkez % 360) + 360) % 360, el = GOR.el;
   const a = Math.round(az) % 360, e = Math.round(el);
   let hv = null;                     // ortadaki 1° hücre ya da hemen yanındakiler (±1°)
-  for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hucreDeger(h.v) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
+  for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hd(h) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
   const uz = el < -1 ? AY.yuk / Math.tan(rad(-el)) : null;
   $("nisan").innerHTML = `Yön <b>${a}° ${yonAdi(a)}</b> · Eğim <b>${el.toFixed(0)}°</b><br>Uzaklık (IMU) <b>${uz ? uz.toFixed(1) + " m" : (el >= 0 ? "ufkun üstü" : "—")}</b><br>Sütun 12 (cihazın ham sayısı) <b>${IS.son && IS.son.p.length === 15 ? IS.son.p[11] : "—"}</b><br>Değer <b>${hv === null ? "taranmadı" : (hv > 0 ? "+" : "") + hv.toFixed(1) + " kat"}</b>${hv === null ? "" : "<br>Tablo <b>" + tabloSayi(hv).toFixed(0) + "</b> · " + tabloAd(hv)}`;
 }
@@ -733,7 +770,7 @@ function sonarCiz(cv, kayit = false) {
   if (!KUREDATA) kureHesap();
   const ileri = (SON.takip && IS.son ? IS.son.yon : (GOR.merkez ?? merkezBul())) + SON.don;
   const pts = []; let enUz = 0;
-  for (const h of HUC.values()) { const d = h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : 1e9; const v = hucreDeger(h.v) / gMax(); pts.push([h.a, d, v]); if (d <= 200) enUz = Math.max(enUz, d); }
+  for (const h of HUC.values()) { const d = h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : 1e9; const v = hd(h) / gMax(); pts.push([h.a, d, v]); if (d <= 200) enUz = Math.max(enUz, d); }
   const menzil = SON.menzil || ([5, 10, 15, 20, 30, 50, 100, 200].find(m => m >= Math.max(5, enUz * 1.1)) || 200);
   $("sonMenzil").textContent = `Menzil: ${menzil} m${SON.menzil ? "" : " (oto)"}`;
   const cx = Wc / 2, cy = Hc - 30 * k, R = Math.min(Wc / 2 - 10 * k, Hc - 50 * k), olc = R / menzil;
@@ -794,7 +831,7 @@ function raporCiz() {
   ok(CEVRIMDISI ? "İnternetsiz açılır (telefonda kayıtlı)" : "İnternetsiz kayıt yok (bir kez internetle aç)", CEVRIMDISI);
   const hepsi = sat.every(x => x.includes('"t"'));
   $("rapor").innerHTML = `<b>KAYIT RAPORU</b> ${hepsi ? '<span class="t">TAMAM</span>' : '<span class="h">!</span>'}` + (RAPOR_KUCUK ? "" : "<br>" + sat.join("<br>")) + (CEKIM ? `<br><b>${VERI.length}</b> ölçüm · geçiş ${GECIS + 1}${TVREC ? ' · <span class="h">● video</span>' : ""}` : "");
-  $("durumSatir").textContent = `${AKTIF_KAYIT || "yeni tarama"} · ${AY.ortam} mekân · yükseklik ${AY.yuk} m · eşik ${esik()} · kanallar ${aktifK().map(k => "S" + k).join(",")}`;
+  $("durumSatir").textContent = `${AKTIF_KAYIT || "yeni tarama"} · ${AY.ortam} mekân · yükseklik ${AY.yuk} m · eşik ${esik()} · kanallar ${aktifK().map(k => "S" + k).join(",")}${FILT_ON ? " · filtre: " + filtAdlari().join("+") : ""}`;
 }
 
 // ================= REHBER (sesli) =================
@@ -949,7 +986,7 @@ function sonucYaz() {
   const L = SON_AN, el = $("sonucListe");
   if (!VERI.length) { el.innerHTML = "Tarama durunca bulunan yerler burada tek tek listelenir."; return; }
   const sure = ((VERI[VERI.length - 1].t - VERI[0].t)).toFixed(0);
-  let h = (TG.rapor ? tgRaporHtml(TG.rapor) : "") + `<p><b>${VERI.length}</b> ölçüm · ${sure} sn · ${GECIS + 1} geçiş · bakış ${YON_UZUN[yonAdi(GOR.merkez ?? merkezBul())]} · ${AY.ortam} · eşik ${esik()} kat${YB_HAZIR ? " · yöne bağımsız düzeltme açık" : ""}</p>`;
+  let h = (TG.rapor ? tgRaporHtml(TG.rapor) : "") + `<p><b>${VERI.length}</b> ölçüm · ${sure} sn · ${GECIS + 1} geçiş · bakış ${YON_UZUN[yonAdi(GOR.merkez ?? merkezBul())]} · ${AY.ortam} · eşik ${esik()} kat${FILT_ON ? " · filtre: " + filtAdlari().join("+") : ""}${YB_HAZIR ? " · yöne bağımsız düzeltme açık" : ""}</p>`;
   const TP = tepeler();
   if (TP.length) { h += `<div class="an" style="background:#13305a"><b>Belirgin noktalar (${TP.length})</b> – kürede A, B, C… harfli halkalar<br>`;
     TP.forEach((t, i) => h += `<span class="rozet" style="background:${GUC_RENK[t.guc]};color:#000">${String.fromCharCode(65 + i)} · ${t.guc}</span> ${t.kat > 0 ? "+" : ""}${t.kat.toFixed(1)} kat · <b>${t.tur}</b> · Tablo ${t.tablo.toFixed(0)} · ${t.yon}° ${YON_UZUN[yonAdi(t.yon)]} · eğim ${t.egim}°${t.uzaklik ? ` · ≈${t.uzaklik.toFixed(1)} m` : ""} · ${t.gecis} geçiş${t.tekrarli ? ` · <b style="color:#ff9a4a">TEKRARLI: ${t.gecen} geçişin ${t.tekrar}'inde ≥${TEKRAR_KAT} kat</b>` : ""}<br>`);
@@ -1185,6 +1222,7 @@ Cihaz yüksekliği: ${AY.yuk} m (uzaklık eğimden bununla hesaplandı)
 Kanallar       : ${aktifK().map(k => "S" + k).join(", ")} (gürültü ${KAN.map(k => `S${k}=${IS.gurultu[k].toFixed(0)}`).join(" ")})
 Düzeltmeler    : kayma ${AY.kayma ? "açık" : "kapalı"} · yöne bağımsız ${YB_HAZIR ? "uygulandı" : "uygulanmadı"}
 Eşik           : ${esik()} kat · bulunan yer: ${SON_AN.length}
+Arazi filtresi : ${FILT_ON ? filtAdlari().join(", ") : "kapalı (orijinal görüntü)"}
 Kalibrasyon    : TAM AYAR ${KAL.tarih || "-"} · pusula ayarı ${KAL.pusula_tablo ? "var" : "yok"}
 Not            : ${not || "-"}
 Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_${v.tur || "YER"}_VIDEO_${i + 1}.webm (${v.sure.toFixed(0)} sn, ${v.saat})`).join(", ") : "yok"} · çekim animasyonu: 6_CEKIM_ANIMASYON.webm
@@ -1316,6 +1354,16 @@ $("bagDurum").onclick = async () => { if (SERI_OK || DONGU_VAR) { uyar("Bağlı.
   baglan(pl.length ? pl[pl.length - 1] : undefined); };
 $("mYeni").onclick = yeni; $("mAc").onclick = acListe; $("mKaydet").onclick = kaydetAc;
 $("mInt").onclick = () => { intYaz(); pAc("pInt"); };
+// KÜRE+ 2.2: arazi filtreleri paneli
+function filtUygula() { filtTazele(); yaz("proton_ayar", AY); KUREDATA = null; TEPE_ON.k = ""; filtPanelYaz(); ciz(true); sonucYaz();
+  if (FILT_ON && HUC.size && !anomaliler().length) uyar(`Filtreden sonra eşiği (${esik()} kat) geçen yer kalmadı: geniş renk büyük ihtimalle zemin/yatak. Sonuç ekranında ORTA/ZAYIF yerler duruyor; istersen İnterpolasyon → Eşik'i düşür ya da Zemin'i kapat.`, 7); }
+function filtPanelYaz() { const f = filt(); document.querySelectorAll("#pFilt .sec[data-f]").forEach(el => el.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === String(f[el.dataset.f])))); const ad = filtAdlari(); $("fDurum").textContent = ad.length ? "· açık: " + ad.join(", ") : "· kapalı (orijinal)"; document.querySelectorAll(".filtD").forEach(e => e.textContent = ad.length ? ad.join(" + ") : "Kapalı"); }
+function filtPanel() { filtPanelYaz(); pAc("pFilt"); }
+document.querySelectorAll("#pFilt .sec[data-f]").forEach(el => el.querySelectorAll("button").forEach(b => b.onclick = () => { AY.filt = Object.assign(filt(), {[el.dataset.f]: el.dataset.f === "tur" ? b.dataset.v : +b.dataset.v}); filtUygula(); }));
+$("fArazi").onclick = () => { AY.filt = Object.assign(filt(), {med: 1, satir: 1, zemin: 1}); filtUygula(); };
+$("fKapat").onclick = () => { AY.filt = Object.assign({}, FILT_VAR); filtUygula(); };
+$("mFilt").onclick = () => filtPanel();
+filtTazele(); setTimeout(filtPanelYaz, 0);
 $("mSif").onclick = () => sifirla(); $("mTam").onclick = () => sifirla(false, "tam", 12);
 $("mPus").onclick = () => { $("pusAdim").textContent = "—"; pAc("pPus"); }; $("pusBasla").onclick = pusulaAyari;
 $("mGuney").onclick = () => { if (!IS.son) { uyar("Önce bağlan"); return; } KAL.yon_ofset = (KAL.yon_ofset || 0) + fark(180, IS.son.yon); yaz("proton_kal", KAL); uyar("Güney ayarlandı (şu anki yön = 180°)"); soyle("Güney ayarlandı"); };
@@ -1470,7 +1518,7 @@ function h3Ciz(cv, kayit = false) {
   if (H3.yaw === null || (!kayit && GOR.oto && !H3.dokundu)) H3.yaw = GOR.merkez ?? merkezBul();
   ctx.fillStyle = AY.gece ? "#020611" : "#07142c"; ctx.fillRect(0, 0, Wc, Hc);
   let enUz = 0; const pts = [];
-  for (const h of HUC.values()) { const dd = h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : 1e9; const v = hucreDeger(h.v) / gMax(); pts.push([h.a, dd, v]); if (dd <= 200) enUz = Math.max(enUz, dd); }
+  for (const h of HUC.values()) { const dd = h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : 1e9; const v = hd(h) / gMax(); pts.push([h.a, dd, v]); if (dd <= 200) enUz = Math.max(enUz, dd); }
   SON_AN.forEach(a => { if (a.uzaklik) enUz = Math.max(enUz, a.uzaklik); });
   const menzil = SON.menzil || ([5, 10, 15, 20, 30, 50, 100, 200].find(m => m >= Math.max(5, enUz * 1.15)) || 200);
   const y = rad(H3.yaw), p = rad(H3.pitch), olc = Math.min(Wc, Hc) * 0.42 / menzil * H3.zoom, cx = Wc / 2, cy = Hc * 0.58;
@@ -1538,7 +1586,7 @@ function haritaCiz(cv) {
     ctx.fillStyle = "#ffd54a"; ctx.beginPath(); ctx.arc(x, y, 5 * k, 0, 7); ctx.fill(); ctx.font = `${Math.round(10 * k)}px system-ui`; ctx.fillStyle = "#fff"; ctx.fillText(r.ad.replace(/^cekim_/, "").slice(0, 34), x + 7 * k, y + 12 * k); }
   // şimdiki çekimin noktaları (konumum etrafında)
   if (GPS) { const O0 = (!CEKIM && kayitKoken()) || GPS; let [gx, gy] = yer(O0.lat, O0.lon); const E = esik();
-    for (const h of HUC.values()) { if (h.e >= -1) continue; const dd = AY.yuk / Math.tan(rad(-h.e)); if (dd > 60) continue; const v = hucreDeger(h.v) / gMax(), al = kis((Math.abs(v) - 0.4 * E) / (0.8 * E), 0, 1); if (al <= 0) continue;
+    for (const h of HUC.values()) { if (h.e >= -1) continue; const dd = AY.yuk / Math.tan(rad(-h.e)); if (dd > 60) continue; const v = hd(h) / gMax(), al = kis((Math.abs(v) - 0.4 * E) / (0.8 * E), 0, 1); if (al <= 0) continue;
       const c = jet(0.5 + 0.5 * kis(v / AY.guc, -1, 1)); ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${0.4 + 0.5 * al})`; ctx.beginPath(); ctx.arc(gx + Math.sin(rad(h.a)) * dd * pxm, gy - Math.cos(rad(h.a)) * dd * pxm, 4 * k, 0, 7); ctx.fill(); }
     SON_AN.forEach((a, i) => { if (!a.uzaklik) return; const x = gx + Math.sin(rad(a.yon)) * a.uzaklik * pxm, y = gy - Math.cos(rad(a.yon)) * a.uzaklik * pxm;
       ctx.fillStyle = a.isaret > 0 ? "#ff2020" : "#2a6bff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(x, y, 8 * k, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(12 * k)}px system-ui`; ctx.fillText(`${i + 1} ≈${a.uzaklik.toFixed(1)}m`, x + 10 * k, y - 6 * k); });
@@ -1988,11 +2036,11 @@ function tekrarBak(yon, egim, isr) {
 }
 let TEPE_ON = {k: "", v: []};
 function tepeler() {
-  const anahtar = HUC_SAY + "|" + VERI.length + "|" + esik() + "|" + AY.ortam + "|" + AY.gosterim + "|" + AY.yum;
+  const anahtar = HUC_SAY + "|" + VERI.length + "|" + esik() + "|" + AY.ortam + "|" + AY.gosterim + "|" + AY.yum + "|" + FILT_K;
   if (TEPE_ON.k === anahtar) return TEPE_ON.v;
   const sonuc = tepeler0();
   // hücre listesinde olmayan ama her geçişte tekrar eden yönleri de ekle
-  if (AY.gosterim !== "ham" && GECIS >= 1) {
+  if (AY.gosterim !== "ham" && GECIS >= 1 && !FILT_ON) {   // 2.2: arazi filtresi açıkken ham veriden ek yer katılmaz (filtre her yerde geçerli)
     const egimOrt = VERI.length ? med(VERI.filter(x => x.manyetik).map(x => x.egim)) : 0, yonlar = new Set(VERI.filter(x => x.manyetik).map(x => ((Math.round(x.yon) % 360) + 360) % 360));
     const aday = [];
     for (const a of yonlar) for (const isr of [1, -1]) { const t = tekrarBak(a, egimOrt, isr); if (t.tekrarli) aday.push({a, isr, t}); }
@@ -2020,7 +2068,7 @@ function tepeler0() {
       const tk = tekrarBak(h.a, h.e, Math.sign(v) || 1);
       let guc = k >= E ? "GÜÇLÜ" : k >= E / 2 ? "ORTA" : "ZAYIF";
       // 2.5: TEKRARLI gücü yükseltmez (sahte büyütme olmasın), sadece yazılır
-      sec.push({yon: h.a, egim: h.e, kat: tk.tekrarli ? (Math.sign(v) || 1) * Math.max(Math.abs(v), tk.ort) : v, guc, tur: v > 0 ? tabloAd(v) : "Boşluk tarafı (eksi)", tablo: tabloSayi(v), gecis: gec.size, uzaklik: h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : null, tekrarli: tk.tekrarli, tekrar: tk.tekrar, gecen: tk.gecen});
+      sec.push({yon: h.a, egim: h.e, kat: tk.tekrarli && !FILT_ON ? (Math.sign(v) || 1) * Math.max(Math.abs(v), tk.ort) : v, guc, tur: v > 0 ? tabloAd(v) : "Boşluk tarafı (eksi)", tablo: tabloSayi(v), gecis: gec.size, uzaklik: h.e < -0.5 ? AY.yuk / Math.tan(rad(-h.e)) : null, tekrarli: tk.tekrarli, tekrar: tk.tekrar, gecen: tk.gecen});
     }
   }
   return sec;
@@ -2063,7 +2111,7 @@ function doluHesap(D) {
 function noktaCiz(ctx, Wc, Hc, az0, gen, el1, kk) {      // ölçülen noktalar: orijinal programdaki küçük halkalar
   ctx.lineWidth = 1.2 * kk; let say = 0;
   for (const h of HUC.values()) { if ((h.a + h.e) % 3) continue; const x = (((h.a - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - h.e) / GOR.yuk * Hc; if (x < 0 || x > Wc || y < 0 || y > Hc) continue;
-    const v = hucreDeger(h.v) / gMax(); ctx.strokeStyle = Math.abs(v) >= esik() / 2 ? (v > 0 ? "rgba(200,0,0,.9)" : "rgba(10,40,200,.9)") : "rgba(255,255,255,.35)";
+    const v = hd(h) / gMax(); ctx.strokeStyle = Math.abs(v) >= esik() / 2 ? (v > 0 ? "rgba(200,0,0,.9)" : "rgba(10,40,200,.9)") : "rgba(255,255,255,.35)";
     ctx.beginPath(); ctx.arc(x, y, 3.2 * kk, 0, 7); ctx.stroke(); if (++say > 1500) break; }
 }
 function cetvelCiz(ctx, Wc, Hc, D, kk) {                // soldaki sayılı renk cetveli (orijinal gibi)
@@ -2088,7 +2136,7 @@ function tgZemin() { const z = TG_ESKI[AY.zemin] || AY.zemin || "Hava"; return T
 // Tepegöz derinliği (orijinal formül): |değer − toprak seviyesi| × katsayı / (dmax − dmin)
 function tgDerin(hv) {
   if (hv === null || hv === undefined || !HUC.size) return null; const g = gMax(), a = [];
-  for (const h of HUC.values()) a.push(hucreDeger(h.v) / g);
+  for (const h of HUC.values()) a.push(hd(h) / g);
   if (a.length < 3) return null; a.sort((x, y) => x - y);
   const dmin = a[0], dmax = a[a.length - 1], zemin = a[a.length >> 1], ar = dmax - dmin; if (!(ar > 0)) return null;
   const k = TG_ZEMIN[tgZemin()]; return Math.min(Math.abs((hv - zemin) * k / ar), k);
@@ -2097,7 +2145,7 @@ function secimBilgi() {
   const s = SECIM; if (!s) return null;
   let en = null, ed = 1e9; for (const v of VERI) { const d = Math.hypot(fark(v.yon, s.yon), v.egim - s.egim); if (d < ed) { ed = d; en = v; } }
   const a = Math.round(s.yon) % 360, e = Math.round(s.egim); let hv = null;
-  for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hucreDeger(h.v) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
+  for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hd(h) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
   const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && en.p && en.p.length === 15 ? en.p[10] : 0;
   const gps = (VERI.find(v => v.gps) || {}).gps || GPS, kon = gps && uz ? hedefKonum(gps.lat, gps.lon, s.yon, uz) : null;
   const og = (AY.derinOgret || {})[tgZemin()];
@@ -2202,7 +2250,7 @@ setTimeout(basla, 0);
     <div class="tgUc"><button id="tgYeni"><span>🗋</span>Yeni</button><button id="tgAc"><span>🗁</span>Aç</button><button id="tgKay"><span>💾</span>Kaydet</button></div>
     <div id="tgTermal"><div class="tgBol">TERMAL PENCERELER</div>${satir("tgCanli", "🌡", "Canlı Kamera", "")}${satir("tgIz", "〰", "Hareket İzi", "")}${satir("tgBilgi", "ⓘ", "Bilgi", "")}</div>
     <div class="tgBol">ANALİZ</div>
-    ${satir("tgInt", "☰", "İnterpolasyon", "")}${satir("tgYaz", "∞", "Yazılım Kalibrasyonu", "")}${satir("tgYon", "⊕", "Yön Kalibrasyonu", "")}${satir("tgEgt", "▶", "Eğitim", "")}${satir("tgGel", "⚙", "Gelişmiş Ayarlar", "")}
+    ${satir("tgInt", "☰", "İnterpolasyon", "")}${satir("tgFilt", "⧩", '<span class="filtD">Kapalı</span>', "ARAZİ FİLTRELERİ")}${satir("tgYaz", "∞", "Yazılım Kalibrasyonu", "")}${satir("tgYon", "⊕", "Yön Kalibrasyonu", "")}${satir("tgEgt", "▶", "Eğitim", "")}${satir("tgGel", "⚙", "Gelişmiş Ayarlar", "")}
     <div class="tgBol">BİZİM (KÜRE+)</div>
     ${satir("tgBizim", "+", "Bizim özellikler", "Deneme · Teşhis · Kılavuz · Pusula · Sıfırla")}
     <div id="tgDurumYer"></div>`;
@@ -2212,7 +2260,7 @@ setTimeout(basla, 0);
   const tikla = id => () => { const e = $(id); if (e) e.click(); };
   $("tgCihaz").onclick = tikla("mBaglan"); $("tgBagla").onclick = tikla("mBaglan");
   $("tgYeni").onclick = tikla("mYeni"); $("tgAc").onclick = tikla("mAc"); $("tgKay").onclick = tikla("mKaydet");
-  $("tgAci").onclick = () => aciSec(); $("tgHedef").onclick = () => hedefHaritaAc();
+  $("tgAci").onclick = () => aciSec(); $("tgFilt").onclick = () => filtPanel(); $("tgHedef").onclick = () => hedefHaritaAc();
   $("tgInt").onclick = tikla("mInt"); $("tgYaz").onclick = tikla("mPus"); $("tgYon").onclick = tikla("mTam"); $("tgEgt").onclick = tikla("mEgitim"); $("tgGel").onclick = tikla("mAyar");
   $("tgCanli").onclick = $("tgIz").onclick = () => sekmeAc("ekTer"); $("tgBilgi").onclick = () => uyar("Termal: Canlı Kamera = cihazın o an gördüğü ısı görüntüsü; Hareket İzi = gezdirirken geride kalan sıcaklık izi.", 6);
   const bizim = () => { yan.classList.toggle("bizimAcik"); if (yan.classList.contains("bizimAcik")) $("mDeneme").scrollIntoView({block: "start"}); };

@@ -1,0 +1,8 @@
+SOHBET KAYDI — 14.12.2026 07:25– (Semerkant) — KÜRE+ 2.2 (s135)
+=====================================================================
+KULLANICI 07:25: [DEVAM_14122026_s134_TAM.zip gönderdi] "Devam"
+CLAUDE: zip açıldı, ilk dosya + SOHBET_14122026_0705_KURE21 + TUM_GECMIS sonu okundu. add_repo (push) ile depo klonlandı; canlı = 43e1335 (bdd1840 + not).
+KULLANICI 07:26: "Hani o programlar nerede onların nereden kullanabilirim"
+CLAUDE: Telefonda Chrome → https://ali19810214.github.io/gpr/ → KÜRE+ (Tepe Göz + Proton) ve RADAR+ (Tork + bizim) menüde; en altta "📲 Telefona yükle"
+  → ana ekrana simge, internetsiz açılır, kendisi güncellenir. Orijinal Tepe Göz/Tork telefonda aynen duruyor. PORTAL+ ve bilgisayar sürümleri henüz yapılmadı.
+CLAUDE YAPTI: KÜRE+ 2.2 arazi filtreleri (ayrıntı: TUM_GECMIS.md "s135"), menü 135.
