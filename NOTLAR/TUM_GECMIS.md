@@ -266,3 +266,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   Yerler: sol panel ANALİZ → "ARAZİ FİLTRELERİ" satırı, Menü → Arazi Filtreleri. Orijinal İnterpolasyon (Eşik/Güç/Yumuşat) değişmedi.
 - Denendi: d1.tpgz (7862 ölçüm): filtre yok 14 yer; arazi önerisi → en güçlü 3,2 kat (geniş leke zemin çıktı), 0 yer + uyarı, Sonuç'ta 8 ORTA. Yapay test: geniş eğimli zemin/şerit/kıvılcım ≈0, 5° hedef kalır (≈370–560). JS hata yok (1280×720 ve 412×915). tam_denetim 0 hata.
 - SIRADAKİ: PORTAL+ (G-Portal xapk) · RADAR+'a Tork Pro 4.1 filtreleri · bilgisayar (Windows) sürümleri · kullanıcı: KÜRE+ .tpgz'nin gerçek Tepe Göz'de açıldığını denesin.
+
+## s136 (14.12.2026 ~08:10) — RADAR+ 6: Tork GPR Pro 4.1 (PC) filtreleri
+- Kullanıcı 07:38: "uykum geldi, hepsini sen bitir, bilgisayara da indir; kalkınca test edip sonuçları söyleyeceğim; eksiksiz hatasız yap."
+- tork_birlesik.html Sürüm 6: FILTRELER'e 8 yeni (15 orijinal aynen): dewowpro, butter (2. derece Butterworth BP ileri-geri, fc 0,02–0,22 örnek frek.), mute (doğrudan dalga tepesi + %4 sustur, kosinüs kenar),
+  hilbertpro (FFT Hilbert zarfı), metalx (zarf − 2×ortanca), vsmooth (±2), hsmooth (5 iz ortalaması, komşu izler), migr (Kirchhoff difraksiyon toplama: t'=√(t0²+(2x/v)²), açıklık ≈ ±0,6 m (6–40 iz), üçgen ağırlık, hız = Zemin/Hız ölç).
+  filtreUygula(ham,f,arka,j): j verilirse (çizimde) komşu izler kullanılır; tek iz (dalga paneli) için arka plan çıkarma yapılır. TEK_YON = hilbert/hilbertpro/metalx (tek yönlü renk).
+- Denendi: kullanıcının y5 SGY'si (517 iz): 9 filtre NaN yok, JS hata yok (1280 ve 412 genişlik); Kirchhoff tam ekran ilk çizim ~0,75 sn (sonra önbellek).
+- SIRADAKİ: PORTAL+ (G-Portal xapk) · bilgisayar (Windows) sürümleri.

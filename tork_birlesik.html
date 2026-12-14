@@ -156,7 +156,7 @@ body{display:block;height:100%;overflow:hidden}
 <body>
 <div id="tk">
  <div id="tkUst">
-  <div id="tkSol0"><b>RADAR+</b> <span class="surumNo">Sürüm 5</span></div>
+  <div id="tkSol0"><b>RADAR+</b> <span class="surumNo">Sürüm 6</span></div>
   <div id="tkUstOrta"><canvas id="ustEksen"></canvas><div id="izNo">Trace 0/0</div></div>
   <div id="tkUstSag"><span class="cip" id="usbCip" title="USB">USB · bağlı değil</span><span class="cip" id="gpsCip" title="Konum">📍 —</span><span class="cip" id="hizCip">0 iz/sn</span></div>
  </div>
@@ -284,10 +284,20 @@ const FILTRELER = [
   ["bp", "BP", "Dewow + bant geçiren (2 ile 14 örneklik ortalamaların farkı)."],
   ["target", "Hedef", "Dewow + arka plan + bant geçiren + AGC (14)."],
   ["analytical", "Analiz", "Üst %6 sıfırlanır + bant geçiren + dewow + arka plan + metal + zarf; kazanç izden ize yavaş değişir."],
-  ["structure", "Yapı", "Üst %5 sıfırlanır + bant geçiren + dewow + güçlü yumuşatma (7) + yapı vurgusu."]];
-const FT = { en: ["Raw", "Dewow", "Clear", "BGR", "Phase", "Edge", "Metal", "Smooth", "Hilbert", "AGC", "Smart", "BP", "Target", "Analyt", "Struct"],
-  ar: ["خام", "إزالة الانحياز", "تنظيف", "BGR", "طور", "حواف", "معدن", "تنعيم", "Hilbert", "AGC", "ذكي", "BP", "هدف", "تحليل", "هيكل"] };
-const ARKA_GEREK = new Set(["clear", "bgr", "edge", "metal", "hilbert", "agc", "smart", "target", "analytical"]); // orijinalde arka plan izi kullanılanlar
+  ["structure", "Yapı", "Üst %5 sıfırlanır + bant geçiren + dewow + güçlü yumuşatma (7) + yapı vurgusu."],
+  // RADAR+ 6: bilgisayardaki Tork GPR Pro 4.1'in filtreleri (adlar oradaki gibi; kendi kodumuzla)
+  ["dewowpro", "Dewow Pro", "PC Pro 4.1: DC kaldır + iki kademeli kayan ortalama (±25 ve ±6) çıkar — inatçı kaymayı da siler."],
+  ["butter", "Butterworth", "PC Pro 4.1: Butterworth bant geçiren (2. derece, ileri-geri, faz kaymasız): çok yavaş ve çok hızlı titreşim (parazit) gider."],
+  ["mute", "Erken Sustur", "PC Pro 4.1 Early Time Mute: üstteki doğrudan dalga / yer yüzeyi parlaması yumuşakça susturulur, sığ hedef görünür."],
+  ["hilbertpro", "Hilbert Pro", "PC Pro 4.1 Hilbert Envelope: gerçek Hilbert zarfı (FFT) — yansıma enerjisi, hedefin tepesi tek parlak leke olur."],
+  ["metalx", "Metal Çıkar", "PC Pro 4.1 Metal Extraction: zarf − izin ortanca zarfı; sadece güçlü yansıtıcılar (metal) kalır, toprak söner."],
+  ["vsmooth", "Dikey Yumuş", "PC Pro 4.1 Vertical Smoothing: arka plan + derinlik yönünde hafif yumuşatma (±2)."],
+  ["hsmooth", "Yatay Yumuş", "PC Pro 4.1 Horizontal Smoothing: arka plan + yan yana 5 izin ortalaması — karlanma azalır, yatay katman belirginleşir."],
+  ["migr", "Göç (Kirchhoff)", "PC Pro 4.1 Kirchhoff Migration: hiperbol (ters U) tepesinde toplanır, hedef nokta olur. Zemin/hız doğru seçilmeli (Zemin düğmesi veya Hız ölç)."]];
+const FT = { en: ["Raw", "Dewow", "Clear", "BGR", "Phase", "Edge", "Metal", "Smooth", "Hilbert", "AGC", "Smart", "BP", "Target", "Analyt", "Struct", "Dewow Pro", "Butterworth", "Early Mute", "Hilbert Pro", "Metal Extr", "V-Smooth", "H-Smooth", "Kirchhoff"],
+  ar: ["خام", "إزالة الانحياز", "تنظيف", "BGR", "طور", "حواف", "معدن", "تنعيم", "Hilbert", "AGC", "ذكي", "BP", "هدف", "تحليل", "هيكل", "Dewow Pro", "Butterworth", "كتم مبكر", "Hilbert Pro", "استخراج المعادن", "تنعيم عمودي", "تنعيم أفقي", "Kirchhoff"] };
+const ARKA_GEREK = new Set(["clear", "bgr", "edge", "metal", "hilbert", "agc", "smart", "target", "analytical", "mute", "hilbertpro", "metalx", "vsmooth", "hsmooth", "migr"]);
+const TEK_YON = new Set(["hilbert", "hilbertpro", "metalx"]);   // zarf: tek yönlü renk // orijinalde arka plan izi kullanılanlar
 // ---------- 21 palet (orijinaldeki adlar; renkler açık kaynak renk haritalarından)
 const PALETLER = [
   ["Gri", [[0, 0, 0], [255, 255, 255]]],
@@ -352,9 +362,40 @@ function agc(x, w) { const n = x.length, c = new Float64Array(n + 1), y = new Fl
 function kenar(x) { if (x.length < 3) return; const k = Float32Array.from(x); for (let i = 1; i < x.length - 1; i++) x[i] = k[i] - (k[i - 1] + k[i + 1]) * 0.5; }
 function metal(x) { kenar(x); for (let i = 0; i < x.length; i++) x[i] = Math.sign(x[i]) * Math.pow(Math.abs(x[i]), 0.8) * 1.35; }
 function bantGec(x) { if (x.length < 5) return; const a = kayanOrt(x, 2), b = kayanOrt(x, 14); for (let i = 0; i < x.length; i++) x[i] = a[i] - b[i]; }
-function filtreUygula(ham, f, arka) {
+// ---- RADAR+ 6: Tork GPR Pro 4.1 (PC) filtreleri ----
+function bfBiquad(x, b0, b1, b2, a1, a2) { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = x[i], y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; } }
+function bfKatsayi(fc, yuksek) { const w = Math.tan(Math.PI * fc), q = Math.SQRT2, n = 1 / (1 + q * w + w * w);   // fc: örnekleme frekansına oran (0..0,5)
+  return yuksek ? [n, -2 * n, n, 2 * (w * w - 1) * n, (1 - q * w + w * w) * n] : [w * w * n, 2 * w * w * n, w * w * n, 2 * (w * w - 1) * n, (1 - q * w + w * w) * n]; }
+function butterworth(x, dus = 0.02, yuk = 0.22) { if (x.length < 8) return; const H = bfKatsayi(dus, true), L = bfKatsayi(yuk, false);
+  for (let tur = 0; tur < 2; tur++) { bfBiquad(x, ...H); bfBiquad(x, ...L); x.reverse(); } }   // ileri + geri = faz kaymasız
+function zarf(x) { const n = x.length; let N = 1; while (N < n) N <<= 1; const re = new Float64Array(N), im = new Float64Array(N); for (let i = 0; i < n; i++) re[i] = x[i];
+  fft(re, im, false); for (let k = 1; k < N / 2; k++) { re[k] *= 2; im[k] *= 2; } for (let k = N / 2 + 1; k < N; k++) { re[k] = 0; im[k] = 0; } fft(re, im, true);
+  for (let i = 0; i < n; i++) x[i] = Math.hypot(re[i], im[i]); }
+function fft(re, im, ters) { const N = re.length; for (let i = 1, j = 0; i < N; i++) { let b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let L = 2; L <= N; L <<= 1) { const a = (ters ? 2 : -2) * Math.PI / L, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < N; i += L) { let cr = 1, ci = 0; for (let k = 0; k < L / 2; k++) { const p = i + k, q = p + L / 2, tr = re[q] * cr - im[q] * ci, ti = re[q] * ci + im[q] * cr; re[q] = re[p] - tr; im[q] = im[p] - ti; re[p] += tr; im[p] += ti; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+  if (ters) for (let i = 0; i < N; i++) { re[i] /= N; im[i] /= N; } }
+function erkenSustur(x) { const n = x.length; let mx = 0; for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(x[i])); if (mx <= 0) return;
+  let i0 = 0; while (i0 < n * 0.4 && Math.abs(x[i0]) < 0.5 * mx) i0++; while (i0 < n * 0.4 && Math.abs(x[i0 + 1]) >= Math.abs(x[i0])) i0++;   // doğrudan dalganın tepesi
+  const son = Math.min(n - 1, i0 + Math.max(6, Math.round(n * 0.04))), kenar = Math.max(4, Math.round(n * 0.03));
+  for (let i = 0; i < n; i++) { if (i <= son) x[i] = 0; else if (i < son + kenar) x[i] *= 0.5 - 0.5 * Math.cos(Math.PI * (i - son) / kenar); } }
+function izBgr(j, arka) { const n = ornekSay(), iz = D.izler[j], x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = iz[i] - 128; dewow(x); arkaCikar(x, arka); return x; }
+function filtreUygula(ham, f, arka, j) {
   const n = ornekSay(), x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = ham[i] - 128;
+  const komsuVar = j !== undefined && D.izler[j] === ham;
   switch (f) {
+    case "dewowpro": { let o = 0; for (let i = 0; i < n; i++) o += x[i]; o /= n || 1; for (let i = 0; i < n; i++) x[i] -= o; const m = kayanOrt(x, 25); for (let i = 0; i < n; i++) x[i] -= m[i]; const m2 = kayanOrt(x, 6); for (let i = 0; i < n; i++) x[i] -= m2[i]; break; }
+    case "butter": dewow(x); butterworth(x); break;
+    case "mute": dewow(x); arkaCikar(x, arka); erkenSustur(x); break;
+    case "hilbertpro": dewow(x); arkaCikar(x, arka); zarf(x); break;
+    case "metalx": { dewow(x); arkaCikar(x, arka); zarf(x); const s = Array.from(x).sort((a, b) => a - b), md = s[s.length >> 1] || 0; for (let i = 0; i < n; i++) x[i] = Math.max(0, x[i] - 2 * md); break; }
+    case "vsmooth": dewow(x); arkaCikar(x, arka); yumusat(x, 2); break;
+    case "hsmooth": { if (!komsuVar) { dewow(x); arkaCikar(x, arka); break; } const t = new Float32Array(n); let say = 0;
+      for (let k = Math.max(0, j - 2); k <= Math.min(D.izler.length - 1, j + 2); k++) { const y = izBgr(k, arka); for (let i = 0; i < n; i++) t[i] += y[i]; say++; } for (let i = 0; i < n; i++) x[i] = t[i] / say; break; }
+    case "migr": { if (!komsuVar) { dewow(x); arkaCikar(x, arka); break; }
+      const dt = nsOrnek(), v = Math.max(0.02, hiz()), dx = Math.max(0.001, A.izAralik / 100), ac = Math.max(6, Math.min(40, Math.round(0.6 / dx))), t = new Float32Array(n), w = new Float32Array(n);
+      for (let k = Math.max(0, j - ac); k <= Math.min(D.izler.length - 1, j + ac); k++) { const y = izBgr(k, arka), xm = (k - j) * dx, ek = (2 * xm / v) * (2 * xm / v), ag = 1 - Math.abs(k - j) / (ac + 1);
+        for (let i = 0; i < n; i++) { const t0 = i * dt, ii = Math.sqrt(t0 * t0 + ek) / dt; if (ii >= n - 1) continue; const a = ii | 0, r = ii - a; t[i] += ag * (y[a] * (1 - r) + y[a + 1] * r); w[i] += ag; } }
+      for (let i = 0; i < n; i++) x[i] = w[i] > 0 ? t[i] / w[i] : 0; break; }
     case "raw": break;
     case "dewow": dewow(x); break;
     case "clear": dewow(x); arkaCikar(x, arka); agc(x, 18); yumusat(x, 3); break;
@@ -403,7 +444,7 @@ function tvgDizi(n) {
 // iz → 0..255 sütun (orijinal: izi en büyük genliğe göre 1024'e ölçekle, TVG × kazanç, kırp, sonra sütunu ±126'ya ger)
 let TVG = null, analizKazanc = 1024;
 function sutun(x, ilk) {
-  const n = x.length, h = A.filtre === "hilbert", tab = h ? 0 : 127, kat = h ? 255 : 128, out = new Uint8ClampedArray(n);
+  const n = x.length, h = TEK_YON.has(A.filtre), tab = h ? 0 : 127, kat = h ? 255 : 128, out = new Uint8ClampedArray(n);
   let mx = 0; for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(x[i]));
   let f2 = 1; if (mx > 1e-6) { if (A.filtre === "analytical") { const w = ilk ? 1 : 0.12; analizKazanc = mx * w + (1 - w) * analizKazanc; f2 = 1024 / Math.max(analizKazanc, 1e-6); } else f2 = 1024 / mx; }
   const kz = A.kaz * A.gen / 100;
@@ -419,7 +460,7 @@ function otoHesapla(sutunlar) {
   let s = 0, s2 = 0, c = 0; const ad = Math.max(1, Math.floor(sutunlar.length / 256));
   for (let j = 0; j < sutunlar.length; j += ad) { const o = sutunlar[j]; for (let i = 0; i < o.length; i += 2) { s += o[i]; s2 += o[i] * o[i]; c++; } }
   const ort = s / c, sd = Math.sqrt(Math.max(0, s2 / c - ort * ort));
-  OTO = { k: Math.min(2.5, Math.max(0.3, (34 - Math.min(85, Math.max(4, sd))) * 0.028 + 1)), p: Math.min(0.25, Math.max(-0.25, ((A.filtre === "hilbert" ? 100 : 127) - ort) / 180)) };
+  OTO = { k: Math.min(2.5, Math.max(0.3, (34 - Math.min(85, Math.max(4, sd))) * 0.028 + 1)), p: Math.min(0.25, Math.max(-0.25, ((TEK_YON.has(A.filtre) ? 100 : 127) - ort) / 180)) };
 }
 // palet tablosu
 let LUT = null;
@@ -442,7 +483,7 @@ function ciz() {
   const [y0, yh] = satirlar();
   if (cv.width !== w || cv.height !== yh) { cv.width = w; cv.height = yh; }
   const img = ctx.createImageData(w, yh), d = img.data, sutunlar = [];
-  for (let j = bas; j < son; j++) { let s = onbellek.get(j); if (!s) { s = sutun(filtreUygula(D.izler[j], A.filtre, ARKA_GEREK.has(A.filtre) ? ARKA : null), j === bas); onbellek.set(j, s); } sutunlar.push(s); }
+  for (let j = bas; j < son; j++) { let s = onbellek.get(j); if (!s) { s = sutun(filtreUygula(D.izler[j], A.filtre, ARKA_GEREK.has(A.filtre) ? ARKA : null, j), j === bas); onbellek.set(j, s); } sutunlar.push(s); }
   if (onbellek.size > 6000) { for (const key of onbellek.keys()) { if (key < bas - 200 || key > son + 200) onbellek.delete(key); if (onbellek.size < 4000) break; } }
   otoHesapla(sutunlar); lutYap();
   $("otoDeg").textContent = A.oto ? `kontrast ×${OTO.k.toFixed(2)}, parlaklık ${(OTO.p * 100).toFixed(0)}%` : "";
@@ -964,7 +1005,7 @@ window.GP_CANLI = { D }; // güncelleme bekçisi: bağlı/çekim/kayıt sürerke
   p.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
   p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  var DEG={5:'📱 DİK EKRAN DÜZELTMESİ: telefon dik tutulunca yazılar ve düğmeler üst üste biniyordu. Artık: üstte RADAR+ / Trace, solda cetvel (metre üstte, ns altında), ortada radar, altında dalga + 5 sürgü, en altta düğmeler ve Sinyal Genliği. Az iz varken radarın solu boş siyah kalmıyor, iz ekranı dolduruyor.',4:'🖥 ORİJİNAL TORK EKRANI: soldaki metre + ns cetveli, üstte metre ve Trace N/M, gri radar, sağda dikey dalga + 5 mavi TVG sürgüsü, altta yuvarlak düğmeler (Kayıtlar, Başlat, KAYIT, Reset, 150, Ayar, Palet, Zemin) ve Sinyal Genliği − / +. İÇİNE bizim GPR OTOMATİK: 🗺 Harita, 📱 AR, 🧊 3D/5D, 📊 ANALİZ (aynı ekranın içinde açılır), 📐 Hız ölç, kazanç/filtreler (Ayar), zemin öğren (Zemin).',3:'🔧 DÜZELTME: derin kısım yüzeyden parlak görünüyordu (orijinal Tork kazanç eğrisi bu cihazda derini ~350 kat büyütüyordu, veri ise 60 kat zayıflıyor). Yeni varsayılan: VERİYE GÖRE kazanç — yüzey en güçlü kalır, derin görünür, gürültü büyütülmez. Panelde TVG: Veriye göre / Tork eğrisi / Kapalı.',2:'📱 Düğmeler artık hep ekranın altında görünür; radar alanı telefona sığar. 🔍 Radar İKİ PARMAKLA yaklaşır/uzaklaşır (yatay açınca izler, dikey açınca derinlik büyür), tek parmakla kaydır, ÇİFT DOKUN = sığdır; ＋ － ⤢ Sığdır düğmeleri.',1:'🆕 RADAR+ ilk sürüm: orijinal Tork GPR programının (APK) ekranı ve işlemleri — 15 filtre (Ham, Dewow, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı, BP, Hedef, Analiz, Yapı), 5 noktalı TVG, Kazanç, Sinyal Genliği, 50–150 ns, 21 palet, osiloskop, Başlat/Beklet/Durdur/Kayıt/Zemin/Reset, tarihe göre kayıtlar, SGY/ekran paylaşma — ve bizim özellikler: her ize GPS, KML, derinlik cetveli, hiperbolden hız ölçme, GPR OTOMATİK’e analize aktarma.'};
+  var DEG={6:'🖥 BİLGİSAYARDAKİ TORK GPR PRO 4.1 FİLTRELERİ eklendi (Ayar/Filtre): Dewow Pro, Butterworth, Erken Sustur (doğrudan dalga), Hilbert Pro (gerçek zarf), Metal Çıkar, Dikey Yumuş, Yatay Yumuş, Göç (Kirchhoff: ters U hedefte toplanır). Telefondaki 15 orijinal filtre aynen duruyor.',5:'📱 DİK EKRAN DÜZELTMESİ: telefon dik tutulunca yazılar ve düğmeler üst üste biniyordu. Artık: üstte RADAR+ / Trace, solda cetvel (metre üstte, ns altında), ortada radar, altında dalga + 5 sürgü, en altta düğmeler ve Sinyal Genliği. Az iz varken radarın solu boş siyah kalmıyor, iz ekranı dolduruyor.',4:'🖥 ORİJİNAL TORK EKRANI: soldaki metre + ns cetveli, üstte metre ve Trace N/M, gri radar, sağda dikey dalga + 5 mavi TVG sürgüsü, altta yuvarlak düğmeler (Kayıtlar, Başlat, KAYIT, Reset, 150, Ayar, Palet, Zemin) ve Sinyal Genliği − / +. İÇİNE bizim GPR OTOMATİK: 🗺 Harita, 📱 AR, 🧊 3D/5D, 📊 ANALİZ (aynı ekranın içinde açılır), 📐 Hız ölç, kazanç/filtreler (Ayar), zemin öğren (Zemin).',3:'🔧 DÜZELTME: derin kısım yüzeyden parlak görünüyordu (orijinal Tork kazanç eğrisi bu cihazda derini ~350 kat büyütüyordu, veri ise 60 kat zayıflıyor). Yeni varsayılan: VERİYE GÖRE kazanç — yüzey en güçlü kalır, derin görünür, gürültü büyütülmez. Panelde TVG: Veriye göre / Tork eğrisi / Kapalı.',2:'📱 Düğmeler artık hep ekranın altında görünür; radar alanı telefona sığar. 🔍 Radar İKİ PARMAKLA yaklaşır/uzaklaşır (yatay açınca izler, dikey açınca derinlik büyür), tek parmakla kaydır, ÇİFT DOKUN = sığdır; ＋ － ⤢ Sığdır düğmeleri.',1:'🆕 RADAR+ ilk sürüm: orijinal Tork GPR programının (APK) ekranı ve işlemleri — 15 filtre (Ham, Dewow, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı, BP, Hedef, Analiz, Yapı), 5 noktalı TVG, Kazanç, Sinyal Genliği, 50–150 ns, 21 palet, osiloskop, Başlat/Beklet/Durdur/Kayıt/Zemin/Reset, tarihe göre kayıtlar, SGY/ekran paylaşma — ve bizim özellikler: her ize GPS, KML, derinlik cetveli, hiperbolden hız ölçme, GPR OTOMATİK’e analize aktarma.'};
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
     var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
     t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';

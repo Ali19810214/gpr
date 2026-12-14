@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s136 (14.12.2026): RADAR+ 6 — Tork GPR Pro 4.1 (PC) filtreleri: Dewow Pro, Butterworth, Erken Sustur, Hilbert Pro, Metal Çıkar, Dikey/Yatay Yumuş, Kirchhoff göç.
 // s135 (14.12.2026): KÜRE+ 2.2 — arazi filtreleri (kıvılcım, şerit, zemin normal/güçlü, keskinleştir, tekrarlı, metal/boşluk), her ekranda aynı.
 // s134 (14.12.2026): KÜRE+ 2.1 — Tepe Göz .tpgz aç/kaydet, her ölçüme GPS, hedefe git (canlı konum), tarama açısı uyarısı, KML.
 // s133 (14.12.2026): KÜRE+ 2.0 — orijinal Tepe Göz ekranı (sol kumanda paneli, yıldızlı küre, kayıt raporu, Küre/Sonar/3D Harita) + içinde bizim Proton.

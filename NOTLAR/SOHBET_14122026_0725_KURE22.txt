@@ -6,3 +6,6 @@ KULLANICI 07:26: "Hani o programlar nerede onların nereden kullanabilirim"
 CLAUDE: Telefonda Chrome → https://ali19810214.github.io/gpr/ → KÜRE+ (Tepe Göz + Proton) ve RADAR+ (Tork + bizim) menüde; en altta "📲 Telefona yükle"
   → ana ekrana simge, internetsiz açılır, kendisi güncellenir. Orijinal Tepe Göz/Tork telefonda aynen duruyor. PORTAL+ ve bilgisayar sürümleri henüz yapılmadı.
 CLAUDE YAPTI: KÜRE+ 2.2 arazi filtreleri (ayrıntı: TUM_GECMIS.md "s135"), menü 135.
+KULLANICI 07:38: "Bak şimdi benim bayağı uykum geldi Sen kendin hepsini Bitir hepsini indir bilgisayara da oraya da ben kalktıktan sonra Uyandıktan sonra açıp test edip sana sonuçlarını söyleyeceğim işte ne olur ne olmaz eksiksiz hatasız kusursuz yap"
+CLAUDE: KÜRE+ 2.2 yüklendi (53d9065). Sonra RADAR+ 6 (Tork Pro 4.1 filtreleri) yapıldı, yüklendi; bilgisayara (Documents\GPR OTOMATIK) izin alındı → TELEFON_PROGRAMLARI güncellenir + ARSIV'e TAM zip.
+  Kullanıcı uyurken soru sorulmadı. PORTAL+ ve Windows sürümleri sırada (TUM_GECMIS sonu).
