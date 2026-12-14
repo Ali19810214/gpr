@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.0</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.1</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.0</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.1</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.0";
+const SURUM = "3.1";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -438,7 +438,8 @@ function yonAdi(d) { return ["K", "KD", "D", "GD", "G", "GB", "B", "KB"][Math.ro
 const YON_UZUN = {K: "KUZEY", KD: "KUZEYDOĞU", D: "DOĞU", GD: "GÜNEYDOĞU", G: "GÜNEY", GB: "GÜNEYBATI", B: "BATI", KB: "KUZEYBATI"};
 function iki(n) { return String(n).padStart(2, "0"); }
 function zamanAd(d = new Date()) { return `${d.getFullYear()}${iki(d.getMonth() + 1)}${iki(d.getDate())}_${iki(d.getHours())}${iki(d.getMinutes())}`; }
-function uyar(t, sn = 3) { const u = $("uyari"); u.textContent = t; u.style.display = "block"; clearTimeout(uyar.z); uyar.z = setTimeout(() => u.style.display = "none", sn * 1000); }
+function uyar(t, sn = 3) { if (document.body.classList.contains("tg")) { const d = $("durumSatir"); if (d) d.textContent = t; return; }   // KÜRE+: orijinal gibi ekranın üstüne yazı çıkmaz, sol alttaki küçük durum satırına yazılır
+  const u = $("uyari"); u.textContent = t; u.style.display = "block"; clearTimeout(uyar.z); uyar.z = setTimeout(() => u.style.display = "none", sn * 1000); }
 function buyuk(t, sn = 1.6) { const u = $("buyukYazi"); u.textContent = t; u.style.display = t ? "block" : "none"; clearTimeout(buyuk.z); if (t) buyuk.z = setTimeout(() => u.style.display = "none", sn * 1000); }
 
 // ses
@@ -2789,12 +2790,13 @@ function pvArka() {  // 720×360 (0,5°) gökyüzü + çim dokusu — bir kez ha
     A[i] = r; A[i + 1] = g; A[i + 2] = b; } }
   PV.ark = A; PV.arkKey = k; return A;
 }
-function pvIDW(C, guc, yum) {  // orijinal Tepe Göz gibi: tüm küreye ters-mesafe ağırlıklı (IDW) dolgu, 2° ızgara → 1°
+function pvIDW(C, guc, yum, taban, sol) {  // orijinal Tepe Göz gibi: tüm küreye ters-mesafe ağırlıklı (IDW) dolgu, 2° ızgara → 1°
   const GW = 180, GH = 90, G = new Float32Array(GW * GH), s2 = Math.pow(rad(yum || 2), 2), p2 = (guc || 3) / 2, n = C.length / 4;
   for (let gy = 0; gy < GH; gy++) { const el = rad(-89 + gy * 2), ce = Math.cos(el), se = Math.sin(el);
-    for (let gx = 0; gx < GW; gx++) { const az = rad(gx * 2 + 1), x = Math.sin(az) * ce, z = Math.cos(az) * ce; let sw = 0, sv = 0;
-      for (let k = 0; k < n; k++) { const o = k * 4, d2 = 2 * (1 - (x * C[o] + se * C[o + 1] + z * C[o + 2])) + s2, w = p2 === 1.5 ? 1 / (d2 * Math.sqrt(d2)) : Math.pow(d2, -p2); sw += w; sv += w * C[o + 3]; }
-      G[gy * GW + gx] = sw > 0 ? sv / sw : 0; } }
+    for (let gx = 0; gx < GW; gx++) { const az = rad(gx * 2 + 1), x = Math.sin(az) * ce, z = Math.cos(az) * ce; let sw = 0, sv = 0, dm = 4;
+      for (let k = 0; k < n; k++) { const o = k * 4, d0 = 2 * (1 - (x * C[o] + se * C[o + 1] + z * C[o + 2])), d2 = d0 + s2; if (d0 < dm) dm = d0; const w = p2 === 1.5 ? 1 / (d2 * Math.sqrt(d2)) : Math.pow(d2, -p2); sw += w; sv += w * C[o + 3]; }
+      const v = sw > 0 ? sv / sw : 0, k = Math.exp(-dm / sol);   // ölçümden uzaklaştıkça zemin rengine (yeşil) döner — orijinal gibi
+      G[gy * GW + gx] = taban + (v - taban) * k; } }
   const F = new Float32Array(W * H);
   for (let y = 0; y < H; y++) { const fy = Math.min(GH - 1.001, Math.max(0, (y - 90 + 89.5) / 2 - 0.5 + 0.25)), y0 = Math.floor(fy), ty = fy - y0, y1 = Math.min(GH - 1, y0 + 1);
     for (let x = 0; x < W; x++) { const fx = (x + 0.5) / 2 - 0.5, x0 = Math.floor(fx), tx = fx - x0, xa = (x0 + GW) % GW, xb = (x0 + 1) % GW;
@@ -2811,7 +2813,7 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
     if (hucre.length > 2500) { const B = new Map(); for (const [a, e, v] of hucre) { const k = ((a / 2) | 0) * 100 + ((e + 90) / 2 | 0); const b = B.get(k); if (b) { b[0] += a; b[1] += e; b[2] += v; b[3]++; } else B.set(k, [a, e, v, 1]); }
       hucre = [...B.values()].map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]); }
     const C = new Float32Array(hucre.length * 4); hucre.forEach(([a, e, v], k) => { const ar = rad(a), er = rad(e); C.set([Math.sin(ar) * Math.cos(er), Math.sin(er), Math.cos(ar) * Math.cos(er), v], k * 4); });
-    R = pvIDW(C, AY.idwGuc || 3, AY.idwYum || 2); PV.cov = null;
+    R = pvIDW(C, AY.idwGuc || 3, AY.idwYum || 2, med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)); PV.cov = null;
   } else {  // tarama sırasında: sadece ölçülen hücreler, az yumuşatma (net)
     const bv = bulanik(raw, 0.8), bw = bulanik(w, 0.8); R = new Float32Array(W * H); for (let i = 0; i < R.length; i++) R[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0; PV.cov = bulanik(w, 0.9); }
   let mx = -Infinity, mn = Infinity; const ornek = [];
