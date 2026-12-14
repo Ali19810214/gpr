@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s128 (14.12.2026): RADAR+ 2 — alt düğmeler telefonda görünmüyordu, artık sabit ve görünür.
 // s127 (14.12.2026): RADAR+ (tork_birlesik.html) — orijinal Tork GPR ekranı/işlemleri + GPS, derinlik, hız ölçme, analize aktarma. Yeni simge radar-192/512.
 // s126 (14.12.2026): PROTON 3.3 — Tepegöz derinlik formülü + 19 zemin, Bakır/Bronz 300–450.
 // s125 (14.12.2026): Orijinal programı aç düğmeleri (G-Portal, Tork GPR, Tepegöz) — GR-4 78, DEDEKTÖR 74, GPR 75, PROTON 3.2.
