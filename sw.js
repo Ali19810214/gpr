@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s149 (14.12.2026): KÜRE+ 3.2 — SİNYAL çubuğu taşmıyor.
 // s148 (14.12.2026): KÜRE+ 3.1 — uzak yerler yeşile döner, ekrana yazı yok.
 // s147 (14.12.2026): KÜRE+ 3.0 — gerçek değer renkleri (taban yeşil), İşle sonrası IDW dolgu.
 // s146 (14.12.2026): KÜRE+ 2.9 — net hücreler, gerçek değerli SİNYAL çubukları.

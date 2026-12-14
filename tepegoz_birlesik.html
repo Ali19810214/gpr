@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.1</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.2</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.1</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.2</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.1";
+const SURUM = "3.2";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -2883,9 +2883,10 @@ function pvCiz(cv) {
   // SİNYAL (orijinal: her tüp için ince çubuk; sayılar cihazın GERÇEK ölçtüğü en büyük / en küçük değer)
   { const kanal = aktifK(), src = x => AY.gosterim === "ham" ? (x.hamd || x.temiz) : (AY.kayma && x.duz ? x.duz : x.temiz);
     const L = VERI.length ? VERI : CANLI.slice(-600); let mn = 0, mx = 0; for (let q = 0; q < L.length; q += (L.length > 3000 ? 3 : 1)) { const t = src(L[q]); if (!t) continue; for (const k of kanal) { const v = t[k]; if (v > mx) mx = v; if (v < mn) mn = v; } }
-    if (PV.raw && HUC.size) { mx = Math.max(PV.vmax, 1); mn = Math.min(PV.vmin, -1); }   // cihazın ölçtüğü gerçek en büyük / en küçük   // renklerle aynı ölçek: en kırmızı = +maks, en mavi = −maks
+    if (PV.raw && HUC.size) { mx = Math.max(mx, PV.vmax); mn = Math.min(mn, PV.vmin); }   // cihazın ölçtüğü gerçek en büyük / en küçük (ham okumalar + renk alanı)
+    { const ss0 = s && s.manyetik ? src(s) : null; if (ss0) for (const k of kanal) { const v = ss0[k] || 0; if (v > mx) mx = v; if (v < mn) mn = v; } }   // anlık değer de ölçeğin içinde: çubuk kutudan taşmaz
     if (mx - mn < 2) { mx = Math.max(mx, 1); mn = Math.min(mn, -1); }
-    const gx = 14 * kk, gy = 74 * kk, gw = 30 * kk, gh = Hc - gy - 16 * kk, Y = v => gy + (mx - v) / (mx - mn) * gh, y0 = Y(0);
+    const gx = 14 * kk, gy = 74 * kk, gw = 30 * kk, gh = Hc - gy - 16 * kk, Y = v => gy + (mx - kis(v, mn, mx)) / (mx - mn) * gh, y0 = Y(0);
     ctx.fillStyle = "#5fffcd"; ctx.font = `800 ${Math.round(12 * kk)}px system-ui`; ctx.fillText("SİNYAL", gx - 2 * kk, gy - 8 * kk);
     const gr = ctx.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, "#21402a"); gr.addColorStop(1, "#10201a"); ctx.fillStyle = gr; ctx.fillRect(gx, gy, gw, gh);
     ctx.strokeStyle = "#e6edf5"; ctx.lineWidth = 1.2 * kk; ctx.strokeRect(gx, gy, gw, gh);
