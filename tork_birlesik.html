@@ -74,7 +74,7 @@ select,input[type=text],input[type=number]{font:inherit;color:#e5edf7;background
 <body>
 <header>
   <img src="radar-192.png" alt="">
-  <h1>RADAR+ <span class="surumNo">Sürüm 2</span><small>Tork GPR orijinal görünüm + GPR OTOMATİK özellikleri</small></h1>
+  <h1>RADAR+ <span class="surumNo">Sürüm 3</span><small>Tork GPR orijinal görünüm + GPR OTOMATİK özellikleri</small></h1>
 </header>
 <div class="ust">
   <span class="cip" id="usbCip" title="USB">USB · bağlı değil</span>
@@ -118,7 +118,7 @@ select,input[type=text],input[type=number]{font:inherit;color:#e5edf7;background
   <div class="kart"><h3><span data-t="signal_amplitude">Sinyal Genliği</span></h3><div class="dg"><button id="genEksi">−</button><b id="genV">100</b><button id="genArti">+</button></div></div>
   <div class="kart tam"><h3><span>Zaman penceresi</span><span id="penNot"></span></h3><div class="sira" id="pencereler"></div>
     <div class="not">75 ve 150 ns cihaza komut olarak gider (777777 / 111111). 50 ns = cihaz 75'te, ekranda ilk 50 ns; 100 / 125 ns = cihaz 150'de, ekranda ilk 100 / 125 ns (orijinal Tork'taki gibi).</div></div>
-  <div class="kart"><h3><span>TVG</span><button id="tvgSifir" style="padding:2px 8px;font-size:11px">Varsayılan</button></h3><canvas class="kucuk" id="tvgCv"></canvas><div class="not">5 nokta: yukarı-aşağı sürükle (−20 … +80 dB), üstten alta derinlik.</div></div>
+  <div class="kart"><h3><span>TVG (kazanç)</span><button id="tvgSifir" style="padding:2px 8px;font-size:11px">Varsayılan</button></h3><div class="sira" id="tvgModlar" style="margin-bottom:4px"><button data-m="veri">Veriye göre</button><button data-m="tork">Tork eğrisi</button><button data-m="kapali">Kapalı</button></div><canvas class="kucuk" id="tvgCv"></canvas><div class="not" id="tvgNot"></div></div>
   <div class="kart"><h3><span>Osiloskop (A-tarama)</span><span id="oscNo"></span></h3><canvas class="kucuk" id="oscCv"></canvas><div class="not">Radara dokun: o izin dalgası burada.</div></div>
   <div class="kart tam"><h3><span>Renk paleti</span></h3><select id="paletSec" style="width:100%"></select>
     <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="otoKontrast"> Akıllı parlaklık / kontrast (orijinaldeki otomatik ayar) <span id="otoDeg" class="not"></span></label></div>
@@ -241,9 +241,10 @@ const DIL = {
   tr: { action_start: "Başlat", action_continue: "Devam Et", action_hold: "Beklet", action_stop: "Durdur", action_record: "Kayıt", action_ground: "Zemin", action_reset: "Reset", label_gain: "Kazanç", signal_amplitude: "Sinyal Genliği", recordings_dialog_title: "Kayıtları aç", share_options_title: "Paylaşım Seçenekleri", FILTRE: "FİLTRE", ZEMIN: "ZEMİN", KAYIT: "KAYIT" } };
 
 // ---------- ayarlar
-const A = { filtre: "bgr", palet: 1, kaz: 1, gen: 100, pencere: 150, tvg: TVG_VARS.slice(), zemin: 0, vElle: 0, sifirOto: true, izAralik: 1.25, oto: false, gorunen: 600, dil: "tr", zeminSecildi: false };
+const A = { filtre: "bgr", palet: 1, kaz: 1, gen: 100, pencere: 150, tvg: TVG_VARS.slice(), tvgMod: "veri", zemin: 0, vElle: 0, sifirOto: true, izAralik: 1.25, oto: false, gorunen: 600, dil: "tr", zeminSecildi: false };
 try { Object.assign(A, JSON.parse(localStorage.getItem("radarArtiAyar") || "{}")); } catch (e) {}
 if (!Array.isArray(A.tvg) || A.tvg.length !== 5) A.tvg = TVG_VARS.slice();
+if (!["veri", "tork", "kapali"].includes(A.tvgMod)) A.tvgMod = "veri";
 const kaydet = () => { try { localStorage.setItem("radarArtiAyar", JSON.stringify(A)); } catch (e) {} };
 const t = k => (DIL[A.dil] || DIL.tr)[k] || DIL.tr[k] || k;
 
@@ -298,8 +299,22 @@ function arkaHesapla() {
   for (let k = 0; k < N; k += adim) { const iz = D.izler[k], x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = iz[i] - 128; dewow(x); for (let i = 0; i < n; i++) a[i] += x[i]; say++; }
   ARKA = Float32Array.from(a, v => v / say); arkaSay = N;
 }
+// VERİYE GÖRE KAZANÇ (Sürüm 3): her derinlikte izlerin ortanca genliği ölçülür; zayıflama yarı yarıya (karekök) telafi edilir.
+// Yüzey yine en güçlü görünür, derin görünür olur ama gürültü sinyal gibi büyütülmez (orijinal Tork eğrisi bu cihazda derini ~350 kat büyütüyordu).
+let TVG_VERI = null, tvgVeriSay = -1;
+function tvgVeriHesapla() {
+  const N = D.izler.length, n = ornekSay(); if (N < 5) { TVG_VERI = null; return; }
+  const adim = Math.max(1, Math.floor(N / 300)), rms = new Float64Array(n), say = new Float64Array(n);
+  for (let k = 0; k < N; k += adim) { const iz = D.izler[k], x = new Float32Array(n); for (let i = 0; i < n; i++) x[i] = iz[i] - 128; dewow(x); for (let i = 0; i < n; i++) { rms[i] += x[i] * x[i]; say[i]++; } }
+  let r = Float32Array.from(rms, (v, i) => Math.sqrt(v / Math.max(1, say[i]))); r = kayanOrt(r, 12);
+  let ref = 0; for (let i = 0; i < n; i++) ref = Math.max(ref, r[i]); const taban = ref / 400;
+  TVG_VERI = Float32Array.from(r, v => Math.min(30, Math.max(1, Math.sqrt(ref / Math.max(v, taban))))); tvgVeriSay = N;
+}
 // TVG: 5 nokta, dB uzayında ara değer + derinlikle e^(1,5·u) (orijinaldeki gibi)
-function tvgDizi(n) { const g = new Float32Array(n), L = A.tvg.map(s => Math.max(1e-6, Math.pow(10, (s * 100 - 20) / 20))), m = L.length - 1;
+function tvgDizi(n) {
+  if (A.tvgMod === "kapali") return new Float32Array(n).fill(1);
+  if (A.tvgMod === "veri") { if (!TVG_VERI || TVG_VERI.length !== n || Math.abs(D.izler.length - tvgVeriSay) > Math.max(30, tvgVeriSay * 0.1)) tvgVeriHesapla(); return TVG_VERI && TVG_VERI.length === n ? TVG_VERI : new Float32Array(n).fill(1); }
+  const g = new Float32Array(n), L = A.tvg.map(s => Math.max(1e-6, Math.pow(10, (s * 100 - 20) / 20))), m = L.length - 1;
   for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) : 0, p = u * m, a = Math.min(m, Math.floor(p)), b = Math.min(m, a + 1), r = p - a;
     g[i] = Math.pow(10, ((1 - r) * 20 * Math.log10(L[a]) + r * 20 * Math.log10(L[b])) / 20) * Math.exp(u * 1.5); } return g; }
 // iz → 0..255 sütun (orijinal: izi en büyük genliğe göre 1024'e ölçekle, TVG × kazanç, kırp, sonra sütunu ±126'ya ger)
@@ -332,12 +347,13 @@ function lutYap() { const st = PALETLER[A.palet] ? PALETLER[A.palet][1] : PALETL
 // ---------- çizim
 const cv = $("radar"), ctx = cv.getContext("2d"), ust = $("ust1"), uctx = ust.getContext("2d");
 let onbellek = new Map(), anahtar = "";
-function ayarAnahtar() { return [A.filtre, A.kaz, A.gen, A.pencere, A.tvg.join(), ornekSay(), D.ogrenArka ? "o" : arkaSay].join("|"); }
+function ayarAnahtar() { return [A.filtre, A.kaz, A.gen, A.pencere, A.tvg.join(), A.tvgMod, A.tvgMod === "veri" ? tvgVeriSay : 0, ornekSay(), D.ogrenArka ? "o" : arkaSay].join("|"); }
 function gorunurAralik() { const N = D.izler.length, w = Math.max(50, Math.min(A.gorunen, 4000)); let son = Math.max(Math.min(N, w), Math.min(N, N - D.kaydir)); return [Math.max(0, son - w), son, w]; }
 function satirlar() { const n = ornekSay(); let yh = Math.round(D.yh || n); yh = Math.max(16, Math.min(n, yh)); let y0 = Math.round(D.y0 || 0); y0 = Math.max(0, Math.min(n - yh, y0)); D.yh = yh; D.y0 = y0; return [y0, yh]; }
 function ciz() {
   const N = D.izler.length; const [bas, son, w] = gorunurAralik(); const n = ornekSay();
   if (ARKA_GEREK.has(A.filtre) && !D.ogrenArka && (arkaSay < 0 || Math.abs(D.izler.length - arkaSay) > Math.max(30, arkaSay * 0.1))) arkaHesapla();
+  if (A.tvgMod === "veri" && (tvgVeriSay < 0 || Math.abs(D.izler.length - tvgVeriSay) > Math.max(30, tvgVeriSay * 0.1))) tvgVeriHesapla();
   const k = ayarAnahtar(); if (k !== anahtar) { anahtar = k; onbellek.clear(); TVG = tvgDizi(n); }
   if (!TVG || TVG.length !== n) TVG = tvgDizi(n);
   const [y0, yh] = satirlar();
@@ -392,6 +408,10 @@ function oscCiz() {
   $("oscNo").textContent = "iz " + (j + 1);
 }
 function tvgCiz() {
+  document.querySelectorAll("#tvgModlar button").forEach(b => b.classList.toggle("acik", b.dataset.m === A.tvgMod));
+  $("tvgNot").textContent = A.tvgMod === "veri" ? "Veriye göre: her derinlikteki zayıflama kayıttan ölçülür, yarı yarıya telafi edilir. Yüzey en güçlü kalır, gürültü büyütülmez." : A.tvgMod === "tork" ? "Orijinal Tork eğrisi: 5 nokta (−20…+80 dB) + derinlikle e^1,5. DİKKAT: derini çok büyütür, gürültü sinyal gibi görünebilir." : "Kapalı: hiç kazanç yok, gerçek genlik (derin bölüm çok soluk).";
+  if (A.tvgMod !== "tork") { const c = $("tvgCv"), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1; if (!r.width) return; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const g = c.getContext("2d"); g.scale(dpr, dpr); g.fillStyle = "#050910"; g.fillRect(0, 0, r.width, r.height);
+    const t = tvgDizi(ornekSay()), m = Math.max(...t, 1); g.strokeStyle = "#22d3ee"; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < t.length; i++) { const x = 6 + Math.log10(t[i]) / Math.log10(Math.max(m, 2)) * (r.width - 12), y = i / (t.length - 1) * r.height; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.fillStyle = "#94a3b8"; g.font = "10px system-ui"; g.fillText("en çok ×" + m.toFixed(1), r.width - 70, 12); return; }
   const c = $("tvgCv"), r = c.getBoundingClientRect(), dpr = devicePixelRatio || 1; if (!r.width) return; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
   const g = c.getContext("2d"); g.scale(dpr, dpr); g.fillStyle = "#050910"; g.fillRect(0, 0, r.width, r.height);
   const P = A.tvg.map((s, k) => [6 + s * (r.width - 12), 8 + k / 4 * (r.height - 16)]);
@@ -583,7 +603,7 @@ function dosyaAc(f) {
       D.kaynak = "dosya"; D.izler = s.izler; D.gps = s.gps; D.zaman = []; D.dosyaPen = s.pen; D.dosyaAd = f.name.replace(/\.(sgy|segy)$/i, ""); D.acikKayit = null;
       A.pencere = PENCERELER.includes(s.pen) ? s.pen : A.pencere; if (!PENCERELER.includes(s.pen)) A.pencere = s.pen; D.kaydir = 0; D.imlec = null; D.ogrenArka = null; arkaSay = -1; anahtar = "";
       const m = s.metin.match(/VELOCITY\s+([\d.]+)/), g = s.metin.match(/SPACING\s+([\d.]+)\s*CM/); if (m && +m[1] > 0.02) { A.vElle = +m[1]; } if (g) A.izAralik = +g[1];
-      arayuz(); sifirBul(); yenile(); mesaj(`${f.name} yüklendi: ${s.n} iz, ${s.ns} örnek, ${s.pen} ns${s.gps.some(Boolean) ? ", GPS var" : ""}`, 5);
+      tvgVeriSay = -1; arayuz(); sifirBul(); yenile(); mesaj(`${f.name} yüklendi: ${s.n} iz, ${s.ns} örnek, ${s.pen} ns${s.gps.some(Boolean) ? ", GPS var" : ""}`, 5);
     } catch (e) { mesaj("SGY açılamadı: " + e.message, 6); } };
   r.readAsArrayBuffer(f);
 }
@@ -666,7 +686,8 @@ function kur() {
   $("sifirOto").onchange = e => { A.sifirOto = e.target.checked; if (A.sifirOto) sifirBul(); kaydet(); yenile(); };
   $("izAralik").onchange = e => { const v = +e.target.value; if (v > 0) A.izAralik = v; kaydet(); yenile(); };
   $("dilSec").onchange = e => { A.dil = e.target.value; kaydet(); arayuz(); yenile(); };
-  $("tvgSifir").onclick = () => { A.tvg = TVG_VARS.slice(); kaydet(); anahtar = ""; tvgCiz(); yenile(); };
+  $("tvgSifir").onclick = () => { A.tvg = TVG_VARS.slice(); A.tvgMod = "veri"; kaydet(); anahtar = ""; tvgCiz(); yenile(); };
+  document.querySelectorAll("#tvgModlar button").forEach(b => b.onclick = () => { A.tvgMod = b.dataset.m; kaydet(); anahtar = ""; tvgCiz(); yenile(); });
   $("panelBtn").onclick = () => { $("panel").classList.toggle("goster"); setTimeout(() => { tvgCiz(); oscCiz(); }, 50); };
   $("dosyaBtn").onclick = () => { kayitListe(); $("kayitlarP").classList.add("acik"); }; $("kayKapat").onclick = () => $("kayitlarP").classList.remove("acik");
   $("baskaKlasor").onclick = () => $("dosyaInp").click(); $("dosyaInp").onchange = e => { const f = e.target.files[0]; if (f) { dosyaAc(f); $("kayitlarP").classList.remove("acik"); } e.target.value = ""; };
@@ -722,7 +743,7 @@ function dokun(p) {
 // TVG sürükleme
 (() => { const c = $("tvgCv"); let k = -1;
   const nokta = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left - 6) / (r.width - 12), (e.clientY - r.top - 8) / (r.height - 16) * 4]; };
-  c.addEventListener("pointerdown", e => { const [x, y] = nokta(e); k = Math.max(0, Math.min(4, Math.round(y))); c.setPointerCapture(e.pointerId); A.tvg[k] = Math.max(0, Math.min(1, x)); tvgCiz(); anahtar = ""; yenile(); });
+  c.addEventListener("pointerdown", e => { if (A.tvgMod !== "tork") { A.tvgMod = "tork"; kaydet(); } const [x, y] = nokta(e); k = Math.max(0, Math.min(4, Math.round(y))); c.setPointerCapture(e.pointerId); A.tvg[k] = Math.max(0, Math.min(1, x)); tvgCiz(); anahtar = ""; yenile(); });
   c.addEventListener("pointermove", e => { if (k < 0) return; const [x] = nokta(e); A.tvg[k] = Math.max(0, Math.min(1, x)); tvgCiz(); anahtar = ""; yenile(); });
   c.addEventListener("pointerup", () => { if (k >= 0) { k = -1; kaydet(); } }); })();
 addEventListener("resize", () => { yenile(); tvgCiz(); });
@@ -761,7 +782,7 @@ window.GP_CANLI = { D }; // güncelleme bekçisi: bağlı/çekim/kayıt sürerke
   p.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
   p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  var DEG={2:'📱 Düğmeler artık hep ekranın altında görünür; radar alanı telefona sığar. 🔍 Radar İKİ PARMAKLA yaklaşır/uzaklaşır (yatay açınca izler, dikey açınca derinlik büyür), tek parmakla kaydır, ÇİFT DOKUN = sığdır; ＋ － ⤢ Sığdır düğmeleri.',1:'🆕 RADAR+ ilk sürüm: orijinal Tork GPR programının (APK) ekranı ve işlemleri — 15 filtre (Ham, Dewow, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı, BP, Hedef, Analiz, Yapı), 5 noktalı TVG, Kazanç, Sinyal Genliği, 50–150 ns, 21 palet, osiloskop, Başlat/Beklet/Durdur/Kayıt/Zemin/Reset, tarihe göre kayıtlar, SGY/ekran paylaşma — ve bizim özellikler: her ize GPS, KML, derinlik cetveli, hiperbolden hız ölçme, GPR OTOMATİK’e analize aktarma.'};
+  var DEG={3:'🔧 DÜZELTME: derin kısım yüzeyden parlak görünüyordu (orijinal Tork kazanç eğrisi bu cihazda derini ~350 kat büyütüyordu, veri ise 60 kat zayıflıyor). Yeni varsayılan: VERİYE GÖRE kazanç — yüzey en güçlü kalır, derin görünür, gürültü büyütülmez. Panelde TVG: Veriye göre / Tork eğrisi / Kapalı.',2:'📱 Düğmeler artık hep ekranın altında görünür; radar alanı telefona sığar. 🔍 Radar İKİ PARMAKLA yaklaşır/uzaklaşır (yatay açınca izler, dikey açınca derinlik büyür), tek parmakla kaydır, ÇİFT DOKUN = sığdır; ＋ － ⤢ Sığdır düğmeleri.',1:'🆕 RADAR+ ilk sürüm: orijinal Tork GPR programının (APK) ekranı ve işlemleri — 15 filtre (Ham, Dewow, Temiz, BGR, Faz, Kenar, Metal, Yumuş, Hilbert, AGC, Akıllı, BP, Hedef, Analiz, Yapı), 5 noktalı TVG, Kazanç, Sinyal Genliği, 50–150 ns, 21 palet, osiloskop, Başlat/Beklet/Durdur/Kayıt/Zemin/Reset, tarihe göre kayıtlar, SGY/ekran paylaşma — ve bizim özellikler: her ize GPS, KML, derinlik cetveli, hiperbolden hız ölçme, GPR OTOMATİK’e analize aktarma.'};
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
     var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
     t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';

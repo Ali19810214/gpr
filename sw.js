@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s129 (14.12.2026): RADAR+ 3 (veriye göre kazanç, derin artık yüzeyden parlak değil) + KÜRE+ (tepegoz_birlesik.html) — Proton 3.3 + orijinal Tepegöz HUD (pozisyon/yön/mesafe/kalibrasyon) + kayıt raporu.
 // s128 (14.12.2026): RADAR+ 2 — alt düğmeler telefonda görünmüyordu, artık sabit ve görünür.
 // s127 (14.12.2026): RADAR+ (tork_birlesik.html) — orijinal Tork GPR ekranı/işlemleri + GPS, derinlik, hız ölçme, analize aktarma. Yeni simge radar-192/512.
 // s126 (14.12.2026): PROTON 3.3 — Tepegöz derinlik formülü + 19 zemin, Bakır/Bronz 300–450.
@@ -45,7 +46,7 @@
 //   Önceden (s69) her açılışta önce internet deneniyordu: zayıf/yok internette 6 sn'ye kadar bekleme ve takılma oluyordu.
 const KUTU = "gpr-otomatik";
 const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
-const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./tarama.html", "./tork_birlesik.html", "./radar.webmanifest", "./radar-192.png", "./radar-512.png", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
+const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./tarama.html", "./tork_birlesik.html", "./tepegoz_birlesik.html", "./kure.webmanifest", "./kure-192.png", "./kure-512.png", "./radar.webmanifest", "./radar-192.png", "./radar-512.png", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
 const anahtarOf = u => u.origin + (u.pathname.endsWith("/") ? u.pathname + "index.html" : u.pathname);
 // internetten al, ama en çok 25 sn bekle (takılan bağlantı programı asla bekletmez: bu sadece arka planda)
 function agdan(u) {
