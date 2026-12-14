@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s146 (14.12.2026): KÜRE+ 2.9 — net hücreler, gerçek değerli SİNYAL çubukları.
 // s145 (14.12.2026): KÜRE+ 2.8 — Dünya başlangıç ekranı, Yeni sorusuz, sonuç tam dolgu, VERİ GELMİYOR takılması düzeldi.
 // s144 (14.12.2026): KÜRE+ 2.7 — orijinal Tepe Göz ekranı: içeriden bakan kamera küre, nişangah, SİNYAL, üst çubuk, 3 sekme, yatay.
 // s143 (14.12.2026): KÜRE+ 2.6 — orijinal gibi sade: konuşma/rehber yazıları/açı uyarısı/ön video kapalı, soru yok, Kaydet = isim + kaydet.
