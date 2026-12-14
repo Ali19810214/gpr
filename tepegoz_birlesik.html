@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 1.0</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 1.1</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -106,13 +106,13 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 1.0</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 1.1</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
-<div id="tgHud" style="position:relative;z-index:40;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
+<div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
     <div class="hc" id="hPoz"><i>POZİSYON</i><b>—</b></div><div class="hc" id="hYon"><i>YÖN</i><b>—</b></div><div class="hc" id="hMes"><i>MESAFE</i><b>—</b></div><div class="hc" id="hKal"><i>KALİBRASYON</i><b>—</b></div>
   </div>
-  <div id="tgBant" style="display:none;position:fixed;left:6px;right:6px;z-index:45;background:#b91c1c;color:#fff;font:900 16px system-ui;text-align:center;padding:10px;border-radius:12px;box-shadow:0 4px 18px #000a"></div>
+  <div id="tgBant" style="display:none;position:fixed;left:6px;right:6px;z-index:18;background:#b91c1c;color:#fff;font:900 16px system-ui;text-align:center;padding:10px;border-radius:12px;box-shadow:0 4px 18px #000a"></div>
   <div id="ana">
   <div class="ekran aktif" id="ekKure"><canvas id="kureC"></canvas>
     <div id="bar"><div id="barIc"></div><div id="barSifir"></div></div>
@@ -148,7 +148,8 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
     <canvas id="tKam"></canvas>
     <div id="tBil"><span id="tMerkez">Merkez Sıcaklık: —</span><span id="tMinMax">min — / maks —</span></div>
     <div id="tAlt"><label>HASSASİYET: <b id="tHasY">100</b><input type="range" id="tHas" min="1" max="200" value="100"></label><label>REFERANS: <b id="tRefY">0</b><input type="range" id="tRef" min="-30" max="30" step="0.5" value="0"></label><label>SES SEVİYESİ: <b id="tSesY">0</b><input type="range" id="tSes" min="0" max="10" value="0"></label></div>
-    <div id="tAlt"><button id="tSif">SIFIRLA</button><button id="tGor">Canlı Termal</button><button id="tCek" class="yesil">ÇEKİM YAP</button><span id="tDurum"></span></div>
+    <div id="tAlt"><button id="tSif">SIFIRLA</button><button id="tGor">Canlı Termal</button><button id="tAnalog">Analog Termal</button><button id="tCek" class="yesil">ÇEKİM YAP</button><span id="tDurum"></span></div>
+    <div id="tHareket" style="color:#fff;font:800 13px system-ui;padding:2px 10px;background:#0006;margin:2px 8px;border-radius:6px">HAREKET: —</div>
     <div style="color:#fff;font-size:12px;padding:0 10px">HAREKET İZİ (yön × eğim, merkez sıcaklık)</div><canvas id="tIz"></canvas>
   </div></div>
   <div class="ekran" id="ekMag"><canvas id="magC" style="position:absolute;inset:0;width:100%;height:100%"></canvas>
@@ -191,10 +192,31 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <button class="mb" id="mAyar"><span class="ik">⚙</span><div>Gelişmiş Ayarlar<small>İç/dış, yükseklik, kanallar, ses</small></div></button>
   <button class="mb" id="mDeneme"><span class="ik">🧪</span><div>Deneme Modu<small>Cihazsız örnek veri (gerçek değil)</small></div></button>
   <button class="mb" id="mEgitim"><span class="ik">🎓</span><div>Eğitim<small>Kalibrasyon ve tarama nasıl yapılır</small></div></button>
-  <button class="mb" id="mYukle"><span class="ik">📲</span><div>Telefona yükle<small>Ana ekrana PROTON simgesi</small></div></button>
+  <button class="mb" id="mYukle"><span class="ik">📲</span><div>Telefona yükle<small>Ana ekrana KÜRE+ simgesi</small></div></button>
+  <button class="mb" id="mTeshis"><span class="ik">🩺</span><div>TEŞHİS<small>Veri hızı, gelen satırlar, ekran FPS, sensör durumu</small></div></button>
+  <button class="mb" id="mKilavuz"><span class="ik">📖</span><div>Kılavuz<small>KÜRE+ düğmeleri ve kurallar (Türkçe)</small></div></button>
   <button class="mb" id="mTani"><span class="ik">ⓘ</span><div>Tanılama / Hakkında</div></button>
 </div>
 
+<!-- KÜRE+ TEŞHİS -->
+<div class="pen" id="pTeshis"><div class="kutu"><button class="kapat">✕</button><h3>🩺 TEŞHİS</h3>
+  <div id="teshisIc" style="font:13px/1.55 system-ui"></div>
+  <div class="not" style="margin-top:6px">Telefonlarda ekran 45–60 FPS arasında dalgalanır, bu normaldir. Belirgin şekilde altına düşerse ekran takılır, çekim verisi bozulabilir: diğer uygulamaları kapat, 3D ekranlar yerine Küre ekranında çek.</div>
+  <div class="satir"><button id="teshisSifir" style="flex:1">Sayaçları sıfırla</button></div>
+</div></div>
+<!-- KÜRE+ KILAVUZ -->
+<div class="pen" id="pKilavuz"><div class="kutu"><button class="kapat">✕</button><h3>📖 KÜRE+ Kılavuz</h3><div style="font:13px/1.5 system-ui;max-height:70vh;overflow:auto">
+  <b>Üstteki 4 kutu (orijinal Tepegöz kuralları)</b><br>
+  • <b>POZİSYON</b>: cihaz yana en fazla 15° yatabilir, yukarı en fazla 5° bakabilir. Kırmızıysa cihazı düzelt.<br>
+  • <b>YÖN</b>: sırtın kuzeye, yüzün güneye dönük olmalı (±45°). “KUZEYE DÖN” yazıyorsa dön.<br>
+  • <b>MESAFE</b>: cihazın baktığı yere tahmini uzaklık (yükseklik 2 m kabulüyle). 5 m'nin altı = “ÇEKİM YAPMAYIN”, cihazı biraz kaldır.<br>
+  • <b>KALİBRASYON</b>: “GEREKLİ” ise Menü → Pusula Ayarı / Tam Ayar yap.<br><br>
+  <b>Çekim</b>: Başlat → cihazı yavaşça yatay süpür → Durdur. Bitince <b>KAYIT RAPORU</b> çıkar: çekimin %80'i doğru pozisyondaysa DOĞRU, %55–80 ŞÜPHELİ, altı YANLIŞ. “İdeal koşullarda yapılmamış” yazıyorsa çekimi tekrarla.<br><br>
+  <b>Ekranlar</b>: Küre · 3D Küre · Sonar · Harita · 3D Harita · Termal · AR · Manyetik · Ham veri · Sonuç (bulunan yerler tek tek).<br><br>
+  <b>Termal ekranı</b>: SIFIRLA = şu anki görüntü referans · Canlı/Jeofaz Termal · <b>Analog Termal</b> = tek nokta (merkez) sıcaklığı yöne göre 16 sütuna yazılır; cihazı hedef bölgede YATAY yavaşça süpür, sıcak yönler kırmızı görünür (32° genişlik, eski sütunlar yavaşça söner). Alttaki satır sıcak hedefin hareketini gösterir: <b>SAĞA ▶ / SOLA ◀ / YATAY SABİT</b> ve <b>YAKLAŞIYOR ▲ / UZAKLAŞIYOR ▼ / MESAFE SABİT</b> (mesafe sıcak lekenin genişliğinden tahmin, 0,5 m hedef kabulü — kesin değildir).<br><br>
+  <b>Menü</b>: Bağlan · Kes · Bağlantı Testi · Yeni · Aç · Kaydet · İnterpolasyon · Değer Tablosu · Sıfırla · Tam Ayar · Pusula Ayarı · Güneyi Ayarla · Gelişmiş Ayarlar (iç/dış: iç mekânda GPS çalışmaz) · Deneme Modu (gerçek değil) · Eğitim · TEŞHİS · Kılavuz.<br><br>
+  <span class="not">Bu kılavuz KÜRE+ için yazıldı; orijinal Tepegöz uygulaması ve PROTON TELEFON sayfası değiştirilmedi.</span>
+</div></div></div>
 <!-- İnterpolasyon -->
 <div class="pen" id="pInt"><div class="kutu"><button class="kapat">✕</button><h3>İnterpolasyon</h3>
   <div class="satir"><label>Eşik (gürültü katı)</label><button data-a="esik" data-d="-0.5">−</button><input type="range" id="iEsik" min="2" max="15" step="0.5"><button data-a="esik" data-d="0.5">+</button><b id="iEsikY"></b></div>
@@ -272,7 +294,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.0";
+const SURUM = "1.1";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1584,7 +1606,7 @@ $("arFm").onclick = () => { AY.arFov = kis((AY.arFov || 52) - 4, 20, 100); yaz("
 $("mTablo").onclick = () => { tabloYaz(); pAc("pTablo"); };
 $("tabloSifir").onclick = () => { if (confirm("Öğretilen değerler silinsin mi?")) { AY.tablo = {}; yaz("proton_ayar", AY); tabloYaz(); } };
 $("mEgitim").onclick = () => egitimAc(0);
-$("mYukle").onclick = async () => { if (kurIstem) { kurIstem.prompt(); kurIstem = null; } else uyar("Chrome menüsü ⋮ → “Ana ekrana ekle” / “Uygulamayı yükle”. Simge: PROTON", 6); };
+$("mYukle").onclick = async () => { if (kurIstem) { kurIstem.prompt(); kurIstem = null; } else uyar("Chrome menüsü ⋮ → “Ana ekrana ekle” / “Uygulamayı yükle”. Simge: KÜRE+", 6); };
 document.addEventListener("visibilitychange", () => { if (document.hidden && !TVREC && !VREC) arDur(); else if (EKRAN === "ekAr") arBaslat(); });
 // 2.1: arka planda unutulan pencere cihazı tutmasın. 45 sn gizli kalırsa cihazı bırakır; geri gelince kendisi tekrar bağlanır.
 let GIZLI_Z = null, GIZLIDE_BIRAKTI = false;
@@ -1661,7 +1683,7 @@ function termalGeldi(t, nums) {
   const merkez = (g[27] + g[28] + g[35] + g[36]) / 4;
   TER.son = {t, g, ek, yon, egim, merkez, mn, mx, ort: top / 64};
   if (TER.cekim) { TER.kayit.push({t: t - TER.bas, g, yon, egim, merkez}); if (yon !== null) { const k = Math.round(yon) * 1000 + Math.round(egim) + 90; TER.iz.set(k, merkez); } }
-  termalSes();
+  termalSes(); try { anlEkle(TER.son); harEkle(TER.son); } catch (e) {}
 }
 function termalRenk(x) { return jet(x); }
 function termalCiz() {
@@ -1678,6 +1700,8 @@ function termalCiz() {
     const c = termalRenk((v - lo) / (hi - lo)), o = (y * N + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
   const tmp = document.createElement("canvas"); tmp.width = N; tmp.height = N / 2; tmp.getContext("2d").putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(tmp, 0, 0, Wc, Hc);
+  if (ANL.acik) analogCiz(ctx, Wc, Hc);
+  $("tHareket").textContent = harYazi();
   const k = EKRAN_KAT, cx = Wc / 2, cy = Hc / 2; ctx.strokeStyle = "#ff2020"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(cx - 14 * k, cy); ctx.lineTo(cx + 14 * k, cy); ctx.moveTo(cx, cy - 14 * k); ctx.lineTo(cx, cy + 14 * k); ctx.stroke();
   ctx.fillStyle = "#000a"; ctx.fillRect(Wc - 130 * k, 0, 130 * k, 18 * k); ctx.fillStyle = "#fff"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.fillText(`${lo.toFixed(1)}° … ${hi.toFixed(1)}°`, Wc - 124 * k, 13 * k);
   $("tMerkez").textContent = `Merkez Sıcaklık: ${s.merkez.toFixed(1)}`; $("tMinMax").textContent = `min ${s.mn.toFixed(1)} / maks ${s.mx.toFixed(1)}${s.yon !== null ? ` · ${s.yon.toFixed(0)}° ${yonAdi(s.yon)} eğim ${s.egim.toFixed(0)}°` : ""}`;
@@ -1690,6 +1714,76 @@ function termalCiz() {
       ic.fillStyle = `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`; ic.fillRect(x - W2 / 360, y - H2 / 90, W2 / 180 + 1, H2 / 45 + 1); }
     ic.fillStyle = "#fff"; ic.font = `${Math.round(10 * k)}px system-ui`; ic.fillText(`${a0.toFixed(1)}° … ${a1.toFixed(1)}° · orta ${mz.toFixed(0)}° ${yonAdi(mz)}`, 6 * k, H2 - 6 * k); }
 }
+// ================= KÜRE+ : ANALOG TERMAL (orijinal Tepegöz AnalogSweep mantığı, kendi kodumuz) =================
+// 16 sütun, 32° yatay genişlik; ortam EMA 0,02; her yeni değerde sütunlar ortama doğru ×0,985 söner; en az 66 ms'de bir güncellenir.
+const ANL = {acik: false, SUT: 16, ACI: 32, SON: 0.985, AMB_A: 0.02, cols: null, gor: null, yaw0: null, amb: null, sonT: 0};
+function anlSifir() { ANL.cols = null; ANL.gor = null; ANL.yaw0 = null; ANL.amb = null; ANL.sonT = 0; }
+function sar180(a) { return ((a + 180) % 360 + 360) % 360 - 180; }
+function anlEkle(s) {
+  if (!ANL.acik || !s || s.yon == null || !isFinite(s.merkez)) return;
+  const v = s.merkez, yaw = s.yon, N = ANL.SUT, adim = ANL.ACI / N;
+  ANL.amb = ANL.amb == null ? v : (1 - ANL.AMB_A) * ANL.amb + ANL.AMB_A * v;
+  if (!ANL.cols || ANL.yaw0 == null) { ANL.cols = new Float32Array(N).fill(ANL.amb); ANL.gor = new Uint8Array(N); ANL.yaw0 = yaw - ANL.ACI / 2; }
+  let off = sar180(yaw - ANL.yaw0);
+  if (off < 0 || off >= ANL.ACI) { // pencere dışına çıktı → kaydır
+    const kay = off >= ANL.ACI ? Math.floor(off / adim) - (N - 1) : Math.floor(off / adim);
+    if (Math.abs(kay) >= N) { ANL.cols.fill(ANL.amb); ANL.gor.fill(0); }
+    else if (kay > 0) { ANL.cols.copyWithin(0, kay); ANL.cols.fill(ANL.amb, N - kay); ANL.gor.copyWithin(0, kay); ANL.gor.fill(0, N - kay); }
+    else if (kay < 0) { ANL.cols.copyWithin(-kay, 0, N + kay); ANL.cols.fill(ANL.amb, 0, -kay); ANL.gor.copyWithin(-kay, 0, N + kay); ANL.gor.fill(0, 0, -kay); }
+    ANL.yaw0 += kay * adim; off = Math.min(Math.max(sar180(yaw - ANL.yaw0), 0), ANL.ACI - 1e-6);
+  }
+  const col = Math.min(N - 1, Math.max(0, Math.floor(off / adim)));
+  for (let i = 0; i < N; i++) ANL.cols[i] = ANL.amb + (ANL.cols[i] - ANL.amb) * ANL.SON;
+  ANL.cols[col] = v; ANL.gor[col] = 1; ANL.sonCol = col;
+}
+function analogCiz(ctx, W, H) {
+  const k = EKRAN_KAT; ctx.fillStyle = "#111"; ctx.fillRect(0, 0, W, H);
+  if (!ANL.cols) { ctx.fillStyle = "#fff"; ctx.font = `${Math.round(13 * k)}px system-ui`; ctx.fillText("ANALOG TERMAL: cihazı yatay yavaşça süpür (yön verisi gerekiyor)", 10 * k, H / 2); return; }
+  const N = ANL.SUT, w = W / N; let lo = Infinity, hi = -Infinity; for (let i = 0; i < N; i++) { lo = Math.min(lo, ANL.cols[i]); hi = Math.max(hi, ANL.cols[i]); }
+  const sp = Math.max(0.3, Math.max(hi - ANL.amb, ANL.amb - lo)) * 100 / +$("tHas").value;
+  for (let i = 0; i < N; i++) { const x = i; // pusula açısı soldan sağa artar (sağa dönünce sağ sütun)
+    const c = jet(0.5 + (ANL.cols[i] - ANL.amb - +$("tRef").value) / (2 * sp)); ctx.fillStyle = ANL.gor[i] ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : "#2a2a2a"; ctx.fillRect(x * w + 1, 0, w - 2, H); }
+  if (ANL.sonCol != null) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * k; ctx.strokeRect(ANL.sonCol * w + 1, 1, w - 2, H - 2); }
+  ctx.fillStyle = "#000a"; ctx.fillRect(0, H - 18 * k, W, 18 * k); ctx.fillStyle = "#fff"; ctx.font = `${Math.round(11 * k)}px system-ui`;
+  ctx.fillText(`ANALOG TERMAL · ortam ${ANL.amb.toFixed(1)}° · ${((ANL.yaw0 % 360 + 360) % 360).toFixed(0)}° ← → ${(((ANL.yaw0 + ANL.ACI) % 360 + 360) % 360).toFixed(0)}° · sıcak = kırmızı`, 6 * k, H - 5 * k);
+}
+$("tAnalog").onclick = () => { ANL.acik = !ANL.acik; anlSifir(); $("tAnalog").textContent = ANL.acik ? "Görüntü Termal" : "Analog Termal"; $("tAnalog").className = ANL.acik ? "kirmizi" : "";
+  if (ANL.acik) { uyar("ANALOG TERMAL (tek nokta): cihazı hedef bölgede YATAY yavaşça süpür. Her yön kendi sütununa yazılır, sıcak yönler kırmızı. Sabit tutarsan yalnız tek sütun dolar.", 9); soyle("Analog termal. Cihazı yatay yavaşça süpür."); } ciz(true); };
+// ================= KÜRE+ : SICAK HEDEF HAREKETİ (Sağa/Sola, Yaklaşıyor/Uzaklaşıyor) =================
+// En sıcak sütun (0–1) ve sıcak lekenin genişliğinden mesafe (görüş 32°, hedef 0,5 m kabulü); son 10 kareye göre: yatay ±0,04, mesafe ±0,25 m eşik.
+const HRK = {iz: []};
+function harEkle(s) {
+  if (!s || !s.g) return; const g = s.g, sut = new Float32Array(8); for (let x = 0; x < 8; x++) { let m = -Infinity; for (let y = 0; y < 8; y++) m = Math.max(m, g[y * 8 + x]); sut[x] = m; }
+  let mx = -Infinity, mi = 0, ort = 0; for (let x = 0; x < 8; x++) { ort += sut[x] / 8; if (sut[x] > mx) { mx = sut[x]; mi = x; } }
+  if (mx - ort < 1.2) { HRK.iz.push(null); if (HRK.iz.length > 30) HRK.iz.shift(); return; } // belirgin sıcak hedef yok
+  const esik = ort + (mx - ort) * 0.5; let a = mi, b = mi; while (a > 0 && sut[a - 1] >= esik) a--; while (b < 7 && sut[b + 1] >= esik) b++;
+  const gen = (b - a + 1) / 8 * 32, mes = Math.min(1000, Math.max(0.3, 0.5 / (2 * Math.tan(rad(gen) / 2))));
+  HRK.iz.push({col: (mi + 0.5) / 8, mes, t: s.t, n: 1}); if (HRK.iz.length > 30) HRK.iz.shift();
+}
+function harYazi() {
+  const v = HRK.iz.filter(Boolean); if (!TER.son) return "HAREKET: —"; if (v.length < 3 || !HRK.iz[HRK.iz.length - 1]) return "HAREKET: belirgin sıcak hedef yok";
+  const n = Math.min(10, v.length), son = v[v.length - 1], ilk = v[v.length - n], dcol = son.col - ilk.col, dmes = son.mes - ilk.mes;
+  const y = dcol > 0.04 ? "SAĞA ▶" : dcol < -0.04 ? "◀ SOLA" : "YATAY SABİT", m = dmes < -0.25 ? "YAKLAŞIYOR ▲" : dmes > 0.25 ? "UZAKLAŞIYOR ▼" : "MESAFE SABİT";
+  return `HAREKET: 1 hedef · ${y} · ${m} · ~${son.mes < 10 ? son.mes.toFixed(1) : son.mes.toFixed(0)} m (tahmini)`;
+}
+// ================= KÜRE+ : TEŞHİS =================
+const TSH = {fps: 0, kare: 0, t: performance.now(), dusuk: 0, bas: Date.now()};
+(function fpsSay() { TSH.kare++; const s = performance.now(); if (s - TSH.t >= 1000) { TSH.fps = TSH.kare * 1000 / (s - TSH.t); TSH.kare = 0; TSH.t = s; if (TSH.fps < 40 && document.visibilityState === "visible") TSH.dusuk++; } requestAnimationFrame(fpsSay); })();
+function teshisYaz() {
+  const yas = typeof sonVeriT !== "undefined" && sonVeriT ? performance.now() / 1000 - sonVeriT : null, s = IS.son, f = TSH.fps;
+  const sat = (a, b, ok) => `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #2a3a57;padding:2px 0"><span>${a}</span><b style="color:${ok === false ? "#ff6060" : ok ? "#6eeba5" : "#fff"}">${b}</b></div>`;
+  $("teshisIc").innerHTML = sat("Bağlantı", HAM_SAY ? (yas != null && yas < 3 ? "VERİ GELİYOR" : "veri durdu") : "bağlı değil / veri yok", HAM_SAY ? yas != null && yas < 3 : false)
+    + sat("Veri hızı", HZ.toFixed(0) + " satır/sn", HZ > 0) + sat("Toplam satır", HAM_SAY) + sat("Son veri", yas == null ? "—" : yas.toFixed(1) + " sn önce", yas != null && yas < 3)
+    + sat("Gelen satır türleri", [...BOY.keys()].sort((a, b) => a - b).map(n => n + " sayı (" + modAdi(n) + ")").join(", ") || "—")
+    + sat("Ekran FPS", f.toFixed(0) + (f < 40 ? " ⚠ DÜŞÜK" : ""), f >= 40) + sat("FPS düşme sayısı", TSH.dusuk, TSH.dusuk < 5)
+    + sat("Yön / eğim / yana", s ? `${s.yon.toFixed(0)}° / ${s.egim.toFixed(0)}° / ${(s.yana || 0).toFixed(0)}°` : "—")
+    + sat("Kalibrasyon", tgKalibre() ? "TAMAM" : "GEREKLİ", tgKalibre()) + sat("Termal", TER.son ? `${TER.son.mn.toFixed(1)}…${TER.son.mx.toFixed(1)}°` : "veri yok")
+    + sat("GPS", GPS ? `${GPS.lat.toFixed(5)}, ${GPS.lon.toFixed(5)}` : (AY.ortam === "İç" ? "iç mekân (çalışmaz)" : "yok"), !!GPS)
+    + sat("Çekim", CEKIM ? `sürüyor · ${VERI.length} ölçüm` : `${VERI.length} ölçüm`) + sat("Program", `KÜRE+ ${SURUM}`);
+}
+$("mTeshis").onclick = () => { menu(false); teshisYaz(); pAc("pTeshis"); clearInterval(TSH.z); TSH.z = setInterval(() => { if (!$("pTeshis").classList.contains("acik")) { clearInterval(TSH.z); return; } teshisYaz(); }, 500); };
+$("teshisSifir").onclick = () => { TSH.dusuk = 0; TSH.bas = Date.now(); teshisYaz(); };
+$("mKilavuz").onclick = () => { menu(false); pAc("pKilavuz"); };
 function termalSes() {
   const lv = +$("tSes").value; if (!lv || !TER.son) { if (TER.gain) TER.gain.gain.value = 0; return; }
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (!TER.osc) { TER.osc = AC.createOscillator(); TER.gain = AC.createGain(); TER.osc.connect(TER.gain); TER.gain.connect(AC.destination); TER.osc.start(); }

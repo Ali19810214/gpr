@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s130 (14.12.2026): KÜRE+ 1.1 — Analog Termal, hedef hareketi (sağa/sola, yaklaşıyor/uzaklaşıyor), TEŞHİS, Kılavuz.
 // s129 (14.12.2026): RADAR+ 3 (veriye göre kazanç, derin artık yüzeyden parlak değil) + KÜRE+ (tepegoz_birlesik.html) — Proton 3.3 + orijinal Tepegöz HUD (pozisyon/yön/mesafe/kalibrasyon) + kayıt raporu.
 // s128 (14.12.2026): RADAR+ 2 — alt düğmeler telefonda görünmüyordu, artık sabit ve görünür.
 // s127 (14.12.2026): RADAR+ (tork_birlesik.html) — orijinal Tork GPR ekranı/işlemleri + GPS, derinlik, hız ölçme, analize aktarma. Yeni simge radar-192/512.
