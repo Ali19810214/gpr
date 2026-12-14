@@ -1,5 +1,6 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
-// s140 (14.12.2026): KÜRE+ 2.3 — akıcı çizim (~20 kare/sn), Taramayı Başlat her zaman görünür, Yazılım Kalibrasyonu (8 çiz, elipsoid) + kalite İYİ/ORTA/KÖTÜ, Kalibrasyon Gerekli uyarısı, bağlanınca *start / kapanınca *stop.
+// s141 (14.12.2026): KÜRE+ 2.4 — bağlanınca cihaza *start, kapanınca *stop (orijinal Tepe Göz bt_transport gibi).
+// s140 (14.12.2026): KÜRE+ 2.3 — akıcı çizim (~20 kare/sn), Taramayı Başlat her zaman görünür, Yazılım Kalibrasyonu (8 çiz, elipsoid) + kalite İYİ/ORTA/KÖTÜ, Kalibrasyon Gerekli uyarısı.
 // s139 (14.12.2026): RADAR+ 8 — radardaki ▶ yuvarlağı oynat/duraklat (dokunuşu radar yutuyordu; Paylaş yuvarlağı da düzeldi).
 // s138 (14.12.2026): RADAR+ 7 — açık kaydı ▶ Başlat ile baştan oynat (Tork gibi), dik ekranda yazı binmeleri düzeltildi.
 // s137 (14.12.2026): PORTAL+ 1 (gportal_birlesik.html) — G-Portal 2.0.3 ekranları (Ana Sayfa/Tarama/Dosyalar/Menü, 3D Tarama, Canlı, Pin Pointer, Dedektör) + içinde bizim GR-4. Yeni simge portal-192/512.

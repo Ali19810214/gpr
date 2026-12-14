@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.3</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.4</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -155,7 +155,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.3</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.4</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -372,7 +372,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "2.3";
+const SURUM = "2.4";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1021,7 +1021,7 @@ function sonucYaz() {
 
 // ================= BLUETOOTH (Web Serial, klasik Bluetooth SPP) =================
 let PORT = null, OKUYUCU = null, KES = false;
-// 2.3: orijinal Tepe Göz (bt_transport.py) bağlanınca cihaza *start, kapanırken *stop gönderir — bizimki hiç göndermiyordu
+// 2.4: orijinal Tepe Göz (bt_transport.py) bağlanınca cihaza *start, kapanırken *stop gönderir — bizimki hiç göndermiyordu
 const CMD_START = new Uint8Array([42, 115, 116, 97, 114, 116, 13, 10, 0, 42]), CMD_STOP = new Uint8Array([42, 115, 116, 111, 112, 13, 10, 0, 42]);
 async function cihazaYaz(port, b) { try { if (!port || !port.writable) return false; const w = port.writable.getWriter(); try { await w.write(b); } finally { w.releaseLock(); } return true; } catch (e) { SON_HATA = "yazma: " + (e.message || e.name); return false; } }
 function bagDurum(t, ok) { const b = $("bagDurum"); b.textContent = (!ok && /^(Bağlı değil|Bağlanamadı|Koptu)/.test(t)) ? "ᛒ Bağlan · " + t : t; b.className = ok ? "ok" : ""; SERI_OK = ok; }
