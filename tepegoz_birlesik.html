@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.3</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.4</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.3</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.4</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.3";
+const SURUM = "3.4";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -579,7 +579,7 @@ function ornekGeldi(s) {
   } else { s.v = 0; s.kat = 0; }
   CANLI.push(s); if (CANLI.length > 4000) CANLI.splice(0, 1000);
   IS.son = s; try { tgHud(s); } catch (e) {}
-  if (CEKIM && s.manyetik && IS.hazir) {
+  if (CEKIM && s.manyetik && IS.hazir && !document.body.classList.contains("termalMod")) {
     // geçiş (satır) sayacı: tarama yönü dönünce yeni geçiş
     gecisGuncelle(s);
     s.gps = GPS && Date.now() - GPS.t < 15000 ? {lat: GPS.lat, lon: GPS.lon, acc: GPS.acc} : null;   // 2.1: her ölçüme konum
@@ -633,7 +633,7 @@ function filtreHazirla() {
   FC = {huc: HUC, say: HUC_SAY, k: FILT_K, t: Date.now()};
 }
 function hd(h) { if (!FILT_ON) return hucreDeger(h.v); filtreHazirla(); return h.fv === undefined ? hucreDeger(h.v) : h.fv; }
-function hucreleriYenidenKur() { HUC = new Map(); for (const s of VERI) if (s.manyetik) { s.v = deger(s); s.kat = s.v / gMax(); hucreEkle(s); } }
+function hucreleriYenidenKur() { HUC = new Map(); for (const s of VERI) if (s.manyetik) { s.v = deger(s); s.kat = s.v / gMax(); hucreEkle(s); } else if (s.termal) hucreEkle(s); }
 
 // kutu bulanıklığı (az sarmal, el kenar), ağırlıklı
 function kutu1(src, dst, r, yatay) {
@@ -1832,7 +1832,7 @@ function modGoster(m) { if (m === sonGelenMod) return; sonGelenMod = m; document
 document.querySelectorAll("#modlar button").forEach(b => b.onclick = () => {
   const m = b.dataset.mod; AY.modSec = m; if (HAM_N) { AY.modAd = AY.modAd || {}; AY.modAd[HAM_N] = m; } yaz("proton_ayar", AY);
   document.querySelectorAll("#modlar button").forEach(x => x.classList.toggle("on", x === b)); sonGelenMod = null; if (HAM_N) modGoster(modAdi(HAM_N));
-  sekmeAc(m === "Termal" ? "ekTer" : m === "Manyetik" || m === "Tüm Sensörler" ? "ekKure" : "ekHam");
+  sekmeAc(m === "Termal" ? (document.body.classList.contains("tg") ? "ekKure" : "ekTer") : m === "Manyetik" || m === "Tüm Sensörler" ? "ekKure" : "ekHam");   // KÜRE+: termal = küre + pencereler (bilgisayardaki Tepe Göz gibi)
 });
 function sekmeAc(id) { const b = document.querySelector(`#sekmeler button[data-ek=${id}]`); if (b) b.click(); }
 
@@ -2884,13 +2884,13 @@ function pvCiz(cv) {
   { const kanal = aktifK(), src = x => AY.gosterim === "ham" ? (x.hamd || x.temiz) : (AY.kayma && x.duz ? x.duz : x.temiz);
     const L = VERI.length ? VERI : CANLI.slice(-600); let mn = 0, mx = 0; for (let q = 0; q < L.length; q += (L.length > 3000 ? 3 : 1)) { const t = src(L[q]); if (!t) continue; for (const k of kanal) { const v = t[k]; if (v > mx) mx = v; if (v < mn) mn = v; } }
     if (PV.raw && HUC.size) { mx = Math.max(mx, PV.vmax); mn = Math.min(mn, PV.vmin); }   // cihazın ölçtüğü gerçek en büyük / en küçük (ham okumalar + renk alanı)
-    { const ss0 = s && s.manyetik ? src(s) : null; if (ss0) for (const k of kanal) { const v = ss0[k] || 0; if (v > mx) mx = v; if (v < mn) mn = v; } }   // anlık değer de ölçeğin içinde: çubuk kutudan taşmaz
+    { const ss0 = s && s.manyetik && !document.body.classList.contains("termalMod") ? src(s) : null; if (ss0) for (const k of kanal) { const v = ss0[k] || 0; if (v > mx) mx = v; if (v < mn) mn = v; } }   // anlık değer de ölçeğin içinde: çubuk kutudan taşmaz
     if (mx - mn < 2) { mx = Math.max(mx, 1); mn = Math.min(mn, -1); }
     const gx = 14 * kk, gy = 74 * kk, gw = 30 * kk, gh = Hc - gy - 16 * kk, Y = v => gy + (mx - kis(v, mn, mx)) / (mx - mn) * gh, y0 = Y(0);
     ctx.fillStyle = "#5fffcd"; ctx.font = `800 ${Math.round(12 * kk)}px system-ui`; ctx.fillText("SİNYAL", gx - 2 * kk, gy - 8 * kk);
     const gr = ctx.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, "#21402a"); gr.addColorStop(1, "#10201a"); ctx.fillStyle = gr; ctx.fillRect(gx, gy, gw, gh);
     ctx.strokeStyle = "#e6edf5"; ctx.lineWidth = 1.2 * kk; ctx.strokeRect(gx, gy, gw, gh);
-    const ss = s && s.manyetik ? src(s) : null; kanal.forEach((k, n) => { const bx = gx + (4 + n * (gw / kk - 8) / kanal.length) * kk, bw = Math.max(2, (gw / kk - 8) / kanal.length - 2) * kk, v = ss ? ss[k] || 0 : 0, yv = Y(v);
+    const ss = s && s.manyetik && !document.body.classList.contains("termalMod") ? src(s) : null; kanal.forEach((k, n) => { const bx = gx + (4 + n * (gw / kk - 8) / kanal.length) * kk, bw = Math.max(2, (gw / kk - 8) / kanal.length - 2) * kk, v = ss ? ss[k] || 0 : 0, yv = Y(v);
       ctx.fillStyle = v >= 0 ? "#e8333a" : "#2f7bff"; ctx.fillRect(bx, Math.min(yv, y0), bw, Math.abs(yv - y0)); });
     const adim = (() => { const r = (mx - mn) / 8, p = Math.pow(10, Math.floor(Math.log10(r))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= r); })();
     ctx.font = `${Math.round(10.5 * kk)}px system-ui`;
@@ -3073,6 +3073,62 @@ function tgH3Ciz(cv) {
   body.tg #ekH3 .ustDug .not{display:none}`;
   document.head.appendChild(st); }
 </script>
+<script id="tgTermalJs">
+// ===== KÜRE+ 3.4: TERMAL mod bilgisayardaki Tepe Göz gibi: küre üstünde "Canlı Kamera" ve "Termal Hareket İzi" pencereleri; tarama = TERMAL KÜRE (ısı haritası) =====
+const TWIN = {kam: true, iz: true, gec: []};
+{ const ek = document.getElementById("ekKure"), d = document.createElement("div"); d.id = "tgTerWin";
+  d.innerHTML = `<div class="tw" id="twKam"><div class="twB">Canlı Kamera<button data-x="kam">✕</button></div><canvas id="twKamC"></canvas></div><div class="tw" id="twIz"><div class="twB">Termal Hareket İzi<button data-x="iz">✕</button></div><canvas id="twIzC"></canvas></div>`;
+  ek.appendChild(d);
+  const st = document.createElement("style"); st.textContent = `#tgTerWin{display:none} body.tg.termalMod:not(.tgDis) #tgTerWin{display:flex;flex-direction:column;gap:6px;position:absolute;left:104px;top:58px;bottom:8px;width:min(34%,300px);z-index:4;pointer-events:none}
+  #tgTerWin .tw{flex:1;min-height:0;background:#0b1424ee;border:1px solid #2c4166;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
+  #tgTerWin .tw.kapali{display:none} #tgTerWin .twB{font:800 11px system-ui;color:#cfe3ff;padding:3px 6px;display:flex;justify-content:space-between;align-items:center;background:#122039}
+  #tgTerWin .twB button{background:#c62828;color:#fff;border:0;border-radius:4px;font:800 10px system-ui;padding:1px 6px} #tgTerWin canvas{flex:1;width:100%;min-height:0;display:block}`;
+  document.head.appendChild(st);
+  d.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { TWIN[b.dataset.x] = false; twGoster(); });
+  const tik = (id, ad) => { const e = document.getElementById(id); if (e) e.onclick = () => { TWIN[ad] = !TWIN[ad]; if (EKRAN !== "ekKure") { const b = document.querySelector('#sekmeler button[data-ek="ekKure"]'); if (b) b.click(); } twGoster(); }; };
+  tik("tgCanli", "kam"); tik("tgIz", "iz");
+}
+function twGoster() { document.getElementById("twKam").classList.toggle("kapali", !TWIN.kam); document.getElementById("twIz").classList.toggle("kapali", !TWIN.iz);
+  for (const [id, ad] of [["tgCanli", "kam"], ["tgIz", "iz"]]) { const e = document.getElementById(id); if (e) e.style.opacity = TWIN[ad] ? 1 : 0.5; } }
+function twKamCiz() {
+  const cv = document.getElementById("twKamC"); if (!cv || !TWIN.kam) return; const r = cv.getBoundingClientRect(); if (r.width < 10) return; const k = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * k)) { cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); } const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#0a1220"; ctx.fillRect(0, 0, W, H); const s = TER.son;
+  if (!s) { ctx.fillStyle = "#8fa3bf"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.textAlign = "center"; ctx.fillText("Termal veri bekleniyor", W / 2, H / 2 - 7 * k); ctx.fillText("(cihazda TERMAL SENSOR aç)", W / 2, H / 2 + 9 * k); ctx.textAlign = "left"; return; }
+  const bw = 12 * k, iw = W - bw - 8 * k, N = 48, img = ctx.createImageData(N, N), dd = img.data, lo = s.mn, hi = Math.max(s.mx, s.mn + 0.3);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const gx = x / (N - 1) * 7, gy = y / (N - 1) * 7, x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(7, x0 + 1), y1 = Math.min(7, y0 + 1), fx = gx - x0, fy = gy - y0, g = s.g;
+    const v = g[y0 * 8 + x0] * (1 - fx) * (1 - fy) + g[y0 * 8 + x1] * fx * (1 - fy) + g[y1 * 8 + x0] * (1 - fx) * fy + g[y1 * 8 + x1] * fx * fy; let q = Math.round((v - lo) / (hi - lo) * 255); q = Math.max(0, Math.min(255, q)) * 3; const o = (y * N + x) * 4;
+    dd[o] = JET_LUT[q]; dd[o + 1] = JET_LUT[q + 1]; dd[o + 2] = JET_LUT[q + 2]; dd[o + 3] = 255; }
+  const t = twKamCiz.c || (twKamCiz.c = document.createElement("canvas")); t.width = N; t.height = N; t.getContext("2d").putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(t, 0, 0, iw, H);
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1 * k; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { ctx.beginPath(); ctx.arc((x + 0.5) / 8 * iw, (y + 0.5) / 8 * H, Math.min(iw, H) / 22, 0, 7); ctx.stroke(); }
+  for (let i = 0; i < H; i++) { let q = Math.round((1 - i / H) * 255) * 3; ctx.fillStyle = `rgb(${JET_LUT[q]},${JET_LUT[q + 1]},${JET_LUT[q + 2]})`; ctx.fillRect(iw + 4 * k, i, bw, 1); }
+  ctx.font = `800 ${Math.round(10 * k)}px system-ui`; ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.fillText(hi.toFixed(1) + "°", iw, 12 * k); ctx.fillText(lo.toFixed(1) + "°", iw, H - 4 * k);
+  ctx.textAlign = "left"; ctx.fillText("merkez " + s.merkez.toFixed(1) + "°", 4 * k, 12 * k);
+}
+function twIzCiz() {
+  const cv = document.getElementById("twIzC"); if (!cv || !TWIN.iz) return; const r = cv.getBoundingClientRect(); if (r.width < 10) return; const k = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * k)) { cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); } const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#08101e"; ctx.fillRect(0, 0, W, H); const ax = 34 * k, iw = W - ax, s = TER.son;
+  const yM = m => H - 8 * k - (Math.log(Math.max(0.5, Math.min(250, m)) / 0.5) / Math.log(500)) * (H - 20 * k);   // 0,5 m … 250 m (log)
+  ctx.font = `${Math.round(9 * k)}px system-ui`; ctx.fillStyle = "#9fb0c8"; ctx.strokeStyle = "rgba(160,180,210,.25)"; ctx.lineWidth = 1;
+  for (const m of [0.5, 2, 10, 50, 250]) { const y = yM(m); ctx.beginPath(); ctx.moveTo(ax, y); ctx.lineTo(W, y); ctx.stroke(); ctx.fillText(m + "m", 2 * k, y + 3 * k); }
+  const iz = HRK.iz.filter(Boolean).slice(-24);
+  iz.forEach((p, i) => { const a = (i + 1) / iz.length, x = ax + p.col * iw, y = yM(p.mes), rr = 16 * k; const g = ctx.createRadialGradient(x, y, 1, x, y, rr * 1.8);
+    g.addColorStop(0, `rgba(255,60,20,${0.9 * a})`); g.addColorStop(0.45, `rgba(255,210,40,${0.7 * a})`); g.addColorStop(1, "rgba(255,210,40,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, rr * 2.2, rr, 0, 0, 7); ctx.fill(); });
+  const son = iz[iz.length - 1]; if (son) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5 * k; const x = ax + son.col * iw; ctx.beginPath(); ctx.moveTo(x, 4 * k); ctx.lineTo(x, H - 4 * k); ctx.stroke(); }
+  const m = s && s.egim != null ? tgMesafe(s.egim) : null, yz = harYazi(), yon = /YAKLAŞIYOR/.test(yz) ? "YAKLAŞIYOR ▲" : /UZAKLAŞIYOR/.test(yz) ? "UZAKLAŞIYOR ▼" : /SAĞA/.test(yz) ? "SAĞA ▶" : /SOLA/.test(yz) ? "◀ SOLA" : "SABİT";
+  const bx = W - 92 * k, by = H - 50 * k; ctx.fillStyle = "rgba(10,14,24,.92)"; ctx.strokeStyle = "#ff5a5a"; ctx.lineWidth = 1.4 * k; ctx.beginPath(); ctx.roundRect(bx, by, 86 * k, 44 * k, 5 * k); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(13 * k)}px system-ui`; ctx.textAlign = "center"; const mt = m == null ? "—" : m >= 999 ? "∞" : `${Math.floor(m)} m ${Math.round((m % 1) * 100)} cm`;
+  ctx.fillText(mt, bx + 43 * k, by + 15 * k); ctx.font = `800 ${Math.round(8 * k)}px system-ui`; ctx.fillStyle = "#5fffcd"; ctx.fillText("IMU/GYRO", bx + 43 * k, by + 27 * k); ctx.fillStyle = "#ffcf5a"; ctx.fillText(yon, bx + 43 * k, by + 39 * k); ctx.textAlign = "left";
+  if (!iz.length) { ctx.fillStyle = "#8fa3bf"; ctx.font = `${Math.round(10 * k)}px system-ui`; ctx.fillText(s ? "belirgin sıcak hedef yok" : "termal veri bekleniyor", ax + 6 * k, 16 * k); }
+}
+setInterval(() => { if (document.body.classList.contains("tg") && document.body.classList.contains("termalMod") && EKRAN === "ekKure") { try { twKamCiz(); twIzCiz(); } catch (e) {} } }, 150);
+// termal tarama → küre ısı haritası: her termal kare (yön, eğim, merkez sıcaklık) bir ölçüm olur
+{ const _tg = termalGeldi; termalGeldi = function (t, nums) { _tg(t, nums); const s = TER.son;
+    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0}; VERI.push(o); hucreEkle(o); } }; }
+twGoster();
+</script>
+
 
 </body>
 </html>

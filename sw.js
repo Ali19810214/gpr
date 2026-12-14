@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s151 (14.12.2026): KÜRE+ 3.4 — termal pencereler + termal küre.
 // s150 (14.12.2026): KÜRE+ 3.3 — Sonar plan görünüm, 3D Harita kase + Hedefler.
 // s149 (14.12.2026): KÜRE+ 3.2 — SİNYAL çubuğu taşmıyor.
 // s148 (14.12.2026): KÜRE+ 3.1 — uzak yerler yeşile döner, ekrana yazı yok.
