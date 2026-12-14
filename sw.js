@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s152 (14.12.2026): KÜRE+ 3.5 — termal 64 piksel 16×4, her piksel küreye.
 // s151 (14.12.2026): KÜRE+ 3.4 — termal pencereler + termal küre.
 // s150 (14.12.2026): KÜRE+ 3.3 — Sonar plan görünüm, 3D Harita kase + Hedefler.
 // s149 (14.12.2026): KÜRE+ 3.2 — SİNYAL çubuğu taşmıyor.

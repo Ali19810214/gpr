@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.4</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.5</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.4</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.5</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.4";
+const SURUM = "3.5";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -633,7 +633,7 @@ function filtreHazirla() {
   FC = {huc: HUC, say: HUC_SAY, k: FILT_K, t: Date.now()};
 }
 function hd(h) { if (!FILT_ON) return hucreDeger(h.v); filtreHazirla(); return h.fv === undefined ? hucreDeger(h.v) : h.fv; }
-function hucreleriYenidenKur() { HUC = new Map(); for (const s of VERI) if (s.manyetik) { s.v = deger(s); s.kat = s.v / gMax(); hucreEkle(s); } else if (s.termal) hucreEkle(s); }
+function hucreleriYenidenKur() { HUC = new Map(); for (const s of VERI) if (s.manyetik) { s.v = deger(s); s.kat = s.v / gMax(); hucreEkle(s); } else if (s.termal) terHucre(s); }
 
 // kutu bulanıklığı (az sarmal, el kenar), ağırlıklı
 function kutu1(src, dst, r, yatay) {
@@ -1837,6 +1837,17 @@ document.querySelectorAll("#modlar button").forEach(b => b.onclick = () => {
 function sekmeAc(id) { const b = document.querySelector(`#sekmeler button[data-ek=${id}]`); if (b) b.click(); }
 
 // ================= TERMAL (64 piksel = 8×8) =================
+// KÜRE+ 3.5: Proton termal sensörü 64 piksel = 16 sütun × 4 satır (8×8 değil). Her pikselin küredeki yön kayması
+// orijinal Tepe Göz'deki gibi: yatayda merkeze yakın 0,156, dışta 0,312 eğim, dikeyde 0,04 / 0,06; ×5 (kendi kodumuz).
+const TSUT = 16, TSAT = 4;
+const TOFS = (() => { const o = []; for (let i = 0; i < 64; i++) { const r = Math.floor(i / TSUT), c = i % TSUT;
+  const ny = (r < TSAT / 2 ? r - TSAT / 2 : r - TSAT / 2 + 1) / TSAT, nx = (c < TSUT / 2 ? c - TSUT / 2 : c - TSUT / 2 + 1) / TSUT;
+  const x = Math.abs(nx) > 0.0625 ? 0.312 * nx - (nx < 0 ? -0.00975 : 0.00975) : 0.156 * nx, y = Math.abs(ny) > 0.25 ? 0.06 * ny : 0.04 * ny;
+  o.push([-x * 5, -y * 5]); } return o; })();   // yatay ayna (FLIP_H) ve satır 0 = üst
+function terPiksel(g, sut, sat) { return g[sat * TSUT + sut]; }
+function terOrnek(g, fx, fy) {   // 0..1 → çift doğrusal (16×4)
+  const gx = fx * (TSUT - 1), gy = fy * (TSAT - 1), x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(TSUT - 1, x0 + 1), y1 = Math.min(TSAT - 1, y0 + 1), ax = gx - x0, ay = gy - y0;
+  return terPiksel(g, x0, y0) * (1 - ax) * (1 - ay) + terPiksel(g, x1, y0) * ax * (1 - ay) + terPiksel(g, x0, y1) * (1 - ax) * ay + terPiksel(g, x1, y1) * ax * ay; }
 const TER = {son: null, taban: null, jeofaz: false, cekim: false, kayit: [], iz: new Map(), osc: null, gain: null};
 function termalGeldi(t, nums) {
   const g = nums.slice(-64), ek = nums.slice(0, nums.length - 64);
@@ -1844,7 +1855,7 @@ function termalGeldi(t, nums) {
   if (ek.length >= 9) { const a = acilar(ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))); yon = a.yon; egim = a.egim; }
   else if (IS.son && t - IS.son.t < 1.5) { yon = IS.son.yon; egim = IS.son.egim; }
   let mn = Infinity, mx = -Infinity, top = 0; for (const v of g) { mn = Math.min(mn, v); mx = Math.max(mx, v); top += v; }
-  const merkez = (g[27] + g[28] + g[35] + g[36]) / 4;
+  const merkez = (g[23] + g[24] + g[39] + g[40]) / 4;   // 16×4: orta iki satır × orta iki sütun
   TER.son = {t, g, ek, yon, egim, merkez, mn, mx, ort: top / 64};
   if (TER.cekim) { TER.kayit.push({t: t - TER.bas, g, yon, egim, merkez}); if (yon !== null) { const k = Math.round(yon) * 1000 + Math.round(egim) + 90; TER.iz.set(k, merkez); } }
   termalSes(); try { anlEkle(TER.son); harEkle(TER.son); } catch (e) {}
@@ -1859,8 +1870,7 @@ function termalCiz() {
   let lo, hi; if (TER.jeofaz) { const sp = Math.max(0.2, 5 * 100 / has); lo = ref - sp; hi = ref + sp; } else { const orta = (s.mn + s.mx) / 2 + ref, sp = Math.max(0.5, (s.mx - s.mn) / 2 * 100 / has); lo = orta - sp; hi = orta + sp; }
   const N = 64, img = ctx.createImageData(N, N / 2), d = img.data;
   for (let y = 0; y < N / 2; y++) for (let x = 0; x < N; x++) {
-    const gx = x / (N - 1) * 7, gy = y / (N / 2 - 1) * 7, x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(7, x0 + 1), y1 = Math.min(7, y0 + 1), fx = gx - x0, fy = gy - y0;
-    const v = deg[y0 * 8 + x0] * (1 - fx) * (1 - fy) + deg[y0 * 8 + x1] * fx * (1 - fy) + deg[y1 * 8 + x0] * (1 - fx) * fy + deg[y1 * 8 + x1] * fx * fy;
+    const v = terOrnek(deg, x / (N - 1), y / (N / 2 - 1));
     const c = termalRenk((v - lo) / (hi - lo)), o = (y * N + x) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255; }
   const tmp = document.createElement("canvas"); tmp.width = N; tmp.height = N / 2; tmp.getContext("2d").putImageData(img, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.drawImage(tmp, 0, 0, Wc, Hc);
@@ -1917,12 +1927,12 @@ $("tAnalog").onclick = () => { ANL.acik = !ANL.acik; anlSifir(); $("tAnalog").te
 // En sıcak sütun (0–1) ve sıcak lekenin genişliğinden mesafe (görüş 32°, hedef 0,5 m kabulü); son 10 kareye göre: yatay ±0,04, mesafe ±0,25 m eşik.
 const HRK = {iz: []};
 function harEkle(s) {
-  if (!s || !s.g) return; const g = s.g, sut = new Float32Array(8); for (let x = 0; x < 8; x++) { let m = -Infinity; for (let y = 0; y < 8; y++) m = Math.max(m, g[y * 8 + x]); sut[x] = m; }
-  let mx = -Infinity, mi = 0, ort = 0; for (let x = 0; x < 8; x++) { ort += sut[x] / 8; if (sut[x] > mx) { mx = sut[x]; mi = x; } }
+  if (!s || !s.g) return; const g = s.g, sut = new Float32Array(TSUT); for (let x = 0; x < TSUT; x++) { let m = -Infinity; for (let y = 0; y < TSAT; y++) m = Math.max(m, g[y * TSUT + x]); sut[x] = m; }
+  let mx = -Infinity, mi = 0, ort = 0; for (let x = 0; x < TSUT; x++) { ort += sut[x] / TSUT; if (sut[x] > mx) { mx = sut[x]; mi = x; } }
   if (mx - ort < 1.2) { HRK.iz.push(null); if (HRK.iz.length > 30) HRK.iz.shift(); return; } // belirgin sıcak hedef yok
-  const esik = ort + (mx - ort) * 0.5; let a = mi, b = mi; while (a > 0 && sut[a - 1] >= esik) a--; while (b < 7 && sut[b + 1] >= esik) b++;
-  const gen = (b - a + 1) / 8 * 32, mes = Math.min(1000, Math.max(0.3, 0.5 / (2 * Math.tan(rad(gen) / 2))));
-  HRK.iz.push({col: (mi + 0.5) / 8, mes, t: s.t, n: 1}); if (HRK.iz.length > 30) HRK.iz.shift();
+  const esik = ort + (mx - ort) * 0.5; let a = mi, b = mi; while (a > 0 && sut[a - 1] >= esik) a--; while (b < TSUT - 1 && sut[b + 1] >= esik) b++;
+  const gen = (b - a + 1) / TSUT * 32, mes = Math.min(1000, Math.max(0.3, 0.5 / (2 * Math.tan(rad(gen) / 2))));
+  HRK.iz.push({col: (mi + 0.5) / TSUT, mes, t: s.t, n: 1}); if (HRK.iz.length > 30) HRK.iz.shift();
 }
 function harYazi() {
   const v = HRK.iz.filter(Boolean); if (!TER.son) return "HAREKET: —"; if (v.length < 3 || !HRK.iz[HRK.iz.length - 1]) return "HAREKET: belirgin sıcak hedef yok";
@@ -2867,7 +2877,10 @@ function pvCiz(cv) {
   ctx.fillStyle = "#2f7bff"; ctx.beginPath(); ctx.arc(cx, cyy, 3.2 * kk, 0, 7); ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,.45)"; ctx.lineWidth = 1 * kk; ctx.beginPath(); ctx.moveTo(cx - a - 30 * kk, cyy); ctx.lineTo(cx - a + 4 * kk, cyy); ctx.stroke();
   ctx.font = `bold ${Math.round(10 * kk)}px system-ui`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  [[-1, 0, "1"], [0, 1, "2"], [1, 0, "3"], [0, -1, "4"]].forEach(([dx, dy, t]) => { const x = cx + dx * 20 * kk, y = cyy + dy * 20 * kk; ctx.fillStyle = "#ffc94d"; ctx.beginPath(); ctx.arc(x, y, 6.5 * kk, 0, 7); ctx.fill(); ctx.strokeStyle = "#d22"; ctx.lineWidth = 1.4 * kk; ctx.stroke(); ctx.fillStyle = "#a00"; ctx.fillText(t, x, y + 0.5); });
+  if (document.body.classList.contains("termalMod")) { const ts = TER.son, sx = Wc / 2 / (PV.tv * PV.asp), sy = Hc / 2 / PV.tv; ctx.lineWidth = 1.4 * kk;
+    for (let i = 0; i < 64; i++) { const [ox, oy] = TOFS[i], x = cx + ox * sx, y = cyy - oy * sy; if (ts) { let q = Math.round((ts.g[i] - ts.mn) / Math.max(0.3, ts.mx - ts.mn) * 255); q = Math.max(0, Math.min(255, q)) * 3; ctx.fillStyle = `rgba(${JET_LUT[q]},${JET_LUT[q + 1]},${JET_LUT[q + 2]},.35)`; ctx.beginPath(); ctx.arc(x, y, 5.5 * kk, 0, 7); ctx.fill(); }
+      ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.arc(x, y, 5.5 * kk, 0, 7); ctx.stroke(); } }
+  else [[-1, 0, "1"], [0, 1, "2"], [1, 0, "3"], [0, -1, "4"]].forEach(([dx, dy, t]) => { const x = cx + dx * 20 * kk, y = cyy + dy * 20 * kk; ctx.fillStyle = "#ffc94d"; ctx.beginPath(); ctx.arc(x, y, 6.5 * kk, 0, 7); ctx.fill(); ctx.strokeStyle = "#d22"; ctx.lineWidth = 1.4 * kk; ctx.stroke(); ctx.fillStyle = "#a00"; ctx.fillText(t, x, y + 0.5); });
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   // --- bilgi kutusu (orijinal: IMU/Gyro Mesafe · Lidar · Derinlik) ---
   const s = IS.son, egim = kam.pitch, mes = typeof tgMesafe === "function" ? tgMesafe(egim) : null;
@@ -3074,12 +3087,16 @@ function tgH3Ciz(cv) {
   document.head.appendChild(st); }
 </script>
 <script id="tgTermalJs">
+function terHucre(o) {   // bir termal kare → 64 pikselin her biri kendi yönündeki hücreye
+  if (!o.g) { hucreEkle(o); return; } const ce = Math.cos(rad(o.egim));
+  for (let i = 0; i < 64; i++) { const v = o.g[i]; if (!isFinite(v)) continue; const [ox, oy] = TOFS[i];
+    hucreEkle({yon: o.yon + der(Math.atan(ox)) / Math.max(0.2, ce), egim: kis(o.egim + der(Math.atan(oy)), -89, 89), v, gecis: 0}); } }
 // ===== KÜRE+ 3.4: TERMAL mod bilgisayardaki Tepe Göz gibi: küre üstünde "Canlı Kamera" ve "Termal Hareket İzi" pencereleri; tarama = TERMAL KÜRE (ısı haritası) =====
 const TWIN = {kam: true, iz: true, gec: []};
 { const ek = document.getElementById("ekKure"), d = document.createElement("div"); d.id = "tgTerWin";
   d.innerHTML = `<div class="tw" id="twKam"><div class="twB">Canlı Kamera<button data-x="kam">✕</button></div><canvas id="twKamC"></canvas></div><div class="tw" id="twIz"><div class="twB">Termal Hareket İzi<button data-x="iz">✕</button></div><canvas id="twIzC"></canvas></div>`;
   ek.appendChild(d);
-  const st = document.createElement("style"); st.textContent = `#tgTerWin{display:none} body.tg.termalMod:not(.tgDis) #tgTerWin{display:flex;flex-direction:column;gap:6px;position:absolute;left:104px;top:58px;bottom:8px;width:min(34%,300px);z-index:4;pointer-events:none}
+  const st = document.createElement("style"); st.textContent = `#tgTerWin{display:none} body.tg.termalMod:not(.tgDis) #tgTerWin{display:flex;flex-direction:column;gap:6px;position:absolute;left:104px;top:58px;bottom:8px;width:min(27%,250px);z-index:4;pointer-events:none}
   #tgTerWin .tw{flex:1;min-height:0;background:#0b1424ee;border:1px solid #2c4166;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
   #tgTerWin .tw.kapali{display:none} #tgTerWin .twB{font:800 11px system-ui;color:#cfe3ff;padding:3px 6px;display:flex;justify-content:space-between;align-items:center;background:#122039}
   #tgTerWin .twB button{background:#c62828;color:#fff;border:0;border-radius:4px;font:800 10px system-ui;padding:1px 6px} #tgTerWin canvas{flex:1;width:100%;min-height:0;display:block}`;
@@ -3095,12 +3112,11 @@ function twKamCiz() {
   if (cv.width !== Math.round(r.width * k)) { cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); } const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   ctx.fillStyle = "#0a1220"; ctx.fillRect(0, 0, W, H); const s = TER.son;
   if (!s) { ctx.fillStyle = "#8fa3bf"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.textAlign = "center"; ctx.fillText("Termal veri bekleniyor", W / 2, H / 2 - 7 * k); ctx.fillText("(cihazda TERMAL SENSOR aç)", W / 2, H / 2 + 9 * k); ctx.textAlign = "left"; return; }
-  const bw = 12 * k, iw = W - bw - 8 * k, N = 48, img = ctx.createImageData(N, N), dd = img.data, lo = s.mn, hi = Math.max(s.mx, s.mn + 0.3);
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const gx = x / (N - 1) * 7, gy = y / (N - 1) * 7, x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(7, x0 + 1), y1 = Math.min(7, y0 + 1), fx = gx - x0, fy = gy - y0, g = s.g;
-    const v = g[y0 * 8 + x0] * (1 - fx) * (1 - fy) + g[y0 * 8 + x1] * fx * (1 - fy) + g[y1 * 8 + x0] * (1 - fx) * fy + g[y1 * 8 + x1] * fx * fy; let q = Math.round((v - lo) / (hi - lo) * 255); q = Math.max(0, Math.min(255, q)) * 3; const o = (y * N + x) * 4;
+  const bw = 12 * k, iw = W - bw - 8 * k, NX = 64, NY = 16, img = ctx.createImageData(NX, NY), dd = img.data, lo = s.mn, hi = Math.max(s.mx, s.mn + 0.3);
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const v = terOrnek(s.g, 1 - x / (NX - 1), y / (NY - 1)); let q = Math.round((v - lo) / (hi - lo) * 255); q = Math.max(0, Math.min(255, q)) * 3; const o = (y * NX + x) * 4;
     dd[o] = JET_LUT[q]; dd[o + 1] = JET_LUT[q + 1]; dd[o + 2] = JET_LUT[q + 2]; dd[o + 3] = 255; }
-  const t = twKamCiz.c || (twKamCiz.c = document.createElement("canvas")); t.width = N; t.height = N; t.getContext("2d").putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(t, 0, 0, iw, H);
-  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1 * k; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { ctx.beginPath(); ctx.arc((x + 0.5) / 8 * iw, (y + 0.5) / 8 * H, Math.min(iw, H) / 22, 0, 7); ctx.stroke(); }
+  const t = twKamCiz.c || (twKamCiz.c = document.createElement("canvas")); t.width = NX; t.height = NY; t.getContext("2d").putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(t, 0, 0, iw, H);
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1 * k; for (let y = 0; y < TSAT; y++) for (let x = 0; x < TSUT; x++) { ctx.beginPath(); ctx.arc((x + 0.5) / TSUT * iw, (y + 0.5) / TSAT * H, Math.min(iw / TSUT, H / TSAT) * 0.36, 0, 7); ctx.stroke(); }
   for (let i = 0; i < H; i++) { let q = Math.round((1 - i / H) * 255) * 3; ctx.fillStyle = `rgb(${JET_LUT[q]},${JET_LUT[q + 1]},${JET_LUT[q + 2]})`; ctx.fillRect(iw + 4 * k, i, bw, 1); }
   ctx.font = `800 ${Math.round(10 * k)}px system-ui`; ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.fillText(hi.toFixed(1) + "°", iw, 12 * k); ctx.fillText(lo.toFixed(1) + "°", iw, H - 4 * k);
   ctx.textAlign = "left"; ctx.fillText("merkez " + s.merkez.toFixed(1) + "°", 4 * k, 12 * k);
@@ -3125,7 +3141,8 @@ function twIzCiz() {
 setInterval(() => { if (document.body.classList.contains("tg") && document.body.classList.contains("termalMod") && EKRAN === "ekKure") { try { twKamCiz(); twIzCiz(); } catch (e) {} } }, 150);
 // termal tarama → küre ısı haritası: her termal kare (yön, eğim, merkez sıcaklık) bir ölçüm olur
 { const _tg = termalGeldi; termalGeldi = function (t, nums) { _tg(t, nums); const s = TER.son;
-    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0}; VERI.push(o); hucreEkle(o); } }; }
+    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0, g: s.g}; VERI.push(o);
+      terHucre(o); } }; }
 twGoster();
 </script>
 
