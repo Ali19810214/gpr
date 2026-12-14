@@ -1021,6 +1021,9 @@ function sonucYaz() {
 
 // ================= BLUETOOTH (Web Serial, klasik Bluetooth SPP) =================
 let PORT = null, OKUYUCU = null, KES = false;
+// 2.3: orijinal Tepe Göz (bt_transport.py) bağlanınca cihaza *start, kapanırken *stop gönderir — bizimki hiç göndermiyordu
+const CMD_START = new Uint8Array([42, 115, 116, 97, 114, 116, 13, 10, 0, 42]), CMD_STOP = new Uint8Array([42, 115, 116, 111, 112, 13, 10, 0, 42]);
+async function cihazaYaz(port, b) { try { if (!port || !port.writable) return false; const w = port.writable.getWriter(); try { await w.write(b); } finally { w.releaseLock(); } return true; } catch (e) { SON_HATA = "yazma: " + (e.message || e.name); return false; } }
 function bagDurum(t, ok) { const b = $("bagDurum"); b.textContent = (!ok && /^(Bağlı değil|Bağlanamadı|Koptu)/.test(t)) ? "ᛒ Bağlan · " + t : t; b.className = ok ? "ok" : ""; SERI_OK = ok; }
 async function baglan(port) {
   if (!("serial" in navigator)) { serialYok(); return; }
@@ -1043,7 +1046,7 @@ async function okumaDongusu(port) {
     try {
       bagDurum("Bağlanıyor…", false);
       await port.open({baudRate: HIZ, bufferSize: 16384});
-      bagDurum("Bağlı · Proton", true); deneme = 0; SERI_OK_ONCE = true; soyle("Bağlandı", "bag", 3); bip("iyi");
+      bagDurum("Bağlı · Proton", true); deneme = 0; SERI_OK_ONCE = true; cihazaYaz(port, CMD_START); soyle("Bağlandı", "bag", 3); bip("iyi");
       const dec = new TextDecoder(); let buf = "";
       while (port.readable && !KES) {
         OKUYUCU = port.readable.getReader();
@@ -1071,7 +1074,8 @@ async function okumaDongusu(port) {
   DONGU_VAR = false;
   if (KES) bagDurum("Bağlı değil", false);
 }
-async function baglantiKes() { KES = true; try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (e) {} try { if (PORT) await PORT.close(); } catch (e) {} PORT = null; bagDurum("Bağlı değil", false); }
+addEventListener("pagehide", () => { try { if (PORT) cihazaYaz(PORT, CMD_STOP); } catch (e) {} });
+async function baglantiKes() { KES = true; try { await cihazaYaz(PORT, CMD_STOP); } catch (e) {} try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (e) {} try { if (PORT) await PORT.close(); } catch (e) {} PORT = null; bagDurum("Bağlı değil", false); }
 async function otoBaglan() {
   if (!AY.otoBag || !("serial" in navigator)) return;   // KÜRE+ 2: orijinaldeki gibi “Otomatik Bağlan” anahtarı (varsayılan Kapalı)
   try { const pl = await navigator.serial.getPorts(); if (pl.length) baglan(pl[pl.length - 1]); } catch (e) {}
