@@ -16,4 +16,5 @@ SIRADAKİ: bilgisayar (Windows) KÜRE+ = Proton ELIC Küre + Tepe Göz birebir +
 GÜNCELLEME 14.12.2026 18:20 — KÜRE+ 2.4 (2.3 commit ab5ccf6 + 2.4 *start/*stop): akıcı çizim (~20 kare/sn; önce 2–3), Taramayı Başlat her zaman
  görünür (dikte alt çubuk, yatayda sol panel altı), ∞ Yazılım Kalibrasyonu orijinal gibi (8 çiz, XY/YZ/XZ, ≥100 örnek,
  elipsoid) + BİZİM kalite İYİ/ORTA/KÖTÜ (kapsama, daire hatası, eksen oranı); kalibrasyonsuz Başlat → "Kalibrasyon Gerekli".
- KULLANICI DENEYECEK: gerçek Proton ile kalibrasyon + çekim; yön kayarsa Yön Kalibrasyonu (4 yön) yenilensin.
+ 2.5: kalibrasyon OTOMATİK (arka planda), Başlat’ta soru/liste yok, 7 Hata düğmesi gizli.
+ KULLANICI DENEYECEK: gerçek Proton ile; yön kayarsa Yön Kalibrasyonu (4 yön) yenilensin.

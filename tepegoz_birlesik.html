@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.4</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.5</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -155,7 +155,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.4</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.5</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -372,7 +372,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "2.4";
+const SURUM = "2.5";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -476,7 +476,7 @@ function isle(t, p) {
   const a = acilar(p), gyro = Math.hypot(p[3], p[4], p[5]);
   const ham = {}, temiz = {}, hamd = {}, doymus = [];
   if (p.length === 15) for (const k of KAN) { const v = p[k - 1]; ham[k] = v; temiz[k] = IS.hazir ? v - model(k, p) : 0; hamd[k] = IS.hazir ? v - IS.ofsetHam[k] : 0; if (Math.abs(v) >= DOYMA) doymus.push(k); }
-  if (typeof MAGKAL !== "undefined" && MAGKAL.on && p.length >= 9) magKalEkle(p);
+  if (typeof MAGKAL !== "undefined" && p.length >= 9) { if (MAGKAL.on) magKalEkle(p); else magKalOtoEkle(p); }
   if (IS.kalib && p.length === 15) IS.kalib.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]); if (IS.kalib) (IS.kalibGyro = IS.kalibGyro || []).push(gyro);
   const s = {t, p, egim: a.egim, yana: a.yana, yon: a.yon, ham_yon: a.ham, gyro, temiz, hamd, doymus, manyetik: p.length === 15};
   s.uzaklik = s.egim < -1 ? AY.yuk / Math.tan(rad(-s.egim)) : null;
@@ -506,7 +506,7 @@ function tgYerlestir() { const h = $("tgHud"), a = $("ana"); if (!h || !a) retur
   if (alt > 40 && a.style.top !== alt + "px") { a.style.top = alt + "px"; try { ciz(true); } catch (e) {} } $("tgBant").style.top = (h.getBoundingClientRect().bottom + 6) + "px"; }
 addEventListener("resize", () => setTimeout(tgYerlestir, 50)); addEventListener("load", () => setTimeout(tgYerlestir, 300));
 function tgKalibre() { return !!(KAL.magkal && KAL.magkal.kalite !== "KÖTÜ"); }   // 2.3: önceden varsayılan tablo yüzünden kalibrasyonsuz da TAMAM görünüyordu
-function tgKalYaz() { const k = KAL.magkal; if (!tgKalibre()) { tgHucre("hKal", "kt", "GEREKLİ", "Sol panel → Yazılım Kalibrasyonu"); return; } tgHucre("hKal", k.kalite === "İYİ" ? "ok" : "uy", k.kalite === "İYİ" ? "TAMAM" : "TAMAM (ORTA)", `Kalibrasyon ${k.kalite} · ${k.n} örnek · kapsama %${k.kapsama} · hata %${k.hata}`); }
+function tgKalYaz() { const k = KAL.magkal; if (!tgKalibre()) { const n = typeof MAGKAL !== "undefined" ? MAGKAL.oto.length : 0; tgHucre("hKal", "uy", n ? `OTOMATİK %${Math.min(99, MAGKAL.otoKap || 0)}` : "OTOMATİK", "Kalibrasyon kendiliğinden yapılıyor: cihazı birkaç kez her yöne çevir"); return; } tgHucre("hKal", k.kalite === "İYİ" ? "ok" : "uy", k.kalite === "İYİ" ? "TAMAM" : "TAMAM (ORTA)", `Kalibrasyon ${k.kalite} · ${k.n} örnek · kapsama %${k.kapsama} · hata %${k.hata}`); }
 function tgHucre(id, sinif, yazi, title) { const e = $(id); if (!e) return; e.className = "hc " + sinif; e.querySelector("b").textContent = yazi; if (title) e.title = title; }
 function tgHud(s) {
   tgYerlestir();
@@ -524,7 +524,7 @@ function tgHud(s) {
   if (!ic && dist != null && !distOk) msj = "⚠ ÇEKİM YAPMAYIN — mesafe 5 metrenin altında (" + dist.toFixed(1) + " m). Cihazı biraz kaldır.";
   else if (CEKIM && !posOk) msj = "⚠ DİKKAT POZİSYONUNUZU BOZMAYIN";
   else if (CEKIM && !kuzeyOk) msj = "⚠ SIRTINIZI KUZEYE DÖNÜN";
-  else if (CEKIM && !tgKalibre()) msj = "⚠ KALİBRASYON GEREKLİ (Menü → Yazılım Kalibrasyonu)";
+  
   if (b) { b.style.display = msj ? "block" : "none"; b.textContent = msj; b.style.background = msj.includes("ÇEKİM YAPMAYIN") ? "#b91c1c" : "#b45309"; }
   if (msj && msj.includes("ÇEKİM YAPMAYIN") && now - TG.sonSes > 6000) { TG.sonSes = now; try { bip("kotu"); } catch (e) {} }
   if (CEKIM && TG.q) { const q = TG.q; q.n++; if (posOk) q.pos++; q.kn++; if (kuzeyOk) q.kuzey++; if (dist != null) q.dmin = q.dmin == null ? dist : Math.min(q.dmin, dist); q.kal = q.kal && tgKalibre(); }
@@ -973,7 +973,6 @@ let wakeLock = null;
 async function ekranAcikTut(ac) { try { if (ac && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
 function cekimBaslat() {
   if (!IS.son && !DENEME) { uyar("Önce Proton'a bağlan (Menü → Bağlan)"); return; }
-  if (!DENEME && !tgKalibre() && !MAGKAL.atla) { pAc("pKalGerek"); return; }   // 2.3: orijinal Tepe Göz gibi "Kalibrasyon Gerekli"
   if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
   if (!IS.hazir) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
   if (Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
@@ -2638,7 +2637,7 @@ function asistanAc(){const o=document.getElementById("asistanOrt");if(!o.firstCh
 function asistanKapat(){document.getElementById("asistanOrt").style.display="none";document.getElementById("asistanKap").style.display="none";}
 document.getElementById("asistanKap").onclick=asistanKapat;
 function asistanHazir(){try{const S=JSON.parse(localStorage.getItem("protonAsistan")||"null");if(!S||!S.cal||!S.cal.E||!S.check||!S.check.m5||!S.check.zemin)return false;return Date.now()-new Date(S.start).getTime()<12*3600e3;}catch(e){return false}}
-function asistanKontrol(){if(asistanHazir())return true;
+function asistanKontrol(){return true; /* 2.5: soru sormadan başlar (orijinal gibi) */ if(asistanHazir())return true;
  if(confirm("TARAMA ASİSTANI: kalibrasyon ve çekim öncesi kontrol (5 m kuralı, kot farkı, zemin) yapılmadı.\n\nTamam = Asistanı aç\nİptal = yine de taramaya başla"))
  {asistanAc();return false}return true;}
 </script>
@@ -2649,7 +2648,21 @@ function asistanKontrol(){if(asistanHazir())return true;
 <script id="magKalJs">
 /* KÜRE+ 2.3 — YAZILIM KALİBRASYONU (orijinal Tepe Göz gibi: 8 çiz, ≥100 örnek, elipsoid) + BİZİM: KALİBRASYON KALİTESİ
    Kalite: örnek sayısı · kapsama (14 yönden kaçı dolu) · küresellik hatası (düzeltilmiş |m|'nin % sapması) · eksen oranı. */
-const MAGKAL = {on: false, ornek: [], atla: false};
+const MAGKAL = {on: false, ornek: [], atla: false, oto: [], otoKap: 0, otoT: 0};
+/* 2.5: OTOMATİK KALİBRASYON — kullanıcı hiçbir şey yapmaz. Bağlıyken cihaz elde döndükçe manyetometre örnekleri biriktirilir;
+   her 4 sn'de bir hesaplanır; kapsama yeterli ve kalite İYİ/ORTA ise (ve mevcut kalibrasyondan iyiyse) kendisi uygulanır.
+   Çekim sırasında yön karışmasın diye uygulanmaz; çekim bitince uygulanır. */
+function magKalOtoEkle(p) { const m = [p[6], p[7], p[8]], L = MAGKAL.oto, son = L[L.length - 1];
+  if (son) { const d = Math.hypot(m[0] - son[0], m[1] - son[1], m[2] - son[2]), r = Math.hypot(...son) || 1; if (d < r * 0.03) return; }
+  L.push(m); if (L.length > 1200) L.splice(0, L.length - 1200);
+  const t = performance.now(); if (t - MAGKAL.otoT < 4000 || L.length < 100) return; MAGKAL.otoT = t;
+  const R = magKalHesap(L); if (!R.ok) return; MAGKAL.otoKap = R.kapsama;
+  if (CEKIM || R.kalite === "KÖTÜ") return;
+  const k = KAL.magkal, puan = x => (x.kalite === "İYİ" ? 2 : x.kalite === "ORTA" ? 1 : 0) * 1000 + x.kapsama - x.hata;
+  if (k && puan(k) >= puan(R)) return;
+  KAL.mag_ofset = R.b; KAL.mag_olcek = R.sc; KAL.magkal = {tarih: new Date().toISOString(), n: R.n, kapsama: R.kapsama, hata: R.hata, oran: R.oran, kalite: R.kalite, oto: 1}; yaz("proton_kal", KAL);
+  uyar(`✓ Kalibrasyon kendiliğinden yapıldı: ${R.kalite} (kapsama %${R.kapsama})`, 4); if (!k) soyle("Kalibrasyon tamam"); bip("iyi");
+  try { tgHud(IS.son); } catch (e) {} }
 function magKalEkle(p) { const m = [p[6], p[7], p[8]], L = MAGKAL.ornek, son = L[L.length - 1];
   if (son) { const d = Math.hypot(m[0] - son[0], m[1] - son[1], m[2] - son[2]), r = Math.hypot(...son) || 1; if (d < r * 0.02) return; }
   L.push(m); if (L.length > 1500) L.splice(0, L.length - 1500); }

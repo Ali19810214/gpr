@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s142 (14.12.2026): KÜRE+ 2.5 — otomatik kalibrasyon (arka planda), Başlat’ta asistan/kalibrasyon sorusu yok, 7 Hata düğmesi kaldırıldı.
 // s141 (14.12.2026): KÜRE+ 2.4 — bağlanınca cihaza *start, kapanınca *stop (orijinal Tepe Göz bt_transport gibi).
 // s140 (14.12.2026): KÜRE+ 2.3 — akıcı çizim (~20 kare/sn), Taramayı Başlat her zaman görünür, Yazılım Kalibrasyonu (8 çiz, elipsoid) + kalite İYİ/ORTA/KÖTÜ, Kalibrasyon Gerekli uyarısı.
 // s139 (14.12.2026): RADAR+ 8 — radardaki ▶ yuvarlağı oynat/duraklat (dokunuşu radar yutuyordu; Paylaş yuvarlağı da düzeldi).

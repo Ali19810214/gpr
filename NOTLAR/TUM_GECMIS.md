@@ -322,3 +322,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - s141 (18:40) KÜRE+ 2.4 (önce s140b olarak sürüm artırılmadan yüklenmişti, denetim yakaladı, düzeltildi): Kullanıcı XRecorder_06 (KÜRE+ 2.2: Hareket Radarı/FSD ham veri 15 sayı, Termal ekranı "veri bekleniyor") + _07 (orijinal Tepe Göz: Termal'e basınca küre termalle boyanıyor, ~20–25 kare/sn).
   Bulgu: orijinal bt_transport.py bağlanınca _CMD_START = b"*start\r\n\0*", kapanırken _CMD_STOP = b"*stop\r\n\0*" gönderir (başka komut yok). KÜRE+ hiç yazmıyordu → eklendi (cihazaYaz, CMD_START/STOP, pagehide). Sahte portla denendi: *start → *stop gidiyor, 79 sayılı satırda termal + manyetik birlikte işleniyor.
   DENENMEDİ: gerçek Proton *start'tan sonra Termal (64 piksel) gönderiyor mu — kullanıcı Termal'e basıp denesin; Ham Veri'de satır uzunluğu 79 olmalı.
+
+## s142 (14.12.2026 18:55) — KÜRE+ 2.5: HER ŞEY OTOMATİK
+- Kullanıcı 18:17 (XRecorder_08: tarama.html "7 Hata" asistanı — sola/sağa çevir, E'de sabit, 5 m kuralı, kot farkı, zemin, yatay sıfırla, halka…; dakikalarca uğraştı), kızgın: "kalibrasyonların hepsi otomatik olmalı, yarım saat onunla mı uğraşacağım".
+- Yapılan: başlıktaki kırmızı "🎯 7 Hata" düğmesi gizlendi; asistanKontrol() hep true (Başlat'ta soru yok); 2.3'teki "Kalibrasyon Gerekli" engeli ve çekimdeki kırmızı "KALİBRASYON GEREKLİ" bandı kaldırıldı.
+  OTOMATİK KALİBRASYON (magKalOtoEkle): bağlıyken her satırdaki manyetometre (p[6..8]) %3 aralıkla birikir (en çok 1200); 4 sn'de bir magKalHesap; KÖTÜ değilse ve mevcut kalibrasyondan iyiyse (puan = kalite×1000 + kapsama − hata) uygular, "✓ Kalibrasyon kendiliğinden yapıldı" + bip. CEKIM sırasında uygulanmaz. HUD: "OTOMATİK %kapsama" (sarı) → "TAMAM (ORTA)" → "TAMAM".
+- Denendi (sahte port, dönen manyetometre): 3 sn ORTA, 9 sn İYİ, merkez −100/−175/610 birebir; Başlat → soru/diyalog 0, çekim başladı. tam_denetim 0 hata.
+- NOT: proton.html (PROTON TELEFON 3.3) ve tarama.html'e dokunulmadı — kullanıcı KÜRE+'ı kullansın.
