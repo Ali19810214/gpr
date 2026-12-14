@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s144 (14.12.2026): KÜRE+ 2.7 — orijinal Tepe Göz ekranı: içeriden bakan kamera küre, nişangah, SİNYAL, üst çubuk, 3 sekme, yatay.
 // s143 (14.12.2026): KÜRE+ 2.6 — orijinal gibi sade: konuşma/rehber yazıları/açı uyarısı/ön video kapalı, soru yok, Kaydet = isim + kaydet.
 // s142 (14.12.2026): KÜRE+ 2.5 — otomatik kalibrasyon (arka planda), Başlat’ta asistan/kalibrasyon sorusu yok, 7 Hata düğmesi kaldırıldı.
 // s141 (14.12.2026): KÜRE+ 2.4 — bağlanınca cihaza *start, kapanınca *stop (orijinal Tepe Göz bt_transport gibi).
