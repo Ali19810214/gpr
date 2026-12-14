@@ -1,0 +1,37 @@
+SOHBET KAYDI — 14.12.2026 07:05–07:40 (Semerkant) — KÜRE+ 2.1 (s134, commit bdd1840)
+=====================================================================================
+KULLANICI 07:05: [DEVAM_14122026_s133c_TAM.zip gönderdi] "Devam"
+
+CLAUDE: zip'i açtı, 00_YENI_SOHBETTE_ILK_BUNU_OKU.txt + TUM_GECMIS.md sonunu okudu. Canlı = 8929522 (s133) doğrulandı.
+  YENİ: Bu sohbette GitHub deposuna DOĞRUDAN git erişimi alındı (add_repo push) → tarayıcı ile yükleme gerekmedi:
+  git clone --depth 1 https://github.com/Ali19810214/gpr ; değiştir ; commit ; git -c push.negotiate=true push origin HEAD:main
+  (yeni hesapta da önce bunu dene; olmazsa eski yol: yerleşik tarayıcı + github.com/.../upload/main)
+
+KULLANICI 07:09 (sesle yazdı, aynen):
+  "Mesele Sen zaten biliyorsun limitin ne zaman biteceğini bitmeden önce orada bir Zip bırak ki Uzi ipin içinde her şey olsun
+   sonraki mesela başka cound kullansan da başka hesap kullansam da o hesaba attı Zip attığında her şeyi anlasın yani işte şey
+   yapmasın diyorum da sormasın Bu neydi Bu bu yok bu yok demesin bana bu yazıştığımız yazışmaları da hepsini nokta noktasına
+   kadar at ki anlasın o oradaki Oku bunu hepsini hem de imkan kadar hiç olmadı şimdi bir tanesi tamamlanana kadar yeter iyi
+   olurdu Yeter ki aynısını yap bana Tamam içine Sen istediğin şeyi ekle mesela arazide bana neler lazım olur mesela hangi filtre
+   lazım olursan biliyorsun zaten onlara bak Onun için bunları ekledim de tamam Çünkü ben sana güvenim hepsini araziye çıkacağım
+   şeye gideceğim ben bol araştırma yapacağım"
+  ANLAMI: Her sohbet bitmeden TAM zip bırak (yazışmalar dahil), yeni hesap hiçbir şey sormadan devam etsin. Orijinalin AYNISINI yap,
+  içine arazide lazım olacak her şeyi (filtreler dahil) Claude kendisi seçip eklesin. Kullanıcı araziye çıkacak.
+
+CLAUDE YAPTI — KÜRE+ 2.1 (tepegoz_birlesik.html), menü Sürüm 134:
+  - Tepe Göz .tpgz AÇ (Menü→Aç→Dosyadan aç; dosya türü baştaki baytlardan anlaşılır: \x93NUMPY=tpgz, PK=zip, yoksa csv)
+  - .tpgz KAYDET: Kaydet → .zip + .tpgz birlikte paylaşılır; Menü → ".tpgz olarak ver" (eski kayıtları açıp ver)
+  - Her ölçüme GPS (CSV: gps_lat;gps_lon;gps_acc), kayıt yeri = ölçümlerin ortancası; eski zip'lerde 0_BILGI.txt'teki konum
+  - 🎯 Hedefe git: harita, canlı konum + hedef, "HEDEFE 12.6 m · DOĞU (86°) · sağa dön", yaklaştıkça bip, varınca ses
+  - ∠ Tarama açısı: Otomatik/45/60/90/elle/kapalı → "⚠ FAZLA GİTTİN — GERİ DÖN"
+  - 🌍 KML (zip içinde + Menü → KML kaydet: bütün kayıtlar)
+  - Denetim: tam_denetim.py 0 hata; Playwright: d1.tpgz açıldı (7862 ölçüm, 14 yer), geri yazılan tpgz numpy'de açıldı, açı uyarısı ve hedef çalıştı.
+
+YAPILMADI / SIRADA:
+  1) Kullanıcı denemeli: KÜRE+'nın verdiği .tpgz gerçek Tepe Göz'de açılıyor mu? Tepe Göz kaydı KÜRE+'da doğru mu görünüyor?
+  2) KÜRE+ YENİ FİLTRELER (arazi için Claude seçecek): ör. medyan/gürültü süzgeci, arka plan (zemin) çıkarma, eğim düzeltme,
+     yalnız tekrarlı (2+ geçiş) hedefler, metal/boşluk ayrı gösterim — orijinal filtreler (power/softness/threshold) aynen kalsın.
+  3) PORTAL+ (G-Portal / GR-4): Downloads\GPR_APKLAR\GPortal_GR4_2.0.3.xapk açılmadı.
+  4) RADAR+'a Tork GPR Pro 4.1 filtreleri (ORIJINAL_ANALIZ/PC_PROGRAMLAR/OKU.txt + tork_pro_yazilar_utf8.txt).
+  5) Bilgisayar (Windows) sürümleri: Tork Pro 4.1 / ELIC Küre / Tepe Göz birebir + bizimkiler.
+  6) Bilgisayar ARSIV'deki s128, s129 zip silinecek (kullanıcıya sorulacak).
