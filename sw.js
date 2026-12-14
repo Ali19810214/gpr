@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s150 (14.12.2026): KÜRE+ 3.3 — Sonar plan görünüm, 3D Harita kase + Hedefler.
 // s149 (14.12.2026): KÜRE+ 3.2 — SİNYAL çubuğu taşmıyor.
 // s148 (14.12.2026): KÜRE+ 3.1 — uzak yerler yeşile döner, ekrana yazı yok.
 // s147 (14.12.2026): KÜRE+ 3.0 — gerçek değer renkleri (taban yeşil), İşle sonrası IDW dolgu.
