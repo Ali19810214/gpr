@@ -274,3 +274,20 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   filtreUygula(ham,f,arka,j): j verilirse (çizimde) komşu izler kullanılır; tek iz (dalga paneli) için arka plan çıkarma yapılır. TEK_YON = hilbert/hilbertpro/metalx (tek yönlü renk).
 - Denendi: kullanıcının y5 SGY'si (517 iz): 9 filtre NaN yok, JS hata yok (1280 ve 412 genişlik); Kirchhoff tam ekran ilk çizim ~0,75 sn (sonra önbellek).
 - SIRADAKİ: PORTAL+ (G-Portal xapk) · bilgisayar (Windows) sürümleri.
+
+## s137 (14.12.2026 ~08:45) — PORTAL+ 1 (gportal_birlesik.html): G-Portal'ın aynısı + içinde bizim GR-4
+- Kullanıcı 07:48 "Devam" (s136 zip). Sıradaki iş (sormadan): PORTAL+.
+- Kaynak: bilgisayar Downloads\GPR_APKLAR\GPortal_GR4_2.0.3.xapk (salt okunur izin). React Native + Hermes 96 (hermes-dec ile okundu), ekranlar ve Türkçe yazılar dil tablosundan; tarama sayfaları assets/webview/gr4/* (koyu, gri düğmeler). Satıcı kodu KOPYALANMADI, resimleri kullanılmadı: hepsi kendi kodumuz/çizimimiz.
+- G-PORTAL BLE KOMUTLARI (kesin, uygulamanın COMMANDS tablosundan): 'M'(77)+mod. MODLAR: 0 DUR, 1 BİLGİ, 2 AYAR, 3 DOSYA OKU (cihazdaki taramalar), 4 MFS 3D zemin, 5 MFS pin pointer, 6 MFS canlı, 7 res oto, 8 res elle, 9 res kalibrasyon, 10 PI 3D, 11 PI gelişmiş (Dedektör), 12 PI pin pointer.
+  Toprak dengesi: 'R'(82)+mod+'M'(77) MFS (5/6) ; 'R'+mod+'B'(66) PI (10/11/12) ; res temizle 'R',9,'C'(67). Bobin tipleri: 0 yok, 1 MFS, 2 PI küçük, 4 PI orta, 8 PI büyük.
+  Paket: [mod][düğme 0/1][değer küçük-sonlu 2 bayt]; canlı/pin değeri 0–4095 (orta 2048); 3D'de c = ham>>4. Bilgi paketi [01 …] "ad|seri|üretim".
+  (dedektor.html'de BB_ADAY 2,3,5,6,7,8 deneniyordu → doğrusu MFS pin 5, MFS canlı 6, PI 10/11/12. dedektor.html'e DOKUNULMADI, ileride kullanılabilir.)
+- PORTAL+ ekranları: alt sekme Ana Sayfa · Tarama · Dosyalar · Menü (koyu/açık tema = orijinal renkler #101010/#fff, mavi #026afc, menü kartı geçişi #333→#222→#010101).
+  Ana Sayfa: Hoş geldiniz, Bugünün İpucu, Cihazlar (ad, Bağlandı, Şarj %, seri, üretim), Cihaz Ekle; bir kez izin verilen GR-4'e açılışta kendisi bağlanmayı dener (getDevices + watchAdvertisements), koparsa 3 sn'de bir yeniden dener; sayfa kapanınca M0 + bağlantıyı bırakır.
+  Tarama: 3D Tarama → Tarama Ayarları (Mod Manuel/Otomatik, Yön Sol/Sağ, Yol Zikzak/Paralel, Genişlik, Yükseklik + bizim: Aralık cm, otomatik hız, sesli sayma, zemin) → Başlat (M4) → döndürülen 3D yüzey (kendi çizicimiz), renk çubuğu (eşik), Sıfırla/Geri/Veri/Kaydet, ● NOKTA AL, ■ Bitir, cihaz düğmesi = nokta, sesli "sağa/sola dön", GPS; geri → "kaydetmek ister misiniz" (Kaydet / Kaydetmeden çık / İptal).
+  Canlı Tarama (M6, Kalibrasyon = R,6,M; cihaz düğmesi = kalibrasyon), Pin Pointer (M5; Hassasiyet, Eşik, Kalibre Et = R,5,M), Dedektör/Gelişmiş Tarama (M11; Kalibrasyon = R,11,B; GND, Hassasiyet, Toprak Takibi, Ses), Rezistivite = orijinaldeki gibi "yalnız A2 GEO". Veri 2 sn gelmezse "Gerekli bobin bağlı değil".
+  Dosyalar: IndexedDB "portal_arti"; Tüm Dosyalar/Favoriler, tür çipleri, küçük ısı resmi, ⋮ Paylaş (CSV G-Portal biçimi x,y,z,c — z = |c−ort|×25/(max−min), orijinal sırayla; CSV ince; GRD Surfer DSAA; KML), Yeniden Adlandır, Sil, Aç; ＋ Dosya = G-Portal CSV içe aktar.
+  ＋ BİZİM: dosya gr4.html'e (dokunulmadı) kendi "CSV aç" girişinden verilir, sonra 📏 derinlik / 📊 analiz / 🧊 3D / 📱 AR / 🗺 harita düğmesine basılır. Her açılışta YENİ iframe (geri tuşu çerçevede gezmesin), kapanınca iframe silinir. Canlı bizim program açılırken PORTAL+ bağlantısı kesilir (cihaz tek programa bağlı).
+- Denendi (sahte GR-4 ile, test_s137/t1.py): 6×5 manuel tarama 30/30, kaydet, CSV/GRD; ORİJİNAL G-Portal CSV içe aktar → geri yazılan CSV x,y,c,z BİREBİR aynı; gr4 içinde 30 nokta + derinlik haritası; canlı/pin/dedektör doğru mod komutları; açık tema; JS hata yok. tam_denetim 0 hata. Simge portal-192/512, portal.webmanifest, menü 137.
+- DENENMEDİ: gerçek GR-4 ile (kullanıcı denesin): bağlanma, 3D tarama düğmesi, canlı/pin değerleri, PI dedektör değeri; PORTAL+ CSV'sinin gerçek G-Portal'da açılması.
+- YAPILMADI (sırada): cihaz hafızasındaki taramaları eşitleme (M3 DOSYA OKU), Dedektör 3D Tarama (PI 3D, M10), giriş/bulut. Bilgisayar (Windows) sürümleri.

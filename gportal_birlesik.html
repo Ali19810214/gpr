@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<title>PORTAL+ (G-Portal birleşik)</title>
+<link rel="manifest" href="portal.webmanifest">
+<link rel="icon" href="portal-192.png">
+<link rel="apple-touch-icon" href="portal-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tip==="yeniHazir"&&!window.__ysHazir)(window.__ysBekleyen=window.__ysBekleyen||[]).push(e.data);});try{navigator.serviceWorker.startMessages();}catch(e){}}
+</script>
+<style>
+/* PORTAL+ — G-Portal 2.0.3 ekran düzeni (Ana Sayfa · Tarama · Dosyalar · Menü) kendi kodumuzla; renkler orijinal temadan (koyu/açık). */
+:root{--bg:#101010;--kart:#202020;--kart2:#181d2c;--yazi:#fff;--soluk:#8b8b8b;--cizgi:#3b3b3b;--nav:#101010;--mavi:#026afc;--koyu:#0d50a2;--ikon:#5089b7;--yumusak:#444;--gr0:#333;--gr1:#222;--gr2:#010101;--yesil:#29af7f;--kirmizi:#e50c0c}
+body.acik{--bg:#fff;--kart:#f4f6ff;--kart2:#f0f2ff;--yazi:#000;--soluk:#515151;--cizgi:#dddddd;--nav:#fff;--ikon:#0d50a2;--yumusak:#dcecff;--gr0:#4c6eff;--gr1:#0d50a2;--gr2:#10141e;--yesil:#1bbe49}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--yazi);font:15px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+.ekran{position:absolute;inset:0 0 calc(80px + env(safe-area-inset-bottom,0px)) 0;overflow-y:auto;display:none;padding:calc(10px + env(safe-area-inset-top,0px)) 20px 24px}
+.ekran.acik{display:block}
+.tam{position:fixed;inset:0;z-index:20;display:none;background:#111;color:#fff;flex-direction:column}
+.tam.acik{display:flex}
+/* alt sekme çubuğu (orijinal: 80 yükseklik, kenarsız) */
+#sekmeler{position:fixed;left:0;right:0;bottom:0;height:calc(80px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--nav);display:flex;z-index:10;border-top:1px solid var(--cizgi)}
+#sekmeler button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--soluk);font-size:12px}
+#sekmeler button.secili{color:var(--mavi)}
+#sekmeler svg{width:26px;height:26px}
+/* başlık */
+.ust{display:flex;align-items:center;gap:10px;min-height:44px}
+.logo{font:800 26px system-ui;letter-spacing:.5px;background:linear-gradient(90deg,#2f6bff,#7b4dff 45%,#ff6b3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{font-size:13px;-webkit-text-fill-color:var(--soluk)}
+.surumNo{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+h2{font-size:22px;margin:16px 0 4px;font-weight:700}
+h3{font-size:16px;margin:20px 0 10px;font-weight:600}
+.not{color:var(--soluk);font-size:13px}
+.kart{background:var(--kart);border-radius:10px;padding:12px}
+.ipucu{display:flex;gap:10px;align-items:center;margin-top:15px}
+.ipucu svg{flex:0 0 30px;color:var(--ikon)}
+.cihazKart{display:flex;gap:12px;align-items:center;background:var(--kart);border-radius:10px;padding:12px;margin-bottom:10px}
+.cihazKart .resim{width:64px;height:64px;border-radius:10px;background:radial-gradient(circle at 30% 30%,#2b4a7a,#0a1426);display:flex;align-items:center;justify-content:center;flex:0 0 64px}
+.cihazKart b{display:block;font-size:16px}
+.rozet{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--yumusak);color:var(--yazi)}
+.rozet.bagli{background:var(--yesil);color:#fff}
+.dugme{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:10px;padding:14px;font-weight:600;background:var(--mavi);color:#fff;font-size:16px}
+.dugme.ikinci{background:var(--kart);color:var(--yazi)}
+.dugme.ince{padding:10px;font-size:14px}
+.dugme:disabled{opacity:.45}
+/* Tarama menüsü kartları (orijinal: dmenugr0 → dmenugr1 → dmenugr2 geçişli) */
+.menuKart{position:relative;display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;border-radius:14px;padding:16px;margin:0 0 12px;min-height:96px;overflow:hidden;
+  background:linear-gradient(120deg,var(--gr0) 0%,var(--gr1) 45%,var(--gr2) 100%);color:#fff}
+.menuKart b{display:block;font-size:18px}
+.menuKart small{display:block;color:#c9d6ea;font-size:13px;margin-top:3px}
+.menuKart canvas{flex:0 0 84px;width:84px;height:64px}
+.menuKart .ok{margin-left:auto;font-size:22px;opacity:.7}
+.bizimKart{background:linear-gradient(120deg,#1f5f3a,#123a2a 55%,#06140d)}
+.bolumBas{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-weight:700}
+.bolumBas span{flex:1;height:1px;background:var(--cizgi)}
+/* ayarlar */
+.satir{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--cizgi)}
+.satir:last-child{border-bottom:0}
+.secim{display:flex;background:var(--kart);border-radius:10px;padding:3px;gap:3px}
+.secim button{border:0;background:none;border-radius:8px;padding:8px 14px;color:var(--soluk);font-weight:600}
+.secim button.secili{background:var(--mavi);color:#fff}
+.adim{display:flex;align-items:center;gap:6px}
+.adim button{width:38px;height:38px;border:0;border-radius:10px;background:var(--kart);font-size:20px;font-weight:700}
+.adim output{min-width:38px;text-align:center;font-weight:700;font-size:17px}
+/* dosyalar */
+.sekme2{display:flex;gap:8px;margin:10px 0}
+.sekme2 button{flex:1;border:0;border-radius:10px;padding:10px;background:var(--kart);color:var(--soluk);font-weight:600}
+.sekme2 button.secili{background:var(--mavi);color:#fff}
+.cipler{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+.cipler button{white-space:nowrap;border:1px solid var(--cizgi);background:none;border-radius:999px;padding:6px 12px;color:var(--soluk);font-size:13px}
+.cipler button.secili{border-color:var(--mavi);color:var(--mavi)}
+.dosya{display:flex;gap:10px;align-items:center;background:var(--kart);border-radius:10px;padding:8px;margin-bottom:8px}
+.dosya canvas{width:64px;height:64px;border-radius:8px;flex:0 0 64px;background:#0b1220}
+.dosya .bilgi{flex:1;min-width:0}
+.dosya .bilgi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dosya .bilgi span{display:block;color:var(--soluk);font-size:12px}
+.dosya button{border:0;background:none;font-size:20px;padding:6px;color:var(--soluk)}
+.dosya button.yildiz.on{color:#f5b301}
+/* menü */
+.mSatir{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:14px 4px;border-bottom:1px solid var(--cizgi);text-align:left;font-size:16px}
+.mSatir .ik{width:34px;height:34px;border-radius:10px;background:var(--kart);display:flex;align-items:center;justify-content:center;flex:0 0 34px;color:var(--ikon)}
+.mSatir .sag{margin-left:auto;color:var(--soluk);font-size:13px}
+.anahtar{width:46px;height:26px;border-radius:13px;background:var(--cizgi);position:relative;flex:0 0 46px;margin-left:auto}
+.anahtar::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.anahtar.on{background:var(--mavi)}.anahtar.on::after{left:23px}
+/* tam ekran tarama sayfaları (orijinal webview görünümü: koyu, gri yuvarlak düğmeler) */
+.tUst{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 8px;position:relative;z-index:3}
+.tUst h1{flex:1;text-align:center;font-size:17px;font-weight:600;margin:0}
+.geriD{width:34px;height:34px;border:0;border-radius:8px;background:#444;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 34px}
+.tSag{min-width:34px;display:flex;gap:6px;justify-content:flex-end}
+.tSag button{border:0;background:#2a2a2a;color:#fff;border-radius:8px;height:34px;padding:0 10px;font-size:13px;font-weight:600}
+.izgaraArka{background-color:#141414;background-image:linear-gradient(#232323 1px,transparent 1px),linear-gradient(90deg,#232323 1px,transparent 1px);background-size:14px 14px}
+.arac{display:flex;gap:4px;margin:6px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#2b2b2b;border-radius:10px;padding:6px}
+.arac button{flex:1;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 2px;font-size:13px;border-radius:8px}
+.arac button:active{background:#3a3a3a}
+.arac button.mavi{background:var(--mavi)}
+.renkCubuk{position:relative;height:22px;margin:4px 14px;border-radius:4px;border:4px solid #2b2b2b;background:linear-gradient(90deg,#0000ff,#00a0ff,#00ffff,#00c85a,#00be00,#96dc00,#ffff00,#ff8c00,#ff0000);touch-action:none}
+.renkCubuk i{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#1bbe49;border:3px solid #fff;box-shadow:0 1px 4px #000}
+.bilgiSerit{display:flex;justify-content:space-between;gap:6px;padding:0 14px;font-size:13px;color:#cfd6df}
+.bilgiSerit b{color:#fff}
+.beyazD{border:0;border-radius:8px;background:#fff;color:#111;font-weight:600;padding:11px}
+.griKutu{border:1px solid #3a3a3a;border-radius:8px;background:#161616;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:28px;height:28px;border-radius:50%;border:0;background:#2b2b2b;color:#fff;font-size:18px;line-height:1}
+.stepper output{flex:1;height:22px;border-radius:11px;background:#3a3a3a;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;min-width:46px}
+.cerceve{position:fixed;inset:0;z-index:40;background:#000;display:none;flex-direction:column}
+.cerceve.acik{display:flex}
+.cerceve iframe{flex:1;border:0;width:100%;background:#fff}
+.cerceve .cUst{display:flex;gap:8px;align-items:center;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;background:#0f2a1c;color:#fff}
+.cerceve .cUst button{border:0;border-radius:8px;background:#1f9d55;color:#fff;font-weight:700;padding:8px 10px}
+.cerceve .cUst span{font-size:12px;color:#a7f3d0;flex:1}
+#tost{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:#222;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 3px 14px rgba(0,0,0,.5);font-weight:600;display:none;max-width:92vw;text-align:center}
+#modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+#modal.acik{display:flex}
+#modal .ic{width:100%;max-width:520px;background:var(--bg);color:var(--yazi);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#modal .ic h4{margin:0 0 6px;font-size:18px}
+#modal .ic p{margin:0 0 14px;color:var(--soluk)}
+#modal .ic .dugme{margin-top:8px}
+#modal input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font-size:16px}
+.uyariSerit{background:#7c2d12;color:#fff;border-radius:8px;padding:8px 10px;margin:4px 12px;font-size:13px;display:none}
+</style>
+</head>
+<body>
+
+<!-- ===================== ANA SAYFA ===================== -->
+<section class="ekran acik" id="eAna">
+  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 1</span></div>
+  <h2 id="hosgeldin">Hoş geldiniz</h2>
+  <div class="not">G-Portal’ın ekranları + içinde bizim GR-4 (harita, AR, derinlik, analiz). Hesap gerekmez, internetsiz çalışır.</div>
+  <div class="kart ipucu">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8A6.7 6.7 0 0 0 7.5 14.5c1.6 1.4 1.9 1.7 2 2.4l.1 1.1h4.8l.1-1.1c.1-.7.4-1 2-2.4A6.7 6.7 0 0 0 12 2.8zm-2 16.7v.6c0 1 .5 1.4 2 1.4s2-.4 2-1.4v-.6zM13.2 7.9l-1.3 2.9h1.7l-2.8 4.3.9-3h-1.6l1.6-4.2z"/></svg>
+    <div><b>Bugünün İpucu</b><div class="not" id="ipucuYazi">Cihazınızı dik tutun ve tarama sırasında eşit adımlar atın.</div></div>
+  </div>
+  <h3>Cihazlar</h3>
+  <div id="cihazListe"></div>
+  <button class="dugme" id="cihazEkleBtn">＋ Cihaz Ekle</button>
+  <div class="not" id="bagNot" style="margin-top:8px"></div>
+</section>
+
+<!-- ===================== TARAMA (cihaz menüsü) ===================== -->
+<section class="ekran" id="eTarama">
+  <div class="ust"><div class="logo" style="font-size:22px">Tarama</div><span style="flex:1"></span><span class="rozet" id="tBagRozet">Bağlı değil</span></div>
+  <div class="not" id="tCihazYazi" style="margin:2px 0 12px">GR-4 Dual</div>
+  <button class="menuKart" data-git="3d"><canvas data-res="3d" width="168" height="128"></canvas><div><b>3D Tarama</b><small>Gelişmiş 3D Zemin Tarama</small></div><span class="ok">›</span></button>
+  <button class="menuKart" data-git="canli"><canvas data-res="canli" width="168" height="128"></canvas><div><b>Canlı Tarama</b><small>MFS Sensör ile Canlı Tarama</small></div><span class="ok">›</span></button>
+  <button class="menuKart" data-git="pin"><canvas data-res="pin" width="168" height="128"></canvas><div><b>Pin Pointer</b><small>MFS Sensör ile Pin Pointer</small></div><span class="ok">›</span></button>
+  <button class="menuKart" data-git="res"><canvas data-res="res" width="168" height="128"></canvas><div><b>Rezistivite</b><small>Geo-Elektrik Sistemi</small></div><span class="ok">›</span></button>
+  <button class="menuKart" data-git="ded"><canvas data-res="ded" width="168" height="128"></canvas><div><b>Dedektör</b><small>Gerçek Zamanlı Tarama</small></div><span class="ok">›</span></button>
+  <div class="bolumBas">BİZİM PROGRAMLAR (içeride açılır)<span></span></div>
+  <button class="menuKart bizimKart" data-bizim="gr4"><canvas data-res="b3d" width="168" height="128"></canvas><div><b>GR-4 CANLI ÇEKİM</b><small>sesli yürüyüş · ızgara · 📏 derinlik · 🗺 harita · 📱 AR · 🧊 3D/5D</small></div><span class="ok">›</span></button>
+  <button class="menuKart bizimKart" data-bizim="ded"><canvas data-res="bded" width="168" height="128"></canvas><div><b>GR-4 DEDEKTÖR</b><small>hedef öğret · demir/demir dışı · derin büyük sinyal · AR ısı haritası</small></div><span class="ok">›</span></button>
+</section>
+
+<!-- ===================== DOSYALAR ===================== -->
+<section class="ekran" id="eDosya">
+  <div class="ust"><div class="logo" style="font-size:22px">Tarama Dosyaları</div><span style="flex:1"></span>
+    <button class="dugme ikinci ince" id="csvEkleBtn" style="width:auto;padding:8px 12px">＋ Dosya</button></div>
+  <div class="sekme2"><button class="secili" data-fsekme="tum">Tüm Dosyalar</button><button data-fsekme="fav">Favoriler</button></div>
+  <div class="cipler"><button class="secili" data-ftur="">Tümü</button><button data-ftur="3d">3D Tarama</button><button data-ftur="ded3d">Dedektör 3D Tarama</button><button data-ftur="res">Rezistivite</button></div>
+  <div id="dosyaListe"></div>
+  <input type="file" id="csvGir" accept=".csv,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel,*/*" multiple style="display:none">
+</section>
+
+<!-- ===================== MENÜ ===================== -->
+<section class="ekran" id="eMenu">
+  <div class="ust"><div class="logo" style="font-size:22px">Menü</div></div>
+  <div id="menuListe"></div>
+  <div class="not" style="margin-top:16px;text-align:center">PORTAL+ <span id="menuSurum"></span> · G-Portal 2.0.3 düzeni · orijinal uygulama telefonda olduğu gibi kalır</div>
+</section>
+
+<!-- ===================== TARAMA AYARLARI (3D) ===================== -->
+<section class="tam" id="tAyar" style="background:var(--bg);color:var(--yazi)">
+  <div class="tUst"><button class="geriD" data-geri>‹</button><h1>Tarama Ayarları</h1><div class="tSag"></div></div>
+  <div style="flex:1;overflow-y:auto;padding:0 18px">
+    <div class="kart" style="padding:4px 14px">
+      <div class="satir"><span>Mod</span><div class="secim" data-ayar="mod"><button data-d="manuel">Manuel</button><button data-d="oto">Otomatik</button></div></div>
+      <div class="satir"><span>Yön</span><div class="secim" data-ayar="yon"><button data-d="sol">Sol</button><button data-d="sag">Sağ</button></div></div>
+      <div class="satir"><span>Yol</span><div class="secim" data-ayar="yol"><button data-d="zikzak">Zikzak</button><button data-d="paralel">Paralel</button></div></div>
+      <div class="satir"><span>Genişlik <small class="not">(hat)</small></span><div class="adim" data-sayi="w" data-min="2" data-max="40"><button>−</button><output></output><button>+</button></div></div>
+      <div class="satir"><span>Yükseklik <small class="not">(nokta)</small></span><div class="adim" data-sayi="h" data-min="2" data-max="40"><button>−</button><output></output><button>+</button></div></div>
+    </div>
+    <div class="bolumBas" style="margin-top:16px">BİZİM EKLER<span></span></div>
+    <div class="kart" style="padding:4px 14px">
+      <div class="satir"><span>Aralık (cm) <small class="not">AR, harita, derinlik için</small></span><div class="adim" data-sayi="aralik" data-min="5" data-max="200" data-adim="5"><button>−</button><output></output><button>+</button></div></div>
+      <div class="satir"><span>Otomatik hız (sn / nokta)</span><div class="adim" data-sayi="hiz" data-min="0.5" data-max="5" data-adim="0.5"><button>−</button><output></output><button>+</button></div></div>
+      <div class="satir"><span>Sesli sayma + “sağa / sola dön”</span><span class="anahtar" data-anahtar="ses"></span></div>
+      <div class="satir"><span>Zemin</span><div class="secim" data-ayar="zemin"><button data-d="toprak">Toprak</button><button data-d="beton">Beton</button><button data-d="kum">Kum</button></div></div>
+    </div>
+    <div class="not" id="ayarOzet" style="margin:10px 2px"></div>
+  </div>
+  <div style="padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px))"><button class="dugme" id="baslatBtn">Başlat</button></div>
+</section>
+
+<!-- ===================== 3D TARAMA / DOSYA GÖRÜNÜMÜ ===================== -->
+<section class="tam" id="t3d" style="background:#151515">
+  <div class="tUst"><button class="geriD" data-geri>‹</button><h1 id="u3Bas">3D Tarama</h1><div class="tSag"><button id="u3Bizim" style="background:#1f9d55">＋ BİZİM</button></div></div>
+  <div class="uyariSerit" id="u3Uyari"></div>
+  <div class="bilgiSerit"><span id="u3Ilerleme">Hat 1 / 10 · Nokta 1 / 10</span><span id="u3Deger">— </span></div>
+  <div style="flex:1;position:relative;min-height:0"><canvas id="u3Cv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+    <div id="u3Bos" style="position:absolute;left:0;right:0;top:40%;text-align:center;color:#888;display:none"></div></div>
+  <div class="bilgiSerit"><span id="u3Sol">min —</span><span id="u3Orta">3D · sürükle: döndür · iki parmak: büyüt</span><span id="u3Sag">max —</span></div>
+  <div class="renkCubuk" id="u3Renk"><i></i></div>
+  <div class="arac" id="u3AracTarama">
+    <button id="u3Sifirla">⟳ Sıfırla</button><button id="u3Geri">↶ Geri</button><button id="u3Veri">▦ Veri</button><button id="u3Kaydet">💾 Kaydet</button>
+  </div>
+  <div class="arac" id="u3AracDosya" style="display:none">
+    <button id="u3Paylas">⇪ Paylaş</button><button id="u3Harita">📍 Harita</button><button id="u3Veri2">▦ Veri</button><button id="u3Derin" class="mavi">📏 Derinlik</button>
+  </div>
+  <div class="arac" id="u3AracNokta" style="margin-top:0">
+    <button id="u3Nokta" class="mavi" style="flex:2;font-weight:700">● NOKTA AL</button><button id="u3Bitir">■ Bitir</button>
+  </div>
+</section>
+
+<!-- ===================== CANLI TARAMA ===================== -->
+<section class="tam izgaraArka" id="tCanli">
+  <div class="tUst"><button class="geriD" data-geri>‹</button><h1>Canlı Tarama</h1><div class="tSag"><button data-sesac>🔊</button></div></div>
+  <div class="uyariSerit" id="cUyari"></div>
+  <div style="flex:1;position:relative;min-height:0"><canvas id="cCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <div style="display:flex;gap:8px;margin:8px 10px 6px"><div class="griKutu" id="cDeger" style="flex:1;height:46px">--</div><button class="beyazD" id="cKal" style="flex:1">Kalibrasyon</button></div>
+  <div class="not" style="text-align:center;color:#999;margin-bottom:calc(10px + env(safe-area-inset-bottom,0px))">cihaz düğmesi = kalibrasyon · <span id="cHam">ham —</span></div>
+</section>
+
+<!-- ===================== PIN POINTER ===================== -->
+<section class="tam" id="tPin" style="background:radial-gradient(circle at 50% 30%,#2a2a2a,#121212 70%)">
+  <div class="tUst"><button class="geriD" data-geri>‹</button><h1>Pin Pointer</h1><div class="tSag"><button data-sesac>🔊</button></div></div>
+  <div class="uyariSerit" id="pUyari"></div>
+  <div style="flex:1;position:relative;min-height:0"><canvas id="pCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <div style="display:flex;gap:14px;padding:0 16px"><div style="flex:1"><div style="font-size:13px;margin-bottom:6px">Hassasiyet</div><div class="stepper" data-pin="hass"><button>+</button><output></output><button>−</button></div></div>
+    <div style="flex:1"><div style="font-size:13px;margin-bottom:6px">Eşik</div><div class="stepper" data-pin="esik"><button>+</button><output></output><button>−</button></div></div></div>
+  <div style="padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))"><button class="dugme" id="pKal">∿ Kalibre Et</button><div class="not" style="text-align:center;color:#999;margin-top:6px" id="pHam">ham —</div></div>
+</section>
+
+<!-- ===================== DEDEKTÖR (Gelişmiş Tarama) ===================== -->
+<section class="tam" id="tDed" style="background:#121212">
+  <div class="tUst"><button class="geriD" data-geri>‹</button><h1>Gelişmiş Tarama</h1><div class="tSag"><button id="dBizim" style="background:#1f9d55">＋ BİZİM</button></div></div>
+  <div class="uyariSerit" id="dUyari"></div>
+  <div style="margin:0 12px;border-radius:10px;background:linear-gradient(145deg,#2d2d2d,#1d1d1d);padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div style="font-size:13px;color:#bbb" id="dSinif">Bilinmiyor</div><div style="font-size:12px;color:#888" id="dMod">PI Gelişmiş</div></div><div style="text-align:right"><div style="font-size:40px;font-weight:300;line-height:1" id="dSayi">0</div><div style="font-size:13px;color:#bbb">sinyal</div></div></div>
+  <div style="flex:1;position:relative;min-height:0;margin:8px 12px;border:3px solid #2b2b2b;border-radius:10px" class="izgaraArka"><canvas id="dCv" style="position:absolute;inset:0;width:100%;height:100%"></canvas></div>
+  <div style="padding:0 12px"><button class="beyazD" id="dKal" style="width:100%">Kalibrasyon</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))">
+    <div><div style="font-size:12px">GND</div><div class="stepper" data-ded="gnd"><button>−</button><output></output><button>+</button></div></div>
+    <div><div style="font-size:12px">Hassasiyet</div><div class="stepper" data-ded="hass"><button>−</button><output></output><button>+</button></div></div>
+    <div><div style="font-size:12px">Toprak Takibi</div><div class="stepper" data-ded="takip"><button>−</button><output></output><button>+</button></div></div>
+    <div><div style="font-size:12px">Ses</div><div class="stepper" data-ded="ses"><button>−</button><output></output><button>+</button></div></div>
+  </div>
+</section>
+
+<!-- ===================== BİZİM PROGRAM (içeride) ===================== -->
+<div class="cerceve" id="bizimKat"><div class="cUst"><button id="bizimGeri">◀ PORTAL+</button><b id="bizimBas">GR-4</b><span id="bizimDurum"></span></div><iframe id="bizimCer" title="Bizim program"></iframe></div>
+
+<nav id="sekmeler">
+  <button data-sekme="eAna" class="secili"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg>Ana Sayfa</button>
+  <button data-sekme="eTarama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h3l3-7 4 14 3-7h5"/></svg>Tarama</button>
+  <button data-sekme="eDosya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6h7l2 2h9v11H3z"/></svg>Dosyalar</button>
+  <button data-sekme="eMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</button>
+</nav>
+<div id="tost"></div>
+<div id="modal"><div class="ic" id="modalIc"></div></div>
+
+<script>
+"use strict";
+(function () {
+const $ = id => document.getElementById(id);
+const SURUM = 1;
+// ===================== AYARLAR =====================
+const AY = Object.assign({tema: "koyu", mod: "manuel", yon: "sol", yol: "zikzak", w: 10, h: 10, aralik: 30, hiz: 1.5, ses: true, zemin: "toprak", sesAc: true,
+  pin: {hass: 10, esik: 5}, ded: {gnd: 5, hass: 5, takip: 3, ses: 5}, sonCihaz: ""}, (() => { try { return JSON.parse(localStorage.getItem("portal_ayar") || "{}"); } catch (e) { return {}; } })());
+function ayarKaydet() { try { localStorage.setItem("portal_ayar", JSON.stringify(AY)); } catch (e) {} }
+document.body.classList.toggle("acik", AY.tema === "acik");
+
+// ===================== küçük yardımcılar =====================
+let tostZ = null;
+function tost(m, sn) { const t = $("tost"); t.textContent = m; t.style.display = "block"; clearTimeout(tostZ); tostZ = setTimeout(() => t.style.display = "none", (sn || 2.5) * 1000); }
+function modal(baslik, yazi, dugmeler, girdi) {
+  return new Promise(res => {
+    const ic = $("modalIc");
+    ic.innerHTML = `<h4>${baslik}</h4>${yazi ? `<p>${yazi}</p>` : ""}${girdi != null ? `<input id="mGirdi" value="${String(girdi).replace(/"/g, "&quot;")}">` : ""}`;
+    dugmeler.forEach((d, i) => { const b = document.createElement("button"); b.className = "dugme" + (d.ikinci ? " ikinci" : ""); if (d.renk) b.style.background = d.renk; b.textContent = d.ad;
+      b.onclick = () => { const v = girdi != null ? $("mGirdi").value : null; $("modal").classList.remove("acik"); res({i, d: d.deger !== undefined ? d.deger : i, v}); }; ic.appendChild(b); });
+    $("modal").classList.add("acik"); $("modal").onclick = e => { if (e.target === $("modal")) { $("modal").classList.remove("acik"); res({i: -1, d: null}); } };
+    if (girdi != null) setTimeout(() => { try { $("mGirdi").focus(); $("mGirdi").select(); } catch (e) {} }, 60);
+  });
+}
+function konus(m) {
+  if (!AY.ses || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(m); u.lang = "tr-TR"; u.rate = 1.3; const v = (speechSynthesis.getVoices() || []).find(v => /^tr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+}
+const iki = n => String(n).padStart(2, "0");
+function tarihYaz(t) { const d = new Date(t); return `${iki(d.getDate())}.${iki(d.getMonth() + 1)}.${d.getFullYear()} ${iki(d.getHours())}:${iki(d.getMinutes())}`; }
+function dpr(cv) { const r = cv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1); const W = Math.max(1, Math.round(r.width * k)), H = Math.max(1, Math.round(r.height * k)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return {W, H, k}; }
+// G-Portal gibi renk: mavi (düşük) → camgöbeği → yeşil → sarı → kırmızı (yüksek)
+const DUR = [[0, 0, 255], [0, 160, 255], [0, 255, 255], [0, 200, 90], [0, 190, 0], [150, 220, 0], [255, 255, 0], [255, 140, 0], [255, 0, 0]];
+function renk(t) { t = Math.min(1, Math.max(0, t)); const f = t * (DUR.length - 1), i = Math.floor(f), j = Math.min(DUR.length - 1, i + 1), u = f - i; return DUR[i].map((c, k) => Math.round(c + (DUR[j][k] - c) * u)); }
+
+// ===================== SES (cihaz tonu) =====================
+let ac = null, osc = null, kaz = null;
+function sesHazir() { if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); kaz = ac.createGain(); osc.type = "sine"; osc.frequency.value = 300; kaz.gain.value = 0; osc.connect(kaz).connect(ac.destination); osc.start(); } catch (e) { ac = null; } }
+function ton(siddet, taban) { if (!ac || !AY.sesAc) { if (kaz) kaz.gain.value = 0; return; } const s = Math.min(1, Math.max(0, siddet)); try { osc.frequency.setTargetAtTime((taban || 250) + s * 900, ac.currentTime, .03); kaz.gain.setTargetAtTime(s > .02 ? .05 + s * .25 : 0, ac.currentTime, .03); } catch (e) {} }
+function sus() { try { if (kaz) kaz.gain.value = 0; } catch (e) {} }
+document.querySelectorAll("[data-sesac]").forEach(b => { const yaz = () => b.textContent = AY.sesAc ? "🔊" : "🔇"; yaz(); b.onclick = () => { AY.sesAc = !AY.sesAc; ayarKaydet(); document.querySelectorAll("[data-sesac]").forEach(x => x.textContent = AY.sesAc ? "🔊" : "🔇"); if (!AY.sesAc) sus(); }; });
+
+// ===================== GR-4 BLUETOOTH (G-Portal 2.0.3 komutları) =====================
+// Hizmet ve karakteristikler (28.11.2026'da çözüldü, gr4.html ile aynı). Komut: 'M' (77) + mod. Toprak dengesi: 'R' (82) + mod + 'M' (MFS) / 'B' (PI).
+const SVC = "9ecadc24-0ee5-a9e0-93f3-a3b50100406e", VERI = "9ecadc24-0ee5-a9e0-93f3-a3b50200406e", KOMUT = "9ecadc24-0ee5-a9e0-93f3-a3b50300406e";
+const MOD = {DUR: 0, BILGI: 1, AYAR: 2, DOSYA: 3, MFS3D: 4, MFSPIN: 5, MFSCANLI: 6, RESOTO: 7, RESMAN: 8, RESKAL: 9, PI3D: 10, PIGEL: 11, PIPIN: 12};
+const MOD_AD = {0: "Durdu", 1: "Bilgi", 4: "MFS 3D Zemin", 5: "MFS Pin Pointer", 6: "MFS Canlı", 10: "PI 3D", 11: "PI Gelişmiş", 12: "PI Pin Pointer"};
+const C = {cihaz: null, kV: null, kK: null, bagli: false, mod: 0, deger: null, t: 0, btnOnce: 0, btnT: 0, ad: "", seri: "", uretim: "", pil: null, dinle: null, istenenMod: 0, paket: 0, elleKes: false};
+window.GP_CANLI = {D: {get bagli() { return C.bagli; }, get akis() { return T3.aktif; }, kayit: false}}; // güncelleme bekçisi: tarama sürerken sayfa kendini yenilemez
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+async function yaz(b) { if (!C.kK) throw new Error("bağlı değil"); const a = new Uint8Array(b); if (C.kK.writeValueWithResponse) await C.kK.writeValueWithResponse(a); else await C.kK.writeValue(a); }
+async function modAc(m) { C.istenenMod = m; if (!C.bagli) return false; try { await yaz([77, 0]); await bekle(250); if (m) await yaz([77, m]); C.mod = m; return true; } catch (e) { tost("Komut gönderilemedi: " + e.message); return false; } }
+async function denge(m) { if (!C.bagli) return; const pi = m >= 10; try { await yaz([82, m, pi ? 66 : 77]); } catch (e) {} }
+function paketGeldi(ev) {
+  const dv = ev.target.value, b = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength); C.paket++;
+  if (b[0] === 1 && b.length > 8) { const t = new TextDecoder().decode(b.slice(4)).replace(/\0+/g, "").split("|"); C.ad = (t[0] || "").trim(); C.seri = (t[1] || "").trim(); C.uretim = (t[2] || "").trim(); cihazCiz(); return; }
+  if (b.length >= 4 && b[0] >= 4 && b[0] <= 12) {
+    const v = b[2] | (b[3] << 8), simdi = performance.now(); C.mod = b[0]; C.deger = v; C.t = simdi;
+    let bas = false; if (b[1] === 1 && (C.btnOnce !== 1 || simdi - C.btnT > 350)) { bas = true; C.btnT = simdi; } C.btnOnce = b[1];
+    if (C.dinle) try { C.dinle(v, bas, b[0]); } catch (e) { console.log(e); }
+  }
+}
+function koptu() {
+  const vardi = C.bagli; C.bagli = false; C.kV = C.kK = null; cihazCiz(); sus();
+  if (vardi && !C.elleKes) { tost("Bağlantı kesildi, yeniden bağlanmayı deniyoruz."); konus("Bağlantı koptu"); if (T3.aktif) { T3.aktif = false; otoDur(); u3Ciz(); } yenidenDene(); }
+}
+async function gattBagla(d) {
+  C.cihaz = d; d.removeEventListener("gattserverdisconnected", koptu); d.addEventListener("gattserverdisconnected", koptu);
+  const s = await d.gatt.connect(), sv = await s.getPrimaryService(SVC);
+  C.kV = await sv.getCharacteristic(VERI); C.kK = await sv.getCharacteristic(KOMUT);
+  C.kV.removeEventListener("characteristicvaluechanged", paketGeldi); C.kV.addEventListener("characteristicvaluechanged", paketGeldi); await C.kV.startNotifications();
+  C.bagli = true; C.elleKes = false; AY.sonCihaz = d.name || "GR-4"; ayarKaydet(); C.ad = C.ad || d.name || "GR-4";
+  try { await yaz([77, 1]); } catch (e) {}
+  try { const b = await s.getPrimaryService("battery_service"), c = await b.getCharacteristic("battery_level"), v = await c.readValue(); C.pil = v.getUint8(0); } catch (e) {}
+  await bekle(350); if (C.istenenMod) await modAc(C.istenenMod);
+  cihazCiz(); tost("Bağlandı: " + (d.name || "GR-4")); konus("Cihaz bağlandı");
+}
+async function cihazEkle() {
+  if (!navigator.bluetooth) { await modal("Bluetooth Kapalı", "Bu tarayıcıda Bluetooth kullanılamıyor. Sayfayı telefonda Chrome ile açın; Chrome ayarlarında Bluetooth ve Konum izni açık olsun.", [{ad: "Tamam"}]); return; }
+  try {
+    $("bagNot").textContent = "Bağlanıyor...";
+    const d = await navigator.bluetooth.requestDevice({filters: [{namePrefix: "GR"}, {namePrefix: "A2"}, {namePrefix: "Ground"}, {services: [SVC]}], optionalServices: [SVC, "battery_service"]});
+    await gattBagla(d); $("bagNot").textContent = "";
+  } catch (e) {
+    $("bagNot").textContent = "";
+    if (!/cancel|chooser/i.test(e.message || "")) modal("Bağlantı Hatası", "Cihaz bulunamadı ya da bağlanılamadı (" + e.message + "). Cihazın açık olduğundan ve 10 metre mesafede olduğundan emin olun. Orijinal G-Portal açıksa kapatın.", [{ad: "Tekrar dene", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}]).then(r => { if (r.d === 1) cihazEkle(); });
+  }
+}
+// otomatik bağlan: daha önce izin verilen GR-4 açılınca kendiliğinden bağlanır (Chrome getDevices + ilan dinleme)
+let yenidenZ = null;
+async function otoBagla() {
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices || C.bagli) return;
+  try { const L = await navigator.bluetooth.getDevices(); for (const d of L) { if (!/GR|A2|Ground/i.test(d.name || "")) continue;
+      try { await gattBagla(d); return; } catch (e) {}
+      if (d.watchAdvertisements && !d.__izliyor) { d.__izliyor = true; d.addEventListener("advertisementreceived", async () => { if (C.bagli) return; try { await gattBagla(d); } catch (e) {} }); try { await d.watchAdvertisements(); } catch (e) {} } } } catch (e) {}
+}
+function yenidenDene() { clearInterval(yenidenZ); let n = 0; yenidenZ = setInterval(async () => { if (C.bagli || C.elleKes || ++n > 20) { clearInterval(yenidenZ); return; } try { if (C.cihaz) await gattBagla(C.cihaz); } catch (e) {} }, 3000); }
+async function kes() { C.elleKes = true; try { await yaz([77, 0]); } catch (e) {} try { C.cihaz && C.cihaz.gatt.connected && C.cihaz.gatt.disconnect(); } catch (e) {} C.bagli = false; cihazCiz(); }
+addEventListener("pagehide", () => { try { if (C.bagli) { C.elleKes = true; C.kK && C.kK.writeValue(new Uint8Array([77, 0])).catch(() => {}); C.cihaz.gatt.disconnect(); } } catch (e) {} }); // kapatınca cihazı bırak (orijinal G-Portal bağlanabilsin)
+function veriTaze() { return C.bagli && C.deger != null && performance.now() - C.t < 2000; }
+
+function cihazCiz() {
+  const L = $("cihazListe"), ad = C.ad || AY.sonCihaz || "";
+  if (!ad && !C.bagli) { L.innerHTML = `<div class="kart not" style="margin-bottom:10px">Bağlı bir cihazınız yok.</div>`; }
+  else L.innerHTML = `<div class="cihazKart"><div class="resim"><svg width="44" height="44" viewBox="0 0 44 44"><rect x="17" y="3" width="10" height="16" rx="3" fill="#1d2a3d" stroke="#6fa3ff"/><rect x="19" y="6" width="6" height="5" rx="1" fill="#7cc4ff"/><path d="M22 19v13" stroke="#9fb4cc" stroke-width="3"/><ellipse cx="22" cy="37" rx="15" ry="4" fill="none" stroke="#6fa3ff" stroke-width="3"/></svg></div>
+    <div style="flex:1;min-width:0"><b>${ad || "GR-4"}</b><span class="rozet ${C.bagli ? "bagli" : ""}">${C.bagli ? "Bağlandı" : "Bağlı değil"}</span>${C.pil != null ? ` <span class="rozet">Şarj %${C.pil}</span>` : ""}
+    <div class="not" style="margin-top:4px">${C.seri ? "Seri No " + C.seri : ""}${C.uretim ? " · Üretim " + C.uretim : ""}${C.bagli ? " · mod: " + (MOD_AD[C.mod] || C.mod) : ""}</div></div>
+    <button class="dugme ince ${C.bagli ? "ikinci" : ""}" style="width:auto" id="cihazDugme">${C.bagli ? "Bağlantıyı Kes" : "Cihazı Bağla"}</button></div>`;
+  const b = $("cihazDugme"); if (b) b.onclick = () => C.bagli ? kes() : (C.cihaz ? gattBagla(C.cihaz).catch(() => cihazEkle()) : cihazEkle());
+  $("tBagRozet").textContent = C.bagli ? "Bağlandı" : "Bağlı değil"; $("tBagRozet").className = "rozet" + (C.bagli ? " bagli" : "");
+  $("tCihazYazi").textContent = (ad || "GR-4 Dual") + (C.pil != null ? " · Şarj %" + C.pil : "");
+}
+$("cihazEkleBtn").onclick = cihazEkle;
+
+// ===================== GEZİNME =====================
+const yigin = [];
+function sekme(id) { document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("acik", e.id === id)); document.querySelectorAll("#sekmeler button").forEach(b => b.classList.toggle("secili", b.dataset.sekme === id)); if (id === "eDosya") dosyaCiz(); if (id === "eTarama") menuResim(); if (id === "eMenu") menuCiz(); }
+document.querySelectorAll("#sekmeler button").forEach(b => b.onclick = () => sekme(b.dataset.sekme));
+function tamAc(id) { const e = $(id); e.classList.add("acik"); yigin.push(id); try { history.pushState({portal: id}, ""); } catch (x) {} }
+function tamKapa(id) { $(id).classList.remove("acik"); const i = yigin.lastIndexOf(id); if (i >= 0) yigin.splice(i, 1); }
+const geriIs = {};
+async function geriBas() { const id = yigin[yigin.length - 1]; if (!id) return false; if (geriIs[id]) { const ok = await geriIs[id](); if (ok === false) { try { history.pushState({portal: id}, ""); } catch (x) {} return true; } } tamKapa(id); return true; }
+addEventListener("popstate", () => { if ($("bizimKat").classList.contains("acik")) { bizimKapa(); return; } geriBas(); });
+document.querySelectorAll("[data-geri]").forEach(b => b.onclick = () => { try { history.back(); } catch (e) { geriBas(); } });
+
+document.querySelectorAll("[data-git]").forEach(b => b.onclick = () => {
+  const g = b.dataset.git; sesHazir();
+  if (g === "3d") { ayarCiz(); tamAc("tAyar"); }
+  else if (g === "canli") canliAc();
+  else if (g === "pin") pinAc();
+  else if (g === "ded") dedAc();
+  else if (g === "res") modal("Özellik Kullanılamıyor", "Rezistivite özelliği yalnızca A2 GEO cihazlarında mevcuttur. (GR-4’te bu bölüm orijinal uygulamada da kapalıdır.)", [{ad: "Tamam"}]);
+});
+document.querySelectorAll("[data-bizim]").forEach(b => b.onclick = () => bizimAc(b.dataset.bizim === "ded" ? "dedektor.html" : "gr4.html", null, null));
+
+// ===================== TARAMA AYARLARI =====================
+function ayarCiz() {
+  document.querySelectorAll("[data-ayar]").forEach(g => g.querySelectorAll("button").forEach(b => { b.classList.toggle("secili", AY[g.dataset.ayar] === b.dataset.d); b.onclick = () => { AY[g.dataset.ayar] = b.dataset.d; ayarKaydet(); ayarCiz(); }; }));
+  document.querySelectorAll("[data-sayi]").forEach(g => { const k = g.dataset.sayi, mn = +g.dataset.min, mx = +g.dataset.max, ad = +(g.dataset.adim || 1), [e, o, a] = g.children;
+    o.textContent = String(AY[k]).replace(".", ","); e.onclick = () => { AY[k] = Math.max(mn, Math.round((AY[k] - ad) * 10) / 10); ayarKaydet(); ayarCiz(); }; a.onclick = () => { AY[k] = Math.min(mx, Math.round((AY[k] + ad) * 10) / 10); ayarKaydet(); ayarCiz(); }; });
+  document.querySelectorAll("[data-anahtar]").forEach(s => { s.classList.toggle("on", !!AY[s.dataset.anahtar]); s.onclick = () => { AY[s.dataset.anahtar] = !AY[s.dataset.anahtar]; ayarKaydet(); ayarCiz(); }; });
+  const a = AY.aralik / 100; $("ayarOzet").textContent = `${AY.w} hat × ${AY.h} nokta = ${AY.w * AY.h} nokta · alan ${((AY.w - 1) * a).toFixed(1).replace(".", ",")} m × ${((AY.h - 1) * a).toFixed(1).replace(".", ",")} m · ${AY.yon === "sol" ? "sol alttan" : "sağ alttan"} başla · ${AY.mod === "oto" ? "otomatik (" + AY.hiz + " sn)" : "her noktada cihaz düğmesine bas"}`;
+}
+$("baslatBtn").onclick = async () => {
+  if (!C.bagli) { const r = await modal("Bağlı bir cihazınız yok.", "Lütfen önce cihazınızı bağlayın.", [{ad: "Cihazı Bağla", deger: 1}, {ad: "Bağlamadan aç (dosya görmek için)", ikinci: true, deger: 2}, {ad: "İptal", ikinci: true, deger: 0}]);
+    if (r.d === 1) { await cihazEkle(); if (!C.bagli) return; } else if (r.d !== 2) return; }
+  taramaBasla();
+};
+
+// ===================== 3D TARAMA =====================
+// x = hat (Genişlik), y = hat üzerindeki nokta (Yükseklik, alttan yukarı). Yürüyüş: Zikzak / Paralel, Sol / Sağ alttan.
+const T3 = {aktif: false, w: 10, h: 10, yon: "sol", yol: "zikzak", aralik: 30, nok: [], konum: null, dosya: null, gorunum: "3d", esik: 0, yaw: -0.6, pitch: 0.95, zoom: 1, otoZ: null, t0: 0};
+function hucre(i) { const n = T3.h, x0 = Math.floor(i / n), k = i % n, par = T3.yol === "paralel", y = (par || x0 % 2 === 0) ? k : (n - 1 - k), x = T3.yon === "sag" ? T3.w - 1 - x0 : x0; return {x, y}; }
+function hatYonu(h) { return (T3.yol === "paralel" || h % 2 === 1) ? "aşağıdan yukarı" : "yukarıdan aşağı"; }
+function hatSonuCumle(h, alinan) { const ar = Math.round(T3.aralik), sag = T3.yon !== "sag", son = h + 1;
+  if (T3.yol === "paralel") return `${alinan}. ${h}. hat bitti. Hat başına dön, ${ar} santim ${sag ? "sağa" : "sola"} geç. ${son}. hat, aşağıdan yukarı.`;
+  const sagaDon = (h % 2 === 1) === sag; return `${alinan}. ${h}. hat bitti. ${sagaDon ? "Sağa" : "Sola"} dön, ${ar} santim geç. ${son}. hat, ${hatYonu(son)}.`; }
+let konumIzle = null;
+function konumBasla() { if (!navigator.geolocation) return; try { konumIzle = navigator.geolocation.watchPosition(p => { const k = {lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, t: Date.now()}; if (!T3.konum || k.acc <= T3.konum.acc + 3) T3.konum = k; }, () => {}, {enableHighAccuracy: true, maximumAge: 5000, timeout: 20000}); } catch (e) {} }
+function konumDur() { try { if (konumIzle != null) navigator.geolocation.clearWatch(konumIzle); } catch (e) {} konumIzle = null; }
+function taramaBasla() {
+  Object.assign(T3, {aktif: true, w: AY.w, h: AY.h, yon: AY.yon, yol: AY.yol, aralik: AY.aralik, nok: [], konum: null, dosya: null, gorunum: "3d", esik: 0, t0: Date.now()});
+  tamKapa("tAyar"); u3Kip("tarama"); tamAc("t3d"); konumBasla();
+  C.dinle = (v, bas) => { $("u3Deger").textContent = "değer " + (v >> 4); if (bas) noktaAl("cihaz"); };
+  if (C.bagli) modAc(MOD.MFS3D);
+  konus(`Tarama başladı. ${T3.w} hat, her hatta ${T3.h} nokta. Birinci hat, aşağıdan yukarı.` + (AY.mod === "oto" ? " Otomatik mod." : " Her noktada düğmeye bas."));
+  otoBasla(); u3Ciz();
+}
+function otoBasla() { otoDur(); if (AY.mod !== "oto" || !T3.aktif) return; setTimeout(() => { if (T3.aktif && AY.mod === "oto") T3.otoZ = setInterval(() => noktaAl("oto"), Math.max(500, AY.hiz * 1000)); }, 2500); }
+function otoDur() { if (T3.otoZ) { clearInterval(T3.otoZ); T3.otoZ = null; } }
+let sonEl = 0;
+function noktaAl(kaynak) {
+  if (!T3.aktif) return; const simdi = performance.now();
+  if (kaynak === "ekran") { if (simdi - sonEl < 250) return; sonEl = simdi; }
+  if (!veriTaze()) { $("u3Uyari").style.display = "block"; $("u3Uyari").textContent = C.bagli ? "2 saniyedir cihazdan veri gelmiyor — nokta alınmadı. Gerekli bobin (MFS sensör) bağlı mı?" : "Cihaz bağlı değil — nokta alınmadı."; if (simdi - (window.__vy || 0) > 4000) { window.__vy = simdi; konus("Veri yok"); } return; }
+  $("u3Uyari").style.display = "none";
+  const i = T3.nok.length, T = T3.w * T3.h; if (i >= T) return;
+  const {x, y} = hucre(i); T3.nok.push({x, y, ham: C.deger}); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+  const n = T3.h, alinan = i % n + 1, sonraki = i + 1;
+  if (sonraki >= T) { taramaBitir(true); return; }
+  if (sonraki % n === 0) konus(hatSonuCumle(Math.floor(i / n) + 1, alinan)); else konus(String(alinan));
+  u3Ciz();
+}
+function taramaBitir(tamam) { T3.aktif = false; otoDur(); konumDur(); konus(tamam ? `${T3.h}. Tarama bitti. ${T3.nok.length} nokta alındı. Kaydet.` : `Tarama durduruldu. ${T3.nok.length} nokta.`); u3Ciz(); if (C.bagli) modAc(0); }
+function u3Kip(k) { $("u3AracTarama").style.display = k === "tarama" ? "flex" : "none"; $("u3AracNokta").style.display = k === "tarama" ? "flex" : "none"; $("u3AracDosya").style.display = k === "dosya" ? "flex" : "none"; }
+// ölçüm ızgarası: c değeri (orijinal CSV ölçeği = ham >> 4)
+function izgara() {
+  if (T3.dosya) return T3.dosya;
+  const c = new Array(T3.w * T3.h).fill(null); T3.nok.forEach(p => c[p.y * T3.w + p.x] = p.ham / 16);
+  return {w: T3.w, h: T3.h, c, aralik: T3.aralik, yon: T3.yon, yol: T3.yol};
+}
+function u3Ciz() {
+  const D = izgara(), dolu = D.c.filter(v => v != null).length, T = D.w * D.h, i = T3.nok.length;
+  if (T3.dosya) { $("u3Bas").textContent = T3.dosya.ad.length > 26 ? T3.dosya.ad.slice(0, 25) + "…" : T3.dosya.ad; $("u3Ilerleme").textContent = `${D.w} hat × ${D.h} nokta · ${dolu} ölçüm · ${D.aralik} cm`; }
+  else { $("u3Bas").textContent = "3D Tarama"; $("u3Ilerleme").textContent = T3.aktif ? `Hat ${Math.floor(i / D.h) + 1} / ${D.w} · Nokta ${i % D.h + 1} / ${D.h} · ${i}/${T}` : `${i >= T ? "Tamamlandı" : "Durdu"} · ${i}/${T} nokta`;
+    $("u3Nokta").disabled = !T3.aktif; $("u3Bitir").disabled = !T3.aktif; $("u3Geri").disabled = !T3.nok.length; $("u3Kaydet").disabled = !T3.nok.length; }
+  $("u3Bos").style.display = dolu ? "none" : "block"; $("u3Bos").textContent = T3.aktif ? (AY.mod === "oto" ? "Yürümeye başla — noktalar kendiliğinden alınıyor" : "Her noktada cihazın düğmesine bas (ya da ● NOKTA AL)") : "Veri yok";
+  const vs = D.c.filter(v => v != null); $("u3Sol").textContent = vs.length ? "min " + Math.min(...vs).toFixed(1) : "min —"; $("u3Sag").textContent = vs.length ? "max " + Math.max(...vs).toFixed(1) : "max —";
+  $("u3Orta").textContent = T3.gorunum === "3d" ? "3D · sürükle: döndür · iki parmak: büyüt" : "Veri · her karede ölçülen değer";
+  $("u3Renk").querySelector("i").style.left = (4 + T3.esik * 92) + "%";
+  izgaraCiz($("u3Cv"), D, T3.gorunum, T3.esik, T3.aktif ? hucre(Math.min(i, T - 1)) : null);
+}
+// 3D yüzey (kendi çizicimiz): ölçülen ızgara 4 komşudan yumuşatılır, ölçülmemiş yer boş kalır.
+function aralikBul(D, esik) { const vs = D.c.filter(v => v != null).sort((a, b) => a - b); if (!vs.length) return {lo: 0, hi: 1}; const q = f => vs[Math.min(vs.length - 1, Math.max(0, Math.round(f * (vs.length - 1))))];
+  let lo = vs.length > 6 ? q(.03) : vs[0], hi = vs.length > 6 ? q(.97) : vs[vs.length - 1]; if (hi - lo < 1e-6) hi = lo + 1; lo = lo + (hi - lo) * esik * .9; return {lo, hi}; }
+function ornek(D, fx, fy) { const x0 = Math.floor(fx), y0 = Math.floor(fy); let s = 0, ws = 0;
+  for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) { const X = Math.min(D.w - 1, Math.max(0, x0 + dx)), Y = Math.min(D.h - 1, Math.max(0, y0 + dy)), v = D.c[Y * D.w + X]; if (v == null) continue; const w = (1 - Math.abs(fx - (x0 + dx))) * (1 - Math.abs(fy - (y0 + dy))); if (w <= 0) continue; s += v * w; ws += w; }
+  return ws > 0.05 ? s / ws : NaN; }
+function izgaraCiz(cv, D, gorunum, esik, imlec) {
+  const {W, H, k} = dpr(cv), g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+  const {lo, hi} = aralikBul(D, esik), t = v => (v - lo) / (hi - lo);
+  if (gorunum !== "3d" || D.w < 2 || D.h < 2) { // üstten 2D: kareler + sayılar
+    const cel = Math.min((W - 20 * k) / D.w, (H - 20 * k) / D.h), ox = (W - cel * D.w) / 2, oy = (H - cel * D.h) / 2;
+    for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) { const v = D.c[y * D.w + x], X = ox + x * cel, Y = oy + (D.h - 1 - y) * cel;
+      if (v == null) { g.strokeStyle = "#333"; g.strokeRect(X + .5, Y + .5, cel - 1, cel - 1); continue; }
+      const c = renk(t(v)); g.fillStyle = `rgb(${c})`; g.fillRect(X, Y, cel - 1, cel - 1);
+      if (cel > 18 * k) { g.fillStyle = "#000"; g.font = `700 ${Math.min(14 * k, cel * .32)}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(v >= 100 ? v.toFixed(0) : v.toFixed(1), X + cel / 2, Y + cel / 2); } }
+    if (imlec) { g.strokeStyle = "#fff"; g.lineWidth = 3 * k; g.strokeRect(ox + imlec.x * cel + 1, oy + (D.h - 1 - imlec.y) * cel + 1, cel - 3, cel - 3); g.lineWidth = 1; }
+    return;
+  }
+  const S = Math.max(1, Math.min(8, Math.round(36 / Math.max(D.w, D.h)))), GW = (D.w - 1) * S + 1, GH = (D.h - 1) * S + 1;
+  const en = Math.max(D.w - 1, D.h - 1), sx = (D.w - 1) / en, sy = (D.h - 1) / en;
+  const Z = new Float32Array(GW * GH); for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) Z[j * GW + i] = ornek(D, i / S, j / S);
+  const ca = Math.cos(T3.yaw), sa = Math.sin(T3.yaw), cb = Math.cos(T3.pitch), sb = Math.sin(T3.pitch), sc = Math.min(W, H) * .78 * T3.zoom, cx = W / 2, cy = H * .55;
+  const P = (i, j, z) => { const X = (i / (GW - 1) - .5) * sx, Y = (j / (GH - 1) - .5) * sy, x1 = X * ca - Y * sa, y1 = X * sa + Y * ca; return [cx + x1 * sc, cy - (y1 * sb + z * cb) * sc, y1 * cb - z * sb]; };
+  const yuk = v => v === v ? Math.max(0, Math.min(1, t(v))) * .32 : 0;
+  // taban ızgarası
+  g.strokeStyle = "rgba(255,255,255,.12)"; g.lineWidth = 1;
+  for (let i = 0; i < D.w; i++) { const a = P(i * S, 0, 0), b = P(i * S, GH - 1, 0); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  for (let j = 0; j < D.h; j++) { const a = P(0, j * S, 0), b = P(GW - 1, j * S, 0); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+  const Q = [];
+  for (let j = 0; j < GH - 1; j++) for (let i = 0; i < GW - 1; i++) { const v = [Z[j * GW + i], Z[j * GW + i + 1], Z[(j + 1) * GW + i + 1], Z[(j + 1) * GW + i]]; if (v.some(q => q !== q)) continue;
+    const p = [P(i, j, yuk(v[0])), P(i + 1, j, yuk(v[1])), P(i + 1, j + 1, yuk(v[2])), P(i, j + 1, yuk(v[3]))]; Q.push({p, d: (p[0][2] + p[1][2] + p[2][2] + p[3][2]) / 4, m: (v[0] + v[1] + v[2] + v[3]) / 4}); }
+  Q.sort((a, b) => b.d - a.d);
+  for (const q of Q) { const c = renk(t(q.m)); g.fillStyle = `rgb(${c})`; g.strokeStyle = `rgba(0,0,0,${S > 2 ? .18 : .35})`; g.beginPath(); g.moveTo(q.p[0][0], q.p[0][1]); for (let r = 1; r < 4; r++) g.lineTo(q.p[r][0], q.p[r][1]); g.closePath(); g.fill(); g.stroke(); }
+  // ölçüm noktaları (küçük) + sıradaki nokta
+  for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) { const v = D.c[y * D.w + x]; if (v == null) continue; const p = P(x * S, y * S, yuk(Z[y * S * GW + x * S])); g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(p[0] - k, p[1] - k, 2 * k, 2 * k); }
+  if (imlec) { const p = P(imlec.x * S, imlec.y * S, 0); g.strokeStyle = "#fff"; g.lineWidth = 2.5 * k; g.beginPath(); g.arc(p[0], p[1], 7 * k, 0, 7); g.stroke(); g.lineWidth = 1; }
+  // köşe yazıları: başlangıç köşesi
+  const b0 = P(0, 0, 0); g.fillStyle = "#9ca3af"; g.font = `${11 * k}px system-ui`; g.textAlign = "center"; g.fillText("1. hat", b0[0], b0[1] + 14 * k);
+}
+// döndür / büyüt
+(function () { const cv = $("u3Cv"), P = new Map(); let ilkD = 0, ilkZ = 1;
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; ilkD = Math.hypot(a[0] - b[0], a[1] - b[1]); ilkZ = T3.zoom; } });
+  cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (ilkD > 10) T3.zoom = Math.max(.5, Math.min(3, ilkZ * d / ilkD)); }
+    else { T3.yaw += (e.clientX - o[0]) * .01; T3.pitch = Math.max(.15, Math.min(1.5, T3.pitch + (e.clientY - o[1]) * .008)); } u3Ciz(); });
+  const bit = e => P.delete(e.pointerId); cv.addEventListener("pointerup", bit); cv.addEventListener("pointercancel", bit);
+  cv.addEventListener("wheel", e => { e.preventDefault(); T3.zoom = Math.max(.5, Math.min(3, T3.zoom * (e.deltaY < 0 ? 1.1 : .9))); u3Ciz(); }, {passive: false});
+})();
+(function () { const r = $("u3Renk"); const ayarla = e => { const b = r.getBoundingClientRect(); T3.esik = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)); u3Ciz(); };
+  r.addEventListener("pointerdown", e => { r.setPointerCapture(e.pointerId); ayarla(e); }); r.addEventListener("pointermove", e => { if (e.buttons || e.pressure) ayarla(e); }); })();
+$("u3Nokta").onclick = () => noktaAl("ekran");
+$("u3Bitir").onclick = () => taramaBitir(false);
+$("u3Geri").onclick = () => { if (T3.dosya || !T3.nok.length) return; T3.nok.pop(); const i = T3.nok.length; konus(`Silindi. ${Math.floor(i / T3.h) + 1}. hat, ${i % T3.h + 1}. nokta`); if (!T3.aktif && i < T3.w * T3.h) { T3.aktif = true; if (C.bagli) modAc(MOD.MFS3D); otoBasla(); } u3Ciz(); };
+$("u3Sifirla").onclick = async () => { const r = await modal("Emin misiniz?", "Devam ederseniz, verileriniz sıfırlanacak.", [{ad: "Evet", deger: 1, renk: "#e50c0c"}, {ad: "Hayır", ikinci: true, deger: 0}]); if (r.d !== 1) return; T3.nok = []; T3.aktif = true; T3.t0 = Date.now(); if (C.bagli) modAc(MOD.MFS3D); otoBasla(); konus("Sıfırlandı. Birinci hat."); u3Ciz(); };
+$("u3Veri").onclick = $("u3Veri2").onclick = () => { T3.gorunum = T3.gorunum === "3d" ? "veri" : "3d"; u3Ciz(); };
+$("u3Kaydet").onclick = () => taramaKaydet();
+geriIs.t3d = async () => {
+  if (T3.dosya) { T3.dosya = null; C.dinle = null; return true; }
+  if (!T3.nok.length) { T3.aktif = false; otoDur(); konumDur(); C.dinle = null; if (C.bagli) modAc(0); return true; }
+  const r = await modal("Bu taramayı kaydetmek ister misiniz?", `${T3.nok.length} nokta alındı.`, [{ad: "Kaydet", deger: 1}, {ad: "Kaydetmeden çık", ikinci: true, deger: 2}, {ad: "İptal", ikinci: true, deger: 0}]);
+  if (r.d === 0 || r.d == null) return false; if (r.d === 1) { const ok = await taramaKaydet(); if (!ok) return false; }
+  T3.aktif = false; otoDur(); konumDur(); C.dinle = null; if (C.bagli) modAc(0); return true;
+};
+function varsayilanAd() { const d = new Date(); return `${iki(d.getDate())}.${iki(d.getMonth() + 1)}.${d.getFullYear()} ${iki(d.getHours())}.${iki(d.getMinutes())} GR4 ${T3.yon === "sag" ? "SAG" : "SOL"} ${T3.yol === "paralel" ? "PARALEL" : "ZIKZAK"} ${T3.w}x${T3.h} ${T3.aralik}CM ${(AY.zemin || "toprak").toUpperCase()}`; }
+async function taramaKaydet() {
+  if (!T3.nok.length) return false;
+  const r = await modal("Dosya Adı", "", [{ad: "Kaydet", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}], varsayilanAd()); if (r.d !== 1) return false;
+  const D = izgara(), c = D.c.map(v => v == null ? null : Math.floor(v)), ince = D.c.map(v => v == null ? null : Math.round(v * 100) / 100);
+  const f = {id: "p" + Date.now(), ad: (r.v || varsayilanAd()).replace(/[\\/:*?"<>|]/g, "").trim() || varsayilanAd(), tarih: Date.now(), tur: "3d", w: D.w, h: D.h, c, ince, aralik: T3.aralik, yon: T3.yon, yol: T3.yol, zemin: AY.zemin, konum: T3.konum, fav: false, kaynak: "canli", cihaz: C.ad || "GR-4", seri: C.seri || ""};
+  try { await DB.koy(f); tost("Dosya başarıyla kaydedildi"); konus("Kaydedildi"); T3.nok = []; T3.aktif = false; otoDur(); dosyaAc(f); return true; }
+  catch (e) { modal("Dosya kaydedilemedi", String(e.message || e), [{ad: "Tamam"}]); return false; }
+}
+
+// ===================== DOSYALAR (telefonda, IndexedDB) =====================
+const DB = {db: null,
+  ac() { if (this.db) return Promise.resolve(this.db); return new Promise((res, rej) => { const r = indexedDB.open("portal_arti", 1); r.onupgradeneeded = () => r.result.createObjectStore("dosyalar", {keyPath: "id"}); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); }); },
+  async is(mod, f) { const db = await this.ac(); return new Promise((res, rej) => { const tx = db.transaction("dosyalar", mod), st = tx.objectStore("dosyalar"), r = f(st); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); }); },
+  hepsi() { return this.is("readonly", s => s.getAll()); }, koy(o) { return this.is("readwrite", s => s.put(o)); }, sil(id) { return this.is("readwrite", s => s.delete(id)); }};
+let fSekme = "tum", fTur = "";
+document.querySelectorAll("[data-fsekme]").forEach(b => b.onclick = () => { fSekme = b.dataset.fsekme; document.querySelectorAll("[data-fsekme]").forEach(x => x.classList.toggle("secili", x === b)); dosyaCiz(); });
+document.querySelectorAll("[data-ftur]").forEach(b => b.onclick = () => { fTur = b.dataset.ftur; document.querySelectorAll("[data-ftur]").forEach(x => x.classList.toggle("secili", x === b)); dosyaCiz(); });
+function kucukResim(cv, f) { const g = cv.getContext("2d"), W = cv.width, H = cv.height, D = {w: f.w, h: f.h, c: f.ince || f.c}, {lo, hi} = aralikBul(D, 0), cw = W / D.w, ch = H / D.h;
+  g.fillStyle = "#0b1220"; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < D.h; y++) for (let x = 0; x < D.w; x++) { const v = D.c[y * D.w + x]; if (v == null) continue; g.fillStyle = `rgb(${renk((v - lo) / (hi - lo))})`; g.fillRect(Math.floor(x * cw), Math.floor((D.h - 1 - y) * ch), Math.ceil(cw), Math.ceil(ch)); } }
+async function dosyaCiz() {
+  let L = []; try { L = await DB.hepsi(); } catch (e) {}
+  L.sort((a, b) => b.tarih - a.tarih); if (fSekme === "fav") L = L.filter(f => f.fav); if (fTur) L = L.filter(f => f.tur === fTur);
+  const kap = $("dosyaListe"); kap.innerHTML = "";
+  if (!L.length) { kap.innerHTML = `<div class="kart not" style="text-align:center;padding:28px">Henüz kaydedilmiş bir dosyanız yok.<br><br>＋ Dosya: G-Portal’dan paylaşılan CSV’yi buraya ekleyebilirsin.</div>`; return; }
+  for (const f of L) { const d = document.createElement("div"); d.className = "dosya"; const n = (f.c || []).filter(v => v != null).length;
+    d.innerHTML = `<canvas width="64" height="64"></canvas><div class="bilgi"><b></b><span>${tarihYaz(f.tarih)} · ${f.w}×${f.h} · ${n} nokta</span><span>${f.konum ? "📍 " + f.konum.lat.toFixed(5) + ", " + f.konum.lon.toFixed(5) : "Bilinmeyen Konum"}${f.kaynak === "dosya" ? " · içe aktarıldı" : ""}</span></div><button class="yildiz ${f.fav ? "on" : ""}">★</button><button class="dah">⋮</button>`;
+    d.querySelector("b").textContent = f.ad; kucukResim(d.querySelector("canvas"), f);
+    d.querySelector(".bilgi").onclick = d.querySelector("canvas").onclick = () => dosyaAc(f);
+    d.querySelector(".yildiz").onclick = async () => { f.fav = !f.fav; await DB.koy(f); dosyaCiz(); };
+    d.querySelector(".dah").onclick = () => dosyaMenu(f);
+    kap.appendChild(d); }
+}
+async function dosyaMenu(f) {
+  const r = await modal(f.ad, `${tarihYaz(f.tarih)} · ${f.w} hat × ${f.h} nokta · ${f.aralik} cm`, [{ad: "⇪ Paylaş", deger: "pay"}, {ad: "✎ Yeniden Adlandır", deger: "ad", ikinci: true}, {ad: "▶ Aç", deger: "ac", ikinci: true}, {ad: "＋ BİZİM: 📏 derinlik · 🗺 harita · 📱 AR · 🧊 3D/5D", deger: "bizim", renk: "#1f9d55"}, {ad: "🗑 Sil", deger: "sil", renk: "#e50c0c"}, {ad: "İptal", deger: null, ikinci: true}]);
+  if (r.d === "pay") paylas(f);
+  else if (r.d === "ac") dosyaAc(f);
+  else if (r.d === "bizim") bizimMenu(f);
+  else if (r.d === "ad") { const a = await modal("Yeniden Adlandır", "", [{ad: "Kaydet", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}], f.ad); if (a.d === 1 && a.v && a.v.trim()) { f.ad = a.v.replace(/[\\/:*?"<>|]/g, "").trim(); await DB.koy(f); tost("Dosyanız yeniden adlandırıldı."); dosyaCiz(); } }
+  else if (r.d === "sil") { const a = await modal("Bu taramayı silmek istediğinizden emin misiniz?", f.ad, [{ad: "Evet", deger: 1, renk: "#e50c0c"}, {ad: "Hayır", ikinci: true, deger: 0}]); if (a.d === 1) { await DB.sil(f.id); tost("Dosyanız silindi."); dosyaCiz(); } }
+}
+function dosyaAc(f) {
+  T3.dosya = {ad: f.ad, w: f.w, h: f.h, c: (f.ince || f.c).slice(), aralik: f.aralik || 30, yon: f.yon || "sol", yol: f.yol || "zikzak", kayit: f}; T3.aktif = false; T3.gorunum = "3d"; T3.esik = 0; C.dinle = null;
+  u3Kip("dosya"); if (!$("t3d").classList.contains("acik")) tamAc("t3d"); $("u3Uyari").style.display = "none"; $("u3Deger").textContent = f.konum ? "📍 konum var" : ""; u3Ciz();
+}
+$("u3Paylas").onclick = () => T3.dosya && paylas(T3.dosya.kayit);
+$("u3Harita").onclick = () => { const f = T3.dosya && T3.dosya.kayit; if (!f) return; if (f.konum) bizimMenu(f, "harita"); else modal("Bilinmeyen Konum", "Bu taramada GPS konumu yok (telefonun konumu kapalıydı ya da dosya G-Portal’dan geldi). Bizim GR-4 haritası telefonun ŞİMDİKİ konumunu kullanır.", [{ad: "Bizim haritada aç", deger: 1}, {ad: "Kapat", ikinci: true, deger: 0}]).then(r => { if (r.d === 1) bizimMenu(f, "harita"); }); };
+$("u3Derin").onclick = () => T3.dosya && bizimMenu(T3.dosya.kayit, "derin");
+$("u3Bizim").onclick = () => { const f = T3.dosya ? T3.dosya.kayit : null; if (f) bizimMenu(f); else if (T3.nok.length) modal("Önce kaydet", "Bizim programlar kayıtlı dosyayı açar. Taramayı kaydet, sonra ＋ BİZİM.", [{ad: "💾 Kaydet", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}]).then(r => { if (r.d === 1) taramaKaydet(); }); else bizimAc("gr4.html", null, null); };
+// --- dosya biçimleri: G-Portal CSV (x,y,z,c), ince CSV, Surfer GRD, KML ---
+function siraliCsv(f, ince) { const c = ince ? (f.ince || f.c) : f.c, L = [];
+  for (let y = f.h - 1; y >= 0; y--) for (let x = 0; x < f.w; x++) { const v = c[y * f.w + x]; if (v != null) L.push({x, y, v}); } // orijinal sıra: üst satırdan alta, soldan sağa
+  const vs = L.map(p => p.v), ort = vs.reduce((a, b) => a + b, 0) / (vs.length || 1), ar = (Math.max(...vs) - Math.min(...vs)) || 1;
+  return "x,y,z,c\n" + L.map(p => `${p.x},${p.y},${(Math.abs(p.v - ort) * 25 / ar).toFixed(2)},${p.v.toFixed(2)}`).join("\n") + "\n"; }
+function grd(f) { const c = f.ince || f.c, vs = c.filter(v => v != null), B = "1.70141e+38", L = ["DSAA", `${f.w} ${f.h}`, `0 ${f.w - 1}`, `0 ${f.h - 1}`, `${Math.min(...vs)} ${Math.max(...vs)}`];
+  for (let y = 0; y < f.h; y++) { const r = []; for (let x = 0; x < f.w; x++) { const v = c[y * f.w + x]; r.push(v == null ? B : v.toFixed(2)); } L.push(r.join(" ")); } return L.join("\n") + "\n"; }
+function kml(f) { const k = f.konum; return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${f.ad.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</name><Placemark><name>GR-4 tarama başlangıcı</name><description>${f.w} hat x ${f.h} nokta, ${f.aralik} cm, ±${Math.round(k.acc)} m</description><Point><coordinates>${k.lon},${k.lat},0</coordinates></Point></Placemark></Document></kml>\n`; }
+async function paylas(f) {
+  const s = [{ad: "CSV (G-Portal’ın kendi biçimi — orijinalde açılır)", deger: "csv"}, {ad: "CSV ince (ondalıklı)", deger: "ince", ikinci: true}, {ad: "GRD (Surfer ızgara)", deger: "grd", ikinci: true}];
+  if (f.konum) s.push({ad: "KML (Google Earth konumu)", deger: "kml", ikinci: true}); s.push({ad: "İptal", deger: null, ikinci: true});
+  const r = await modal("Dosya Paylaş", "Paylaşmak istediğiniz dosya formatını seçin", s); if (!r.d) return;
+  const ad = f.ad.replace(/[\\/:*?"<>|]/g, "").trim() || "tarama", M = {csv: [siraliCsv(f, false), ".csv", "text/csv"], ince: [siraliCsv(f, true), "_INCE.csv", "text/csv"], grd: [grd(f), ".grd", "application/octet-stream"], kml: [f.konum ? kml(f) : "", ".kml", "application/vnd.google-earth.kml+xml"]}[r.d];
+  const dosya = new File([M[0]], ad + M[1], {type: M[2]});
+  try { if (navigator.canShare && navigator.canShare({files: [dosya]})) { await navigator.share({files: [dosya], title: ad}); tost("Dosya paylaşıldı"); return; } } catch (e) { if (/abort/i.test(e.name || "")) return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(dosya); a.download = dosya.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); tost("İndirildi: " + dosya.name);
+}
+// --- içe aktar: G-Portal'ın paylaştığı CSV (ya da bizim GR-4 CSV'si) ---
+function csvCoz(metin) { const sat = metin.replace(/^﻿/, "").split(/\r?\n/).map(l => l.trim()).filter(Boolean); if (!sat.length) throw new Error("dosya boş");
+  const ayr = sat[0].includes(";") && !sat[0].includes(",") ? ";" : (sat[0].includes("\t") ? "\t" : ","), bas = sat[0].toLowerCase().split(ayr).map(t => t.replace(/["']/g, "").trim());
+  let ix = bas.indexOf("x"), iy = bas.indexOf("y"), ic = bas.indexOf("c"), ilk = 1;
+  if (ix < 0 || iy < 0 || ic < 0) { if (bas.length >= 4 && bas.every(t => !isNaN(parseFloat(t)))) { ix = 0; iy = 1; ic = 3; ilk = 0; } else throw new Error("Dosya içeriği hatalı (başlık x,y,z,c değil)"); }
+  const m = new Map(); for (let k = ilk; k < sat.length; k++) { const t = sat[k].split(ayr).map(q => q.replace(/["']/g, "").trim()), x = parseInt(t[ix], 10), y = parseInt(t[iy], 10), c = parseFloat((t[ic] || "").replace(",", ".")); if (x >= 0 && y >= 0 && isFinite(c)) m.set(x + "," + y, {x, y, c}); }
+  if (!m.size) throw new Error("içinde sayı bulunamadı"); const L = [...m.values()], w = Math.max(...L.map(p => p.x)) + 1, h = Math.max(...L.map(p => p.y)) + 1; if (w > 80 || h > 80) throw new Error(`ızgara çok büyük (${w}×${h})`);
+  const c = new Array(w * h).fill(null); L.forEach(p => c[p.y * w + p.x] = p.c); return {w, h, c}; }
+$("csvEkleBtn").onclick = () => { $("csvGir").value = ""; $("csvGir").click(); };
+$("csvGir").onchange = async () => { let n = 0; for (const fl of $("csvGir").files || []) { try { const {w, h, c} = csvCoz(await fl.text()), A = fl.name.replace(/[_]+/g, " ").toUpperCase(), cm = A.match(/(\d{1,3})\s*CM/);
+      const f = {id: "p" + Date.now() + "_" + n, ad: fl.name.replace(/\.csv$/i, ""), tarih: fl.lastModified || Date.now(), tur: "3d", w, h, c: c.map(v => v == null ? null : v), ince: c.slice(), aralik: cm && +cm[1] >= 5 && +cm[1] <= 300 ? +cm[1] : AY.aralik, yon: /\bSAG\b|SAĞ/.test(A) ? "sag" : "sol", yol: /PARALEL/.test(A) ? "paralel" : "zikzak", konum: null, fav: false, kaynak: "dosya"};
+      await DB.koy(f); n++; } catch (e) { modal("Geçersiz dosya formatı", fl.name + ": " + (e.message || e), [{ad: "Tamam"}]); } }
+  if (n) { tost(n + " dosya eklendi"); dosyaCiz(); } };
+
+// ===================== CANLI TARAMA (MFS, mod 6) =====================
+const CA = {kal: null, ilk: 0, gecmis: [], raf: 0, sonT: 0};
+function uyariGoster(id, bagliMod) { const u = $(id); if (!C.bagli) { u.style.display = "block"; u.innerHTML = "Lütfen önce cihazınızı bağlayın. <button class='beyazD' style='padding:4px 10px;margin-left:6px' onclick='window.__portalBagla()'>Cihazı Bağla</button>"; return; }
+  if (!veriTaze() || C.mod !== bagliMod) { u.style.display = "block"; u.textContent = "Cihazdan veri gelmiyor — Gerekli bobin bağlı değil! Bu işlem için gerekli bobini bağlayın."; return; } u.style.display = "none"; }
+window.__portalBagla = () => cihazEkle();
+function canliAc() { tamAc("tCanli"); CA.kal = null; CA.ilk = 0; CA.gecmis = []; sesHazir(); modAc(MOD.MFSCANLI);
+  C.dinle = (v, bas) => { if (CA.kal == null || CA.ilk < 10) { CA.kal = v; CA.ilk++; } if (bas) canliKal(); CA.gecmis.push(v); if (CA.gecmis.length > 600) CA.gecmis.shift(); };
+  cancelAnimationFrame(CA.raf); const dongu = () => { if (!$("tCanli").classList.contains("acik")) { sus(); return; } canliCiz(); CA.raf = requestAnimationFrame(dongu); }; dongu(); }
+function canliKal() { if (C.deger != null) CA.kal = C.deger; CA.ilk = 10; denge(MOD.MFSCANLI); tost("Kalibrasyon yapıldı", 1); }
+$("cKal").onclick = canliKal;
+geriIs.tCanli = () => { C.dinle = null; sus(); if (C.bagli) modAc(0); return true; };
+function canliCiz() {
+  uyariGoster("cUyari", MOD.MFSCANLI);
+  const cv = $("cCv"), {W, H, k} = dpr(cv), g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+  const kal = CA.kal == null ? 2048 : CA.kal, G = CA.gecmis, n = Math.min(G.length, 300), ust = 4095 - kal, alt = kal;
+  const map = v => v >= kal ? .5 - .5 * Math.pow((v - kal) / Math.max(1, ust), .6) : .5 + .5 * Math.pow((kal - v) / Math.max(1, alt), .6);
+  g.strokeStyle = "rgba(255,255,255,.25)"; g.setLineDash([6 * k, 6 * k]); g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke(); g.setLineDash([]);
+  if (n > 1) { const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, "#ff2d2d"); grad.addColorStop(.35, "#ffd400"); grad.addColorStop(.5, "#2bd46b"); grad.addColorStop(.65, "#00b7ff"); grad.addColorStop(1, "#3a3aff");
+    g.lineWidth = 3 * k; g.strokeStyle = grad; g.beginPath(); for (let i = 0; i < n; i++) { const v = G[G.length - n + i], x = W - (n - 1 - i) * (W / 299), y = map(v) * H; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  const v = C.deger, f = v == null || !veriTaze() ? null : v - kal;
+  $("cDeger").textContent = f == null ? "--" : (f > 0 ? "+" : "") + f; $("cDeger").style.color = f == null ? "#fff" : f > 15 ? "#ff6b4a" : f < -15 ? "#60a5fa" : "#fff"; $("cHam").textContent = "ham " + (v == null ? "—" : v) + " · kal " + kal;
+  if (f != null) ton(Math.abs(f) / 400, f > 0 ? 380 : 180); else sus();
+}
+
+// ===================== PIN POINTER (MFS, mod 5) =====================
+const PP = {kal: null, ilk: 0, raf: 0, sev: 0};
+function pinAyarCiz() { document.querySelectorAll("[data-pin]").forEach(s => { const k = s.dataset.pin, [a, o, e] = s.children; o.textContent = AY.pin[k]; a.onclick = () => { AY.pin[k] = Math.min(20, AY.pin[k] + 1); ayarKaydet(); pinAyarCiz(); }; e.onclick = () => { AY.pin[k] = Math.max(0, AY.pin[k] - 1); ayarKaydet(); pinAyarCiz(); }; }); }
+function pinAc() { tamAc("tPin"); PP.kal = null; PP.ilk = 0; sesHazir(); pinAyarCiz(); modAc(MOD.MFSPIN);
+  C.dinle = (v, bas) => { if (PP.kal == null || PP.ilk < 10) { PP.kal = v; PP.ilk++; } if (bas) pinKal(); };
+  cancelAnimationFrame(PP.raf); const dongu = () => { if (!$("tPin").classList.contains("acik")) { sus(); return; } pinCiz(); PP.raf = requestAnimationFrame(dongu); }; dongu(); }
+function pinKal() { if (C.deger != null) PP.kal = C.deger; PP.ilk = 10; denge(MOD.MFSPIN); tost("Kalibre edildi", 1); }
+$("pKal").onclick = pinKal;
+geriIs.tPin = () => { C.dinle = null; sus(); if (C.bagli) modAc(0); return true; };
+function pinCiz() {
+  uyariGoster("pUyari", MOD.MFSPIN);
+  const cv = $("pCv"), {W, H, k} = dpr(cv), g = cv.getContext("2d"); g.clearRect(0, 0, W, H);
+  const v = veriTaze() ? C.deger : null, kal = PP.kal == null ? 2048 : PP.kal, fark = v == null ? 0 : Math.abs(v - kal);
+  const ham = fark * (AY.pin.hass / 10) / 4, sayi = Math.max(0, Math.min(99, Math.round(ham - AY.pin.esik))); PP.sev += (sayi - PP.sev) * .25;
+  const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .4, N = 60, dolu = PP.sev / 99;
+  for (let i = 0; i < N; i++) { const a = -Math.PI * 1.25 + i / (N - 1) * Math.PI * 1.5, on = i / (N - 1) <= dolu && dolu > 0; g.strokeStyle = on ? `rgb(${renk(.35 + i / N * .65)})` : "#3a3a3a"; g.lineWidth = 4 * k;
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * R * .86, cy + Math.sin(a) * R * .86); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); }
+  g.fillStyle = "#1c1c1c"; g.beginPath(); g.arc(cx, cy, R * .74, 0, 7); g.fill(); g.strokeStyle = "#4a4a4a"; g.lineWidth = 6 * k; g.beginPath(); g.arc(cx, cy, R * .7, 0, 7); g.stroke();
+  g.fillStyle = sayi > 0 ? `rgb(${renk(.35 + dolu * .65)})` : "#666"; g.font = `300 ${R * .6}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(Math.round(PP.sev)), cx, cy + R * .03);
+  $("pHam").textContent = "ham " + (v == null ? "—" : v) + " · kal " + kal; if (v != null && sayi > 0) ton(dolu, 300); else sus();
+}
+
+// ===================== DEDEKTÖR (Gelişmiş Tarama, PI bobin, mod 11) =====================
+const DD = {kal: null, ilk: 0, raf: 0, gecmis: [], takip: 0};
+function dedAyarCiz() { document.querySelectorAll("[data-ded]").forEach(s => { const k = s.dataset.ded, [e, o, a] = s.children; o.textContent = AY.ded[k]; e.onclick = () => { AY.ded[k] = Math.max(0, AY.ded[k] - 1); ayarKaydet(); dedAyarCiz(); }; a.onclick = () => { AY.ded[k] = Math.min(10, AY.ded[k] + 1); ayarKaydet(); dedAyarCiz(); }; }); }
+function dedAc() { tamAc("tDed"); DD.kal = null; DD.ilk = 0; DD.gecmis = []; sesHazir(); dedAyarCiz(); modAc(MOD.PIGEL);
+  C.dinle = (v, bas) => { if (DD.kal == null || DD.ilk < 10) { DD.kal = v; DD.ilk++; } if (bas) dedKal();
+    if (AY.ded.takip > 0) DD.kal += (v - DD.kal) * AY.ded.takip * .0004; DD.gecmis.push(v); if (DD.gecmis.length > 400) DD.gecmis.shift(); };
+  cancelAnimationFrame(DD.raf); const dongu = () => { if (!$("tDed").classList.contains("acik")) { sus(); return; } dedCiz(); DD.raf = requestAnimationFrame(dongu); }; dongu(); }
+function dedKal() { if (C.deger != null) DD.kal = C.deger; DD.ilk = 10; denge(MOD.PIGEL); tost("Kalibrasyon yapıldı", 1); }
+$("dKal").onclick = dedKal;
+$("dBizim").onclick = () => bizimAc("dedektor.html", null, null);
+geriIs.tDed = () => { C.dinle = null; sus(); if (C.bagli) modAc(0); return true; };
+function dedCiz() {
+  uyariGoster("dUyari", MOD.PIGEL);
+  const v = veriTaze() ? C.deger : null, kal = DD.kal == null ? 0 : DD.kal, f = v == null ? 0 : (v - kal) * (.4 + AY.ded.hass * .12), gnd = AY.ded.gnd * 3, s = Math.abs(f) > gnd ? Math.round(f) : 0;
+  $("dSayi").textContent = v == null ? "0" : String(s); $("dSinif").textContent = v == null ? "Bilinmiyor" : s === 0 ? "Sinyal yok" : s > 0 ? "Pozitif sinyal (+)" : "Negatif sinyal (−)"; $("dMod").textContent = "PI Gelişmiş" + (C.bagli ? " · " + (MOD_AD[C.mod] || "mod " + C.mod) : "");
+  const cv = $("dCv"), {W, H, k} = dpr(cv), g = cv.getContext("2d"); g.clearRect(0, 0, W, H); const G = DD.gecmis, n = Math.min(G.length, 200);
+  g.strokeStyle = "rgba(255,255,255,.25)"; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  if (n > 1) { const olc = Math.max(40, ...G.slice(-n).map(x => Math.abs(x - kal))); g.lineWidth = 2.5 * k; g.strokeStyle = "#ffd400"; g.beginPath();
+    for (let i = 0; i < n; i++) { const x = W - (n - 1 - i) * W / 199, y = H / 2 - (G[G.length - n + i] - kal) / olc * H * .45; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+  if (v != null && s !== 0) ton(Math.min(1, Math.abs(s) / 300) * AY.ded.ses / 5, s > 0 ? 420 : 200); else sus();
+}
+
+// ===================== BİZİM PROGRAMLAR (içeride) =====================
+// Dosya, bizim GR-4 CANLI ÇEKİM'e (gr4.html, dokunulmadı) kendi "CSV aç" girişinden verilir; sonra istenen düğmeye basılır.
+async function bizimMenu(f, hedef) {
+  if (!hedef) { const r = await modal("BİZİM GR-4 özellikleri", f.ad, [{ad: "📏 Derinlik (yarı-genişlik + Euler)", deger: "derin"}, {ad: "📊 ANALİZ (çukur deseni, hedefler)", deger: "analiz", ikinci: true}, {ad: "🧊 3D / 5D", deger: "uc", ikinci: true}, {ad: "📱 AR (hedef yerinde, kamera)", deger: "ar", ikinci: true}, {ad: "🗺 Harita", deger: "harita", ikinci: true}, {ad: "İptal", deger: null, ikinci: true}]); hedef = r.d; if (!hedef) return; }
+  bizimAc("gr4.html", new File([siraliCsv(f, true)], (f.ad.replace(/[\\/:*?"<>|]/g, "") || "tarama") + ".csv", {type: "text/csv"}), hedef);
+}
+async function bizimAc(sayfa, dosya, hedef) {
+  if (!dosya && C.bagli) { const r = await modal("Cihaz PORTAL+’a bağlı", "Bizim program cihaza kendisi bağlanacak. PORTAL+ bağlantısı kesilsin mi?", [{ad: "Evet, bizim programda bağlan", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}]); if (r.d !== 1) return; await kes(); }
+  // her açılışta YENİ çerçeve: eski çerçeve adres değiştirirse telefonun geri tuşu çerçevenin içinde gezer, PORTAL+'a dönmezdi
+  const eski = $("bizimCer"), f = document.createElement("iframe"); f.id = "bizimCer"; f.title = "Bizim program"; eski.replaceWith(f);
+  const ad = sayfa === "dedektor.html" ? "GR-4 DEDEKTÖR" : "GR-4 CANLI ÇEKİM", no = (bizimAc.no = (bizimAc.no || 0) + 1);
+  $("bizimBas").textContent = ad; $("bizimDurum").textContent = "açılıyor…"; $("bizimKat").classList.add("acik"); try { history.pushState({portal: "bizim"}, ""); } catch (e) {}
+  f.onload = async () => {
+    if (no !== bizimAc.no || !f.contentWindow || !new RegExp(sayfa.replace(".", "\\.")).test(f.contentWindow.location.href)) return;
+    const w = f.contentWindow, d = f.contentDocument; try { w.confirm = () => true; } catch (e) {}
+    if (!dosya) { $("bizimDurum").textContent = "hazır"; return; }
+    const bul = async (fn, sn) => { for (let t = 0; t < (sn || 8) * 10; t++) { const e = fn(); if (e) return e; await bekle(100); } return null; };
+    try {
+      const inp = await bul(() => d.querySelector('input[type=file][accept^=".csv"]'), 8); if (!inp) throw new Error("CSV girişi bulunamadı");
+      const dt = new DataTransfer(); dt.items.add(dosya); inp.files = dt.files; inp.dispatchEvent(new Event("change", {bubbles: true}));
+      $("bizimDurum").textContent = "dosya açıldı"; await bekle(1200);
+      const yazili = rx => () => [...d.querySelectorAll("button")].find(b => rx.test(b.textContent) && b.offsetParent !== null && !b.disabled);
+      const tik = async (fn, m) => { const b = await bul(fn, 5); if (b) { b.scrollIntoView({block: "center"}); b.click(); $("bizimDurum").textContent = m; } else $("bizimDurum").textContent = "dosya açıldı — düğme aşağıda"; };
+      if (hedef === "derin") await tik(() => { const b = d.getElementById("derinGosterBtn"); return b && !b.disabled ? b : null; }, "📏 derinlik gösteriliyor");
+      else if (hedef === "analiz") await tik(() => { const b = d.getElementById("analizGitBtn"); return b && !b.disabled ? b : null; }, "📊 analiz");
+      else if (hedef === "harita") await tik(() => { const b = d.getElementById("haritaAcBtn"); return b && !b.disabled ? b : null; }, "🗺 harita");
+      else if (hedef === "uc") await tik(() => d.querySelector('button[data-i="uc"]') || yazili(/🧊 ?3D/)(), "🧊 3D");
+      else if (hedef === "ar") await tik(yazili(/📱 ?AR/), "📱 AR → kamera izni ver");
+      else { const iz = d.getElementById("izgara"); if (iz) iz.scrollIntoView({block: "center"}); }
+    } catch (e) { $("bizimDurum").textContent = "otomatik açılamadı: " + (e.message || e) + " — 📂 CSV aç düğmesiyle aç"; }
+  };
+  f.src = sayfa + "?portalArti=" + Date.now();
+}
+function bizimKapa() { $("bizimKat").classList.remove("acik"); const f = document.createElement("iframe"); f.id = "bizimCer"; f.title = "Bizim program"; $("bizimCer").replaceWith(f); setTimeout(otoBagla, 400); } // çerçeve kaldırılır: arkada çalışmaz, cihazı tutmaz
+$("bizimGeri").onclick = () => { try { history.back(); } catch (e) { bizimKapa(); } };
+
+// ===================== MENÜ =====================
+function menuCiz() {
+  const L = $("menuListe"), satirlar = [
+    ["👤", "Profil", "Hesap gerekmez (internetsiz)", null],
+    ["🌐", "Dil", "Türkçe", null],
+    ["🌙", "Karanlık Mod", "", "tema"],
+    ["ᛒ", "Bluetooth", C.bagli ? "Bağlandı" : "Bağlı değil", () => C.bagli ? kes() : cihazEkle()],
+    ["🔊", "Ses (cihaz tonu)", "", "sesAc"],
+    ["🗣", "Sesli sayma (3D tarama)", "", "ses"],
+    ["🔑", "Lisans", C.seri ? "Seri No " + C.seri : "cihaz bağlanınca", () => modal("Lisans", `Cihaz: ${C.ad || "—"}<br>Seri Numarası: ${C.seri || "—"}<br>Üretim Tarihi: ${C.uretim || "—"}`, [{ad: "Tamam"}])],
+    ["ℹ", "Hakkımızda", "PORTAL+ Sürüm " + SURUM, () => modal("PORTAL+ Sürüm " + SURUM, "G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) kendi kodumuzla yapıldı; içinde bizim GR-4 programları açılır. Orijinal G-Portal telefonda olduğu gibi kalır. Kayıtlar telefonda kalır, internete gitmez.", [{ad: "Tamam"}])],
+    ["❓", "Yardım", "", () => modal("Yardım", "1) Ana Sayfa → Cihaz Ekle (GR-4 açık olsun; orijinal G-Portal kapalı olsun). Bir kez izin verince sonraki açılışta kendisi bağlanmayı dener.<br>2) Tarama → 3D Tarama → Tarama Ayarları → Başlat. Her noktada cihaz düğmesine bas; telefon sayar, hat sonunda “sağa / sola dön” der.<br>3) Kaydet → Dosyalar. ⋮ → Paylaş: CSV (G-Portal biçimi; orijinal G-Portal’da da açılır), GRD, KML.<br>4) ＋ BİZİM → derinlik, analiz, 3D/5D, AR, harita (bizim GR-4 içeride açılır).<br>5) G-Portal’dan paylaşılan CSV: Dosyalar → ＋ Dosya.", [{ad: "Tamam"}])],
+    ["📜", "Sürüm notları", "", () => { location.href = "index.html#degisiklikler"; }],
+    ["⌂", "Programlar menüsü", "", () => { location.href = "index.html"; }]];
+  L.innerHTML = ""; satirlar.forEach(([ik, ad, sag, is]) => { const b = document.createElement("button"); b.className = "mSatir";
+    const anah = typeof is === "string"; const on = is === "tema" ? AY.tema !== "acik" : anah ? !!AY[is] : false;
+    b.innerHTML = `<span class="ik">${ik}</span><span>${ad}</span>${anah ? `<span class="anahtar ${on ? "on" : ""}"></span>` : `<span class="sag">${sag}</span>`}`;
+    b.onclick = () => { if (is === "tema") { AY.tema = AY.tema === "acik" ? "koyu" : "acik"; document.body.classList.toggle("acik", AY.tema === "acik"); ayarKaydet(); menuCiz(); } else if (anah) { AY[is] = !AY[is]; ayarKaydet(); menuCiz(); if (is === "sesAc") document.querySelectorAll("[data-sesac]").forEach(x => x.textContent = AY.sesAc ? "🔊" : "🔇"); } else if (is) is(); };
+    L.appendChild(b); });
+  $("menuSurum").textContent = "Sürüm " + SURUM;
+}
+
+// ===================== Tarama menüsü resimleri (kendi çizimimiz) =====================
+function menuResim() {
+  document.querySelectorAll("canvas[data-res]").forEach(cv => { const g = cv.getContext("2d"), W = cv.width, H = cv.height, r = cv.dataset.res; g.clearRect(0, 0, W, H);
+    if (r === "3d" || r === "b3d") { for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) { const x = (i - 7) / 7, y = (j - 7) / 7, z = Math.exp(-((x - .2) ** 2 + (y + .1) ** 2) * 4) * (r === "b3d" ? -1 : 1);
+        const px = W / 2 + (x - y) * W * .3, py = H * .6 + (x + y) * H * .16 - z * H * .35; g.fillStyle = `rgb(${renk(.5 + z * .5)})`; g.fillRect(px - 3, py - 3, 6, 6); } }
+    else if (r === "canli") { g.strokeStyle = "#2bd46b"; g.lineWidth = 3; g.beginPath(); for (let x = 0; x < W; x += 3) { const y = H / 2 - Math.sin(x / 9) * 10 * Math.exp(-(((x - W * .6) / 30) ** 2)) * 3 - Math.sin(x / 5) * 2; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    else if (r === "pin" || r === "bded") { const cx = W / 2, cy = H / 2, R = H * .42; for (let i = 0; i < 30; i++) { const a = -Math.PI * 1.25 + i / 29 * Math.PI * 1.5; g.strokeStyle = i < 20 ? `rgb(${renk(.3 + i / 30 * .7)})` : "#444"; g.lineWidth = 3; g.beginPath(); g.moveTo(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); }
+      g.fillStyle = "#fff"; g.font = `600 ${R * .7}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(r === "pin" ? "88" : "Fe", cx, cy); }
+    else if (r === "res") { g.strokeStyle = "#9cc3ff"; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(W * .2 + i * W * .2, H * .25); g.lineTo(W * .2 + i * W * .2, H * .6); g.stroke(); } g.strokeStyle = "#ffb347"; g.beginPath(); g.ellipse(W / 2, H * .62, W * .32, H * .22, 0, 0, Math.PI); g.stroke(); }
+    else if (r === "ded") { g.strokeStyle = "#ffd400"; g.lineWidth = 3; g.beginPath(); for (let x = 0; x < W; x += 2) { const y = H / 2 - 28 * Math.exp(-(((x - W / 2) / 14) ** 2)) + 3 * Math.sin(x / 4); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } });
+}
+
+// ===================== BAŞLANGIÇ =====================
+const IPUC = ["Cihazınızı dik tutun ve tarama sırasında eşit adımlar atın.", "Her taramadan önce cihazı boş zeminde kalibre edin (cihaz düğmesi).", "Aynı yeri iki yönde tarayın: iki taramada da çıkan yer gerçektir.", "Paylaş → CSV dosyası orijinal G-Portal’da da açılır.", "＋ BİZİM → 📏 Derinlik: hedefin tahmini derinliğini gösterir."];
+$("ipucuYazi").textContent = IPUC[new Date().getDate() % IPUC.length];
+cihazCiz(); menuResim(); setTimeout(otoBagla, 600);
+addEventListener("resize", () => { if ($("t3d").classList.contains("acik")) u3Ciz(); });
+window.PORTAL_ARTI = {C, T3, AY, DB, MOD, paketGeldi, csvCoz, siraliCsv, grd, izgara, dosyaAc, taramaBasla, noktaAl, hucre, bizimAc, modAc};
+})();
+</script>
+
+<script id="yeniSurumJs">
+(function(){if(!("serviceWorker"in navigator))return;
+  var mesgul=false,dosyaVar=false,sayfa=location.pathname.split("/").pop()||"index.html";
+  function isaretle(o,ad){try{if(o&&o[ad]){var f=o[ad].bind(o);o[ad]=function(){mesgul=true;return f.apply(null,arguments)}}}catch(e){}}
+  isaretle(navigator.usb,"requestDevice");isaretle(navigator.serial,"requestPort");
+  document.addEventListener("change",function(e){var t=e.target;if(t&&t.type==="file"&&t.files&&t.files.length){mesgul=true;dosyaVar=true}},true);
+  function bosta(){try{var G=window.GP_CANLI;if(G&&G.D&&(G.D.bagli||G.D.akis||G.D.kayit))return false}catch(e){}return !mesgul}
+  function serit(m,ac){var b=document.getElementById("ysBar");if(!b){b=document.createElement("div");b.id="ysBar";b.style.cssText="position:fixed;left:8px;bottom:88px;z-index:2147483200;background:#065f46;color:#fff;border-radius:10px;padding:8px 10px;font:700 13px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.5)";document.body.appendChild(b)}
+    b.innerHTML=m+(ac?" <button style='background:#fff;color:#065f46;border:0;border-radius:7px;padding:6px 10px;font-weight:800'>Şimdi aç</button>":"");var bt=b.querySelector("button");if(bt)bt.onclick=function(){location.reload()}}
+  var bekliyor=null;
+  navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(!d||d.tip!=="yeniHazir")return;if(d.sayfa&&d.sayfa!==sayfa)return;
+    var sn=d.surum?" Sürüm "+d.surum:"";
+    if(bosta()){serit("🆕 Yeni"+sn+" indi, açılıyor…",false);setTimeout(function(){location.reload()},1800);return}
+    serit("🆕 Yeni"+sn+" indi — "+(dosyaVar?"açık dosyan kaybolmasın diye beklemede; sonraki açılışta kendisi açılır":"tarama bozulmasın diye bekliyor, iş bitince kendisi açılır"),true);
+    if(!bekliyor)bekliyor=setInterval(function(){if(dosyaVar)return;try{var G=window.GP_CANLI;if(G&&G.D&&!G.D.bagli&&!G.D.akis&&!G.D.kayit){clearInterval(bekliyor);location.reload()}}catch(x){}},4000)})})();
+</script>
+<script id="ysBekleyenJs">try{window.__ysHazir=true;(window.__ysBekleyen||[]).splice(0).forEach(function(d){navigator.serviceWorker.dispatchEvent(new MessageEvent("message",{data:d}))});}catch(e){}</script>
+<script id="surumGosterJs">
+(function(){function bas(){var e=document.querySelector('.surumNo,.surum');var v=e&&(e.textContent.match(/(\d+)/)||[])[1];if(!v)return;
+  var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
+  var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
+  var DEG={1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
+  if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
+    var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
+    t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';
+    t.querySelector('button').onclick=function(){t.remove()};document.body.appendChild(t)}}
+  if(document.readyState==='loading')addEventListener('DOMContentLoaded',bas);else bas()})();
+</script>
+</body>
+</html>
