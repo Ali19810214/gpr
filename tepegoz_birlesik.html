@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.5</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.6</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -155,7 +155,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.5</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.6</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -309,14 +309,16 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 <!-- Kaydet -->
 <div class="pen" id="pKaydet"><div class="kutu"><button class="kapat">✕</button><h3>Taramayı Kaydet</h3>
   <div class="satir"><label>İsim</label><input type="text" id="kIsim" placeholder="örn. kuduk arbob ungdan"></div>
+  <details id="kAyr" style="display:none"><summary class="not" style="cursor:pointer">Ayrıntılar (isteğe bağlı: yön, ortam, not — hepsi otomatik dolu)</summary>
   <div class="satir"><label>Bakış yönü</label><div class="sec" id="kYon"><button data-v="K">K</button><button data-v="D">D</button><button data-v="G">G</button><button data-v="B">B</button><button data-v="KD">KD</button><button data-v="GD">GD</button><button data-v="GB">GB</button><button data-v="KB">KB</button></div></div>
   <div class="not" id="kYonNot"></div>
   <div class="satir"><label>Ortam</label><div class="sec" id="kOrtam"><button data-v="Dış">Dış</button><button data-v="İç">İç</button></div></div>
   <div class="satir"><label>Duruş noktası</label><input type="text" id="kNokta" placeholder="örn. 1. nokta, kapının önü"></div>
   <div class="satir"><label>Konum</label><span id="kKonum" class="not">alınıyor…</span><button id="kKonumAl">Konum al</button></div>
   <div class="satir"><label>Not</label><input type="text" id="kNot" placeholder="isteğe bağlı"></div>
-  <div class="satir"><button id="kIptal" style="flex:1">İptal</button><button id="kTamam" class="yesil" style="flex:2">Kaydet + 📤 Claude'a gönder</button></div>
-  <p class="not">Kayıt telefonda saklanır ve zip dosyası olarak verilir: veri_tum_olcumler.csv (bilgisayardaki PROTON_CEKIM ile aynı sütunlar), proton_kure.dat (GPR OTOMATİK / Proton görüntüleyici açar), 0_BILGI.txt (yer, yön, ayarlar), anomaliler.txt, 1_PROTON_KURE.png, 2_SONAR.png.</p>
+  </details>
+  <div class="satir"><button id="kIptal" style="flex:1">İptal</button><button id="kTamam" class="yesil" style="flex:2">💾 Kaydet</button></div>
+  
 </div></div>
 
 <!-- Aç -->
@@ -372,7 +374,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "2.5";
+const SURUM = "2.6";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -393,6 +395,7 @@ function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
 if (Math.abs((KAL.egim_ofset || 0) + 17.4268) < 0.01) { KAL.egim_ofset = 0; yaz("proton_kal", KAL); }   // eski laptop düzeltmesi kaldırıldı (1.5)
 if (!AY.gos15) { AY.gosterim = "duz"; AY.gos15 = 1; yaz("proton_ayar", AY); }
+if (!AY.sade26) { AY.ses = 0; AY.taramaVideo = 0; AY.aci = 0; AY.rehber = 0; AY.sade26 = 1; yaz("proton_ayar", AY); }   // 2.6: orijinal gibi sade — kendi kendine konuşma / yazı yok
 
 // ================= yardımcılar =================
 const $ = id => document.getElementById(id);
@@ -743,7 +746,7 @@ function kureCiz(cv, kayit = false) {
     ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(12 * (kayit ? 1.6 : EKRAN_KAT))}px system-ui`; ctx.fillText(String(i + 1), x + r + 2, y - r);
   });
   if (doluMu()) { noktaCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT); cetvelCiz(ctx, Wc, Hc, D, kayit ? 1.6 : EKRAN_KAT); }
-  tepeCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT);
+  if (kayit || AY.etiket) tepeCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT);   // 2.6: ekranda etiket yok (orijinal gibi); kayıt resminde var
   if (!kayit) secimCiz(ctx, Wc, Hc, az0, gen, el1, EKRAN_KAT);
   if (!kayit) satirCiz(ctx, Wc, Hc, el1, EKRAN_KAT);
   if (!kayit && HEDEF) { const x = (((HEDEF.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - HEDEF.egim) / GOR.yuk * Hc, k2 = EKRAN_KAT;
@@ -851,6 +854,7 @@ function raporCiz() {
 
 // ================= REHBER (sesli) =================
 function rehber(s) {
+  if (!AY.rehber) return;   // 2.6: varsayılan kapalı
   const ic = AY.ortam === "İç";
   if (s.gyro > SALLANMA * 1.3) { soyle("Yavaş", "yavas", 4); buyuk("YAVAŞ", 1); return; }
   if (AY.satir) satirRehber(s);
@@ -976,7 +980,6 @@ function cekimBaslat() {
   if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
   if (!IS.hazir) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
   if (Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
-  if (VERI.length && !kaydedildi && !confirm("Önceki tarama kaydedilmedi. Silinsin mi?")) return;
   VERI = []; HUC = new Map(); GECIS = 0; sonYonDeg = null; sonYonYon = 0; YB_HAZIR = false; AKTIF_KAYIT = null; kaydedildi = false;
   TG.q = {n: 0, pos: 0, kn: 0, kuzey: 0, dmin: null, kal: tgKalibre()}; TG.rapor = null;
   CEKIM = true; CEKIM_BAS = Date.now(); GOR.oto = true; satirSifirla(); if (HEDEF) hedefKapat(); KAYIT_GPS = null; aciBasla(); konumOto();
@@ -991,7 +994,7 @@ function cekimDurdur() {
   TG.rapor = tgRapor(); KUREDATA = null; ciz(true); sonucYaz();
   if (TG.rapor && TG.rapor.sorunlu) soyle("Dikkat: çekim ideal koşullarda yapılmadı. Raporu oku."); 
   soyle(`Çekim durdu. ${VERI.length} ölçüm. ${SON_AN.length} yer bulundu.`); bip("uzun");
-  if (VERI.length > 20) setTimeout(() => { if (confirm(`Tarama durdu: ${VERI.length} ölçüm, ${SON_AN.length} yer.\nBu çekimi kaydedeyim mi?`)) kaydetAc(); }, 300);
+  if (VERI.length > 20) uyar(`Tarama durdu: ${VERI.length} ölçüm · ${SON_AN.length} yer — saklamak için 💾 Kaydet`, 4);
 }
 let kaydedildi = true, AKTIF_KAYIT = null;
 function yeni() { if (CEKIM) cekimDurdur(); if (VERI.length && !kaydedildi && !confirm("Kaydedilmemiş tarama silinsin mi?")) return; VERI = []; HUC = new Map(); KUREDATA = null; SON_AN = []; AKTIF_KAYIT = null; kaydedildi = true; GOR.oto = true; sonucYaz(); ciz(true); }
@@ -1242,7 +1245,7 @@ Kanallar       : ${aktifK().map(k => "S" + k).join(", ")} (gürültü ${KAN.map(
 Düzeltmeler    : kayma ${AY.kayma ? "açık" : "kapalı"} · yöne bağımsız ${YB_HAZIR ? "uygulandı" : "uygulanmadı"}
 Eşik           : ${esik()} kat · bulunan yer: ${SON_AN.length}
 Arazi filtresi : ${FILT_ON ? filtAdlari().join(", ") : "kapalı (orijinal görüntü)"}
-Kalibrasyon    : TAM AYAR ${KAL.tarih || "-"} · pusula ayarı ${KAL.pusula_tablo ? "var" : "yok"}
+Kalibrasyon    : ${KAL.magkal ? `Yazılım ${KAL.magkal.kalite}${KAL.magkal.oto ? " (otomatik)" : ""} ${KAL.magkal.tarih} · kapsama %${KAL.magkal.kapsama} · hata %${KAL.magkal.hata}` : "yazılım kalibrasyonu yok"} · TAM AYAR ${KAL.tarih || "-"} · pusula ayarı ${KAL.pusula_tablo ? "var" : "yok"}
 Not            : ${not || "-"}
 Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_${v.tur || "YER"}_VIDEO_${i + 1}.webm (${v.sure.toFixed(0)} sn, ${v.saat})`).join(", ") : "yok"} · çekim animasyonu: 6_CEKIM_ANIMASYON.webm
 Yer fotoğrafı  : ${FOTOLAR.length ? FOTOLAR.map((f, i) => `5_YER_${f.tur}_${i + 1}.jpg (telefon ${f.yon.toFixed(0)}° ${YON_UZUN[yonAdi(f.yon)]}, eğim ${f.egim.toFixed(0)}°, ${f.saat}${f.gps ? `, ${f.gps.lat.toFixed(6)},${f.gps.lon.toFixed(6)} ±${Math.round(f.gps.acc)} m` : ""})`).join("\n                 ") : "yok"}
@@ -1263,9 +1266,7 @@ ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ –
   const blob = zipYap(dosyalar);
   try { await dbYaz({ad, tarih: d.toISOString(), olcum: VERI.length, yon: kSecYon, ortam: kSecOrtam, gps: KOK, hedefler: HDF, zip: blob}); } catch (e) { uyar("Telefona yazılamadı: " + e.message, 5); }
   kaydedildi = true; AKTIF_KAYIT = ad; pKapat("pKaydet"); FOTOLAR = []; fotoSay(); VIDEOLAR = []; KAYITLAR_HARITA = null;
-  soyle("Kaydedildi"); bip("iyi");
-  uyar("Paylaş: .zip (bizim tam kayıt) + .tpgz (orijinal Tepe Göz'de açılır)", 5);
-  paylasCok([new File([blob], ad + ".zip", {type: "application/zip"}), ...(tpgz ? [new File([tpgz], ad + ".tpgz", {type: "application/octet-stream"})] : [])]);
+  bip("iyi"); uyar(`✓ Kaydedildi: ${ad} — paylaşmak / .tpgz almak için 📂 Aç`, 4);
 }
 async function paylas(blob, ad, claude) {
   const f = new File([blob], ad, {type: blob.type || "application/zip"});
@@ -2559,7 +2560,7 @@ function aciSec() { const L = ["oto", 45, 60, 90, "elle", 0], su = L.indexOf(AY.
 function aciGuncelle() { const t = aciYazi(); document.querySelectorAll(".aciD").forEach(e => e.textContent = t); }
 function aciBasla() { ACI.m = null; ACI.oto = {min: 0, max: 0, don: 0, yon: 0, son: null}; ACI.gen = null; }
 function aciKontrol(s) {
-  const a = AY.aci ?? "oto"; if (!a) return;
+  const a = AY.aci ?? 0; if (!a) return;   // 2.6: varsayılan kapalı
   if (ACI.m === null) { ACI.m = s.yon; return; }
   const g = fark(s.yon, ACI.m);
   if (a === "oto") { const o = ACI.oto; if (!ACI.gen) { o.min = Math.min(o.min, g); o.max = Math.max(o.max, g);

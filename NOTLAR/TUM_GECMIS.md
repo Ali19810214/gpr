@@ -329,3 +329,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   OTOMATİK KALİBRASYON (magKalOtoEkle): bağlıyken her satırdaki manyetometre (p[6..8]) %3 aralıkla birikir (en çok 1200); 4 sn'de bir magKalHesap; KÖTÜ değilse ve mevcut kalibrasyondan iyiyse (puan = kalite×1000 + kapsama − hata) uygular, "✓ Kalibrasyon kendiliğinden yapıldı" + bip. CEKIM sırasında uygulanmaz. HUD: "OTOMATİK %kapsama" (sarı) → "TAMAM (ORTA)" → "TAMAM".
 - Denendi (sahte port, dönen manyetometre): 3 sn ORTA, 9 sn İYİ, merkez −100/−175/610 birebir; Başlat → soru/diyalog 0, çekim başladı. tam_denetim 0 hata.
 - NOT: proton.html (PROTON TELEFON 3.3) ve tarama.html'e dokunulmadı — kullanıcı KÜRE+'ı kullansın.
+
+## s143 (14.12.2026 18:50) — KÜRE+ 2.6: ORİJİNAL GİBİ SADE
+- Kullanıcı 18:40 (XRecorder_09 + 2 .tpgz): "kendi kendine konuşuyor (yukarı, fazla gittin), cihaz düz dururken bile; orijinale benzemiyor; çok soru soruyor"; 18:43 (eski Kaydet ekranı fotoğrafı): "bakış yönü/iç-dış otomatik belli, kaydederken sadece isim; çekim bitince üstüne yazılar çıkıyor, kafa karışık".
+- Yapılan: AY göçü sade26 → ses=0, taramaVideo=0, aci=0, rehber=0 (ayardan açılabilir). rehber()/aciKontrol() varsayılan kapalı. Başlat'ta "Önceki tarama silinsin mi?" ve durunca "kaydedeyim mi?" yok (sadece kısa bilgi). Kaydet paneli: sadece İsim + 💾 Kaydet (yön/ortam/konum otomatik, Ayrıntılar gizli, uzun açıklama silindi); kaydedince paylaşım ekranı açılmaz (paylaşma Aç listesinden). Küre ekranında A/B/C etiketleri çizilmez (AY.etiket), kayıt PNG'sinde var. 0_BILGI kalibrasyon satırı magkal'ı yazar.
+- Kullanıcının .tpgz'leri (oku.py): orijinal yapı birebir (format_version 2, mode mag, 178 / 405 ölçüm).
+- Denendi: konuşma 0, büyük yazı 0, diyalog 0, Kaydet ekranında sadece İsim. tam_denetim 0 hata.
+- KULLANICI 18:47: "devam et hepsini bitir, zaman gitsin ama uğraştırmasın" → SIRADAKİ: KÜRE+ ekranını orijinal Tepe Göz'e göre baştan (yatay ekran, sol panel, üst pusula + Değer Tablosu + MAKS, SİNYAL ölçeği, alt sekmeler Küre/Sonar/3D Harita), orijinal videolarla yan yana karşılaştır.
