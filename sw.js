@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s155 (14.12.2026): KÜRE+ 3.8 — termal orijinal gibi (sapma, ±10, 16×2), büyük uyarı bandı yok.
 // s154 (14.12.2026): KÜRE+ 3.7 — termal piksel temizleme, termalde pusula.
 // s153 (14.12.2026): KÜRE+ 3.6 — menü kapatma, termal pencereler önde, termal tarama başlar.
 // s152 (14.12.2026): KÜRE+ 3.5 — termal 64 piksel 16×4, her piksel küreye.

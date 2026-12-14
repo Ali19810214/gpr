@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.7</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.8</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.7</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.8</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.7";
+const SURUM = "3.8";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -558,6 +558,7 @@ function tgHud(s) {
   else if (CEKIM && !posOk) msj = "⚠ DİKKAT POZİSYONUNUZU BOZMAYIN";
   else if (CEKIM && !kuzeyOk) msj = "⚠ SIRTINIZI KUZEYE DÖNÜN";
   
+  if (document.body.classList.contains("tg")) msj = "";   // KÜRE+ 3.8: orijinal gibi ekrana büyük uyarı yazısı yok (uyarılar Kayıt Raporu’nda)
   if (b) { b.style.display = msj ? "block" : "none"; b.textContent = msj; b.style.background = msj.includes("ÇEKİM YAPMAYIN") ? "#b91c1c" : "#b45309"; }
   if (msj && msj.includes("ÇEKİM YAPMAYIN") && now - TG.sonSes > 6000) { TG.sonSes = now; try { bip("kotu"); } catch (e) {} }
   if (CEKIM && TG.q) { const q = TG.q; q.n++; if (posOk) q.pos++; q.kn++; if (kuzeyOk) q.kuzey++; if (dist != null) q.dmin = q.dmin == null ? dist : Math.min(q.dmin, dist); q.kal = q.kal && tgKalibre(); }
@@ -1863,7 +1864,7 @@ function termalTemizle(raw) {
   for (let i = 0; i < 64; i++) if (isNaN(g[i])) { const r = Math.floor(i / TSUT), c = i % TSUT, a = []; for (const [dr, dc] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const j = (r + dr) * TSUT + c + dc; if (r + dr >= 0 && r + dr < TSAT && c + dc >= 0 && c + dc < TSUT && !isNaN(g[j])) a.push(g[j]); } g[i] = a.length ? med(a) : md; }
   if (!TTEM.f) { TTEM.f = Float64Array.from(g); TTEM.b = Float64Array.from(g); } else for (let i = 0; i < 64; i++) TTEM.f[i] = 0.45 * g[i] + 0.55 * TTEM.f[i];
   TTEM.n++; let bOrt = 0; for (let i = 0; i < 64; i++) { TTEM.b[i] += 0.02 * (TTEM.f[i] - TTEM.b[i]); bOrt += TTEM.b[i] / 64; }
-  const out = new Array(64); for (let i = 0; i < 64; i++) out[i] = TTEM.n > 25 ? TTEM.f[i] - TTEM.b[i] + bOrt : TTEM.f[i];   // ilk ~2 sn taban öğrenilir
+  const out = new Array(64); for (let i = 0; i < 64; i++) out[i] = TTEM.n > 25 ? TTEM.f[i] - TTEM.b[i] : 0;   // orijinal gibi: sapma (0 = yeşil); ilk ~2 sn taban öğrenilir
   return out;
 }
 function termalGeldi(t, nums) {
@@ -2850,10 +2851,10 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
   let mx = -Infinity, mn = Infinity; const ornek = [];
   for (let i = 0; i < R.length; i++) { if (PV.cov && PV.cov[i] < 0.05) continue; if (R[i] > mx) mx = R[i]; if (R[i] < mn) mn = R[i]; if (!(i % 7)) ornek.push(R[i]); }
   if (!isFinite(mx)) { mx = 1; mn = -1; }
-  const taban = ornek.length ? med(ornek) : 0;   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
+  const TRM = document.body.classList.contains("termalMod"), taban = TRM ? 0 : (ornek.length ? med(ornek) : 0);   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
   PV.raw = R; PV.vmax = mx; PV.vmin = mn; PV.taban = taban;
-  const up = Math.max(mx - taban, 1e-6), dn = Math.max(taban - mn, 1e-6), N = new Float32Array(W * H);
-  for (let i = 0; i < N.length; i++) { const d = R[i] - taban; N[i] = d >= 0 ? d / up : d / dn; }   // −1…+1
+  const up = TRM ? 10 : Math.max(mx - taban, 1e-6), dn = TRM ? 10 : Math.max(taban - mn, 1e-6), N = new Float32Array(W * H);   // termal: ±10 (orijinal THERMAL_GAUGE_HALF)
+  for (let i = 0; i < N.length; i++) { const d = R[i] - taban; N[i] = Math.max(-1, Math.min(1, d >= 0 ? d / up : d / dn)); }   // −1…+1
   PV.renk = N; PV.vk = Float32Array.from(R, v => v / g); PV.lim = D.lim || AY.guc; return D;
 }
 function pvKamera() {
@@ -2920,6 +2921,7 @@ function pvCiz(cv) {
     if (PV.raw && HUC.size) { mx = Math.max(mx, PV.vmax); mn = Math.min(mn, PV.vmin); }   // cihazın ölçtüğü gerçek en büyük / en küçük (ham okumalar + renk alanı)
     { const ss0 = s && s.manyetik && !document.body.classList.contains("termalMod") ? src(s) : null; if (ss0) for (const k of kanal) { const v = ss0[k] || 0; if (v > mx) mx = v; if (v < mn) mn = v; } }   // anlık değer de ölçeğin içinde: çubuk kutudan taşmaz
     if (mx - mn < 2) { mx = Math.max(mx, 1); mn = Math.min(mn, -1); }
+    if (document.body.classList.contains("termalMod")) { mx = 10; mn = -10; }
     const gx = 14 * kk, gy = 74 * kk, gw = 30 * kk, gh = Hc - gy - 16 * kk, Y = v => gy + (mx - kis(v, mn, mx)) / (mx - mn) * gh, y0 = Y(0);
     ctx.fillStyle = "#5fffcd"; ctx.font = `800 ${Math.round(12 * kk)}px system-ui`; ctx.fillText("SİNYAL", gx - 2 * kk, gy - 8 * kk);
     const gr = ctx.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, "#21402a"); gr.addColorStop(1, "#10201a"); ctx.fillStyle = gr; ctx.fillRect(gx, gy, gw, gh);
@@ -2931,6 +2933,7 @@ function pvCiz(cv) {
     for (let v = Math.ceil(mn / adim) * adim; v <= mx; v += adim) { const y = Y(v); if (Math.abs(y - gy) < 9 * kk || Math.abs(y - gy - gh) < 9 * kk) continue; ctx.strokeStyle = "rgba(230,237,245,.7)"; ctx.beginPath(); ctx.moveTo(gx + gw, y); ctx.lineTo(gx + gw + 5 * kk, y); ctx.stroke(); ctx.fillStyle = "#dfe6ef"; ctx.fillText((v > 0 ? "+" : "") + Math.round(v), gx + gw + 8 * kk, y + 4 * kk); }
     ctx.font = `bold ${Math.round(11 * kk)}px system-ui`; ctx.fillStyle = "#ff6b6b"; ctx.fillText("+" + Math.round(mx), gx + gw + 8 * kk, gy + 9 * kk); ctx.fillStyle = "#7fb0ff"; ctx.fillText(String(Math.round(mn)), gx + gw + 8 * kk, gy + gh);
     ctx.strokeStyle = "#ff3bd6"; ctx.lineWidth = 2.5 * kk; ctx.beginPath(); ctx.moveTo(gx - 3 * kk, y0); ctx.lineTo(gx + gw + 3 * kk, y0); ctx.stroke();
+    if (document.body.classList.contains("termalMod") && TER.son) { const v = kis(TER.son.merkez, -10, 10), yv = Y(v); ctx.fillStyle = v >= 0 ? "#e8333a" : "#2f7bff"; ctx.fillRect(gx + 3 * kk, Math.min(yv, y0), gw - 6 * kk, Math.abs(yv - y0)); }
     if (!kam.canli) { const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const v = pvHam(kam.yaw, kam.pitch), y = Y(kis(v, mn, mx)); ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(14 * kk)}px system-ui`; ctx.fillText((v > 0 ? "+" : "") + Math.round(v), gx + gw + 8 * kk, y - 4 * kk);
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * kk; ctx.beginPath(); ctx.moveTo(gx - 3 * kk, y); ctx.lineTo(gx + gw + 3 * kk, y); ctx.stroke(); } } }
   // tarama sürüyor: kırmızı nokta (orijinaldeki kayıt işareti)
@@ -3133,14 +3136,18 @@ function twKamCiz() {
   if (cv.width !== Math.round(r.width * k)) { cv.width = Math.round(r.width * k); cv.height = Math.round(r.height * k); } const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
   ctx.fillStyle = "#0a1220"; ctx.fillRect(0, 0, W, H); const s = TER.son;
   if (!s) { ctx.fillStyle = "#8fa3bf"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.textAlign = "center"; ctx.fillText("Termal veri bekleniyor", W / 2, H / 2 - 7 * k); ctx.fillText("(cihazda TERMAL SENSOR aç)", W / 2, H / 2 + 9 * k); ctx.textAlign = "left"; return; }
-  const bw = 12 * k, iw = W - bw - 8 * k, NX = 64, NY = 16, img = ctx.createImageData(NX, NY), dd = img.data, lo = s.mn, hi = Math.max(s.mx, s.mn + 0.3);
-  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const v = terOrnek(s.g, 1 - x / (NX - 1), y / (NY - 1)); let q = Math.round((v - lo) / (hi - lo) * 255); q = Math.max(0, Math.min(255, q)) * 3; const o = (y * NX + x) * 4;
+  const bw = 12 * k, iw = W - bw - 8 * k, NX = 64, NY = 8, img = ctx.createImageData(NX, NY), dd = img.data, lo = -10, hi = 10;
+  const g2 = []; for (let r = 0; r < 2; r++) for (let c = 0; c < TSUT; c++) g2.push((s.g[(2 * r) * TSUT + c] + s.g[(2 * r + 1) * TSUT + c]) / 2);   // 4 satır → 2 (orijinal ekran)
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const fx = (1 - x / (NX - 1)) * (TSUT - 1), fy = y / (NY - 1), x0 = Math.floor(fx), x1 = Math.min(TSUT - 1, x0 + 1), ax = fx - x0;
+    const v = (g2[x0] * (1 - ax) + g2[x1] * ax) * (1 - fy) + (g2[TSUT + x0] * (1 - ax) + g2[TSUT + x1] * ax) * fy; let q = Math.round((v - lo) / (hi - lo) * 255); q = Math.max(0, Math.min(255, q)) * 3; const o = (y * NX + x) * 4;
     dd[o] = JET_LUT[q]; dd[o + 1] = JET_LUT[q + 1]; dd[o + 2] = JET_LUT[q + 2]; dd[o + 3] = 255; }
   const t = twKamCiz.c || (twKamCiz.c = document.createElement("canvas")); t.width = NX; t.height = NY; t.getContext("2d").putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(t, 0, 0, iw, H);
-  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1 * k; for (let y = 0; y < TSAT; y++) for (let x = 0; x < TSUT; x++) { ctx.beginPath(); ctx.arc((x + 0.5) / TSUT * iw, (y + 0.5) / TSAT * H, Math.min(iw / TSUT, H / TSAT) * 0.36, 0, 7); ctx.stroke(); }
+  ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1 * k; ctx.strokeStyle = "rgba(0,0,0,.45)"; for (let y = 0; y < 2; y++) for (let x = 0; x < TSUT; x++) { ctx.beginPath(); ctx.arc((x + 0.5) / TSUT * iw, (y + 0.5) / 2 * H, Math.min(iw / TSUT, H / 2) * 0.36, 0, 7); ctx.stroke(); }
+  ctx.strokeStyle = "rgba(255,255,255,.12)"; for (let x = 1; x < TSUT; x++) { ctx.beginPath(); ctx.moveTo(x / TSUT * iw, 0); ctx.lineTo(x / TSUT * iw, H); ctx.stroke(); } ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(iw, H / 2); ctx.stroke();
   for (let i = 0; i < H; i++) { let q = Math.round((1 - i / H) * 255) * 3; ctx.fillStyle = `rgb(${JET_LUT[q]},${JET_LUT[q + 1]},${JET_LUT[q + 2]})`; ctx.fillRect(iw + 4 * k, i, bw, 1); }
-  ctx.font = `800 ${Math.round(10 * k)}px system-ui`; ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.fillText(hi.toFixed(1) + "°", iw, 12 * k); ctx.fillText(lo.toFixed(1) + "°", iw, H - 4 * k);
-  ctx.textAlign = "left"; ctx.fillText("merkez " + s.merkez.toFixed(1) + "°", 4 * k, 12 * k);
+  ctx.font = `800 ${Math.round(10 * k)}px system-ui`; ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.fillText("+10", iw, 12 * k); ctx.fillText("−10", iw, H - 4 * k);
+  ctx.textAlign = "left"; ctx.fillText("merkez " + (s.merkez >= 0 ? "+" : "") + s.merkez.toFixed(1), 4 * k, 12 * k);
+  const ds = document.getElementById("durumSatir"); if (ds) ds.textContent = `Termal: ${TTEM.n} kare · Min ${Math.round(s.mn)} · Maks ${Math.round(s.mx)}`;
 }
 function twIzCiz() {
   const cv = document.getElementById("twIzC"); if (!cv || !TWIN.iz) return; const r = cv.getBoundingClientRect(); if (r.width < 10) return; const k = devicePixelRatio || 1;
