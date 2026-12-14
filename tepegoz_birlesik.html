@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 1.1</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 2.0</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -103,10 +103,58 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 #tgHud .hc{flex:1;min-width:0;background:#0f1a2c;border:1px solid #2a3a57;border-radius:8px;padding:2px 4px;text-align:center;line-height:1.15}
 #tgHud .hc i{display:block;font-style:normal;font-size:9px;color:#8fa3c0;letter-spacing:.3px}#tgHud .hc b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tgHud .ok{border-color:#22c55e}#tgHud .ok b{color:#6eeba5}#tgHud .uy{border-color:#f59e0b}#tgHud .uy b{color:#ffc95c}#tgHud .kt{border-color:#ef4444}#tgHud .kt b{color:#ff6060}
+
+/* ===================== KÜRE+ 2: ORİJİNAL TEPE GÖZ EKRANI (yatay ekran) ===================== */
+body.tg{--sw:clamp(230px,24vw,300px);background:#05070d}
+body.tg #orijinalAc{position:static!important;margin:8px 0!important;width:100%}body.tg #ust,body.tg #modlar,body.tg #komut,body.tg #perde,body.tg #menuBtn{display:none!important}
+body.tg #yan{transform:none;transition:none;width:var(--sw);z-index:12;background:#1a1f2b;border-right:1px solid #2a3142;padding:0 0 8px;display:flex;flex-direction:column}
+body.tg #yan>.bas,body.tg #yan>.mb{display:none}
+body.tg #yan.bizimAcik>.bas,body.tg #yan.bizimAcik>.mb{display:flex}body.tg #yan.bizimAcik>.bas{display:block}
+body.tg #pusula{margin-left:var(--sw);height:30px}
+body.tg #tgHud{position:fixed!important;right:10px;top:40px;z-index:14!important;flex-direction:column;gap:2px!important;width:210px;background:#0d1626ee!important;border:1px solid #2a3c5c!important;border-radius:10px;padding:6px 8px!important}
+body.tg #tgHud::before{content:"KAYIT RAPORU";font:800 10px system-ui;color:#8fa3c4;letter-spacing:.5px}
+body.tg #tgHud .hc{display:flex;justify-content:space-between;align-items:center;background:none!important;border:0!important;padding:0!important;min-height:0!important}
+body.tg #tgHud .hc i{font-style:normal;color:#c9d4e6;font-size:10px}body.tg #tgHud .hc b{font-size:11px}
+body.tg #tgHud .hc.ok b{color:#3df5a8}body.tg #tgHud .hc.kt b{color:#ff5b5b}
+body.tg #tgBant{left:calc(var(--sw) + 10px)!important;right:230px!important}
+body.tg #ana{left:var(--sw);top:30px!important;bottom:64px;right:0}
+body.tg #alt{left:var(--sw);height:64px;background:#0e121c;border-top:1px solid #222a3a}
+body.tg #sekmeler{border:0;height:64px;align-items:stretch}
+body.tg #sekmeler button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px!important;color:#7d8aa3;border-top:3px solid transparent;padding:4px 2px!important;min-width:70px}
+body.tg #sekmeler button .si{font-size:22px;line-height:1}
+body.tg #sekmeler button.aktif{color:#4df0c0;border-top:3px solid #4df0c0;background:linear-gradient(#4df0c014,transparent);font-weight:700}
+body.tg #sekmeler .ayr{width:1px;background:#2a3142;margin:10px 4px;flex:0 0 1px;min-width:0;padding:0!important}
+body.tg #durumSatir{position:static;color:#9aa6bb;font-size:12px;padding:8px 14px 2px;white-space:normal}
+body.tg #oklar{bottom:176px}body.tg #nisan{left:40px}
+body.tg #rapor{top:auto;bottom:8px;right:auto;left:34px;display:none}
+#tgYan{display:none}
+body.tg #tgYan{display:flex;flex-direction:column;flex:1;overflow-y:auto;padding:0 12px}
+.tgBas{display:flex;align-items:center;gap:10px;padding:12px 2px 8px;position:sticky;top:0;background:#1a1f2b;z-index:2}
+.tgBas img{width:46px;height:46px;border-radius:10px}.tgBas b{display:block;font-size:19px;letter-spacing:.5px;color:#fff}.tgBas small{color:#8fa0b8;font-weight:700;font-size:12px;letter-spacing:.5px}
+.tgBas button{margin-left:auto;width:52px;height:52px;border-radius:14px;background:#262d3c;border:1px solid #333c4f;font-size:24px;color:#dfe6f2}
+.tgBol{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;color:#aeb9cc;font:800 13px system-ui;letter-spacing:.5px}
+.tgBol::after{content:"";flex:1;height:1px;background:#2e3546}
+.tgBol .pil{order:2;font:600 11px system-ui;color:#9aa6bb;background:#232a38;border:1px solid #333c4f;border-radius:999px;padding:3px 10px;letter-spacing:0}
+.tgBol .pil.ok{color:#3df5a8;border-color:#1f6b52}
+.tgMod{display:flex;background:#232a38;border-radius:12px;padding:4px;gap:4px}
+.tgMod button{flex:1;background:none;border:0;border-radius:9px;padding:9px 4px;color:#c4cede;font-weight:700}
+.tgMod button.on{background:#4df0c0;color:#062a1e}
+.tgSatir{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0 0;padding:12px;background:#232a38;border:1px solid #2e3648;border-radius:14px;text-align:left;color:#e6ecf5;font-size:15px}
+.tgSatir .ik2{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1d3b36;color:#4df0c0;font-size:17px;flex:0 0 34px}
+.tgSatir small{display:block;color:#8592a8;font-size:11px}.tgSatir .ok2{margin-left:auto;color:#8b97ab;font-size:20px}
+.tgAna{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:10px 0 0;padding:15px;border-radius:16px;border:0;background:#5ff5c8;color:#0b1f1a;font-weight:800;font-size:17px}
+body.tg #basBtn{width:100%;margin:2px 0 0;padding:15px;border-radius:16px;border:0;background:#5ff5c8;color:#0b1f1a;font-weight:800;font-size:17px}
+body.tg #basBtn.kirmizi,body.tg #basBtn.dur{background:#ff6b6b;color:#fff}
+.tgUc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tgUc button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;background:#232a38;border:1px solid #2e3648;border-radius:14px;color:#e6ecf5;font-size:13px}
+.tgUc button span{font-size:22px}
+#tgTermal{display:none}body.tg.termalMod #tgTermal{display:block}
+#ana #dunya{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;pointer-events:none}
+body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 1.1</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 2.0</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -294,7 +342,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "1.1";
+const SURUM = "2.0";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -967,8 +1015,7 @@ async function okumaDongusu(port) {
 }
 async function baglantiKes() { KES = true; try { if (OKUYUCU) await OKUYUCU.cancel(); } catch (e) {} try { if (PORT) await PORT.close(); } catch (e) {} PORT = null; bagDurum("Bağlı değil", false); }
 async function otoBaglan() {
-  return;   // 2.7: kendiliğinden bağlanma kapatıldı, sadece Bağlan düğmesi
-  if (!AY.oto || !("serial" in navigator)) return;
+  if (!AY.otoBag || !("serial" in navigator)) return;   // KÜRE+ 2: orijinaldeki gibi “Otomatik Bağlan” anahtarı (varsayılan Kapalı)
   try { const pl = await navigator.serial.getPorts(); if (pl.length) baglan(pl[pl.length - 1]); } catch (e) {}
 }
 // ---- 2.1: nereden açıldı? (simge / Chrome sekmesi / Samsung Internet) ----
@@ -2123,6 +2170,71 @@ function basla() {
   otoBaglan();
 }
 setTimeout(basla, 0);
+
+// ===================== KÜRE+ 2: ORİJİNAL TEPE GÖZ EKRANI =====================
+// Yatay ekranda: solda Tepe Göz'ün ana kumanda paneli, ortada yıldızlı arka planda küre, altta Küre / Sonar / 3D Harita; içinde bizim Proton özellikleri.
+(function () {
+  const yan = $("yan"), d = document.createElement("div"); d.id = "tgYan";
+  const satir = (id, ik, et, alt) => `<button class="tgSatir" id="${id}"><span class="ik2">${ik}</span><div>${alt ? `<small>${alt}</small>` : ""}${et}</div><span class="ok2">›</span></button>`;
+  d.innerHTML = `<div class="tgBas"><img src="kure-192.png" alt=""><div><b>KÜRE+</b><small>PROTON · TEPE GÖZ</small></div><button id="tgMenu" title="Menü (bizim özellikler)">☰</button></div>
+    <div class="tgBol">BAĞLANTI <span class="pil" id="tgPil">● Bağlantı Yok</span></div>
+    <div class="tgMod"><button data-m="Manyetik">✦ Manyetik</button><button data-m="Termal">🌡 Termal</button></div>
+    ${satir("tgCihaz", "⚙", "Cihaz seç", "CİHAZ")}
+    <button class="tgAna" id="tgBagla">ᛒ Bağlan</button>
+    <button class="tgSatir" id="tgOto"><span class="ik2">⟳</span><div>Otomatik Bağlan<small id="tgOtoD">Kapalı</small></div></button>
+    <div class="tgBol">TARAMA</div><div id="tgBasYer"></div>
+    <div class="tgUc"><button id="tgYeni"><span>🗋</span>Yeni</button><button id="tgAc"><span>🗁</span>Aç</button><button id="tgKay"><span>💾</span>Kaydet</button></div>
+    <div id="tgTermal"><div class="tgBol">TERMAL PENCERELER</div>${satir("tgCanli", "🌡", "Canlı Kamera", "")}${satir("tgIz", "〰", "Hareket İzi", "")}${satir("tgBilgi", "ⓘ", "Bilgi", "")}</div>
+    <div class="tgBol">ANALİZ</div>
+    ${satir("tgInt", "☰", "İnterpolasyon", "")}${satir("tgYaz", "∞", "Yazılım Kalibrasyonu", "")}${satir("tgYon", "⊕", "Yön Kalibrasyonu", "")}${satir("tgEgt", "▶", "Eğitim", "")}${satir("tgGel", "⚙", "Gelişmiş Ayarlar", "")}
+    <div class="tgBol">BİZİM (KÜRE+)</div>
+    ${satir("tgBizim", "+", "Bizim özellikler", "Deneme · Teşhis · Kılavuz · Pusula · Sıfırla")}
+    <div id="tgDurumYer"></div>`;
+  yan.insertBefore(d, yan.firstChild);
+  const orjTasi = () => { const o = $("orijinalAc"); if (o && o.parentNode !== $("tgYan")) $("tgDurumYer").before(o); }; setTimeout(orjTasi, 300); addEventListener("load", orjTasi);
+  $("tgBasYer").appendChild($("basBtn")); $("tgDurumYer").appendChild($("durumSatir"));
+  const tikla = id => () => { const e = $(id); if (e) e.click(); };
+  $("tgCihaz").onclick = tikla("mBaglan"); $("tgBagla").onclick = tikla("mBaglan");
+  $("tgYeni").onclick = tikla("mYeni"); $("tgAc").onclick = tikla("mAc"); $("tgKay").onclick = tikla("mKaydet");
+  $("tgInt").onclick = tikla("mInt"); $("tgYaz").onclick = tikla("mPus"); $("tgYon").onclick = tikla("mTam"); $("tgEgt").onclick = tikla("mEgitim"); $("tgGel").onclick = tikla("mAyar");
+  $("tgCanli").onclick = $("tgIz").onclick = () => sekmeAc("ekTer"); $("tgBilgi").onclick = () => uyar("Termal: Canlı Kamera = cihazın o an gördüğü ısı görüntüsü; Hareket İzi = gezdirirken geride kalan sıcaklık izi.", 6);
+  const bizim = () => { yan.classList.toggle("bizimAcik"); if (yan.classList.contains("bizimAcik")) $("mDeneme").scrollIntoView({block: "start"}); };
+  $("tgBizim").onclick = bizim; $("tgMenu").onclick = bizim;
+  const otoYaz = () => { $("tgOtoD").textContent = AY.otoBag ? "Açık — cihaz açılınca kendisi bağlanır" : "Kapalı"; $("tgOto").querySelector(".ik2").style.color = AY.otoBag ? "#4df0c0" : "#8592a8"; };
+  $("tgOto").onclick = () => { AY.otoBag = !AY.otoBag; yaz("proton_ayar", AY); otoYaz(); if (AY.otoBag) try { otoBaglan(); } catch (e) {} }; otoYaz();
+  // Manyetik / Termal
+  const modYaz = () => { const m = AY.modSec === "Termal" ? "Termal" : "Manyetik"; d.querySelectorAll(".tgMod button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); document.body.classList.toggle("termalMod", m === "Termal"); };
+  d.querySelectorAll(".tgMod button").forEach(b => b.onclick = () => { const x = document.querySelector(`#modlar button[data-mod="${b.dataset.m}"]`); if (x) x.click(); modYaz(); }); modYaz();
+  // bağlantı durumu
+  const pil = () => { const t = $("bagDurum").textContent, ok = /Bağlı|veri|canlı/i.test(t) && !/değil|Bağlanamadı|Koptu/i.test(t); $("tgPil").textContent = ok ? "● Bağlı" : "● Bağlantı Yok"; $("tgPil").classList.toggle("ok", ok); $("tgBagla").innerHTML = ok ? "✕ Bağlantıyı Kes" : "ᛒ Bağlan"; $("tgBagla").onclick = ok ? tikla("mKes") : tikla("mBaglan"); };
+  new MutationObserver(pil).observe($("bagDurum"), {childList: true, characterData: true, subtree: true}); pil();
+  // alt sekmeler: Tepe Göz'deki gibi simge + yazı; orijinal üçü önde
+  const sk = $("sekmeler"), ik = {ekKure: "🌐", ekSonar: "◠", ekH3: "⬡", ekKure3: "◍", ekTer: "🌡", ekAr: "📷", ekSonuc: "☰", ekHam: "⌨"};
+  const bl = [...sk.querySelectorAll("button")]; const sira = b => (b.dataset.harita ? 4 : ({ekKure: 0, ekSonar: 1, ekH3: 2}[b.dataset.ek] ?? 5)) * 10 + bl.indexOf(b);
+  bl.forEach(b => { const ad = b.textContent.replace(/^[^\wÇĞİÖŞÜçğıöşü0-9]+/u, "").trim(); b.dataset.ad = ad; b.dataset.orj = b.innerHTML; });
+  const yerlestir = () => { const tg = document.body.classList.contains("tg");
+    bl.slice().sort((a, b) => sira(a) - sira(b)).forEach((b, i) => { sk.appendChild(b); if (tg) b.innerHTML = `<span class="si">${b.dataset.harita ? "🗺" : (ik[b.dataset.ek] || "•")}</span>${b.dataset.ad}`; if (i === 2) { let a = sk.querySelector(".ayr"); if (!a) { a = document.createElement("span"); a.className = "ayr"; } sk.appendChild(a); } }); };
+  // yıldızlı arka plan + küre (veri yokken, orijinaldeki açılış görüntüsü — kendi çizimimiz)
+  const dc = document.createElement("canvas"); dc.id = "dunya"; $("ekKure").appendChild(dc);
+  let yildiz = null;
+  function dunyaCiz() { const r = dc.getBoundingClientRect(); if (!r.width) return; const k = Math.min(devicePixelRatio || 1, 2); dc.width = r.width * k; dc.height = r.height * k; const g = dc.getContext("2d"), W = dc.width, H = dc.height;
+    g.fillStyle = "#020309"; g.fillRect(0, 0, W, H); if (!yildiz || yildiz.W !== W) { yildiz = {W, l: Array.from({length: 260}, () => [Math.random() * W, Math.random() * H, Math.random() * 1.4 * k + .3, Math.random() * .7 + .3])}; }
+    for (const [x, y, rr, a] of yildiz.l) { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .36;
+    for (let i = 6; i > 0; i--) { g.strokeStyle = `rgba(70,140,255,${.07 * i})`; g.lineWidth = R * .03 * (7 - i); g.beginPath(); g.arc(cx, cy, R * (1.02 + i * .012), 0, 7); g.stroke(); }
+    const gr = g.createRadialGradient(cx - R * .35, cy - R * .35, R * .1, cx, cy, R); gr.addColorStop(0, "#2f6fb8"); gr.addColorStop(.55, "#123f7a"); gr.addColorStop(1, "#061a3a"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
+    g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.strokeStyle = "rgba(140,200,255,.16)"; g.lineWidth = 1 * k;
+    for (let la = -60; la <= 60; la += 30) { const yy = cy - Math.sin(la * Math.PI / 180) * R, rx = Math.cos(la * Math.PI / 180) * R; g.beginPath(); g.ellipse(cx, yy, rx, rx * .08, 0, 0, 7); g.stroke(); }
+    for (let lo = 0; lo < 180; lo += 30) { g.beginPath(); g.ellipse(cx, cy, Math.abs(Math.cos(lo * Math.PI / 180)) * R, R, 0, 0, 7); g.stroke(); }
+    g.restore(); g.fillStyle = "#9fb6d6"; g.font = `${13 * k}px system-ui`; g.textAlign = "center"; g.fillText("Taramayı Başlat ile küre boyanır · eski kayıt için soldan Aç", cx, H - 18 * k); }
+  function bosMu() { const b = !CEKIM && (!HUC || HUC.size === 0) && !(typeof OYNAT !== "undefined" && OYNAT.aktif), once = $("ekKure").classList.contains("bos"); $("ekKure").classList.toggle("bos", b); if (b && (!once || !dc.width || Math.abs(dc.width - dc.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2)) > 2)) dunyaCiz(); }
+  // yatay / dikey: Tepe Göz görünümü yatayda (tablet / telefon yatay), dikeyde eski düzen
+  function duzen() { const tg = innerWidth > innerHeight && innerWidth >= 640; const once = document.body.classList.contains("tg"); document.body.classList.toggle("tg", tg); yerlestir(); if (!tg) bl.forEach(b => b.innerHTML = b.dataset.orj);
+    if (tg !== once) setTimeout(() => { try { ciz(true); } catch (e) {} }, 60); dunyaCiz(); }
+  const eskiYer = window.tgYerlestir; window.tgYerlestir = function () { if (document.body.classList.contains("tg")) { const b = $("tgBant"); if (b) b.style.top = "40px"; return; } if (eskiYer) eskiYer(); };
+  try { tgYerlestir = window.tgYerlestir; } catch (e) {}
+  addEventListener("resize", () => setTimeout(duzen, 80)); duzen(); setInterval(bosMu, 500); bosMu();
+})();
 </script>
 <script id="tamEkranJs">
 /* s83: PROGRAM GİBİ — adres çubuğu yok. Tarayıcı sekmesinde açıksa ilk dokunuşta kendiliğinden TAM EKRAN olur (Chrome'un üst çubuğu gizlenir).

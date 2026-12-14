@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s133 (14.12.2026): KÜRE+ 2.0 — orijinal Tepe Göz ekranı (sol kumanda paneli, yıldızlı küre, kayıt raporu, Küre/Sonar/3D Harita) + içinde bizim Proton.
 // s132 (14.12.2026): RADAR+ 5 — dik ekran düzeltmesi (üst üste binme yok), radar ekranı doldurur.
 // s131 (14.12.2026): RADAR+ 4 — orijinal Tork ekranının aynısı + içinde GPR OTOMATİK (harita, AR, 3D/5D, analiz).
 // s130 (14.12.2026): KÜRE+ 1.1 — Analog Termal, hedef hareketi (sağa/sola, yaklaşıyor/uzaklaşıyor), TEŞHİS, Kılavuz.
