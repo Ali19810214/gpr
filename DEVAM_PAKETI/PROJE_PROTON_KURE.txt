@@ -12,3 +12,8 @@ PC (eski PC DESKTOP-PT9UQ38 + alfa bilgisayarlar): Proton Cekim 1.1.40, PROTON P
  (C:\ProgramData\Proton ELIC Küre), Tepe Göz (C:\Program Files\TepeGoz) — sadece OKU, .pyc ÇALIŞTIRMA.
  Kısayollar her programda: S başlat · Q durdur · R kaydet.
 SIRADAKİ: bilgisayar (Windows) KÜRE+ = Proton ELIC Küre + Tepe Göz birebir + bizimkiler (kaynak ORIJINAL_ANALIZ/ELIC_KURE_KAYNAK, TPGZ).
+
+GÜNCELLEME 14.12.2026 18:20 — KÜRE+ 2.3 (commit ab5ccf6): akıcı çizim (~20 kare/sn; önce 2–3), Taramayı Başlat her zaman
+ görünür (dikte alt çubuk, yatayda sol panel altı), ∞ Yazılım Kalibrasyonu orijinal gibi (8 çiz, XY/YZ/XZ, ≥100 örnek,
+ elipsoid) + BİZİM kalite İYİ/ORTA/KÖTÜ (kapsama, daire hatası, eksen oranı); kalibrasyonsuz Başlat → "Kalibrasyon Gerekli".
+ KULLANICI DENEYECEK: gerçek Proton ile kalibrasyon + çekim; yön kayarsa Yön Kalibrasyonu (4 yön) yenilensin.
