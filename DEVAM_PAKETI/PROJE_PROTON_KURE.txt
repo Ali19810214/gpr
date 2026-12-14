@@ -1,0 +1,14 @@
+PROJE: Proton ELIC — KÜRE+ (telefon, Tepe Göz birleşik) · PROTON (telefon) · PC programları — EN SON: 14.12.2026 07:50
+=================================================================================================================
+KULLANICI İÇİN EN ÖNEMLİSİ KÜRE+ (Tepe Göz).
+TELEFON: tepegoz_birlesik.html = KÜRE+ 2.2 (s135). Tepe Göz ekranının aynısı + içinde bizim Proton.
+ 2.1: Tepe Göz .tpgz aç/kaydet (JS okuyucu/yazıcı, pickle çalıştırılmaz), her ölçüme GPS, hedefe git (canlı konum + yön/mesafe),
+ tarama açısı uyarısı (45/60/90/elle/oto, "FAZLA GİTTİN"), KML. 2.2: arazi filtreleri (Kıvılcım, Şerit, Zemin Normal/Güçlü,
+ Keskinleştir, Sadece tekrarlı, Metal/Boşluk; ⛰ Arazi önerisi) her ekranda (Küre, 3D, Sonar, Harita, AR, Sonuç).
+ proton.html = PROTON CANLI ÇEKİM — DOKUNMA YASAK.
+ DENENMEDİ: KÜRE+'nın ürettiği .tpgz'nin GERÇEK Tepe Göz uygulamasında açılması (kullanıcı denesin).
+PC (eski PC DESKTOP-PT9UQ38 + alfa bilgisayarlar): Proton Cekim 1.1.40, PROTON PRO 1.27, PROTON BİRLEŞİK 2.6
+ (OneDrive\Рабочий стол\PROTON CLAUDE YANGI PROTO YUAZILIM). Orijinaller eski PC'de: Proton ELIC Küre
+ (C:\ProgramData\Proton ELIC Küre), Tepe Göz (C:\Program Files\TepeGoz) — sadece OKU, .pyc ÇALIŞTIRMA.
+ Kısayollar her programda: S başlat · Q durdur · R kaydet.
+SIRADAKİ: bilgisayar (Windows) KÜRE+ = Proton ELIC Küre + Tepe Göz birebir + bizimkiler (kaynak ORIJINAL_ANALIZ/ELIC_KURE_KAYNAK, TPGZ).

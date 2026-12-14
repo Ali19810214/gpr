@@ -1,0 +1,18 @@
+BU SOHBET — 14.12.2026 12:38–17:00 (Semerkant)
+==============================================
+12:38 Kullanıcı DEVAM_14122026_s137_TAM.zip + RADAR+ 7 ekran görüntüsü: "kırmızıyla işaretlediğim (radardaki ▶) ile
+ oynaması gerek, seninki aşağıdaki Play ile oynuyor; baştan aşağı incele."
+ → Kök sebep: radar kutusu setPointerCapture ile dokunuşu yutuyordu; ▶ sadece Beklet'e bağlıydı. RADAR+ 8 yapıldı,
+   telefon boyutunda dokunarak denendi, tam_denetim 0 hata, GitHub 3e089f2, bilgisayara (Documents\GPR OTOMATIK\
+   TELEFON_PROGRAMLARI) de kondu.
+15:21 Kullanıcı 39 dk YouTube videosu (basit PI, 50 cm bobin, "2 m"): "bizimki üçte birini bile yakalamıyor".
+ → İncelendi: IRF640 + NE555'ler + TL081 + 2N3819 + VU metre; 50 cm/30 tur 1 mm bobin; kepçe ~50 cm, büyük tepsi duvar
+   işaretlerine göre ~1–1,5 m, havada, ayrım yok.
+15:26–15:45 Kullanıcı: başka hesapta PI bitirildi ama yakalamıyor; PI zip'leri v18 + v21 attı.
+ → Zip'ler 10.12 20:55'te bitiyor. Claude "cihaz hiç çalışmadı" dedi — YANLIŞTI, kullanıcı kırıldı ("yalancıya davranır gibi").
+16:02–16:39 Kullanıcı 10.12 sonrası resim + 29 video attı (UNO SENSE/buzzer/OTG resimleri, osiloskop, multimetre, tencere testi).
+ → Özür dilendi. Durum çıkarıldı (bkz. PROJE_PI.txt). Sıradaki adım resmi: ADIM_GERI_TEPME_20uS.jpg.
+   GitHub PI_DEDEKTOR/DURUM_14122026 + NOTLAR/PI_SON_DURUM_14122026.txt yüklendi ve origin'den kontrol edildi.
+16:45 Kullanıcı: "bugünkü bütün konuşmaları, programları küçük bir zip yap (videosuz, yazıyla); başka hesaba geçince
+ pi / gr4 / proton / gpr dediğimde nerede kaldığını anlasın; kartı kutuya koymayı da planla."
+ → Bu DEVAM_PAKETI yapıldı + PI_KUTU_PLANI.png. Kullanıcının cevabı bekleniyor: 20uS Vmin fotoğrafı.

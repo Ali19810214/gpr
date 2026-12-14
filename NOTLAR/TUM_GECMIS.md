@@ -307,3 +307,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## PI 14.12.2026 16:40 — 10.12 sonrası kayıp kalan PI işi kaydedildi
 - Kullanıcının zip'leri (v18, v21) 10.12 20:55'te bitiyor; sonraki çalışma (başka hesap) hiçbir zip'e konmamış. Ayrıntı ve videoların içeriği: PI_DEDEKTOR/DURUM_14122026/00_PI_EN_SON_DURUM_OKU.txt (+ kareler/).
 - Durum: gate darbesi var, bobine 440 Hz ~13,7 V darbe gidiyor, ama osiloskopta geri tepme (Vmin) 0 V; tencere kapağı testinde tepki yok. Sıradaki: aynı noktada 20uS ile Vmin ölçümü (ADIM_GERI_TEPME_20uS.jpg).
+- 14.12 17:00 DEVAM_PAKETI/ eklendi: 00_ILK_BUNU_OKU + PROJE_PI / GR4_PORTAL / GPR_RADAR / PROTON_KURE + KULLANICI_KURALLARI + PI_KUTU_PLANI. Yeni hesap 'devam pi/gr4/gpr/proton' derse oradan başla.

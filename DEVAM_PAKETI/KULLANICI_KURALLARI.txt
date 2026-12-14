@@ -1,0 +1,36 @@
+KULLANICININ KURALLARI (kendisi defalarca söyledi)
+=================================================
+GENEL
+- Cevap kullanıcının dilinde (Türkçe). Beni uğraştırma: yapabileceğin her şeyi kendin yap, hazır ver.
+- İşi yarım bırakma. Bitirmeden önce baştan sona tek tek kontrol et. "Bitti" demeden önce dene.
+- Ortada yeni fikir söylerse işi DURDURMA, devam et, yeni fikri de ekle.
+- Yeni özellik/güncelleme: sormadan ekle (GitHub yükleme dahil).
+- Her yeni özellik her yerde çalışsın (canlı çekim, eski/açılan dosya, analiz, AR, 3D).
+- Programlar internetsiz tam çalışsın (arazide internet yok). Ekran kaydırmadan sığsın (arazide fare yok).
+- Cihaz programları kendiliğinden bağlansın; kaydederken klasör ve adı kullanıcı seçsin.
+- Programlar kapanınca arka planda çalışmaya devam etmesin, COM portu tutmasın.
+- Her programda sürüm numarası ekranda görünsün + her sürümde ne değişti listesi.
+- Bilgisayarda: açtığın programı kapat; iş bitince kaydedilmemiş bir şey kalmadığını kontrol et, sonra bilgisayarı kapat.
+  Silmeden önce sor. SURUMLER'de son 3 sürüm kalsın.
+- Yeni sohbet önerisi: iş bitince hatırlat ama işi sohbetlere BÖLME, "yeni sohbet yeni sohbet" deyip durma.
+
+BİRLEŞİK PROGRAMLAR (RADAR+, KÜRE+, PORTAL+) — kızarak tekrar söyledi
+- ORİJİNAL uygulamanın AYNISI olacak (ekranlar, düğmeler, yerleri). Bizim bütün özellikler (kazanç, filtre, harita,
+  AR, 3D/5D, analiz, kayıt, GPS) onun İÇİNE eklenir. Orijinaller telefonda dokunulmadan kalır.
+- Orijinalin dosyası bizimkinde, bizimkinin dosyası orijinalde açılsın. KÜRE+ (Tepe Göz) onun için en önemlisi.
+- Program adı söylerse (gr4, gpr, proton) O programın her şeyini incele.
+- Yükleme: araclar/surum_kontrol.py + araclar/tam_denetim.py origin/main → 0 hata şart. Sayfa değişince: rozet
+  numarası + DEG satırı + index.html menü no + "Sürüm N" listesi + sw.js yorum satırı birlikte artar.
+- YASAK: gpr.html, gr4.html, proton.html, dedektor.html'e DOKUNMA (birleşikler bunları iframe ile kullanır).
+  Orijinal programlara (Tork, Tepe Göz, G-Portal, Proton ELIC Küre) sadece OKU. Satıcı kodu kopyalama, keygen yok.
+
+ELLE YAPIM (PI kartı, lehim) — her seferinde söyledi
+- TEK ADIM ver. Resim olarak ver, kullanıcının EN SON gönderdiği fotoğrafın üstüne çiz.
+- Her adımda önce "AKÜ BAĞLI" ya da "AKÜ SÖKÜLÜ" yaz.
+- Parça adı geçince parçanın resmini de göster; her bacağın nereye gideceğini söyle (kısa/uzun bacak).
+- Bütün kart + yakın çekim yan yana, yer işaretli; delikleri kartın harf/numarasıyla yaz (ör. L26).
+- Multimetre ölçümü: hangi mod (3 = V=, 5 = Ω/bip/diyot) + ekranda görmesi gereken sayı (ör. 11–13 V, OL, 9,xx kΩ)
+  + RESİMLE prob yeri: KIRMIZI yer = kırmızı prob, SİYAH yer = siyah prob. Gereksiz "kontrol kontrol" yok.
+- Elektrikçi değil: teknik şema değil, etiketli resim. Alışveriş listesi = Rusça resim (satıcıya gösterir).
+
+DEDEKTÖRLERDE EN ÖNEMLİSİ: demire (nal, çivi) boşuna kazdırmasın; soy metali iyi ayırsın; demire hiç ötmesin daha iyi.

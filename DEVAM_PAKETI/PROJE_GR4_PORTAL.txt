@@ -1,0 +1,19 @@
+PROJE: GR-4 (Groundtech GR-4 Dual) — GR-4 CANLI ÇEKİM / GR-4 DEDEKTÖR / PORTAL+ — EN SON: 14.12.2026
+=====================================================================================================
+SİTE: https://ali19810214.github.io/gpr/ (GitHub Ali19810214/gpr). Menü sürümü 139.
+SAYFALAR: gr4.html = GR-4 CANLI ÇEKİM (rozet Sürüm 78) — DOKUNMA YASAK (PORTAL+ iframe ile kullanır).
+ dedektor.html = GR-4 DEDEKTÖR (Sürüm 74) — DOKUNMA YASAK. gportal_birlesik.html = PORTAL+ Sürüm 1 (s137).
+PORTAL+ 1 (14.12 08:45): orijinal G-Portal 2.0.3 ekranlarının aynısı (Ana Sayfa · Tarama · Dosyalar · Menü, koyu/açık tema)
+ + içinde bizim GR-4 (＋ BİZİM: 📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). 3D Tarama (M4, cihaz düğmesi = nokta,
+ sesli sağa/sola), Canlı (M6), Pin Pointer (M5), Dedektör (M11). Dosyalar IndexedDB; CSV G-Portal biçimi (x,y,z,c) iki yönlü.
+ G-Portal BLE komutları: 'M'+mod (0 DUR,1 BİLGİ,2 AYAR,3 DOSYA OKU,4 MFS 3D,5 MFS pin,6 MFS canlı,7–9 rezistivite,
+ 10 PI 3D,11 PI gelişmiş,12 PI pin). Toprak dengesi 'R'+mod+'M' (MFS) / 'R'+mod+'B' (PI). Ayrıntı NOTLAR/TUM_GECMIS.md s137.
+ DENENMEDİ (kullanıcı deneyecek): gerçek GR-4 ile bağlanma, 3D tarama düğmesi, canlı/pin değerleri, PI dedektör değeri,
+ PORTAL+ CSV'sinin gerçek G-Portal'da açılması.
+GR-4 CANLI/DEDEKTÖR son işler (13–14.12): derinlik göster (📏), zayıf iz, iki parmak yakınlaştırma, HEDEF ÖĞRET 30 slot
+ (açılır sayfa), demir 🔇 (öğretilen demire sus), sayılar ızgarada, sürüm şeridi (eski → yeni + değişiklikler).
+ Sahada denenecek (hiç gerçek cihazla denenmedi): borunun üstünde toprak ayarı, derinlik ayarı (metreyle), HEDEF ÖĞRET
+ (demir, soy metal, tuğla, taş), derin ayrım öğret. GR-4 bobin çapı bilinmiyor (sor/ölçtür).
+SIRADAKİ (sormadan yap): PORTAL+ 2: cihaz hafızasındaki taramaları eşitle (M3 DOSYA OKU, protokol çözülmeli), Dedektör
+ 3D Tarama (PI 3D, M10), doğru mod numaraları PORTAL+ içinde. Sonra bilgisayar (Windows) sürümü.
+KULLANICI TESTİ BEKLENİYOR: PORTAL+ → Cihaz Ekle → 3D Tarama → Kaydet → Paylaş CSV → orijinal G-Portal'da aç.
