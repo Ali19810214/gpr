@@ -243,3 +243,15 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sağa kaydırınca BİZİM: 🗺 Harita, 📱 AR, 🧊 3D/5D, 📊 ANALİZ → gpr.html aynı ekranın içinde (iframe) açılır, çekim SGY(+KML) olarak verilir; 📐 Hız ölç, Beklet, Durdur, ＋ － ⤢, ⌂.
 - Sıradaki: KÜRE+ = Tepe Göz'ün aynısı (sol koyu menü, yıldızlı Dünya küresi, Küre/Sonar/3D Harita) + bizim Proton; .tpgz aç/kaydet.
   PORTAL+ = G-Portal'ın aynısı (xapk: Downloads\GPR_APKLAR) + bizim GR-4; G-Portal dosya biçimi.
+
+## s134 (14.12.2026 ~07:30) — KÜRE+ 2.1
+- Kullanıcı (06:58–07:09): 3 programın (Tork GPR Pro 4.1, Proton ELIC Küre, Tepe Göz) BİREBİR aynısı + içinde bizimkiler ("iki telefonu birleştirip tek telefon"); telefon + bilgisayar.
+  Ek: tarama açısı seçilsin (45/60/90/elle/otomatik), aşınca sesli+yazılı "FAZLA GİTTİN, geri dön"; her ölçüme GPS; hedefe giderken haritada hedef + canlı konumum, "hedefe 12 m kuzeydoğu", yaklaşınca ses; AR, harita, KML; yeni filtreler (orijinalinkiler de dursun).
+  "Limit bitmeden zip bırak, içinde yazışmalar dahil her şey olsun, yeni hesap sormadan devam etsin." "Arazide ne lazımsa sen ekle, sana güveniyorum."
+- Yapılan (tepegoz_birlesik.html 2.1): TPGZ okuyucu/yazıcı (JS, pickle çalıştırılmaz; protokol 4, numpy._core, orijinal yapı). d1.tpgz açıldı (7862 ölçüm, 14 yer), geri yazılan .tpgz numpy ile açıldı.
+  tpgz okurken readings_raw yoksa seed_dirs/seed_vals, o da yoksa field_values kullanılır. Gürültü = |değer| alt çeyreği (Tepe Göz değeri işlenmiş alan değeri).
+  Kaydet → paylaş: .zip + .tpgz (+ zip içinde konum_hedefler.kml). CSV sonuna gps_lat;gps_lon;gps_acc. DB kaydına gps (ölçümlerin ortancası) + hedefler.
+  Harita: kaydın noktaları kaydın yerinde (önceden hep şimdiki konumun etrafında çiziliyordu), sarı kare = duruş noktası, 🎯 Hedefe git / dokunarak seç, 🌍 KML.
+  Menü: .tpgz olarak ver · Tarama açısı · Hedefe git · KML kaydet. Sol panel: TARAMA AÇISI, KONUM (Hedefe git · KML).
+- DENENMEDİ: üretilen .tpgz'nin GERÇEK Tepe Göz uygulamasında açılması (kullanıcı denemeli). Tepe Göz telefon yükleyicisi vertex_values yoksa readings_raw'dan kurar (app_ui _load_tpgz).
+- SIRADAKİ: yeni filtreler (KÜRE+), PORTAL+ (G-Portal xapk), RADAR+'a Tork Pro 4.1 filtreleri, bilgisayar (Windows) sürümleri.

@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s134 (14.12.2026): KÜRE+ 2.1 — Tepe Göz .tpgz aç/kaydet, her ölçüme GPS, hedefe git (canlı konum), tarama açısı uyarısı, KML.
 // s133 (14.12.2026): KÜRE+ 2.0 — orijinal Tepe Göz ekranı (sol kumanda paneli, yıldızlı küre, kayıt raporu, Küre/Sonar/3D Harita) + içinde bizim Proton.
 // s132 (14.12.2026): RADAR+ 5 — dik ekran düzeltmesi (üst üste binme yok), radar ekranı doldurur.
 // s131 (14.12.2026): RADAR+ 4 — orijinal Tork ekranının aynısı + içinde GPR OTOMATİK (harita, AR, 3D/5D, analiz).
