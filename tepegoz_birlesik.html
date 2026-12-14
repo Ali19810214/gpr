@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.6</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.7</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -182,7 +182,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.6</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.7</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -403,7 +403,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.6";
+const SURUM = "3.7";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1850,8 +1850,24 @@ function terOrnek(g, fx, fy) {   // 0..1 → çift doğrusal (16×4)
   const gx = fx * (TSUT - 1), gy = fy * (TSAT - 1), x0 = Math.floor(gx), y0 = Math.floor(gy), x1 = Math.min(TSUT - 1, x0 + 1), y1 = Math.min(TSAT - 1, y0 + 1), ax = gx - x0, ay = gy - y0;
   return terPiksel(g, x0, y0) * (1 - ax) * (1 - ay) + terPiksel(g, x1, y0) * ax * (1 - ay) + terPiksel(g, x0, y1) * (1 - ax) * ay + terPiksel(g, x1, y1) * ax * ay; }
 const TER = {son: null, taban: null, jeofaz: false, cekim: false, kayit: [], iz: new Map(), osc: null, gain: null};
+// KÜRE+ 3.7: ham termal pikseller orijinal Tepe Göz gibi temizlenir: −25…55 dışı = bozuk; komşulardan 6°'den fazla sapan tek piksel = bozuk;
+// kare yumuşatma (0,45) ve her pikselin kendi sabit hatası (taban, yavaş öğrenme 0,02) çıkarılır → dikey çizgiler (sensörün piksel farkı) kaybolur.
+const TTEM = {f: null, b: null, n: 0};
+function termalTemizle(raw) {
+  const g = new Float64Array(64); let ok = [];
+  for (let i = 0; i < 64; i++) { const v = +raw[i]; g[i] = v; if (isFinite(v) && v >= -25 && v <= 55) ok.push(v); }
+  const md = ok.length ? med(ok) : 0;
+  for (let i = 0; i < 64; i++) { if (!isFinite(g[i]) || g[i] < -25 || g[i] > 55) { g[i] = NaN; continue; }
+    const r = Math.floor(i / TSUT), c = i % TSUT, kom = []; for (const [dr, dc] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < TSAT && cc >= 0 && cc < TSUT) kom.push(+raw[rr * TSUT + cc]); }
+    const km = med(kom.filter(v => isFinite(v) && v >= -25 && v <= 55)); if (kom.length && Math.abs(g[i] - km) > 6 && Math.abs(g[i] - md) > 6 && kom.every(v => Math.abs(v - km) < 6)) g[i] = NaN; }
+  for (let i = 0; i < 64; i++) if (isNaN(g[i])) { const r = Math.floor(i / TSUT), c = i % TSUT, a = []; for (const [dr, dc] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) { const j = (r + dr) * TSUT + c + dc; if (r + dr >= 0 && r + dr < TSAT && c + dc >= 0 && c + dc < TSUT && !isNaN(g[j])) a.push(g[j]); } g[i] = a.length ? med(a) : md; }
+  if (!TTEM.f) { TTEM.f = Float64Array.from(g); TTEM.b = Float64Array.from(g); } else for (let i = 0; i < 64; i++) TTEM.f[i] = 0.45 * g[i] + 0.55 * TTEM.f[i];
+  TTEM.n++; let bOrt = 0; for (let i = 0; i < 64; i++) { TTEM.b[i] += 0.02 * (TTEM.f[i] - TTEM.b[i]); bOrt += TTEM.b[i] / 64; }
+  const out = new Array(64); for (let i = 0; i < 64; i++) out[i] = TTEM.n > 25 ? TTEM.f[i] - TTEM.b[i] + bOrt : TTEM.f[i];   // ilk ~2 sn taban öğrenilir
+  return out;
+}
 function termalGeldi(t, nums) {
-  const g = nums.slice(-64), ek = nums.slice(0, nums.length - 64);
+  const g = termalTemizle(nums.slice(-64)), ek = nums.slice(0, nums.length - 64);
   let yon = null, egim = null;
   if (ek.length >= 9) { const a = acilar(ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))); yon = a.yon; egim = a.egim; }
   else if (IS.son && t - IS.son.t < 4) { yon = IS.son.yon; egim = IS.son.egim; }
@@ -1859,6 +1875,7 @@ function termalGeldi(t, nums) {
   const merkez = (g[23] + g[24] + g[39] + g[40]) / 4;   // 16×4: orta iki satır × orta iki sütun
   TER.son = {t, g, ek, yon, egim, merkez, mn, mx, ort: top / 64};
   if (TER.cekim) { TER.kayit.push({t: t - TER.bas, g, yon, egim, merkez}); if (yon !== null) { const k = Math.round(yon) * 1000 + Math.round(egim) + 90; TER.iz.set(k, merkez); } }
+  if (yon !== null && ek.length >= 9 && (!IS.son || t - IS.son.t > 0.5 || IS.son.termalIMU)) { try { const a = acilar(ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))); ornekGeldi({t, yon, egim, yana: a.yana || 0, manyetik: false, termalIMU: true, temiz: {}, p: ek}); } catch (e) {} }
   termalSes(); try { anlEkle(TER.son); harEkle(TER.son); } catch (e) {}
 }
 function termalRenk(x) { return jet(x); }
