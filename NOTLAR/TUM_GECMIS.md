@@ -345,3 +345,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   Dik ekran: #dikUyari "Telefonu yan çevirin" + "Yatay tam ekran aç" (requestFullscreen + orientation.lock); kure.webmanifest orientation landscape.
 - Denendi: 896×411 çizim 6 ms (~20 kare/sn), 4× yavaş CPU 32 ms (~6); dokunma seçimi; kaydet akışı; diyalog/konuşma 0; tam_denetim 0 hata.
 - SIRADAKİ: kullanıcı aynı yeri ORİJİNAL ile çekip gönderecek → yan yana karşılaştır. Tablet modları (Manyetik / Termal / FSD Altın-Gümüş-Bronz-Boşluk / Hareket Radarı / Tüm Sensörler) telefonda da; tablette mod değişince telefon izlesin (Termal: satır uzunluğu 79; diğerleri için kullanıcının ham kayıtları gerekli).
+
+## s145 (14.12.2026 19:15) — KÜRE+ 2.8
+- Kullanıcı 18:58 (XRecorder_10 orijinal + _11 bizim 2.6, 3 ekran görüntüsü): bulanık, üstünde yazılar. 19:01: "çekim bitince şey çıkmıyor; yeni çekim için sıfır ekran çıkmıyor".
+- Orijinal (XRecorder_10): çekim bitince sonuç tüm görüntüyü doldurur (interpolasyon); boş/yeni durumda uzayda Dünya ekranı.
+- Yapılan: dunyaCiz kendi Dünya çizimimiz (fbm kıtalar, bulut, kutup, ışık) + yatayda da görünür (.bos); pvNoise yüklenmeden çağrılırsa bekler (yoksa script kırılıyordu — KAYIT_GPS hatası). İnterpolasyon açıkken pv tam dolgu (cov=null). yeni() sorusuz. "VERİ GELMİYOR" veri gelince kalkar (VERI_YOK).
+- Denendi: başlangıç Dünya, tarama, durunca tam dolgu, Yeni → Dünya; sahte port 6 sn boşluk → uyarı → veri → "Bağlı · Proton"; kaydet akışı; tam_denetim 0 hata.
+- BEKLENEN: kullanıcı aynı yeri ORİJİNAL ile çekip gönderecek. SIRADA: tablet modları (FSD/Hareket Radarı/Tüm Sensörler/Termal) telefonda + tabletteki mod değişimini izleme (ham kayıt gerek).
