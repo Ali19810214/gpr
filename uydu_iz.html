@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>UYDU İZ v1.0</title>
+<link rel="manifest" href="uyduiz.webmanifest">
+<link rel="icon" href="uyduiz-192.png">
+<link rel="apple-touch-icon" href="uyduiz-180.png">
+<meta name="apple-mobile-web-app-title" content="UYDU İZ">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#0e1512;--pan:#16211c;--ink:#e8efe9;--dim:#9db3a6;--acc:#ffb020;--red:#ff4d3d;--grn:#3ddc84;--blu:#4aa3ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#map{position:absolute;inset:0 0 0 0}
+#top{position:absolute;z-index:1000;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap}
+#top input{flex:1 1 160px;padding:10px;border-radius:10px;border:0;background:#000c;color:#fff;font-size:16px}
+button,select{font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:0;background:#26352d;color:var(--ink);cursor:pointer}
+button.a{background:var(--acc);color:#111;font-weight:700}
+#ver{position:absolute;z-index:1000;top:60px;left:10px;background:#000a;padding:3px 8px;border-radius:8px;font-size:12px;color:var(--acc)}
+#swipe{position:absolute;z-index:999;top:0;bottom:0;width:4px;background:var(--acc);display:none;cursor:ew-resize}
+#swipe b{position:absolute;top:45%;left:-16px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center}
+#sheet{position:absolute;z-index:1001;left:0;right:0;bottom:0;max-height:58%;background:var(--pan);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -4px 20px #0008}
+#sheet.min #body{display:none}
+#tabs{display:flex;overflow-x:auto;gap:4px;padding:8px}
+#tabs button{flex:none}
+#tabs button.on{background:var(--acc);color:#111}
+#body{overflow:auto;padding:4px 12px 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row label{color:var(--dim);font-size:13px}
+.row select,.row input{flex:1 1 140px;padding:8px;border-radius:8px;border:0;background:#0e1512;color:var(--ink);font-size:15px}
+#msg{font-size:13px;color:var(--acc);min-height:18px;margin:4px 0}
+.c{background:#0e1512;border-radius:10px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center}
+.c i{width:14px;height:14px;border-radius:50%;flex:none}
+.c div{flex:1}
+.c small{color:var(--dim)}
+.bar{height:6px;background:#26352d;border-radius:3px;margin-top:4px}
+.bar span{display:block;height:100%;border-radius:3px;background:var(--acc)}
+h3{margin:10px 0 4px;font-size:15px}
+p.h{color:var(--dim);font-size:13px;margin:4px 0}
+a{color:var(--acc)}
+.leaflet-popup-content{font-size:14px}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="swipe"><b>⇆</b></div>
+<div id="top">
+ <input id="q" placeholder="Koordinat: 41.3111, 69.2797">
+ <button id="go">Git</button>
+ <button id="gps">Konumum</button>
+</div>
+<div id="ver">UYDU İZ v1.0</div>
+<div id="sheet">
+ <div id="tabs">
+  <button data-t="kar" class="on">1 Karşılaştır</button>
+  <button data-t="iz">2 Kazı/Dolgu Bul</button>
+  <button data-t="tek">3 Tek Görüntü İz</button>
+  <button data-t="sen">4 Sentinel Bitki</button>
+  <button data-t="dem">5 Höyük/Yükselti</button>
+  <button data-t="nok">6 Noktalar</button>
+  <button id="mini">▾</button>
+ </div>
+ <div id="body">
+  <div id="msg"></div>
+  <section data-p="kar">
+   <div class="row"><label>Eski tarih (A)</label><select id="relA"></select></div>
+   <div class="row"><label>Yeni tarih (B)</label><select id="relB"></select></div>
+   <div class="row"><button id="loadRel">Bu yerdeki tarihleri bul</button><button id="swBtn">Kaydırmalı karşılaştır</button></div>
+   <p class="h">“Bu yerdeki tarihleri bul” yalnızca bu bölgede görüntüsü gerçekten değişen tarihleri listeler. Tarihler görüntünün yayın tarihidir.</p>
+   <h3>Diğer kaynaklar</h3>
+   <p class="h"><a href="https://earthexplorer.usgs.gov/" target="_blank">CORONA 1960–72 casus uydu fotoğrafları (USGS EarthExplorer → Declassified Data)</a><br>Google Earth Pro → saat simgesi → geçmiş görüntüler (2002'den beri)</p>
+  </section>
+  <section data-p="iz" hidden>
+   <p class="h">A ve B tarihlerindeki görüntüleri piksel piksel karşılaştırır. Toprağın açıldığı, rengin ya da bitkinin değiştiği lekeleri bulur.</p>
+   <div class="row"><label>Hassasiyet (düşük = daha çok iz)</label><input id="thr" type="range" min="2" max="6" step="0.25" value="3.25"><span id="thrV">3.25</span></div>
+   <div class="row"><label>Leke boyutu m²</label><input id="minA" type="number" value="1" step="0.5"><input id="maxA" type="number" value="400"></div>
+   <div class="row"><label>Detay</label><select id="zSel"><option value="19">En yüksek (z19)</option><option value="18">Yüksek (z18)</option><option value="17">Geniş alan (z17)</option></select></div>
+   <div class="row"><button class="a" id="runIz">Ekrandaki alanı tara</button><button id="clr">Temizle</button></div>
+   <div class="row"><label>Katman saydamlığı</label><input id="op" type="range" min="0" max="1" step="0.05" value="0.6"></div>
+   <div id="listIz"></div>
+  </section>
+  <section data-p="tek" hidden>
+   <p class="h">Tek tarihteki görüntüde etrafından farklı renkte duran lekeleri bulur: toprak izi, bitki izi, koyu nem izi. A tarihini kullanır (seçilmemişse güncel görüntüyü).</p>
+   <div class="row"><label>Hassasiyet</label><input id="thr2" type="range" min="2" max="6" step="0.25" value="3"><span id="thr2V">3</span></div>
+   <div class="row"><button class="a" id="runTek">Ekrandaki alanı tara</button></div>
+   <div id="listTek"></div>
+  </section>
+  <section data-p="sen" hidden>
+   <p class="h">Sentinel-2 (10 m): birçok temiz tarihte bitki sağlığına (NDVI) bakar. Her seferinde etrafından farklı çıkan yerleri işaretler. Kapatılmış hendek ve çukurlar nem tuttuğu için genelde daha yeşil, gömülü duvar ve taşlar daha sarı çıkar. Geniş alanlar için kullanılır.</p>
+   <div class="row"><label>Aylar</label><select id="mon"><option value="4,5,6">Nisan–Haziran (önerilen)</option><option value="7,8,9">Temmuz–Eylül (kurak)</option><option value="3,4,5,6,7,8,9,10">Mart–Ekim</option></select></div>
+   <div class="row"><label>Görüntü sayısı</label><select id="nSc"><option>4</option><option selected>6</option><option>10</option></select></div>
+   <div class="row"><button class="a" id="runSen">Ekrandaki alanı tara</button></div>
+   <div id="listSen"></div>
+  </section>
+  <section data-p="dem" hidden>
+   <p class="h">Copernicus yükselti verisi (30 m). Çevresinden yüksek duran tepecikleri (höyük, eski yerleşim) ve çukurlukları gösterir. Küçük kazıları göremez.</p>
+   <div class="row"><button class="a" id="runDem">Ekrandaki alanı tara</button></div>
+   <div id="listDem"></div>
+  </section>
+  <section data-p="nok" hidden>
+   <p class="h">Haritaya uzun bas ya da bulunan ize dokunup “Noktalara ekle” de. Noktalar bu cihazda saklanır.</p>
+   <div class="row"><label>GPR alanı (m) en × boy</label><input id="gW" type="number" value="6"><input id="gL" type="number" value="10"></div>
+   <div class="row"><label>Hat aralığı (m)</label><input id="gS" type="number" value="0.4" step="0.05"></div>
+   <div class="row"><button id="exK">KML indir</button><button id="exG">GPX indir</button><button id="exC">CSV indir</button></div>
+   <div id="listNok"></div>
+  </section>
+ </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const msg=t=>{$('#msg').textContent=t};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('uyduiz_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('uyduiz_'+k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- harita ----------
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const WB='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/';
+const st=LS.get('view',{c:[41.3111,69.2797],z:15});
+const map=L.map('map',{zoomControl:false,maxZoom:21}).setView(st.c,st.z);
+L.control.zoom({position:'topright'}).addTo(map);
+map.createPane('paneB');map.getPane('paneB').style.zIndex=250;
+let layA=L.tileLayer(ESRI,{maxZoom:21,maxNativeZoom:19,crossOrigin:true}).addTo(map);
+let layB=null;
+const ovl=L.layerGroup().addTo(map), cand=L.layerGroup().addTo(map), nokL=L.layerGroup().addTo(map);
+map.on('moveend',()=>LS.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
+
+// ---------- wayback tarihleri ----------
+let rels=[]; // {n,date}
+const tplOf=n=>n==='cur'?ESRI:WB+n+'/{z}/{y}/{x}';
+const dateOf=n=>n==='cur'?'Güncel':(rels.find(r=>r.n==n)||{}).date||n;
+async function loadAllRels(){
+ try{
+  const j=await (await fetch('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json')).json();
+  rels=Object.keys(j).map(k=>({n:+k,date:((j[k].itemTitle||'').match(/\d{4}-\d{2}-\d{2}/)||[''])[0]})).filter(r=>r.date).sort((a,b)=>a.date<b.date?1:-1);
+  fillSel(rels);msg(rels.length+' tarih yüklendi. Bu yer için “tarihleri bul”a bas.');
+ }catch(e){msg('Tarih listesi alınamadı (internet?). Yalnızca güncel görüntü var.');fillSel([])}
+}
+function fillSel(list){
+ const o='<option value="cur">Güncel</option>'+list.map(r=>`<option value="${r.n}">${r.date}</option>`).join('');
+ $('#relA').innerHTML=o;$('#relB').innerHTML=o;
+ if(list.length){$('#relA').value=list[list.length-1].n;$('#relB').value='cur'}
+ setLayers();
+}
+async function localRels(){
+ if(!rels.length){await loadAllRels();if(!rels.length)return}
+ const z=Math.min(17,map.getZoom()), c=map.getCenter();
+ const t=ll2t(c.lat,c.lng,z), x=Math.floor(t.x), y=Math.floor(t.y);
+ msg('Bu yerdeki değişen tarihler aranıyor…');
+ const eff=new Set(); let i=0, ok=0;
+ const work=async()=>{while(i<rels.length){const r=rels[i++];
+  try{const j=await (await fetch(`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tilemap/${r.n}/${z}/${y}/${x}`)).json();ok++;
+   if(j.select&&j.select.length)eff.add(j.select[0]);else if(j.data&&j.data[0]===1)eff.add(r.n);}catch(e){}
+  msg(`Aranıyor… ${i}/${rels.length}`)}};
+ await Promise.all(Array.from({length:8},work));
+ const list=rels.filter(r=>eff.has(r.n));
+ if(!ok||!list.length){msg('Yerel tarih bulunamadı, tüm liste duruyor.');return}
+ fillSel(list);msg(`Bu yerde ${list.length} farklı görüntü tarihi var. En eski: ${list[list.length-1].date}`);
+}
+function setLayers(){
+ const a=$('#relA').value,b=$('#relB').value;
+ map.removeLayer(layA);layA=L.tileLayer(tplOf(a),{maxZoom:21,maxNativeZoom:19,crossOrigin:true}).addTo(map);
+ if(layB){map.removeLayer(layB);layB=null}
+ if(swOn){layB=L.tileLayer(tplOf(b),{maxZoom:21,maxNativeZoom:19,pane:'paneB',crossOrigin:true}).addTo(map);clip()}
+}
+$('#relA').onchange=setLayers;$('#relB').onchange=setLayers;$('#loadRel').onclick=localRels;
+
+// ---------- kaydırmalı karşılaştırma ----------
+let swOn=false,swX=0.5;
+function clip(){
+ if(!swOn)return;const s=map.getSize(),x=s.x*swX;
+ $('#swipe').style.left=(x-2)+'px';
+ const nw=map.containerPointToLayerPoint([0,0]),se=map.containerPointToLayerPoint(s),cx=map.containerPointToLayerPoint([x,0]).x;
+ map.getPane('paneB').style.clip=`rect(${nw.y}px,${se.x}px,${se.y}px,${cx}px)`;
+}
+$('#swBtn').onclick=()=>{swOn=!swOn;$('#swipe').style.display=swOn?'block':'none';$('#swBtn').textContent=swOn?'Karşılaştırmayı kapat':'Kaydırmalı karşılaştır';setLayers();if(swOn)msg('Sol: A '+dateOf($('#relA').value)+'  •  Sağ: B '+dateOf($('#relB').value))};
+map.on('move zoom resize',clip);
+{let drag=false;const sw=$('#swipe');
+ const mv=e=>{if(!drag)return;const p=e.touches?e.touches[0]:e,r=$('#map').getBoundingClientRect();swX=Math.min(.98,Math.max(.02,(p.clientX-r.left)/r.width));clip();e.preventDefault()};
+ sw.addEventListener('mousedown',()=>{drag=true;map.dragging.disable()});sw.addEventListener('touchstart',()=>{drag=true;map.dragging.disable()},{passive:true});
+ addEventListener('mousemove',mv);addEventListener('touchmove',mv,{passive:false});
+ const up=()=>{if(drag){drag=false;map.dragging.enable()}};addEventListener('mouseup',up);addEventListener('touchend',up);}
+
+// ---------- mercator yardımcıları ----------
+function ll2t(lat,lon,z){const n=2**z,r=lat*Math.PI/180;return{x:(lon+180)/360*n,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n}}
+function t2ll(x,y,z){const n=2**z,lon=x/n*360-180,lat=Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;return[lat,lon]}
+const mPerPx=(lat,z)=>156543.03392*Math.cos(lat*Math.PI/180)/2**z;
+
+function loadImg(u){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u})}
+async function mosaic(tpl,z,maxT){
+ const b=map.getBounds();
+ let a=ll2t(b.getNorth(),b.getWest(),z),c=ll2t(b.getSouth(),b.getEast(),z);
+ let x0=Math.floor(a.x),y0=Math.floor(a.y),x1=Math.floor(c.x),y1=Math.floor(c.y);
+ while((x1-x0+1)>maxT){x0++;if((x1-x0+1)>maxT)x1--}
+ while((y1-y0+1)>maxT){y0++;if((y1-y0+1)>maxT)y1--}
+ const W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const g=cv.getContext('2d');const jobs=[];let bad=0;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(loadImg(tpl.replace('{z}',z).replace('{y}',y).replace('{x}',x)).then(i=>{if(i)g.drawImage(i,(x-x0)*256,(y-y0)*256);else bad++}));
+ await Promise.all(jobs);
+ let d;try{d=g.getImageData(0,0,W,H).data}catch(e){throw new Error('Görüntü okunamadı (CORS)')}
+ return{d,W,H,x0,y0,z,bad};
+}
+
+// ---------- görüntü işleme ----------
+function boxBlur(src,W,H,r){ // ayrık kutu bulanıklığı, 2 tur ≈ gauss
+ let a=Float32Array.from(src),b=new Float32Array(W*H);
+ for(let pass=0;pass<2;pass++){
+  for(let y=0;y<H;y++){let s=0,o=y*W;for(let x=-r;x<=r;x++)s+=a[o+Math.min(W-1,Math.max(0,x))];
+   for(let x=0;x<W;x++){b[o+x]=s/(2*r+1);s+=a[o+Math.min(W-1,x+r+1)]-a[o+Math.max(0,x-r)]}}
+  for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=b[Math.min(H-1,Math.max(0,y))*W+x];
+   for(let y=0;y<H;y++){a[y*W+x]=s/(2*r+1);s+=b[Math.min(H-1,y+r+1)*W+x]-b[Math.max(0,y-r)*W+x]}}
+ }return a;
+}
+function feats(m){ // parlaklık ve yeşillik (ExG), z-normalize
+ const n=m.W*m.H,L=new Float32Array(n),G=new Float32Array(n),V=new Uint8Array(n);
+ for(let i=0;i<n;i++){const r=m.d[i*4],g=m.d[i*4+1],b=m.d[i*4+2],s=r+g+b;
+  L[i]=s/3;G[i]=s>0?(2*g-r-b)/s:0;V[i]=(s>15&&!(Math.abs(r-g)<3&&Math.abs(g-b)<3&&r>180&&r<215))?1:0}
+ const zn=A=>{let s=0,q=0,c=0;for(let i=0;i<n;i++)if(V[i]){s+=A[i];q+=A[i]*A[i];c++}const mu=s/c,sd=Math.sqrt(q/c-mu*mu)||1;for(let i=0;i<n;i++)A[i]=(A[i]-mu)/sd};
+ zn(L);zn(G);return{L,G,V};
+}
+function bestShift(A,B,W,H){ // B'nin A'ya göre kayması (±12 px)
+ const f=4,w=W/f|0,h=H/f|0,dn=X=>{const o=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[y*w+x]=X[(y*f)*W+x*f];return o};
+ const a=dn(A),b=dn(B);let best=[0,0],bv=1e9,v0=1e9;
+ for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){let s=0,c=0;
+  for(let y=4;y<h-4;y+=2)for(let x=4;x<w-4;x+=2){s+=Math.abs(a[y*w+x]-b[(y+dy)*w+x+dx]);c++}
+  if(!dx&&!dy)v0=s/c;if(s/c<bv){bv=s/c;best=[dx*f,dy*f]}}
+ return bv<v0*0.93?best:[0,0];
+}
+function components(mask,W,H,valFn){
+ const lab=new Int32Array(W*H),out=[];let id=0;const st=[];
+ for(let i=0;i<W*H;i++){if(!mask[i]||lab[i])continue;id++;let n=0,sx=0,sy=0,mnx=1e9,mny=1e9,mxx=0,mxy=0;const acc=valFn?valFn.init():null;
+  st.push(i);lab[i]=id;
+  while(st.length){const p=st.pop(),x=p%W,y=p/W|0;n++;sx+=x;sy+=y;if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y;if(acc)valFn.add(acc,p);
+   const nb=[x>0?p-1:-1,x<W-1?p+1:-1,y>0?p-W:-1,y<H-1?p+W:-1];
+   for(const q of nb)if(q>=0&&mask[q]&&!lab[q]){lab[q]=id;st.push(q)}}
+  out.push({n,cx:sx/n,cy:sy/n,bw:mxx-mnx+1,bh:mxy-mny+1,acc})}
+ return out;
+}
+function overlay(rgba,m){
+ const cv=document.createElement('canvas');cv.width=m.W;cv.height=m.H;
+ cv.getContext('2d').putImageData(new ImageData(rgba,m.W,m.H),0,0);
+ const nw=t2ll(m.x0,m.y0,m.z),se=t2ll(m.x0+m.W/256,m.y0+m.H/256,m.z);
+ ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[nw,se],{opacity:+$('#op').value}).addTo(ovl);
+}
+$('#op').oninput=()=>ovl.eachLayer(l=>l.setOpacity&&l.setOpacity(+$('#op').value));
+$('#thr').oninput=()=>$('#thrV').textContent=$('#thr').value;
+$('#thr2').oninput=()=>$('#thr2V').textContent=$('#thr2').value;
+$('#clr').onclick=()=>{ovl.clearLayers();cand.clearLayers();['#listIz','#listTek','#listSen','#listDem'].forEach(s=>$(s).innerHTML='')};
+
+const COL={ac:'#ff4d3d',bit:'#3ddc84',koy:'#4aa3ff',tepe:'#ffb020',cuk:'#b46bff'};
+function showCands(list,el,title){
+ cand.clearLayers();
+ list.forEach((c,k)=>{const mk=L.circleMarker([c.lat,c.lon],{radius:9,color:'#fff',weight:2,fillColor:COL[c.t],fillOpacity:.9}).addTo(cand);
+  mk.bindPopup(`<b>İz ${k+1}: ${esc(c.name)}</b><br>Alan ≈ ${c.area} m²<br>Fark gücü: %${c.score}<br>${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}<br><button onclick="window.__add(${k})">Noktalara ekle</button> <a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lon}" target="_blank">Yol tarifi</a>`)});
+ window.__cur=list;
+ el.innerHTML=`<h3>${esc(title)}: ${list.length} iz</h3>`+list.map((c,k)=>`<div class="c" data-k="${k}"><i style="background:${COL[c.t]}"></i><div><b>${k+1}. ${esc(c.name)}</b><br><small>${c.area} m² • ${c.lat.toFixed(6)}, ${c.lon.toFixed(6)}${c.note?' • '+esc(c.note):''}</small><div class="bar"><span style="width:${c.score}%"></span></div></div><button data-a="${k}">+</button></div>`).join('');
+ el.querySelectorAll('.c').forEach(d=>d.onclick=e=>{const c=list[+d.dataset.k];if(e.target.dataset.a){window.__add(+e.target.dataset.a);return}map.setView([c.lat,c.lon],Math.max(map.getZoom(),19))});
+}
+window.__add=k=>{const c=window.__cur[k];addNok(c.lat,c.lon,c.name+' (%'+c.score+')')};
+
+// ---------- 2: kazı / dolgu bul (A↔B fark) ----------
+$('#runIz').onclick=async()=>{
+ const a=$('#relA').value,b=$('#relB').value;
+ if(a===b){msg('A ve B farklı tarih olmalı. Önce 1. sekmede tarih seç.');return}
+ const z=Math.min(+$('#zSel').value,19);
+ if(map.getZoom()<z-3){msg('Alan çok geniş; biraz yakınlaş (en az '+(z-3)+'. seviye).');return}
+ msg('Görüntüler indiriliyor…');
+ try{
+  const [mA,mB]=await Promise.all([mosaic(tplOf(a),z,8),mosaic(tplOf(b),z,8)]);
+  msg('Karşılaştırılıyor…');await new Promise(r=>setTimeout(r,30));
+  const W=mA.W,H=mA.H,n=W*H,fA=feats(mA),fB=feats(mB);
+  const [dx,dy]=bestShift(fA.L,fB.L,W,H);
+  let dL=new Float32Array(n),dG=new Float32Array(n);const V=new Uint8Array(n);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;
+   if(fA.V[i]&&fB.V[j]){V[i]=1;dL[i]=fB.L[j]-fA.L[i];dG[i]=fB.G[j]-fA.G[i]}}
+  dL=boxBlur(dL,W,H,2);dG=boxBlur(dG,W,H,2);
+  // yerel arka planı çıkar (mevsim/ışık farkı)
+  const bL=boxBlur(dL,W,H,40),bG=boxBlur(dG,W,H,40);
+  let sL=0,sG=0,c=0;for(let i=0;i<n;i++){if(!V[i])continue;dL[i]-=bL[i];dG[i]-=bG[i];sL+=dL[i]*dL[i];sG+=dG[i]*dG[i];c++}
+  const sdL=Math.sqrt(sL/c)||1,sdG=Math.sqrt(sG/c)||1,T=+$('#thr').value;
+  const M=new Float32Array(n),mask=new Uint8Array(n);
+  for(let i=0;i<n;i++){if(!V[i])continue;M[i]=Math.hypot(dL[i]/sdL,dG[i]/sdG);if(M[i]>T)mask[i]=1}
+  const lat0=t2ll(mA.x0,mA.y0+H/512,z)[0],px=mPerPx(lat0,z),pa=px*px;
+  const comps=components(mask,W,H,{init:()=>({m:0,l:0,g:0}),add:(o,p)=>{o.m+=M[p];o.l+=dL[p];o.g+=dG[p]}});
+  const minA=+$('#minA').value,maxA=+$('#maxA').value,list=[];
+  const rgba=new Uint8ClampedArray(n*4);
+  for(const k of comps){const area=k.n*pa;if(area<minA||area>maxA)continue;
+   const mm=k.acc.m/k.n,ml=k.acc.l/k.n/sdL,mg=k.acc.g/k.n/sdG,fill=k.n/(k.bw*k.bh),elong=Math.max(k.bw,k.bh)/Math.max(1,Math.min(k.bw,k.bh));
+   let t,name;
+   if(mg>0.5&&mg>=Math.abs(ml)*0.6){t='bit';name='Bitki artmış (eski dolgu/nem olabilir)'}
+   else if(ml>0&&mg<=0.5){t='ac';name='Toprak açılmış (yeni kazı/dolgu olabilir)'}
+   else{t='koy';name='Koyulaşmış (nem, yanık, gölge olabilir)'}
+   let sc=Math.min(99,Math.round(30+12*(mm-T)+(fill>0.55?12:0)+(elong<2.5?10:-10)));sc=Math.max(5,sc);
+   const ll=t2ll(mA.x0+k.cx/256,mA.y0+k.cy/256,z);
+   list.push({lat:ll[0],lon:ll[1],area:area.toFixed(1),score:sc,t,name,note:elong>=4?'uzun şekil (yol/hendek/boru?)':(elong<2.5&&fill>0.55?'toplu/yuvarlak şekil':'')});
+  }
+  // katmanı boya
+  for(let i=0;i<n;i++){if(!mask[i])continue;const c=dG[i]/sdG>0.5?[61,220,132]:dL[i]>0?[255,77,61]:[74,163,255];rgba.set([c[0],c[1],c[2],200],i*4)}
+  overlay(rgba,mA);
+  list.sort((p,q)=>q.score-p.score);
+  showCands(list.slice(0,60),$('#listIz'),`${dateOf(a)} → ${dateOf(b)}`);
+  msg(`Bitti. Kayma düzeltmesi: ${dx},${dy} px. Piksel ≈ ${px.toFixed(2)} m. ${list.length} iz bulundu${list.length>60?' (ilk 60 gösteriliyor)':''}.${mA.bad+mB.bad?' Eksik karo: '+(mA.bad+mB.bad):''}`);
+ }catch(e){msg('Hata: '+e.message)}
+};
+
+// ---------- 3: tek görüntü iz ----------
+$('#runTek').onclick=async()=>{
+ const a=$('#relA').value,z=Math.min(19,map.getZoom()+1);
+ if(map.getZoom()<15){msg('Biraz yakınlaş (en az 15. seviye).');return}
+ msg('Görüntü indiriliyor…');
+ try{
+  const m=await mosaic(tplOf(a),z,8);const W=m.W,H=m.H,n=W*H,f=feats(m);
+  let L1=boxBlur(f.L,W,H,2),G1=boxBlur(f.G,W,H,2);
+  const lat0=t2ll(m.x0,m.y0+H/512,z)[0],px=mPerPx(lat0,z),R=Math.max(8,Math.round(15/px));
+  const bL=boxBlur(L1,W,H,R),bG=boxBlur(G1,W,H,R);
+  let sL=0,sG=0,c=0;for(let i=0;i<n;i++){if(!f.V[i])continue;L1[i]-=bL[i];G1[i]-=bG[i];sL+=L1[i]*L1[i];sG+=G1[i]*G1[i];c++}
+  const sdL=Math.sqrt(sL/c)||1,sdG=Math.sqrt(sG/c)||1,T=+$('#thr2').value,mask=new Uint8Array(n),M=new Float32Array(n),rgba=new Uint8ClampedArray(n*4);
+  for(let i=0;i<n;i++){if(!f.V[i])continue;M[i]=Math.hypot(L1[i]/sdL,G1[i]/sdG);if(M[i]>T){mask[i]=1;const col=G1[i]/sdG>0.8?[61,220,132]:L1[i]>0?[255,77,61]:[74,163,255];rgba.set([...col,190],i*4)}}
+  const comps=components(mask,W,H,{init:()=>({m:0,l:0,g:0}),add:(o,p)=>{o.m+=M[p];o.l+=L1[p];o.g+=G1[p]}}),list=[],pa=px*px;
+  for(const k of comps){const area=k.n*pa;if(area<1||area>600)continue;const mm=k.acc.m/k.n,ml=k.acc.l/k.n/sdL,mg=k.acc.g/k.n/sdG,fill=k.n/(k.bw*k.bh),el=Math.max(k.bw,k.bh)/Math.max(1,Math.min(k.bw,k.bh));
+   const t=mg>0.8?'bit':ml>0?'ac':'koy',name=t==='bit'?'Yeşil leke (bitki izi)':t==='ac'?'Açık renk leke (toprak izi)':'Koyu leke (nem/gölge izi)';
+   const sc=Math.max(5,Math.min(99,Math.round(25+12*(mm-T)+(fill>0.55?10:0)+(el<2.5?10:-10))));
+   const ll=t2ll(m.x0+k.cx/256,m.y0+k.cy/256,z);list.push({lat:ll[0],lon:ll[1],area:area.toFixed(1),score:sc,t,name,note:el>=4?'uzun şekil':''})}
+  overlay(rgba,m);list.sort((p,q)=>q.score-p.score);
+  showCands(list.slice(0,60),$('#listTek'),'Tek görüntü ('+dateOf(a)+')');
+  msg(`Bitti. ${list.length} leke. Gölge, ağaç, araba ve çatılar da çıkabilir; 1. sekmede başka tarihlerle karşılaştırarak ele.`);
+ }catch(e){msg('Hata: '+e.message)}
+};
+
+// ---------- 4: Sentinel-2 çok tarihli NDVI ----------
+function ll2utm(lat,lon,zone){
+ const a=6378137,f=1/298.257223563,k0=0.9996,e2=f*(2-f),ep2=e2/(1-e2),
+ phi=lat*Math.PI/180,lam=lon*Math.PI/180,lam0=((zone-1)*6-180+3)*Math.PI/180,
+ N=a/Math.sqrt(1-e2*Math.sin(phi)**2),T=Math.tan(phi)**2,C=ep2*Math.cos(phi)**2,A=Math.cos(phi)*(lam-lam0),
+ M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*phi-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*phi)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*phi)-(35*e2**3/3072)*Math.sin(6*phi));
+ const E=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+ let Nn=k0*(M+N*Math.tan(phi)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));if(lat<0)Nn+=1e7;
+ return[E,Nn];
+}
+$('#runSen').onclick=async()=>{
+ if(typeof GeoTIFF==='undefined'){msg('GeoTIFF kütüphanesi yüklenemedi (internet?).');return}
+ const b=map.getBounds(),w=b.getWest(),e=b.getEast(),s=b.getSouth(),nn=b.getNorth();
+ const kmx=(e-w)*111*Math.cos(s*Math.PI/180),kmy=(nn-s)*111;
+ if(kmx*kmy>36){msg('Alan çok büyük ('+(kmx*kmy).toFixed(1)+' km²). 6 km²’ye kadar yakınlaş.');return}
+ if(kmx*kmy<0.02){msg('Alan çok küçük; Sentinel 10 m. Biraz uzaklaş.');return}
+ const months=$('#mon').value.split(',').map(Number),want=+$('#nSc').value;
+ msg('Sentinel-2 görüntüleri aranıyor…');
+ try{
+  const r=await fetch('https://earth-search.aws.element84.com/v1/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({collections:['sentinel-2-l2a'],bbox:[w,s,e,nn],limit:200,query:{'eo:cloud_cover':{lt:8}},sortby:[{field:'properties.datetime',direction:'desc'}]})});
+  const j=await r.json();
+  let items=(j.features||[]).filter(f=>months.includes(new Date(f.properties.datetime).getUTCMonth()+1));
+  const seen=new Set();items=items.filter(f=>{const d=f.properties.datetime.slice(0,10);if(seen.has(d))return false;seen.add(d);return true});
+  if(!items.length){msg('Uygun bulutsuz görüntü bulunamadı.');return}
+  // çıkış ızgarası ~5 m
+  const GW=Math.max(20,Math.round(kmx*200)),GH=Math.max(20,Math.round(kmy*200)),n=GW*GH;
+  const sumZ=new Float32Array(n),cnt=new Uint16Array(n),ndviLast=[];let used=0,dates=[];
+  for(const it of items){if(used>=want)break;
+   try{
+    const epsg=it.properties['proj:epsg']||+String(it.properties['proj:code']||'').replace(/\D/g,'');const zone=epsg%100,south=Math.floor(epsg/100)===327;
+    if(!zone)continue;
+    msg(`Okunuyor ${used+1}/${want}: ${it.properties.datetime.slice(0,10)}`);
+    const [tr,tn]=await Promise.all([GeoTIFF.fromUrl(it.assets.red.href),GeoTIFF.fromUrl(it.assets.nir.href)]);
+    const [ir,inn]=await Promise.all([tr.getImage(),tn.getImage()]);
+    const o=ir.getOrigin(),rs=ir.getResolution();
+    const U=(la,lo)=>{const p=ll2utm(la,lo,zone);if(south&&la>=0)p[1]+=1e7;return p};
+    const cs=[U(nn,w),U(nn,e),U(s,w),U(s,e)];
+    const minE=Math.min(...cs.map(c=>c[0])),maxE=Math.max(...cs.map(c=>c[0])),minN=Math.min(...cs.map(c=>c[1])),maxN=Math.max(...cs.map(c=>c[1]));
+    const X0=Math.max(0,Math.floor((minE-o[0])/rs[0])-1),X1=Math.min(ir.getWidth(),Math.ceil((maxE-o[0])/rs[0])+1),Y0=Math.max(0,Math.floor((maxN-o[1])/rs[1])-1),Y1=Math.min(ir.getHeight(),Math.ceil((minN-o[1])/rs[1])+1);
+    if(X1<=X0||Y1<=Y0)continue;
+    const [R]=await ir.readRasters({window:[X0,Y0,X1,Y1]}),[Nr]=await inn.readRasters({window:[X0,Y0,X1,Y1]});
+    const ww=X1-X0,off=it.properties.datetime>='2022-01-25'?1000:0,nd=new Float32Array(n),ok=new Uint8Array(n);let good=0;
+    for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){const la=nn-(gy+.5)/GH*(nn-s),lo=w+(gx+.5)/GW*(e-w),p=U(la,lo);
+     const px=Math.floor((p[0]-o[0])/rs[0])-X0,py=Math.floor((p[1]-o[1])/rs[1])-Y0;if(px<0||py<0||px>=ww||py>=Y1-Y0)continue;
+     const rv=R[py*ww+px],nv=Nr[py*ww+px];if(!rv||!nv)continue;const rr=rv-off,ni=nv-off;if(ni+rr<=0)continue;
+     const k=gy*GW+gx;nd[k]=(ni-rr)/(ni+rr);ok[k]=1;good++}
+    if(good<n*0.8)continue;
+    const bl=boxBlur(nd,GW,GH,12);let q=0;for(let k=0;k<n;k++){nd[k]-=bl[k];q+=nd[k]*nd[k]}const sd=Math.sqrt(q/n)||1;
+    for(let k=0;k<n;k++)if(ok[k]){sumZ[k]+=nd[k]/sd;cnt[k]++}
+    used++;dates.push(it.properties.datetime.slice(0,10));
+   }catch(er){console.log(er)}
+  }
+  if(used<2){msg('Yeterli temiz görüntü okunamadı ('+used+').');return}
+  const Z=new Float32Array(n),mask=new Uint8Array(n),rgba=new Uint8ClampedArray(n*4);
+  for(let k=0;k<n;k++){Z[k]=cnt[k]?sumZ[k]/cnt[k]:0;const v=Z[k];if(Math.abs(v)>1.3){mask[k]=1;const c=v>0?[61,220,132]:[255,176,32];rgba.set([...c,Math.min(230,90+Math.abs(v)*50)],k*4)}}
+  const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;cv.getContext('2d').putImageData(new ImageData(rgba,GW,GH),0,0);
+  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[nn,w],[s,e]],{opacity:+$('#op').value}).addTo(ovl);
+  const pa=(kmx*1000/GW)*(kmy*1000/GH),comps=components(mask,GW,GH,{init:()=>({z:0}),add:(o,p)=>{o.z+=Z[p]}}),list=[];
+  for(const k of comps){const area=k.n*pa;if(area<150)continue;const mz=k.acc.z/k.n,el=Math.max(k.bw,k.bh)/Math.max(1,Math.min(k.bw,k.bh));
+   list.push({lat:nn-(k.cy+.5)/GH*(nn-s),lon:w+(k.cx+.5)/GW*(e-w),area:Math.round(area),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(mz)*25))),t:mz>0?'bit':'tepe',name:mz>0?'Hep daha yeşil (dolgu/hendek/nem?)':'Hep daha sarı (taş/duvar/sert zemin?)',note:el>=4?'uzun şekil':''})}
+  list.sort((p,q)=>q.score-p.score);
+  showCands(list.slice(0,40),$('#listSen'),'Sentinel '+used+' tarih');
+  msg('Kullanılan tarihler: '+dates.join(', '));
+ }catch(er){msg('Hata: '+er.message)}
+};
+
+// ---------- 5: Copernicus DEM yerel kabartma ----------
+$('#runDem').onclick=async()=>{
+ if(typeof GeoTIFF==='undefined'){msg('GeoTIFF kütüphanesi yüklenemedi.');return}
+ const c=map.getCenter(),la=Math.floor(c.lat),lo=Math.floor(c.lng);
+ const ns=(la>=0?'N':'S')+String(Math.abs(la)).padStart(2,'0'),ew=(lo>=0?'E':'W')+String(Math.abs(lo)).padStart(3,'0');
+ const nm=`Copernicus_DSM_COG_10_${ns}_00_${ew}_00_DEM`,url=`https://copernicus-dem-30m.s3.amazonaws.com/${nm}/${nm}.tif`;
+ msg('Yükselti verisi okunuyor…');
+ try{
+  const tf=await GeoTIFF.fromUrl(url),im=await tf.getImage(),o=im.getOrigin(),rs=im.getResolution(),b=map.getBounds();
+  const pad=0.01,x0=Math.max(0,Math.floor((b.getWest()-pad-o[0])/rs[0])),x1=Math.min(im.getWidth(),Math.ceil((b.getEast()+pad-o[0])/rs[0])),y0=Math.max(0,Math.floor((b.getNorth()+pad-o[1])/rs[1])),y1=Math.min(im.getHeight(),Math.ceil((b.getSouth()-pad-o[1])/rs[1]));
+  if((x1-x0)*(y1-y0)>1.2e6){msg('Alan çok büyük, yakınlaş.');return}
+  const [D]=await im.readRasters({window:[x0,y0,x1,y1]}),W=x1-x0,H=y1-y0,n=W*H,f=Float32Array.from(D),bl=boxBlur(f,W,H,8),rel=new Float32Array(n),rgba=new Uint8ClampedArray(n*4),mask=new Uint8Array(n);
+  for(let i=0;i<n;i++){rel[i]=f[i]-bl[i];const v=rel[i];if(Math.abs(v)>1.5){mask[i]=1}const t=Math.max(-1,Math.min(1,v/4));rgba.set(t>0?[255,176,32,Math.round(t*220)]:[180,107,255,Math.round(-t*220)],i*4)}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(rgba,W,H),0,0);
+  const N0=o[1]+y0*rs[1],W0=o[0]+x0*rs[0];
+  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[N0,W0],[N0+H*rs[1],W0+W*rs[0]]],{opacity:+$('#op').value}).addTo(ovl);
+  const comps=components(mask,W,H,{init:()=>({h:0,mx:0}),add:(o2,p)=>{o2.h+=rel[p];if(Math.abs(rel[p])>Math.abs(o2.mx))o2.mx=rel[p]}}),list=[];
+  const pa=Math.abs(rs[0]*rs[1])*111320*111320*Math.cos(c.lat*Math.PI/180);
+  for(const k of comps){const mh=k.acc.h/k.n;list.push({lat:N0+(k.cy+.5)*rs[1],lon:W0+(k.cx+.5)*rs[0],area:Math.round(k.n*pa),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(k.acc.mx)*12))),t:mh>0?'tepe':'cuk',name:mh>0?`Tepecik/höyük +${k.acc.mx.toFixed(1)} m`:`Çukurluk ${k.acc.mx.toFixed(1)} m`,note:''})}
+  list.sort((p,q)=>q.score-p.score);
+  showCands(list.slice(0,40),$('#listDem'),'Yükselti farkı');
+  msg('Turuncu: çevresinden yüksek, mor: çevresinden alçak. Binalar ve ağaçlar da yüksek çıkar.');
+ }catch(er){msg('Yükselti verisi okunamadı: '+er.message)}
+};
+
+// ---------- 6: noktalar ----------
+let noks=LS.get('noks',[]);
+function m2ll(lat,lon,dn,de){return[lat+dn/111320,lon+de/(111320*Math.cos(lat*Math.PI/180))]}
+function gprPlan(p){const W=+$('#gW').value,Lg=+$('#gL').value,S=+$('#gS').value,nl=Math.floor(W/S)+1;
+ const sw=m2ll(p.lat,p.lon,-Lg/2,-W/2),ne=m2ll(p.lat,p.lon,Lg/2,W/2);
+ return{nl,W,Lg,S,sw,ne,txt:`${nl} hat × ${Lg} m, aralık ${S} m. Sol-alt köşe: ${sw[0].toFixed(6)}, ${sw[1].toFixed(6)} • Sağ-üst: ${ne[0].toFixed(6)}, ${ne[1].toFixed(6)}`}}
+function drawNok(){
+ nokL.clearLayers();
+ noks.forEach((p,k)=>{L.circleMarker([p.lat,p.lon],{radius:8,color:'#111',weight:2,fillColor:'#ffb020',fillOpacity:1}).addTo(nokL).bindTooltip('N'+(k+1));
+  const g=gprPlan(p);L.rectangle([g.sw,g.ne],{color:'#ffb020',weight:1,fill:false,dashArray:'4'}).addTo(nokL)});
+ $('#listNok').innerHTML=noks.map((p,k)=>{const g=gprPlan(p);return`<div class="c"><i style="background:#ffb020"></i><div><b>N${k+1}</b> <input data-n="${k}" value="${esc(p.note)}" style="width:60%;background:#16211c;border:0;color:#fff;padding:4px;border-radius:6px"><br><small>${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}<br>GPR planı: ${g.txt}</small><br><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank">Yol tarifi</a></div><button data-g="${k}">Git</button><button data-d="${k}">Sil</button></div>`}).join('')||'<p class="h">Henüz nokta yok.</p>';
+ $('#listNok').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{noks.splice(+b.dataset.d,1);save()});
+ $('#listNok').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const p=noks[+b.dataset.g];map.setView([p.lat,p.lon],19)});
+ $('#listNok').querySelectorAll('[data-n]').forEach(i=>i.onchange=()=>{noks[+i.dataset.n].note=i.value;save()});
+}
+function save(){LS.set('noks',noks);drawNok()}
+function addNok(lat,lon,note){noks.push({lat,lon,note:note||'',t:new Date().toLocaleString('tr-TR')});save();msg('N'+noks.length+' eklendi.')}
+map.on('contextmenu',e=>addNok(e.latlng.lat,e.latlng.lng,'elle'));
+['#gW','#gL','#gS'].forEach(s=>$(s).onchange=drawNok);
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+const ds=()=>new Date().toISOString().slice(0,10);
+$('#exK').onclick=()=>dl(`UYDU_IZ_${ds()}.kml`,`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>UYDU İZ</name>${noks.map((p,k)=>{const g=gprPlan(p);return`<Placemark><name>N${k+1} ${esc(p.note)}</name><description>${esc(g.txt)}</description><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark><Placemark><name>N${k+1} GPR alanı</name><LineString><coordinates>${g.sw[1]},${g.sw[0]},0 ${g.ne[1]},${g.sw[0]},0 ${g.ne[1]},${g.ne[0]},0 ${g.sw[1]},${g.ne[0]},0 ${g.sw[1]},${g.sw[0]},0</coordinates></LineString></Placemark>`}).join('')}</Document></kml>`,'application/vnd.google-earth.kml+xml');
+$('#exG').onclick=()=>dl(`UYDU_IZ_${ds()}.gpx`,`<?xml version="1.0"?><gpx version="1.1" creator="UYDU IZ">${noks.map((p,k)=>`<wpt lat="${p.lat}" lon="${p.lon}"><name>N${k+1} ${esc(p.note)}</name></wpt>`).join('')}</gpx>`,'application/gpx+xml');
+$('#exC').onclick=()=>dl(`UYDU_IZ_${ds()}.csv`,'no,enlem,boylam,not,gpr_hat,gpr_boy_m,aralik_m,solalt_enlem,solalt_boylam\n'+noks.map((p,k)=>{const g=gprPlan(p);return[k+1,p.lat.toFixed(7),p.lon.toFixed(7),'"'+String(p.note).replace(/"/g,"'")+'"',g.nl,g.Lg,g.S,g.sw[0].toFixed(7),g.sw[1].toFixed(7)].join(',')}).join('\n'),'text/csv');
+
+// ---------- sekmeler, arama, GPS ----------
+document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs [data-t]').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.p!==b.dataset.t);$('#sheet').classList.remove('min')});
+$('#mini').onclick=()=>{$('#sheet').classList.toggle('min');$('#mini').textContent=$('#sheet').classList.contains('min')?'▴':'▾'};
+function parseQ(q){q=q.trim().replace(/[NnEe]/g,'');const d=q.match(/-?\d+(?:[.,]\d+)?/g);if(!d)return null;
+ const nums=d.map(x=>+x.replace(',','.'));
+ if(/[°'"]/.test(q)&&nums.length>=6)return[nums[0]+nums[1]/60+nums[2]/3600,nums[3]+nums[4]/60+nums[5]/3600];
+ if(nums.length>=2)return[nums[0],nums[1]];return null}
+$('#go').onclick=()=>{const p=parseQ($('#q').value);if(p)map.setView(p,18);else msg('Koordinat anlaşılmadı. Örnek: 41.3111, 69.2797')};
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+let me=null;
+$('#gps').onclick=()=>{if(!navigator.geolocation){msg('GPS yok.');return}
+ navigator.geolocation.watchPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+  if(!me){me=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#4aa3ff',fillOpacity:1}).addTo(map);map.setView(ll,18)}else me.setLatLng(ll);
+  msg(`Konum: ${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`)},e=>msg('GPS izni yok: '+e.message),{enableHighAccuracy:true})};
+
+drawNok();loadAllRels();
+}
+</script>
+</body>
+</html>
