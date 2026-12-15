@@ -87,10 +87,11 @@ function karoAl(src, fx, z, x, y) {
   const ham = src.id + "||" + z + "/" + x + "/" + y;
   const bitir = im => { if (!fx) { t.c = im; t.hazir = true; H.yenile(); return; } try { t.c = FX.uygula(fx, im, src); t.hazir = true; } catch (e) { t.c = im; t.hazir = true; } H.yenile(); };
   if (fx && KC.get(ham) && KC.get(ham).hazir && KC.get(ham).c instanceof HTMLImageElement) { bitir(KC.get(ham).c); return t; }
+  if (src.id === "esri" && KC.get(ham) && KC.get(ham).yok) { t.yok = true; if (z > 3) karoAl(src, fx, z - 1, x >> 1, y >> 1); return t; }   // s161: bu karonun fotoğrafı yok (önceden öğrenildi) → hemen alt yakınlık, filtre değişince bekleme olmaz
   if (src.ozel) { src.ozel(z, x, y).then(c => { if (c) { t.c = c; t.hazir = true; t.veri = c._veri; H.yenile(); } else t.yok = true; }).catch(() => t.yok = true); return t; }
   const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { if (!KC.get(ham) || !KC.get(ham).hazir) KC.set(ham, {hazir: true, c: im}); bitir(im); if (fx && !FX.stat && !src.ozel) FX.sonra(); };
   // s160: Esri'de o yakınlıkta fotoğraf yoksa (köyler) gri "Map data not yet available" karosu yerine hata gelir → bir alt yakınlık yüklenir, onun parçası büyütülerek çizilir (filtre bembeyaz olmaz)
-  im.onerror = () => { t.yok = true; if (src.id === "esri" && z > 3) karoAl(src, fx, z - 1, x >> 1, y >> 1); }; im.src = src.url(z, x, y) + (src.id === "esri" ? "?blankTile=false" : ""); return t;
+  im.onerror = () => { t.yok = true; if (src.id === "esri" && !KC.get(ham)) KC.set(ham, {yok: true}); if (src.id === "esri" && z > 3) karoAl(src, fx, z - 1, x >> 1, y >> 1); }; im.src = src.url(z, x, y) + (src.id === "esri" ? "?blankTile=false" : ""); return t;
 }
 function karolariCiz(g, K, src, fx, alfa, kesX) {
   const W = H.cv.width, Hh = H.cv.height, zi = Math.min(src.maxZ, Math.max(src.minZ || 2, Math.floor(H.z))), sc = 2 ** (H.z - zi);
