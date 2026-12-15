@@ -1,10 +1,11 @@
 /* MAGPRO GİBİ (s168) — MagPro Pro 3D telefon uygulaması + MagPro PC (V4 analiz, 3D DEM istasyonu) gibi. Kendi kodumuz.
    Ölçüm: telefon manyetometresi (Generic Sensor API: Magnetometer) |B| µT; Tare = 100 örnek ortalaması; uyarlamalı EMA (|Δ|>0.18 → 0.85, değilse 0.35);
    gösterim = kazanç × (EMA − taban), ölü bölge, ±150 sınır. CSV'de ham Δ da saklanır. Derinlik: yarı-genişlik yöntemi (tahmini).
+   UYDU ÜZERİNDE ÇEKİM: magpro_uydu.js (s173); ızgaranın haritadaki yeri G.konum = {lat, lon (0,0 hücresinin ortası), aci (ileri yönün kuzeyden saat yönünde açısı)}.
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "6";
+const SURUM = "7";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -44,7 +45,7 @@ const S = {var: false, ham: NaN, taban: NaN, ema: NaN, deg: 0, dHam: 0, tareL: n
 let sesCtx = null; const sesHazir = () => { if (AY.ses && !sesCtx) try { sesCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} };
 function bip(f) { if (!sesCtx) return; const o = sesCtx.createOscillator(), g = sesCtx.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(sesCtx.destination); o.start(); o.stop(sesCtx.currentTime + 0.075); }
 function ornekGeldi(x, y, z) {
-  const b = Math.sqrt(x * x + y * y + z * z); S.ham = b; S.son = performance.now();
+  const b = Math.sqrt(x * x + y * y + z * z); S.ham = b; S.xy = [x, y]; S.son = performance.now();
   if (S.tareL) { S.tareL.push(b); const hedef = AY.smart ? 5 : 100; if (AY.smart) $("canliA").textContent = `Referans Alınıyor: ${S.tareL.length} / 5 - Cihazı sabit tutun`;
     if (S.tareL.length >= hedef) { const o = S.tareL.reduce((a, c) => a + c, 0) / S.tareL.length; S.taban = o; S.ema = o; S.tareL = null; bildir("Zemin Sıfırlandı (Tare) ✓"); $("canliA").textContent = durumYazi(); } }
   if (!Number.isFinite(S.taban)) { S.taban = b; S.ema = b; }
@@ -82,8 +83,16 @@ const gIdx = (G, x, y) => y * G.nx + x;
 function gYeni(nx, ny, dx, dy, ad, kaynak) { return {ad: ad || "Çekim", tarih: new Date().toISOString(), nx, ny, dx, dy, v: new Array(nx * ny).fill(NaN), r: new Array(nx * ny).fill(NaN), kaynak: kaynak || "telefon", yuk: AY.yuk, sira: []}; }
 function yeniden(arr, n) { if (!arr.length) return new Array(n).fill(NaN); if (arr.length === 1) return new Array(n).fill(arr[0]); const o = []; for (let i = 0; i < n; i++) { const t = i * (arr.length - 1) / (n - 1), a = Math.floor(t), b = Math.min(arr.length - 1, a + 1), f = t - a; o.push(arr[a] * (1 - f) + arr[b] * f); } return o; }
 
+// s173: ızgaranın haritadaki yeri. Eski kayıtlar: GPS'lilerde ham noktalardan, DEM / coğrafi CSV'de parsel ortasından hesaplanır.
+function konumOf(g) { if (!g) return null; if (g.konum) return g.konum; if (g.gps && g.gps.length) return {lat: Math.min(...g.gps.map(p => p.lat)), lon: Math.min(...g.gps.map(p => p.lon)), aci: 0};
+  if (Number.isFinite(g.lat) && Number.isFinite(g.lon)) return {lat: g.lat - g.dy * (g.ny - 1) / 2 / 110540, lon: g.lon - g.dx * (g.nx - 1) / 2 / (111320 * Math.cos(g.lat * Math.PI / 180)), aci: 0}; return null; }
+function yerLL(k, X, Y) { const a = k.aci * Math.PI / 180, e = X * Math.cos(a) + Y * Math.sin(a), n = -X * Math.sin(a) + Y * Math.cos(a); return [k.lat + n / 110540, k.lon + e / (111320 * Math.cos(k.lat * Math.PI / 180))]; }
+function llYer(k, la, lo) { const a = k.aci * Math.PI / 180, e = (lo - k.lon) * 111320 * Math.cos(k.lat * Math.PI / 180), n = (la - k.lat) * 110540; return [e * Math.cos(a) - n * Math.sin(a), e * Math.sin(a) + n * Math.cos(a)]; }
+const hedefLL = h => { const k = konumOf(G); return k ? yerLL(k, h.px * G.dx, h.py * G.dy) : null; };
+const hedefLLY = h => { const q = hedefLL(h); return q ? q.map(v => v.toFixed(6)).join(", ") : ""; };
+
 // ---------------- çekim ----------------
-const C = {mod: "grid", aktif: false, dur: false, hat: 0, adim: 0, hatV: [], hatR: [], hatlar: [], hatlarR: [], gps: [], t0: 0, hatT0: 0, oto: null, ornT: null, gpsW: null, gpsSon: null};
+const C = {mod: "grid", aktif: false, dur: false, hat: 0, adim: 0, hatV: [], hatR: [], hatlar: [], hatlarR: [], gps: [], t0: 0, hatT0: 0, oto: null, ornT: null, gpsW: null, gpsSon: null, konum: null, sec: null, sonI: null, geri: []};
 document.querySelectorAll("#modlar button").forEach(b => b.onclick = () => { if (C.aktif) { bildir("Kayıt devam ediyor! Önce durdurun / kaydedin."); return; } document.querySelectorAll("#modlar button").forEach(x => x.classList.toggle("ac", x === b)); C.mod = b.dataset.m;
   $("ayGrid").style.display = C.mod === "grid" ? "" : "none"; $("aySaha").style.display = C.mod === "saha" ? "" : "none"; $("ayLog").style.display = C.mod === "logger" ? "" : "none"; $("ayGps").style.display = C.mod === "gps" ? "" : "none";
   $("bOrn").style.display = C.mod === "grid" ? "" : "none"; $("bHat").textContent = C.mod === "logger" ? "HAT DÖNÜŞÜ" : C.mod === "gps" ? "▶ SONRAKİ HAT" : "SONRAKİ HAT ➔"; sahaGeo(); if (C.mod === "gps") gpsIzle(); sayacYaz(); });
@@ -100,10 +109,10 @@ setInterval(zamanYaz, 500);
 function cekBaslat() {
   if (C.aktif) { if (C.dur) duraklat(); return; }
   if (!S.var) bildir("⚠ Manyetometre veri vermiyor — sıfır değer kaydedilir", 3);
-  C.aktif = true; C.dur = false; C.hat = 0; C.adim = 0; C.hatV = []; C.hatR = []; C.hatlar = []; C.hatlarR = []; C.gps = []; C.t0 = C.hatT0 = performance.now(); C.kilit = 0;
-  if (C.mod === "grid") { const nx = +$("gX").value, ny = +$("gY").value, a = +$("gAd").value / 100; G = gYeni(nx, ny, a, a, "Grid_" + tarihAd(), "telefon"); G.yol = $("gYol").value; if ($("gKip").value === "o") otoBasla(); }
+  C.aktif = true; C.dur = false; C.hat = 0; C.adim = 0; C.hatV = []; C.hatR = []; C.hatlar = []; C.hatlarR = []; C.gps = []; C.t0 = C.hatT0 = performance.now(); C.kilit = 0; C.sec = null; C.sonI = null; C.geri = []; C.konum = window.UCEK ? UCEK.konumAl() : null;
+  if (C.mod === "grid") { const nx = +$("gX").value, ny = +$("gY").value, a = +$("gAd").value / 100; G = gYeni(nx, ny, a, a, "Grid_" + tarihAd(), "telefon"); G.yol = $("gYol").value; G.konum = C.konum; if ($("gKip").value === "o") otoBasla(); }
   else { G = null; const hz = C.mod === "saha" ? +$("sHz").value : C.mod === "logger" ? +$("lHz").value : +$("pHz").value; C.ornT = setInterval(surekliOrnek, 1000 / kis(hz, 1, 10)); if (C.mod === "gps") gpsIzle(); }
-  sayacYaz(); canliHarCiz(); }
+  sayacYaz(); canliHarCiz(); if (window.UCEK) UCEK.basladi(); }
 function otoBasla() { clearInterval(C.oto); C.oto = setInterval(() => { if (C.aktif && !C.dur) ornekAl(); }, kis(+$("gSn").value, 0.3, 10) * 1000); }
 function surekliOrnek() { if (!C.aktif || C.dur) return; if (C.mod === "gps") { if (!C.gpsSon) return; C.gps.push({lat: C.gpsSon.lat, lon: C.gpsSon.lon, hat: C.hat, v: S.deg, r: S.dHam, t: Date.now()}); }
   else { C.hatV.push(S.deg); C.hatR.push(S.dHam); const kil = +$("lKil").value; if (C.mod === "logger" && kil && C.hat === 0 && (performance.now() - C.hatT0) / 1000 >= kil && !C.kilit) { C.kilit = kil; bildir("1. Hat Süresi Kilitlendi: " + kil + " sn"); }
@@ -111,13 +120,19 @@ function surekliOrnek() { if (!C.aktif || C.dur) return; if (C.mod === "gps") { 
   sayacYaz(); if (AKTIF === "s_cek") canliHarCiz(); }
 // grid modunda bir örnek: yürüyüş sırasına göre hücre
 function hucreSira(G, k) { const ny = G.ny, x = Math.floor(k / ny), j = k % ny, y = G.yol === "z" && x % 2 ? ny - 1 - j : j; return [x, y]; }
-function ornekAl() { if (!C.aktif || C.mod !== "grid" || !G) return; const k = G.sira.length; if (k >= G.nx * G.ny) { bildir("Tarama Tamamlandı, Lütfen Kaydedin veya Sıfırlayın."); return; }
-  const [x, y] = hucreSira(G, k), i = gIdx(G, x, y); G.v[i] = S.deg; G.r[i] = S.dHam; G.sira.push(i); C.hat = Math.floor((k + 1) / G.ny); if ((k + 1) % G.ny === 0 && k + 1 < G.nx * G.ny) bildir(`Yeni Hat: ${C.hat + 1}`, 1.5);
-  if (k + 1 >= G.nx * G.ny) { clearInterval(C.oto); bildir("Tüm hatlar tamamlandı. Kayıt hazırlanıyor…"); setTimeout(cekKaydet, 600); }
+// s173: sıradaki hücre; haritada dokunulan hücre (C.sec) öne geçer, sonra oradan devam edilir
+const siraK = (g, i) => { const x = i % g.nx, y = (i / g.nx) | 0; return x * g.ny + (g.yol === "z" && x % 2 ? g.ny - 1 - y : y); };
+function sonrakiK(g) { if (C.sec != null) return C.sec; const n = g.nx * g.ny, alin = new Set(g.sira); if (alin.size >= n) return -1; const son = C.sonI != null ? C.sonI : g.sira.length ? g.sira[g.sira.length - 1] : -1, k0 = son < 0 ? 0 : siraK(g, son) + 1;
+  for (let q = 0; q < n; q++) { const k = (k0 + q) % n; if (!alin.has(gIdx(g, ...hucreSira(g, k)))) return k; } return -1; }
+function ornekAl() { if (!C.aktif || C.mod !== "grid" || !G) return; const k = sonrakiK(G); if (k < 0) { bildir("Tarama Tamamlandı, Lütfen Kaydedin veya Sıfırlayın."); return; }
+  const [x, y] = hucreSira(G, k), i = gIdx(G, x, y), yeni = !G.sira.includes(i); C.geri.push([{i, v: G.v[i], r: G.r[i], yeni}]); G.v[i] = S.deg; G.r[i] = S.dHam; if (yeni) G.sira.push(i); C.sonI = i; C.sec = null;
+  const s = sonrakiK(G); if (s >= 0) { const h = Math.floor(s / G.ny); if (h !== x) bildir(`Yeni Hat: ${h + 1}`, 1.5); C.hat = h; }
+  else { C.hat = G.nx - 1; clearInterval(C.oto); bildir("Tüm hatlar tamamlandı. Kayıt hazırlanıyor…"); setTimeout(cekKaydet, 600); }
   sayacYaz(); canliHarCiz(); }
 function sonrakiHat() {
   if (!C.aktif) { bildir("Önce çekimi başlatmalısınız!"); return; }
-  if (C.mod === "grid") { if (!G) return; const k = G.sira.length, ny = G.ny, son = Math.ceil(k / ny) * ny || ny; for (let q = k; q < Math.min(son, G.nx * G.ny); q++) { G.sira.push(gIdx(G, ...hucreSira(G, q))); } C.hat = Math.floor(G.sira.length / ny); sayacYaz(); canliHarCiz(); return; }
+  if (C.mod === "grid") { if (!G) return; const k = sonrakiK(G), ny = G.ny; if (k < 0) return; if (k % ny || !G.sira.length) { const L = []; for (let q = k; q < (Math.floor(k / ny) + 1) * ny; q++) { const i = gIdx(G, ...hucreSira(G, q)); if (!G.sira.includes(i)) { G.sira.push(i); L.push({i, v: NaN, r: NaN, yeni: true}); } C.sonI = i; } C.sec = null; C.geri.push(L); }
+    const s = sonrakiK(G); C.hat = s < 0 ? G.nx - 1 : Math.floor(s / ny); sayacYaz(); canliHarCiz(); return; }
   if (C.mod === "gps") { const n = C.gps.filter(p => p.hat === C.hat).length; if (!n) { bildir("Bu hatta henüz veri yok! Birkaç adım yürüyün."); return; } }
   else { if (C.hatV.length < 2) { bildir("Bu hatta henüz veri yok! Birkaç adım yürüyün."); return; } if (C.mod === "logger" && C.hat === 0 && !C.kilit && +$("lKil").value === 0) {} C.hatlar.push(C.hatV); C.hatlarR.push(C.hatR); C.hatV = []; C.hatR = []; }
   C.hat++; C.hatT0 = performance.now();
@@ -125,19 +140,19 @@ function sonrakiHat() {
   C.dur = C.mod === "saha" || C.mod === "gps"; if (C.dur) bildir(`${C.hat}. Hat Bitti! Tarlanın başına geçip 'DEVAM ET' butonuna basın.`, 3); else bildir("YENİ HATTA GEÇİLİYOR...", 1.5);
   sayacYaz(); canliHarCiz(); }
 function duraklat() { if (!C.aktif) return; C.dur = !C.dur; if (!C.dur) C.hatT0 = performance.now(); sayacYaz(); }
-function geriAl() { if (!C.aktif) return; if (C.mod === "grid" && G && G.sira.length) { const i = G.sira.pop(); G.v[i] = NaN; G.r[i] = NaN; C.hat = Math.floor(G.sira.length / G.ny); }
+function geriAl() { if (!C.aktif) return; if (C.mod === "grid" && G && C.geri.length) { for (const q of C.geri.pop().reverse()) { G.v[q.i] = q.v; G.r[q.i] = q.r; if (q.yeni) G.sira.splice(G.sira.lastIndexOf(q.i), 1); } C.sonI = null; C.sec = null; C.hat = Math.floor(Math.max(0, sonrakiK(G)) / G.ny); }
   else if (C.hatV.length) { C.hatV.pop(); C.hatR.pop(); } sayacYaz(); canliHarCiz(); }
 function cekSil() { if (!C.aktif && !G) return; if (!confirm("Veriler temizlenecek. Emin misiniz?")) return; cekBitir(); G = null; bildir("Çekim silindi"); canliHarCiz(); anCiz(); }
 function cekBitir() { clearInterval(C.oto); clearInterval(C.ornT); C.aktif = false; C.dur = false; sayacYaz(); }
 // sürekli modlardaki hatlardan ızgara
-function hatlardanG() {
+function hatlardanG(canli) {
   const hatlar = C.hatlar.slice(), hatlarR = C.hatlarR.slice(); if (C.hatV.length > 1) { hatlar.push(C.hatV); hatlarR.push(C.hatR); }
   if (!hatlar.length) return null;
   if (C.mod === "saha") { const W = +$("sW").value, L = +$("sL").value, N = +$("sN").value, a = +$("sAd").value / 100, ny = Math.max(2, Math.round(L / a) + 1), yol = $("sYol").value;
     const g = gYeni(N, ny, N > 1 ? W / (N - 1) : W, L / (ny - 1), "Saha_" + tarihAd(), "telefon-saha");
     for (let x = 0; x < N; x++) { const h = hatlar[x], hr = hatlarR[x]; if (!h) continue; let s = yeniden(h, ny), sr = yeniden(hr, ny); if (yol === "z" && x % 2) { s.reverse(); sr.reverse(); } for (let y = 0; y < ny; y++) { g.v[gIdx(g, x, y)] = s[y]; g.r[gIdx(g, x, y)] = sr[y]; g.sira.push(gIdx(g, x, y)); } }
     // eksik hatlar nötr zeminle (0) dengelenir
-    for (let i = 0; i < g.v.length; i++) if (!Number.isFinite(g.v[i])) { g.v[i] = 0; g.r[i] = 0; }
+    if (!canli) for (let i = 0; i < g.v.length; i++) if (!Number.isFinite(g.v[i])) { g.v[i] = 0; g.r[i] = 0; }
     return g; }
   // logger: her hat en uzun hattın örnek sayısına; adım aralığı ayardan
   const ny = Math.max(...hatlar.map(h => h.length)), a = AY.adim / 100, g = gYeni(hatlar.length, ny, a, a, "Logger_" + tarihAd(), "telefon-logger");
@@ -146,13 +161,14 @@ function hatlardanG() {
 function gpsdenG() { const P = C.gps; if (P.length < 4) return null; const la0 = P.reduce((a, p) => a + p.lat, 0) / P.length, lo0 = P.reduce((a, p) => a + p.lon, 0) / P.length, mx = 111320 * Math.cos(la0 * Math.PI / 180), my = 110540;
   const Q = P.map(p => ({x: (p.lon - lo0) * mx, y: (p.lat - la0) * my, v: p.v, r: p.r})); const x0 = Math.min(...Q.map(q => q.x)), x1 = Math.max(...Q.map(q => q.x)), y0 = Math.min(...Q.map(q => q.y)), y1 = Math.max(...Q.map(q => q.y));
   const a = Math.max(0.25, AY.adim / 100), nx = kis(Math.round((x1 - x0) / a) + 1, 2, 120), ny = kis(Math.round((y1 - y0) / a) + 1, 2, 120), dx = (x1 - x0) / (nx - 1) || a, dy = (y1 - y0) / (ny - 1) || a;
-  const g = gYeni(nx, ny, dx, dy, "GPS_" + tarihAd(), "telefon-gps"); g.lat = la0; g.lon = lo0; g.gps = P;
+  const g = gYeni(nx, ny, dx, dy, "GPS_" + tarihAd(), "telefon-gps"); g.lat = la0; g.lon = lo0; g.gps = P; g.konum = {lat: la0 + y0 / my, lon: lo0 + x0 / mx, aci: 0};
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const X = x0 + x * dx, Y = y0 + y * dy; let s = 0, sr = 0, w = 0, en = 1e9; for (const q of Q) { const d2 = (q.x - X) ** 2 + (q.y - Y) ** 2; en = Math.min(en, d2); const ww = 1 / (d2 + 0.05); s += q.v * ww; sr += q.r * ww; w += ww; }
     const i = gIdx(g, x, y); if (en <= (3 * Math.max(dx, dy)) ** 2) { g.v[i] = s / w; g.r[i] = sr / w; } }
   return g; }
 function cekKaydet() {
   if (!C.aktif && !G) { bildir("Kaydedilecek veri bulunamadı!"); return; }
   let g = C.mod === "grid" ? G : C.mod === "gps" ? gpsdenG() : hatlardanG(); cekBitir();
+  if (g && C.mod !== "gps" && C.konum) g.konum = C.konum;
   if (!g || !g.v.some(Number.isFinite)) { bildir("Kaydedilecek veri yok!"); return; }
   const plan = hedefHat(), alinan = C.mod === "grid" ? Math.ceil(g.sira.length / g.ny) : C.mod === "gps" ? new Set(C.gps.map(p => p.hat)).size : C.hatlar.length + (C.hatV.length > 1 ? 1 : 0);
   const ad = prompt(`Planlanan: ${plan} Hat | Alınan: ${alinan} Hat\nProje Adı:`, g.ad); if (ad === null) { bildir("Kaydetme iptal — veri ANALİZ ekranında"); } else g.ad = ad.trim() || g.ad;
@@ -161,14 +177,16 @@ function tarihAd() { const d = new Date(), p = n => String(n).padStart(2, "0"); 
 $("bBas").onclick = () => { sesHazir(); cekBaslat(); }; $("bDur").onclick = duraklat; $("bOrn").onclick = () => { if (!C.aktif) cekBaslat(); ornekAl(); }; $("bHat").onclick = sonrakiHat; $("bGeri").onclick = geriAl; $("bKay").onclick = cekKaydet; $("bSil").onclick = cekSil;
 document.addEventListener("visibilitychange", () => { if (document.hidden && AY.uyku && C.aktif && !C.dur) { C.dur = true; sayacYaz(); $("canliA").textContent = "EKRAN KAPANDI - DURAKLATILDI"; } });
 function gpsIzle() { if (C.gpsW != null || !navigator.geolocation) { if (!navigator.geolocation) $("gpsDur").textContent = "⚠️ GPS yok"; return; }
-  C.gpsW = UY.gps(p => { C.gpsSon = p; $("gpsDur").textContent = p.acc <= 8 ? `GPS Sabitlendi ✓ (Hassas)  Lat: ${p.lat.toFixed(6)}  Lon: ${p.lon.toFixed(6)}  ±${Math.round(p.acc)} m` : `GPS Uydulara Kilitleniyor... (Hassasiyet: ${Math.round(p.acc)} m)`; }); }
+  const al = p => { C.gpsSon = p; $("gpsDur").textContent = p.acc <= 8 ? `GPS Sabitlendi ✓ (Hassas)  Lat: ${p.lat.toFixed(6)}  Lon: ${p.lon.toFixed(6)}  ±${Math.round(p.acc)} m` : `GPS Uydulara Kilitleniyor... (Hassasiyet: ${Math.round(p.acc)} m)`; };
+  // s173: uygulamada konum izni sorulurken ilk istek reddedilir; izin verilince kendisi yeniden bağlanır
+  C.gpsW = navigator.geolocation.watchPosition(p => al({lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude, yon: p.coords.heading}), e => { if (e.code === 1) { navigator.geolocation.clearWatch(C.gpsW); $("gpsDur").textContent = "⚠️ Konum izni yok"; setTimeout(() => { C.gpsW = null; gpsIzle(); }, 5000); } }, {enableHighAccuracy: true, maximumAge: 2000}); }
 // canlı ızgara (çekim sırasında)
-function canliHarCiz() { const c = $("canliHar"); let g = G; if (C.aktif && C.mod !== "grid") g = C.mod === "gps" ? null : hatlardanG();
+function canliHarCiz() { if (window.UCEK && UCEK.ciz()) return; const c = $("canliHar"); let g = G; if (C.aktif && C.mod !== "grid") g = C.mod === "gps" ? null : hatlardanG();
   if (!g) { const [x, W, Hh] = tuval(c, 60); x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); x.fillStyle = "#64748b"; x.font = `${12 * DPR()}px system-ui`; x.fillText(C.mod === "gps" && C.aktif ? `GPS örnekleri: ${C.gps.length}` : "Dinamik hareketli harita — çekim başlayınca dolar", 10, Hh / 2); return; }
   const r = c.getBoundingClientRect(), h = Math.min(320, r.width * g.ny / g.nx), [x, W, Hh, K] = tuval(c, h), a = g.v, F = a.filter(Number.isFinite), m = Math.max(AY.span / 100, ...F.map(Math.abs)), pal = PAL[AY.pal] || PAL.classic;
   x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); const cw = W / g.nx, ch = Hh / g.ny;
   for (let yy = 0; yy < g.ny; yy++) for (let xx = 0; xx < g.nx; xx++) { const v = a[gIdx(g, xx, yy)]; if (!Number.isFinite(v)) continue; const [rr, gg, bb] = pal(0.5 + 0.5 * v / m); x.fillStyle = `rgb(${rr},${gg},${bb})`; x.fillRect(xx * cw, Hh - (yy + 1) * ch, cw + 0.5, ch + 0.5); }
-  if (C.aktif && C.mod === "grid" && G.sira.length < g.nx * g.ny) { const [xx, yy] = hucreSira(g, G.sira.length); x.strokeStyle = "#fff"; x.lineWidth = 2.5 * K; x.strokeRect(xx * cw + 1, Hh - (yy + 1) * ch + 1, cw - 2, ch - 2); } }
+  if (C.aktif && C.mod === "grid" && G.sira.length < g.nx * g.ny) { const [xx, yy] = hucreSira(g, Math.max(0, sonrakiK(g))); x.strokeStyle = "#fff"; x.lineWidth = 2.5 * K; x.strokeRect(xx * cw + 1, Hh - (yy + 1) * ch + 1, cw - 2, ch - 2); } }
 
 // ---------------- paletler ----------------
 const dur = (S) => t => { t = kis(t, 0, 1); const f = t * (S.length - 1), i = Math.min(S.length - 2, Math.floor(f)), r = f - i; return S[i].map((c, k) => Math.round(c + (S[i + 1][k] - c) * r)); };
@@ -249,12 +267,11 @@ function anCiz() {
   // bilgi
   const pk = F.reduce((a, q) => Math.abs(q - m0) > Math.abs(a - m0) ? q : a, F[0]); $("anMod").textContent = `MOD: ${{ham: "HAM", medyan: "MEDYAN", keskin: "DÜŞEY TÜREV", analitik: "ANALİTİK SİNYAL", kalinti: "KALINTI", tilt: "TILT"}[AN.f]} | ${AN.k === "G" ? "GRAD" : "V (TF)"} | PEAK: ${fmt(pk)}${birim()}`;
   $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}`;
-  hedefYaz(); kesitCiz(); hamCiz(); }
+  hedefYaz(); kesitCiz(); hamCiz(); if (window.UCEK) UCEK.analiz(); }
 function hedefYaz() { const d = $("hedefler"); if (!AN.H.length) { d.innerHTML = "Eşiği aşan anomali yok — Zemin homojen ve dengeli."; return; }
-  d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + (G.lat ? ` · ${demGLL(h).map(q => q.toFixed(6)).join(", ")}` : "") : ` · tahmini derinlik ${h.derinA[0].toFixed(1)}–${h.derinA[1].toFixed(1)} m`) + `</div>`).join("");
+  d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · tahmini derinlik ${h.derinA[0].toFixed(1)}–${h.derinA[1].toFixed(1)} m`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
   d.querySelectorAll(".hedef").forEach(e => e.onclick = () => { const h = AN.H[+e.dataset.i]; AN.cur = [h.px * G.dx, h.py * G.dy]; anCiz(); bilgiYaz(); }); }
 const birim = () => G && G.dem ? " m" : AN.f === "tilt" ? "°" : " µT";
-const demGLL = h => { const g = G, mx = 111320 * Math.cos(g.lat * Math.PI / 180); return [g.lat + (h.py * g.dy - g.dy * (g.ny - 1) / 2) / 110540, g.lon + (h.px * g.dx - g.dx * (g.nx - 1) / 2) / mx]; };
 function bilgiYaz() { if (!AN.cur || !AN.P) return; const [X, Y] = AN.cur, v = deger(AN.P, X, Y); let dz = "—"; const h = AN.H.find(h => X >= (h.x0 - 0.5) * G.dx && X <= (h.x1 + 0.5) * G.dx && Y >= (h.y0 - 0.5) * G.dy && Y <= (h.y1 + 0.5) * G.dy); if (h && Number.isFinite(h.derin)) dz = "~" + h.derin.toFixed(2) + "m";
   $("anBilgi").innerHTML = `X: ${X.toFixed(2)}m | Y: ${Y.toFixed(2)}m | DEĞER: ${fmt(v, 2)}${birim()} | DERİNLİK: ${dz}<br><em id="anMod">${$("anMod") ? $("anMod").textContent : ""}</em>`; }
 function egri(c, nok, renk, dolgu, bas, xMax) { const [x, W, Hh, K] = tuval(c); x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); if (!nok.length) return; const ml = 34 * K, mb = 16 * K, pw = W - ml - 6 * K, ph = Hh - mb - 6 * K, ys = nok.map(p => p[1]).filter(Number.isFinite), lo = Math.min(...ys), hi = Math.max(...ys), sp = hi - lo || 1;
@@ -272,7 +289,7 @@ function hamCiz() { const g = G, s = (g.sira && g.sira.length ? g.sira : g.v.map
   c.addEventListener("pointermove", e => { if (!G || AN.olcMod || !(e.buttons || e.pointerType === "mouse")) return; AN.cur = al(e); anCiz(); bilgiYaz(); }); })();
 // rapor (yerel kural motoru)
 function sahaRaporu() { if (!G || !AN.P) return null;
-  if (G.dem) return `DEM ÖN KEŞİF RAPORU — ${G.ad}\nTarih: ${new Date().toLocaleString("tr-TR")}\nIzgara: ${G.nx}x${G.ny} · ${(G.dx * (G.nx - 1)).toFixed(1)} m × ${(G.dy * (G.ny - 1)).toFixed(1)} m · Kaynak: ${G.kaynak}\nMerkez: ${G.lat ? G.lat.toFixed(6) + ", " + G.lon.toFixed(6) : "—"}\n\nYüzey anomalileri (çevresine göre, metre):\n${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, derinlik ~${h.derin.toFixed(1)} m, tepe ${fmt(h.tepe, 2)} m` + (G.lat ? `, ${demGLL(h).map(q => q.toFixed(6)).join(", ")}` : "")).join("\n") || "- belirgin çöküntü / kabarıklık yok"}\n\nSaha Tavsiyesi: İşaretli yerleri sahada manyetometre / GPR ile tarayın.`; const v = AN.P.v, m = medyan(v), d = v.map(q => q - m), mx = Math.max(...d.map(Math.abs)), neg = d.filter(q => q <= -0.3), pos = d.filter(q => q >= 0.3), sN = -neg.reduce((a, q) => a + q, 0), sP = pos.reduce((a, q) => a + q, 0), mad = medyan(d.map(Math.abs)) * 1.4826;
+  if (G.dem) return `DEM ÖN KEŞİF RAPORU — ${G.ad}\nTarih: ${new Date().toLocaleString("tr-TR")}\nIzgara: ${G.nx}x${G.ny} · ${(G.dx * (G.nx - 1)).toFixed(1)} m × ${(G.dy * (G.ny - 1)).toFixed(1)} m · Kaynak: ${G.kaynak}\nMerkez: ${G.lat ? G.lat.toFixed(6) + ", " + G.lon.toFixed(6) : "—"}\n\nYüzey anomalileri (çevresine göre, metre):\n${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, derinlik ~${h.derin.toFixed(1)} m, tepe ${fmt(h.tepe, 2)} m` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- belirgin çöküntü / kabarıklık yok"}\n\nSaha Tavsiyesi: İşaretli yerleri sahada manyetometre / GPR ile tarayın.`; const v = AN.P.v, m = medyan(v), d = v.map(q => q - m), mx = Math.max(...d.map(Math.abs)), neg = d.filter(q => q <= -0.3), pos = d.filter(q => q >= 0.3), sN = -neg.reduce((a, q) => a + q, 0), sP = pos.reduce((a, q) => a + q, 0), mad = medyan(d.map(Math.abs)) * 1.4826;
   const gur = kis(Math.round(mad / Math.max(0.1, mx) * 100), 0, 100), mineral = pos.length + neg.length > 0.42 * v.length && mad > 0.5 * mx, homojen = mx < 0.3 || !AN.H.length;
   let tur, tav, guv; const b = AN.H.find(h => h.tur === "bos"), t = AN.H.find(h => h.tur === "met"), dipol = b && t && Math.hypot(b.px - t.px, b.py - t.py) <= 4;
   if (mineral) { tur = "Yüksek Zemin Paraziti / Belirgin Hedef Yok"; tav = "Aşırı mineral zemin. Eşik ayarını yükseltip eşit adımlarla tekrar tarayın."; guv = 50; }
@@ -300,11 +317,11 @@ Negatif hücre: ${neg.length} (toplam ${sN.toFixed(1)}) · Pozitif hücre: ${pos
 Saha Tavsiyesi: ${tav}
 
 Hedef listesi:
-${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ~${h.derin.toFixed(1)} m`).join("\n") || "- yok"}`; }
+${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ~${h.derin.toFixed(1)} m` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- yok"}`; }
 $("aiB").onclick = () => { const r = sahaRaporu(); if (!r) { bildir("Veri yok"); return; } modal("🧠 SAHA ANALİZ RAPORU", `<pre class="r">${r.replace(/</g, "&lt;")}</pre><div class="sat"><button class="d" id="rPay">📤 RAPORU PAYLAŞ</button></div>`); $("rPay").onclick = () => paylas(G.ad + "_rapor.txt", r, "text/plain"); };
 $("pdfB").onclick = () => { if (!G) return; const r = sahaRaporu(), img = $("isi").toDataURL("image/png"); $("rapor").innerHTML = `<div style="font-family:system-ui;padding:16px"><h2 style="margin:0">MAGPRO GİBİ — ANALİZ RAPORU</h2><div>Dosya: ${G.ad} · Tarih: ${new Date().toLocaleString("tr-TR")}</div><div>İstasyon Sayısı: ${G.v.filter(Number.isFinite).length} Nokta · Adım Aralığı: ${G.dx.toFixed(2)} Metre</div><h3>MANYETİK ISI HARİTASI (${AN.f === "ham" ? "HAM" : "FİLTRELİ"})</h3><img src="${img}" style="width:100%;max-width:760px;background:#0a1424"><h3>ANALİZ ÖZETİ</h3><pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">${r.replace(/</g, "&lt;")}</pre></div>`; setTimeout(() => { if (window.Android && Android.yazdir) Android.yazdir(); else print(); }, 300); };
 $("pngB").onclick = () => G && $("isi").toBlob(b => indir(G.ad + ".png", b, "image/png"));
-function csvMetni(g) { const s = [`# MAGPRO GIBI CSV · ${g.ad} · STEP_SIZE_CM: ${Math.round(g.dx * 100)}x${Math.round(g.dy * 100)} · SENSOR_HEIGHT_CM: ${g.yuk || 0}` + (g.lat ? ` · LAT0: ${g.lat} · LON0: ${g.lon}` : ""), "X_m,Y_m,Deger_uT,Ham_delta_uT"];
+function csvMetni(g) { const s = [`# MAGPRO GIBI CSV · ${g.ad} · STEP_SIZE_CM: ${Math.round(g.dx * 100)}x${Math.round(g.dy * 100)} · SENSOR_HEIGHT_CM: ${g.yuk || 0}` + (g.lat ? ` · LAT0: ${g.lat} · LON0: ${g.lon}` : "") + (konumOf(g) ? ` · KONUM: ${(k => `${k.lat.toFixed(8)} ${k.lon.toFixed(8)} ${k.aci.toFixed(1)}`)(konumOf(g))}` : ""), "X_m,Y_m,Deger_uT,Ham_delta_uT"];
   for (let y = 0; y < g.ny; y++) for (let x = 0; x < g.nx; x++) { const i = gIdx(g, x, y); if (Number.isFinite(g.v[i])) s.push(`${(x * g.dx).toFixed(3)},${(y * g.dy).toFixed(3)},${g.v[i].toFixed(3)},${Number.isFinite(g.r[i]) ? g.r[i].toFixed(4) : ""}`); }
   if (g.gps) { s.push("", "# GPS ham", "Enlem,Boylam,Hat,Deger_uT,Ham_delta_uT,Zaman"); g.gps.forEach(p => s.push(`${p.lat.toFixed(7)},${p.lon.toFixed(7)},${p.hat + 1},${p.v.toFixed(3)},${p.r.toFixed(4)},${p.t}`)); } return s.join("\n"); }
 $("csvB").onclick = () => G && paylas(G.ad + ".csv", csvMetni(G), "text/csv");
@@ -313,7 +330,8 @@ $("arsB").onclick = () => { if (!G) return; arsEkle(G); bildir("Arşive kaydedil
 
 // ---------------- CSV aç ----------------
 $("csvAc").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".csv,.txt,.xyz,.dat"; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const g = csvOku(await f.text(), f.name.replace(/\.[^.]+$/, "")); arsEkle(g); anAc(g); bildir("✓ " + g.ad + " açıldı"); } catch (e) { bildir("⚠ " + e.message, 4); } }; i.click(); };
-function csvOku(t, ad) { const satir = t.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#")), say = s => s.split(/[,;\s\t]+/).map(x => parseFloat(x.replace(",", "."))), sat = satir.map(say).filter(r => r.some(Number.isFinite));
+function csvOku(t, ad) { const g = csvOku0(t, ad), m = t.match(/KONUM:\s*(-?[\d.]+) (-?[\d.]+) (-?[\d.]+)/); if (m) { const k = {lat: +m[1], lon: +m[2], aci: +m[3]}, xs = t.match(/^X_m,Y_m/m); if (xs) { const ilk = t.split("# GPS ham")[0].split(/\r?\n/).map(s => s.split(",").map(Number)).filter(r => r.length >= 3 && r.slice(0, 3).every(Number.isFinite)), x0 = Math.min(...ilk.map(r => r[0])), y0 = Math.min(...ilk.map(r => r[1])), q = yerLL(k, x0, y0); k.lat = q[0]; k.lon = q[1]; } g.konum = k; } return g; }
+function csvOku0(t, ad) { const satir = t.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#")), say = s => s.split(/[,;\s\t]+/).map(x => parseFloat(x.replace(",", "."))), sat = satir.map(say).filter(r => r.some(Number.isFinite));
   if (!sat.length) throw new Error("CSV dosyası boş ya da geçersiz!"); const ilk = satir[0], basHarf = /[a-zA-ZğüşıöçĞÜŞİÖÇ]/.test(ilk) && !Number.isFinite(parseFloat(ilk)); let veri = []; for (const s of (basHarf ? satir.slice(1) : satir)) { if (/[a-zA-ZğüşıöçĞÜŞİÖÇ]/.test(s.replace(/e[-+]?\d/gi, ""))) break; const r = say(s); if (r.some(Number.isFinite)) veri.push(r); } if (!veri.length) throw new Error("CSV dosyası boş ya da geçersiz!");
   const m = (ilk.match(/STEP_SIZE_CM:\s*(\d+)/) || t.match(/STEP_SIZE_CM:\s*(\d+)/)), adim = m ? +m[1] / 100 : AY.adim / 100;
   if (veri[0].length >= 3 && veri.every(r => r.length >= 3)) { // x,y,değer

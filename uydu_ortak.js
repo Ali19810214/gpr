@@ -16,13 +16,13 @@ UY.karo = (z, x, y) => { const n = Math.pow(2, z); x = ((x % n) + n) % n; const 
 
 // ---------- kaydırılabilir harita ----------
 UY.Harita = function (cv, ayar) {
-  const H = this; H.cv = cv; H.lat = ayar.lat || 39.05; H.lon = ayar.lon || 66.83; H.z = ayar.z || 17; H.ciz = []; H.dokun = null; H.uzunBas = null; H.kareMod = false; H.kareBit = null;
+  const H = this; H.cv = cv; H.lat = ayar.lat || 39.05; H.lon = ayar.lon || 66.83; H.z = ayar.z || 17; H.ciz = []; H.dokun = null; H.uzunBas = null; H.kareMod = false; H.kareBit = null; H.zEn = ayar.zEn || 20;   // s173: en çok yakınlık (karo 19'dan sonrası büyütülür)
   const k = () => Math.min(2, devicePixelRatio || 1);
   H.boyut = () => { const r = cv.getBoundingClientRect(), K = k(); const W = Math.max(1, Math.round(r.width * K)), Hh = Math.max(1, Math.round(r.height * K)); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } return K; };
   H.px = (lat, lon) => { const K = k(); return [cv.width / 2 + (UY.lon2x(lon, H.z) - UY.lon2x(H.lon, H.z)) * K, cv.height / 2 + (UY.lat2y(lat, H.z) - UY.lat2y(H.lat, H.z)) * K]; };
   H.ll = (X, Y) => { const K = k(); return [UY.y2lat(UY.lat2y(H.lat, H.z) + (Y - cv.height / 2) / K, H.z), UY.x2lon(UY.lon2x(H.lon, H.z) + (X - cv.width / 2) / K, H.z)]; };
   H.yenile = () => { if (H._raf) return; H._raf = requestAnimationFrame(() => { H._raf = 0; H.cizim(); }); };
-  UY.onKaro = H.yenile;
+  (UY.hep = UY.hep || []).push(H); UY.onKaro = () => UY.hep.forEach(h => h.yenile());   // s173: sayfada birden çok harita
   H.cizim = () => { const K = H.boyut(), g = cv.getContext("2d"), W = cv.width, Hh = cv.height, zi = Math.min(19, Math.max(2, Math.floor(H.z))), sc = Math.pow(2, H.z - zi);
     g.fillStyle = "#1a1f14"; g.fillRect(0, 0, W, Hh);
     const cx = UY.lon2x(H.lon, zi), cy = UY.lat2y(H.lat, zi), ts = 256 * sc * K, x0 = Math.floor((cx - W / 2 / K / sc) / 256), x1 = Math.floor((cx + W / 2 / K / sc) / 256), y0 = Math.floor((cy - Hh / 2 / K / sc) / 256), y1 = Math.floor((cy + Hh / 2 / K / sc) / 256);
@@ -40,13 +40,13 @@ UY.Harita = function (cv, ayar) {
     if (Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) { hare = true; clearTimeout(ut); }
     if (H.kareMod && H.kareCiz && P.size === 1) { const r = cv.getBoundingClientRect(); H.kareCiz.b = H.ll((e.clientX - r.left) * K, (e.clientY - r.top) * K); H.yenile(); return; }
     if (P.size === 1) { const x = UY.lon2x(H.lon, H.z) - (e.clientX - o[0]), y = UY.lat2y(H.lat, H.z) - (e.clientY - o[1]); H.lon = UY.x2lon(x, H.z); H.lat = UY.y2lat(y, H.z); H.yenile(); H.oynadi && H.oynadi(); }
-    else if (P.size === 2) { const [a, b] = [...P.values()]; H.z = Math.min(20, Math.max(3, z0 + Math.log2(Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1)))); H.yenile(); H.oynadi && H.oynadi(); } });
+    else if (P.size === 2) { const [a, b] = [...P.values()]; H.z = Math.min(H.zEn, Math.max(3, z0 + Math.log2(Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1)))); H.yenile(); H.oynadi && H.oynadi(); } });
   const bit = e => { P.delete(e.pointerId); clearTimeout(ut);
     if (H.kareMod && H.kareCiz) { const q = H.kareCiz; H.kareCiz = null; const n = [Math.max(q.a[0], q.b[0]), Math.min(q.a[1], q.b[1]), Math.min(q.a[0], q.b[0]), Math.max(q.a[1], q.b[1])];
       if (UY.mesafe(n[0], n[1], n[2], n[3]) > 3 && H.kareBit) H.kareBit({k: n[0], b: n[1], g: n[2], d: n[3]}); H.yenile(); return; }
     if (!hare && top && e.type === "pointerup" && H.dokun) { const r = cv.getBoundingClientRect(), K = k(); H.dokun(H.ll((e.clientX - r.left) * K, (e.clientY - r.top) * K), [(e.clientX - r.left) * K, (e.clientY - r.top) * K]); } };
   cv.addEventListener("pointerup", bit); cv.addEventListener("pointercancel", bit);
-  cv.addEventListener("wheel", e => { e.preventDefault(); H.z = Math.min(20, Math.max(3, H.z + (e.deltaY < 0 ? 0.5 : -0.5))); H.yenile(); }, {passive: false});
+  cv.addEventListener("wheel", e => { e.preventDefault(); H.z = Math.min(H.zEn, Math.max(3, H.z + (e.deltaY < 0 ? 0.5 : -0.5))); H.yenile(); }, {passive: false});
   H.ciz.push((g, K) => { if (!H.kareCiz) return; const a = H.px(...H.kareCiz.a), b = H.px(...H.kareCiz.b); g.setLineDash([6 * K, 4 * K]); g.strokeStyle = "#22d3ee"; g.lineWidth = 2 * K; g.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.setLineDash([]); });
   addEventListener("resize", H.yenile); H.yenile();
 };

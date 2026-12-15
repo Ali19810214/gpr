@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 6</title>
+<title>MAGPRO GİBİ · Sürüm 7</title>
 <link rel="icon" href="simge-192.png">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
@@ -65,11 +65,33 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 #isiKutu{position:sticky;top:-10px;z-index:5;box-shadow:0 6px 14px rgba(0,0,0,.55)}
 @media(min-width:1000px){#isiKutu{position:static;box-shadow:none}}
 #filKutu .sat{margin:3px 0}
+/* s173: uydu haritası üzerinde çekim */
+.uy{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#0b1220}
+.uy canvas{width:100%;height:46vh;min-height:260px;touch-action:none}
+.uy:not(.tam) .uyUst,.uy:not(.tam) .uyAlt,.uy:not(.tam) .uyKur{display:none}
+.uy:not(.tam) .uyYan .yt,.uy.tam [data-k=tam]{display:none}
+.uyYan{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.uyYan button,.uyOrta{width:44px;height:44px;border-radius:12px;border:1px solid #1e3a5f;background:rgba(11,18,32,.86);color:#fff;font:700 18px system-ui;cursor:pointer;padding:0}
+.uyYan button.ac{background:#0e7490;border-color:#22d3ee}
+.uyHar{position:relative;flex:1;min-height:0}
+.uyYaz{position:absolute;left:8px;bottom:8px;right:60px;pointer-events:none;font:700 13px system-ui;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+.uy.tam{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.uy.tam canvas{position:absolute;inset:0;height:100%;min-height:0;border-radius:0}
+.uyUst{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#0f1a2e;border-bottom:1px solid #1e3a5f}
+.uyUst .dg{font:800 26px ui-monospace,Consolas,monospace;color:#00ffe1;white-space:nowrap}
+.uyUst .bl{font:700 12px/1.35 system-ui;color:#cbd5e1;min-width:0;flex:1}
+.uyKur{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#101c30}
+.uyKur label{display:flex;align-items:center;gap:6px;flex:1;min-width:150px;font-weight:700;white-space:nowrap}
+.uyKur input[type=range]{min-width:60px}
+.uyAlt{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#0f1a2e;border-top:1px solid #1e3a5f}
+.uyAlt button{flex:1 1 22%;padding:13px 4px!important}
+.uyAlt button.ana{flex:1 1 100%;padding:18px 8px!important;font-size:18px!important}
+body.uyTam #bildir{bottom:auto;top:130px}
 @media print{body *{visibility:hidden}#rapor,#rapor *{visibility:visible}#rapor{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 6</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 7</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -114,6 +136,8 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
   <div class="sat"><b id="sayac" style="color:#00e5ff">HAT: 0 / 0 | ÖRNEK: 0</b><span class="not" id="durum">HAZIR / BEKLEMEDE</span><span class="not" id="zaman"></span></div>
   <div class="sat"><button class="d y buyuk" id="bBas">▶ ÇEKİME BAŞLA</button><button class="d s" id="bDur">⏸ DURAKLAT</button></div>
   <div class="sat"><button class="d" id="bOrn">● ÖRNEK AL</button><button class="d" id="bHat">SONRAKİ HAT ➔</button><button class="d" id="bGeri">↶ Geri al</button><button class="d v" id="bKay">💾 KAYDET VE BİTİR</button><button class="d k" id="bSil">✕ Sil</button></div>
+  <div class="sat"><button class="d ac" id="gorU">🛰 UYDU HARİTASI</button><button class="d" id="gorI">▦ IZGARA</button></div>
+  <div id="cekUydu"></div>
   <canvas id="canliHar" style="width:100%;margin-top:8px;border-radius:8px"></canvas>
  </div>
 </div>
@@ -148,6 +172,7 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
     <h3 style="margin-top:8px">HAM SİNYAL AKIŞI (RAW PULSE)</h3><canvas id="hk" style="width:100%;height:110px"></canvas></div>
   </div>
  </div>
+ <div class="kutu" id="anUyduK"><h3>🛰 UYDU HARİTASINDA</h3><div id="anUydu"></div></div>
  <div class="kutu"><h3>HEDEFLER</h3><div id="hedefler" class="not">—</div>
   <div class="sat"><button class="d y" id="aiB">🧠 SAHA ANALİZ RAPORU</button><button class="d" id="pdfB">📄 Rapor (PDF)</button><button class="d" id="pngB">⇩ PNG</button><button class="d" id="csvB">⇩ CSV (Surfer/Voxler)</button><button class="d" id="grdB">⇩ Surfer .grd</button><button class="d" id="arsB">📁 Arşive kaydet</button></div></div>
 </div>
@@ -231,7 +256,7 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
  <h3>MAGPRO GİBİ — KULLANIM KILAVUZU</h3>
  <h4>Nasıl ölçer</h4><p>Telefonun içindeki üç eksenli manyetometre X, Y, Z alanını okur; program toplam alan şiddetini (√(X²+Y²+Z²), µT) hesaplar. SIFIRLA ile o yerin doğal değeri referans alınır; ekranda referanstan farkı (Δ µT) görürsünüz. Kazanç (Gain) bu farkı büyütür.</p>
  <h4>Hazırlık</h4><ul><li>Üzerinizde kemer tokası, saat, anahtar gibi metal olmasın.</li><li>Telefonu bel hizasında, yere paralel tutun; SIFIRLA'ya basıp 2 saniye sabit tutun.</li><li>Tarama boyunca telefonun baktığı yönü değiştirmeyin.</li><li>Değerler takılırsa telefonu havada "8" çizerek sallayın.</li></ul>
- <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür.</li></ul>
+ <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere ve baktığınız yöne oturur; ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür.</li></ul>
  <h4>Analiz</h4><ul><li>Kırmızı/sıcak: yüksek manyetik (metal / dipol). Mavi/soğuk: düşük manyetik (boşluk, yapı ya da manyetiği düşük dolgu).</li><li>Haritaya dokununca X, Y, değer ve o noktadan geçen X/Y kesitleri görünür.</li><li>Filtreler: Medyan (gürültü), Düşey türev (kenar), Analitik sinyal (çift kutupları birleştirir), Kalıntı (bölgesel eğimi çıkarır), Tilt (derin, zayıf hedefleri dengeler).</li><li>Derinlik, anomalinin yarı-genişliğinden tahmin edilir (sensör yüksekliği düşülür). Hedef ne kadar derinse anomali o kadar geniş ve yayvan görünür.</li><li>Yüksek gerilim hatları, trafo, araba ve demir çit yakınında ölçümler yanıltıcı olabilir.</li></ul>
  <h4>DEM İstasyonu</h4><p>Uydu haritasında parsel çizilir; o parselin arazi yüksekliği (DEM) indirilir, 3D yüzey, yerel çöküntü/kabarıklık haritası, A-B yan kesit çıkarılır. "BU PARSELİ MAGPRO'DA AÇ" ile DEM sapma haritası ANALİZ ekranında açılır. Her çöküntünün ölçüsü ve tahmini derinliği (~) yanında yazar.</p>
  <h4>Veri paylaşımı</h4><p>PDF raporu (harita + özet), CSV (x, y, değer — Excel, Surfer, Voxler ile açılır), Surfer .grd ve PNG.</p>
@@ -245,5 +270,6 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
 <script src="magpro_gibi.js"></script>
+<script src="magpro_uydu.js"></script>
 </body>
 </html>
