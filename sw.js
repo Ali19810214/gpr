@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s182 (16.12.2026): ANALİZ STÜDYOSU+ 5 — Derinlik Sineması kesiti yakınlaştırmayla büyür.
 // s181 (16.12.2026): RADAR+ 12 — canlı radar orijinal Tork gibi soldan sağa akar (ters akış düzeldi).
 // s180 (16.12.2026): MAGPRO GİBİ 14 + MAGPRO.apk 6 — çekim alanını QR ile telefona gönder (magpro://plan).
 // s179 (16.12.2026): MAGPRO GİBİ 13 — ⇅ iki yön çekim (aynı hat gidiş + dönüş, ortalama).

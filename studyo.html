@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>ANALİZ STÜDYOSU+ · Sürüm 4</title>
+<title>ANALİZ STÜDYOSU+ · Sürüm 5</title>
 <link rel="manifest" href="studyo.webmanifest">
 <link rel="icon" href="studyo-192.png">
 <link rel="apple-touch-icon" href="studyo-180.png">
@@ -94,7 +94,7 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 </style>
 </head>
 <body>
-<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 4</span>
+<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 5</span>
   <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple accept=".csv,.txt,.sgy,.segy,.SGY,.SEGY" style="display:none"></label>
   <select id="toprak" title="GR-4 / G-Portal toprak katsayısı"></select>
   <select id="hiz" title="GPR zemin hızı"></select>
@@ -232,7 +232,7 @@ function yuzeyCiz(g, W, H, k) { const M = yuzeyIzgara(), h = M.length, w = M[0].
 function sinemaCiz(g, W, H, k) { const {V, nx, ny, nz, gz} = VOL, d = +$("kesit").value, kk = Math.round(d * (nz - 1)), P = kamera(W, H); kutu(g, P, k);
   const img = g.createImageData(nx, ny); for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = V[(kk * ny + j) * nx + i], c = rb(v), o = 4 * (j * nx + i); img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
   const t = document.createElement("canvas"); t.width = nx; t.height = ny; t.getContext("2d").putImageData(img, 0, 0);
-  const a = P(0, 0, d * gz), b = P(VOL.gx, 0, d * gz), c2 = P(0, VOL.gy || 1, d * gz); g.save(); g.globalAlpha = 0.82; g.setTransform((b[0] - a[0]) / nx, (b[1] - a[1]) / nx, (c2[0] - a[0]) / ny, (c2[1] - a[1]) / ny, a[0], a[1]); g.imageSmoothingEnabled = true; g.drawImage(t, 0, 0); g.restore();
+  const a = P(0, 0, d * gz), b = P(VOL.gx, 0, d * gz), c2 = P(0, VOL.gy || 1, d * gz); g.save(); g.globalAlpha = 0.82; /* Sürüm 5: transform (setTransform değil) → yakınlaştırınca kesit de büyür */ g.transform((b[0] - a[0]) / nx, (b[1] - a[1]) / nx, (c2[0] - a[0]) / ny, (c2[1] - a[1]) / ny, a[0], a[1]); g.imageSmoothingEnabled = true; g.drawImage(t, 0, 0); g.restore();
   const thr = +$("esik").value; for (let z = 0; z < nz; z += 2) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = V[(z * ny + j) * nx + i]; if (v < thr || z > kk) continue; const p = P(...vx(i, j, z)); g.fillStyle = `rgba(255,220,80,${0.15 + 0.5 * v})`; g.fillRect(p[0] - k, p[1] - k, 2.5 * k, 2.5 * k); }
   HED.forEach(h => { const top = P(...vx(h.x, h.y, 0)), q = P(...vx(h.x, h.y, h.z)); g.strokeStyle = h.sg > 0 ? "#f87171" : "#a78bfa"; g.setLineDash([4 * k, 3 * k]); g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]);
     g.fillStyle = "#fde047"; g.beginPath(); g.arc(q[0], q[1], 4 * k, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = `700 ${11 * k * YZ()}px system-ui`; g.fillText(h.ad, top[0] + 4 * k, top[1] - 4 * k); });
