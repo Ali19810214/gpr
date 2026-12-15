@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>ANALİZ STÜDYOSU+ · Sürüm 3</title>
+<title>ANALİZ STÜDYOSU+ · Sürüm 4</title>
 <link rel="manifest" href="studyo.webmanifest">
 <link rel="icon" href="studyo-192.png">
 <link rel="apple-touch-icon" href="studyo-180.png">
@@ -75,10 +75,26 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 #vxPan select{padding:6px;font-size:13px}#vxPan .ag{color:#64748b;font-size:12px;margin:2px 0 6px}
 #vxLej{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;max-width:calc(100% - 140px);background:rgba(10,18,34,.85);border:1px solid #27365a;border-radius:10px;padding:6px 8px;font-size:12px;display:none;z-index:3}
 @media (max-width:899px){#vxLej{bottom:auto;top:96px;max-width:calc(100% - 80px);font-size:13px}#vxPan{left:8px;right:64px;width:auto;top:auto;bottom:8px;max-height:46%;font-size:15px}#vxPan select{font-size:15px}}
+/* Sürüm 4: telefonda sahne görünür kalsın — dosya adları tek satır, sayfa kayar, sahne en az ekranın %62'si, üst düğmeler küçük, hedef listesi alçak */
+@media (max-width:899px){
+ html,body{height:auto;min-height:100%}
+ body{overflow-y:auto}
+ #ust{gap:5px;padding:6px 8px}
+ #ust label.btn,#ust select,#ust button{padding:7px 9px;font-size:14px}
+ #ad{order:9;flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important;max-width:100%}
+ #sek{padding:5px 8px}#sek button{padding:7px 11px;font-size:14px}
+ #sahne{flex:none;height:62vh;min-height:330px}
+ #ust2{gap:4px;right:56px}
+ #ust2 button{padding:5px 8px;font-size:13px}
+ #baslik{font-size:11px;padding:4px 8px}
+ #zmB{gap:5px}#zmB button{width:42px;height:42px;font-size:19px}
+ #lst{max-height:30%;font-size:14px;right:56px}
+ #buyuk{font-size:20px;top:84px}
+}
 </style>
 </head>
 <body>
-<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 3</span>
+<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 4</span>
   <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple accept=".csv,.txt,.sgy,.segy,.SGY,.SEGY" style="display:none"></label>
   <select id="toprak" title="GR-4 / G-Portal toprak katsayısı"></select>
   <select id="hiz" title="GPR zemin hızı"></select>
