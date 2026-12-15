@@ -221,7 +221,7 @@ async function ucBoyut() { if (UC) { UC.kap(); return; }
    <div id="sp3Bil" style="color:#b5c19f;font-size:12px;margin-top:4px">Döndür: bir parmak / fare · Yaklaş: iki parmak / tekerlek · Kaydır: iki parmak sürükle / sağ tık</div></div>`;
   document.body.appendChild(kok); const S = sel => kok.querySelector(sel);
   ["select", "button"].forEach(t => kok.querySelectorAll(t).forEach(e => e.style.cssText += ";background:#262e1c;color:#fff;border:1px solid #4d5a37;border-radius:8px;padding:7px 9px;font:600 13px system-ui"));
-  let T; try { T = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"); } catch (e) { kok.remove(); bildir("3D kütüphanesi yüklenemedi (internet?)"); return; }
+  let T; try { T = await import("./three.module.min.js"); } catch (e) { kok.remove(); bildir("3D kütüphanesi yüklenemedi (internet?)"); return; }
   const cv = S("#sp3c"), R = new T.WebGLRenderer({canvas: cv, antialias: true}); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   const sah = new T.Scene(); sah.background = new T.Color(0x05070a); const kam = new T.PerspectiveCamera(45, 1, 0.1, 5000); sah.add(new T.AmbientLight(0xffffff, 0.75)); const gun = new T.DirectionalLight(0xffffff, 0.9); gun.position.set(-60, 120, 80); sah.add(gun);
   const A = KATMAN ? KATMAN.A : gorunurAlan(), wM = UY.mesafe(A.k, A.b, A.k, A.d), hM = UY.mesafe(A.k, A.b, A.g, A.b), GW = 160, GH = Math.max(40, Math.min(320, Math.round(160 * hM / Math.max(1, wM)))), BW = 100, BH = 100 * hM / Math.max(1, wM), u = wM / 100;

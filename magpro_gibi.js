@@ -5,7 +5,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "10";
+const SURUM = "11";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -238,7 +238,7 @@ function anCiz() {
   if (AKTIF !== "s_an") return; const c = $("isi");
   if (!G) { const [x, W, Hh] = tuval(c, 200); x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); ["xk", "yk", "hk"].forEach(i => { const [q, w, h] = tuval($(i)); q.fillStyle = "#050b16"; q.fillRect(0, 0, w, h); }); $("hedefler").textContent = "—"; return; }
   const g = G, P = islem(g); AN.P = P; AN.H = hedefBul(P); const Wm = g.dx * (g.nx - 1) || g.dx, Hm = g.dy * (g.ny - 1) || g.dy;
-  const r = c.getBoundingClientRect(), K = DPR(), ml = 46 * K, mb = 34 * K, mt = 10 * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, (innerWidth < 1000 ? 0.36 : 0.75) * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
+  const r = c.getBoundingClientRect(), K = DPR(), ml = 46 * K, mb = 34 * K, mt = 10 * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, (innerWidth < 1000 ? 0.36 : 0.62) * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
   Object.assign(ANCIZ, {ml, mt, plotW, plotH, Wm, Hm});
   const F = P.v.filter(Number.isFinite), m0 = medyan(F), mx = Math.max(...F.map(q => Math.abs(q - m0)), 1e-9), span = Math.max(1e-6, mx * AN.span / AN.gain), pal = PAL[$("pSec").value] || PAL.classic, yog = AY.yog / 100;
   x.fillStyle = "#0a1424"; x.fillRect(0, 0, W, Hh);
@@ -329,7 +329,10 @@ $("grdB").onclick = () => { if (!G || !AN.P) return; const g = G, v = AN.P.v, F 
 $("arsB").onclick = () => { if (!G) return; arsEkle(G); bildir("Arşive kaydedildi"); };
 
 // ---------------- CSV aç ----------------
-$("csvAc").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".csv,.txt,.xyz,.dat"; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const g = csvOku(await f.text(), f.name.replace(/\.[^.]+$/, "")); arsEkle(g); anAc(g); bildir("✓ " + g.ad + " açıldı"); } catch (e) { bildir("⚠ " + e.message, 4); } }; i.click(); };
+async function csvDosyalar(L) { let g = null, n = 0; for (const f of L) { try { g = csvOku(await f.text(), f.name.replace(/\.[^.]+$/, "")); arsEkle(g); n++; } catch (e) { bildir("⚠ " + f.name + ": " + e.message, 4); } } if (g) { anAc(g); bildir(n > 1 ? `✓ ${n} kayıt arşive eklendi` : "✓ " + g.ad + " açıldı"); } }
+$("csvAc").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.multiple = true; i.accept = ".csv,.txt,.xyz,.dat"; i.onchange = () => csvDosyalar([...i.files]); i.click(); };
+// s177: bilgisayarda dosyayı pencereye sürükle-bırak
+addEventListener("dragover", e => { e.preventDefault(); $("surukle").style.display = "flex"; }); addEventListener("dragleave", e => { if (!e.relatedTarget) $("surukle").style.display = "none"; }); addEventListener("drop", e => { e.preventDefault(); $("surukle").style.display = "none"; if (e.dataTransfer && e.dataTransfer.files.length) csvDosyalar([...e.dataTransfer.files]); });
 function csvOku(t, ad) { const g = csvOku0(t, ad), m = t.match(/KONUM:\s*(-?[\d.]+) (-?[\d.]+) (-?[\d.]+)/); if (m) { const k = {lat: +m[1], lon: +m[2], aci: +m[3]}, xs = t.match(/^X_m,Y_m/m); if (xs) { const ilk = t.split("# GPS ham")[0].split(/\r?\n/).map(s => s.split(",").map(Number)).filter(r => r.length >= 3 && r.slice(0, 3).every(Number.isFinite)), x0 = Math.min(...ilk.map(r => r[0])), y0 = Math.min(...ilk.map(r => r[1])), q = yerLL(k, x0, y0); k.lat = q[0]; k.lon = q[1]; } g.konum = k; } return g; }
 function csvOku0(t, ad) { const satir = t.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith("#")), say = s => s.split(/[,;\s\t]+/).map(x => parseFloat(x.replace(",", "."))), sat = satir.map(say).filter(r => r.some(Number.isFinite));
   if (!sat.length) throw new Error("CSV dosyası boş ya da geçersiz!"); const ilk = satir[0], basHarf = /[a-zA-ZğüşıöçĞÜŞİÖÇ]/.test(ilk) && !Number.isFinite(parseFloat(ilk)); let veri = []; for (const s of (basHarf ? satir.slice(1) : satir)) { if (/[a-zA-ZğüşıöçĞÜŞİÖÇ]/.test(s.replace(/e[-+]?\d/gi, ""))) break; const r = say(s); if (r.some(Number.isFinite)) veri.push(r); } if (!veri.length) throw new Error("CSV dosyası boş ya da geçersiz!");
@@ -358,7 +361,7 @@ function arsYaz() { const L = arsOku(), d = $("arsL"); if (!L.length) { d.textCo
     else if (b.dataset.a === "ad") { const n = prompt("Yeni ad:", a.ad); if (n) { a.ad = n.trim(); kay("arsiv", L); arsYaz(); } } else if (b.dataset.a === "sil") { if (confirm(a.ad + " silinsin mi?")) { L.splice(i, 1); kay("arsiv", L); arsYaz(); } } }); }
 
 // ---------------- 3D (three.js) ----------------
-let THREE = null; const threeYukle = async () => THREE || (THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"));
+let THREE = null; const threeYukle = async () => THREE || (THREE = await import("./three.module.min.js"));
 function sahne(kap) { const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setPixelRatio(DPR()); kap.innerHTML = ""; kap.appendChild(r.domElement); r.domElement.style.cssText = "width:100%;height:100%;display:block;border-radius:10px";
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0x050b16); const cam = new THREE.PerspectiveCamera(45, 1, 0.01, 5000); sc.add(new THREE.AmbientLight(0xffffff, 0.75)); const dl = new THREE.DirectionalLight(0xffffff, 0.9); dl.position.set(1, 2, 1.5); sc.add(dl);
   const D = {r, sc, cam, th: -0.7, ph: 0.9, uz: 2.2, hedef: new THREE.Vector3(), boy: () => { const b = kap.getBoundingClientRect(); r.setSize(b.width, b.height, false); cam.aspect = b.width / Math.max(1, b.height); cam.updateProjectionMatrix(); }, ciz: () => { cam.position.set(D.hedef.x + D.uz * Math.cos(D.ph) * Math.sin(D.th), D.hedef.y + D.uz * Math.sin(D.ph), D.hedef.z + D.uz * Math.cos(D.ph) * Math.cos(D.th)); cam.lookAt(D.hedef); r.render(sc, cam); }};
@@ -493,6 +496,9 @@ $("dAc").onclick = () => { if (!DEMV) { bildir("Önce 3D ANALİZ ET"); return; }
 $("dCsv").onclick = () => { if (!DEMV) { bildir("Önce 3D ANALİZ ET"); return; } const V = DEMV, s = ["Enlem,Boylam,X_m,Y_m,Rakim_m,Filtre_deger"]; for (let y = 0; y < V.ny; y++) for (let x = 0; x < V.nx; x++) { const ll = demLL(x, y); s.push(`${ll[0].toFixed(7)},${ll[1].toFixed(7)},${(x * V.dx).toFixed(2)},${((V.ny - 1 - y) * V.dy).toFixed(2)},${V.ham[y * V.nx + x].toFixed(2)},${V.v[y * V.nx + x].toFixed(4)}`); } paylas("DEM_" + tarihAd() + ".csv", s.join("\n"), "text/csv"); };
 $("dRap").onclick = () => sekmeGit("s_ars");
 
+// s177: bilgisayarda filtreler haritanın yanında (sağ sütunun başında), telefonda altında
+function duzen() { const f = $("filKutu"), sag = $("xk").closest(".kutu").parentNode, sol = $("isiKutu").parentNode, h = innerWidth >= 1000 ? sag : sol; if (f.parentNode !== h) { if (h === sag) sag.prepend(f); else sol.appendChild(f); } }
+duzen(); addEventListener("resize", duzen);
 // ---------------- başlangıç ----------------
 ayarYaz(); $("anDb").value = AY.db; $("pSec").value = AY.pal; sahaGeo(); sayacYaz(); sensorBaslat(); canliDong(); anDurum();
 addEventListener("resize", () => { if (AKTIF === "s_an") anCiz(); if (AKTIF === "s_cek") canliHarCiz(); });

@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 176**
+Son güncelleme: 15.12.2026 — site **Sürüm 177**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s177 (16.12.2026 ~00:50) — MAGPRO GİBİ 11: BİLGİSAYAR sürümü (site Sürüm 177)
+- Kullanıcı (MAGPRO.apk gönderdi): "bunu bilgisayar için ayarlayıp yap".
+- ≥1000 px düzen: sekmeler üstte; ÇEKİM harita solda / ayarlar sağda; ANALİZ filtreler haritanın yanında; 3D tam yükseklik; DEM harita + 3D + kontrol yan yana. Küçük harita PC'de doğrudan oynar. CSV çoklu seçim + sürükle-bırak. three.module.min.js depoda (3D internetsiz; uydu_spektral de kullanır). PC'de sensör yok → ÇEKİME BAŞLA telefon CSV'si açmayı önerir.
+- magpro.webmanifest, magpro-192/512.png. Eski PC (desktop-pt9uq38) masaüstü: MAGPRO kısayolu (Edge uygulama penceresi, --app) + MAGPRO klasörü (simge).
 
 ## s176 (15.12.2026 ~23:50) — uydu haritası elle çevrilir / yatırılır (site Sürüm 176)
 - Kullanıcı (UYDU ANALİZ ekranı): haritayı elle yukarı-aşağı, yanlara çeviremiyorum. Kaydırma denendi, dört yöne çalışıyor; döndürme/yatırma hiç yoktu.

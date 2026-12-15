@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 10</title>
-<link rel="icon" href="simge-192.png">
+<title>MAGPRO GİBİ · Sürüm 11</title>
+<link rel="icon" href="magpro-192.png">
+<link rel="manifest" href="magpro.webmanifest">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
@@ -94,11 +95,27 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 .uyAlt button{flex:1 1 22%;padding:13px 4px!important}
 .uyAlt button.ana{flex:1 1 100%;padding:18px 8px!important;font-size:18px!important}
 body.uyTam #bildir{bottom:auto;top:130px}
+/* s177: BİLGİSAYAR düzeni — kaydırmadan: harita solda büyük, ayarlar sağda */
+#surukle{position:fixed;inset:0;z-index:60;background:rgba(8,20,40,.85);border:4px dashed #22d3ee;color:#fff;font:800 28px system-ui;display:none;align-items:center;justify-content:center;pointer-events:none}
+@media(min-width:1000px){
+#sekme{order:-1;border-top:0;border-bottom:1px solid #1e3a5f}#bas{order:-2;padding:5px 12px}
+#sekme button{display:flex;gap:7px;align-items:center;justify-content:center;font-size:13px;padding:9px 6px}#sekme button i{font-size:17px}
+#s_cek.ac{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto auto 1fr;gap:10px}
+#s_cek>.kutu{grid-column:2;margin:0}#s_cek>#cekHar{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;min-height:0}
+#cekUydu{flex:1;min-height:0}#cekHar .uy:not(.tam){display:flex;flex-direction:column}#cekHar .uy:not(.tam) .uyCer{height:100%!important;min-height:0;position:absolute!important;inset:0}
+#s_cek #canli{font-size:30px}#s_cek>.kutu{padding:8px 10px}
+#s_an #isiKutu,#s_an .kutu{margin-bottom:8px}
+#s_an>.grid2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+#s_3d .kutu{height:100%;margin:0;display:flex;flex-direction:column}#s_3d #ucY{flex:1;min-height:0}#s_3d #uc{height:100%;min-height:0}
+#s_dem>.grid2{grid-template-columns:minmax(0,1fr) 400px}
+#s_dem>.grid2>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.demCer{height:calc(100vh - 290px)}#demUc{height:calc(100vh - 345px);min-height:280px}
+}
 @media print{body *{visibility:hidden}#rapor,#rapor *{visibility:visible}#rapor{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 10</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 11</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -143,6 +160,8 @@ body.uyTam #bildir{bottom:auto;top:130px}
   <div class="sat"><b id="sayac" style="color:#00e5ff">HAT: 0 / 0 | ÖRNEK: 0</b><span class="not" id="durum">HAZIR / BEKLEMEDE</span><span class="not" id="zaman"></span></div>
   <div class="sat"><button class="d y buyuk" id="bBas">▶ ÇEKİME BAŞLA</button><button class="d s" id="bDur">⏸ DURAKLAT</button></div>
   <div class="sat"><button class="d" id="bOrn">● ÖRNEK AL</button><button class="d" id="bHat">SONRAKİ HAT ➔</button><button class="d" id="bGeri">↶ Geri al</button><button class="d v" id="bKay">💾 KAYDET VE BİTİR</button><button class="d k" id="bSil">✕ Sil</button></div>
+ </div>
+ <div class="kutu" id="cekHar">
   <div class="sat"><button class="d ac" id="gorU">🛰 UYDU HARİTASI</button><button class="d" id="gorI">▦ IZGARA</button></div>
   <div class="uyGit"><input type="text" id="cKoor" placeholder="Koordinat ya da yer adı (41.204303, 69.228626)"><button class="d" id="cYap">📋</button><button class="d y" id="cGit">🎯 GİT</button></div>
   <div id="cekUydu"></div>
@@ -280,6 +299,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 <div id="sekme">
  <button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_uy"><i>🌍</i>UYDU</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
 </div>
+<div id="surukle">📥 CSV dosyasını bırakın</div>
 <div id="bildir"></div>
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
