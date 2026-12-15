@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 174**
+Son güncelleme: 15.12.2026 — site **Sürüm 175**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s175 (15.12.2026 ~23:35) — MAGPRO GİBİ 9 (site Sürüm 175)
+- Kullanıcı (Chrome ekran resimleri): DEM ayarları aşağıda, neyi değiştirdiğini göremiyor; ÇEKİM'de koordinat girecek yer yok; ANALİZ bomboş yeşil (0.0).
+- DEM filtre + Z-Scale + hassasiyet + hibrit 3D ÖN KEŞİF kutusunda, #demUcY sticky (3D sekmesinde #ucY de). ÇEKİM'de #cKoor + tam ekranda aynı kutu: ondalık (nokta/virgül), DMS, Google Maps linki, yer adı → UCEK.burada.
+- Yeşil boş harita sebebi: Chrome sensör vermiyor, 0 kaydediliyordu → artık çekim başlamaz; pencere: MAGPRO.apk indir / o yerin DEM analizi. APK (sürüm 5, kullanıcının gönderdiği) siteye MAGPRO.apk olarak kondu.
 
 ## s174 (15.12.2026 ~23:20) — MAGPRO GİBİ 8 + UYDU ANALİZ GİBİ 10 BİRLEŞİK (site Sürüm 174)
 - Kullanıcı (UYDU_ANALIZ_GIBI.url gönderdi): "bununla birleştir", "biraz hızlandır".

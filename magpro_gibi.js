@@ -5,7 +5,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "8";
+const SURUM = "9";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -108,7 +108,7 @@ function zamanYaz() { if (!C.aktif) { $("zaman").textContent = ""; return; } con
 setInterval(zamanYaz, 500);
 function cekBaslat() {
   if (C.aktif) { if (C.dur) duraklat(); return; }
-  if (!S.var) bildir("⚠ Manyetometre veri vermiyor — sıfır değer kaydedilir", 3);
+  if (!S.var) { if (window.UCEK) UCEK.sensorYok(); else bildir("⚠ Manyetometre veri vermiyor", 3); return; }   // s175: sensör yokken 0 kaydedilmez
   C.aktif = true; C.dur = false; C.hat = 0; C.adim = 0; C.hatV = []; C.hatR = []; C.hatlar = []; C.hatlarR = []; C.gps = []; C.t0 = C.hatT0 = performance.now(); C.kilit = 0; C.sec = null; C.sonI = null; C.geri = []; C.konum = window.UCEK ? UCEK.konumAl() : null;
   if (C.mod === "grid") { const nx = +$("gX").value, ny = +$("gY").value, a = +$("gAd").value / 100; G = gYeni(nx, ny, a, a, "Grid_" + tarihAd(), "telefon"); G.yol = $("gYol").value; G.konum = C.konum; if ($("gKip").value === "o") otoBasla(); }
   else { G = null; const hz = C.mod === "saha" ? +$("sHz").value : C.mod === "logger" ? +$("lHz").value : +$("pHz").value; C.ornT = setInterval(surekliOrnek, 1000 / kis(hz, 1, 10)); if (C.mod === "gps") gpsIzle(); }
@@ -174,7 +174,7 @@ function cekKaydet() {
   const ad = prompt(`Planlanan: ${plan} Hat | Alınan: ${alinan} Hat\nProje Adı:`, g.ad); if (ad === null) { bildir("Kaydetme iptal — veri ANALİZ ekranında"); } else g.ad = ad.trim() || g.ad;
   G = g; if (ad !== null && AY.otoKay) { arsEkle(G); bildir("Voxler & Analiz Verisi Kaydedildi"); } anAc(G); }
 function tarihAd() { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }
-$("bBas").onclick = () => { sesHazir(); cekBaslat(); }; $("bDur").onclick = duraklat; $("bOrn").onclick = () => { if (!C.aktif) cekBaslat(); ornekAl(); }; $("bHat").onclick = sonrakiHat; $("bGeri").onclick = geriAl; $("bKay").onclick = cekKaydet; $("bSil").onclick = cekSil;
+$("bBas").onclick = () => { sesHazir(); cekBaslat(); }; $("bDur").onclick = duraklat; $("bOrn").onclick = () => { if (!C.aktif) cekBaslat(); if (C.aktif) ornekAl(); }; $("bHat").onclick = sonrakiHat; $("bGeri").onclick = geriAl; $("bKay").onclick = cekKaydet; $("bSil").onclick = cekSil;
 document.addEventListener("visibilitychange", () => { if (document.hidden && AY.uyku && C.aktif && !C.dur) { C.dur = true; sayacYaz(); $("canliA").textContent = "EKRAN KAPANDI - DURAKLATILDI"; } });
 function gpsIzle() { if (C.gpsW != null || !navigator.geolocation) { if (!navigator.geolocation) $("gpsDur").textContent = "⚠️ GPS yok"; return; }
   const al = p => { C.gpsSon = p; $("gpsDur").textContent = p.acc <= 8 ? `GPS Sabitlendi ✓ (Hassas)  Lat: ${p.lat.toFixed(6)}  Lon: ${p.lon.toFixed(6)}  ±${Math.round(p.acc)} m` : `GPS Uydulara Kilitleniyor... (Hassasiyet: ${Math.round(p.acc)} m)`; };
@@ -266,7 +266,7 @@ function anCiz() {
   if (AN.olc && AN.olc.length) { x.strokeStyle = "#ef4444"; x.lineWidth = 3 * K; x.beginPath(); AN.olc.forEach(([X, Y], i) => i ? x.lineTo(tx(X), ty(Y)) : x.moveTo(tx(X), ty(Y))); x.stroke(); AN.olc.forEach(([X, Y]) => { x.fillStyle = "#ef4444"; x.beginPath(); x.arc(tx(X), ty(Y), 4 * K, 0, 7); x.fill(); }); }
   // bilgi
   const pk = F.reduce((a, q) => Math.abs(q - m0) > Math.abs(a - m0) ? q : a, F[0]); $("anMod").textContent = `MOD: ${{ham: "HAM", medyan: "MEDYAN", keskin: "DÜŞEY TÜREV", analitik: "ANALİTİK SİNYAL", kalinti: "KALINTI", tilt: "TILT"}[AN.f]} | ${AN.k === "G" ? "GRAD" : "V (TF)"} | PEAK: ${fmt(pk)}${birim()}`;
-  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}`;
+  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
   hedefYaz(); kesitCiz(); hamCiz(); if (window.UCEK) UCEK.analiz(); }
 function hedefYaz() { const d = $("hedefler"); if (!AN.H.length) { d.innerHTML = "Eşiği aşan anomali yok — Zemin homojen ve dengeli."; return; }
   d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · tahmini derinlik ${h.derinA[0].toFixed(1)}–${h.derinA[1].toFixed(1)} m`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
