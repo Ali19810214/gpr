@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s170 (15.12.2026): MAGPRO GİBİ 3 — DEM çöküntü tarayıcı kenar şeridini atar.
 // s169 (15.12.2026): MAGPRO GİBİ 2 — DEM 3D yerel kabartma (plan düzeltmeli), mikro odak z18.
 // s168 (15.12.2026): MAGPRO GİBİ 1 — magpro_gibi.html + magpro_gibi.js (telefon manyetometresi çekim, analiz, 3D, DEM istasyonu, arşiv).
 // s167 (15.12.2026): ORBİTRA GİBİ 9 + UYDU ANALİZ GİBİ 9 — uydu_spektral.js: 🔆 küçükleri yükselt + 🔴 kırmızı kaydır kaydırıcıları.

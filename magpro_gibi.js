@@ -4,7 +4,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "2";
+const SURUM = "3";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -428,7 +428,7 @@ function demIslem() { const V = DEMV, nx = V.nx, ny = V.ny, h = demDuz(V), at = 
   const ort = new Float32Array(nx * ny); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { let s = 0, c = 0; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= nx || yy >= ny) continue; s += h[yy * nx + xx]; c++; } ort[y * nx + x] = s / c; }
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const i = y * nx + x, gx = (at(x + 1, y) - at(x - 1, y)) / (2 * V.dx), gy = (at(x, y + 1) - at(x, y - 1)) / (2 * V.dy);
     o[i] = f === "ham" ? V.ham[i] : f === "egim" ? Math.atan(Math.hypot((atR(x + 1, y) - atR(x - 1, y)) / (2 * V.dx), (atR(x, y + 1) - atR(x, y - 1)) / (2 * V.dy))) * 180 / Math.PI : f === "laplace" ? (at(x + 1, y) + at(x - 1, y) + at(x, y + 1) + at(x, y - 1) - 4 * h[i]) / (V.dx * V.dy) : h[i] - ort[i]; }
-  V.v = o; const g = {nx, ny, dx: V.dx, dy: V.dy, yuk: 0, dem: true}, keep = G, keepEs = AN.es; G = g; AN.es = f === "cokoda" ? 1.2 * 2 / has : 2 / has * 1.5; const H = (f === "sapma" || f === "sematik" || f === "cokoda" || f === "laplace") ? hedefBul({v: Array.from(o)}, f === "laplace" ? 0 : 0.05).filter(q => f === "laplace" ? q.tur === "met" : q.tur === "bos") : []; G = keep; AN.es = keepEs;
+  V.v = o; const g = {nx, ny, dx: V.dx, dy: V.dy, yuk: 0, dem: true}, keep = G, keepEs = AN.es; G = g; AN.es = f === "cokoda" ? 1.2 * 2 / has : 2 / has * 1.5; const H = (f === "sapma" || f === "sematik" || f === "cokoda" || f === "laplace") ? hedefBul({v: Array.from(o)}, f === "laplace" ? 0 : 0.05).filter(q => (f === "laplace" ? q.tur === "met" : q.tur === "bos") && q.px >= R && q.px < nx - R && q.py >= R && q.py < ny - R) : []; G = keep; AN.es = keepEs;
   H.forEach((q, i) => q.ad = (f === "laplace" ? "ÇUKUR-" : "ÇÖKÜNTÜ-") + (i + 1)); V.H = H; const F = Array.from(V.ham); V.min = Math.min(...F); V.max = Math.max(...F); }
 function demDuz(V) { const nx = V.nx, ny = V.ny, h = V.ham; let n = 0, sx = 0, sy = 0, sz = 0, sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const z = h[y * nx + x]; n++; sx += x; sy += y; sz += z; sxx += x * x; syy += y * y; sxy += x * y; sxz += x * z; syz += y * z; }
   const c = coz3([[sxx, sxy, sx], [sxy, syy, sy], [sx, sy, n]], [sxz, syz, sz]), o = new Float32Array(nx * ny); for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) o[y * nx + x] = h[y * nx + x] - (c[0] * x + c[1] * y + c[2]); return o; }
