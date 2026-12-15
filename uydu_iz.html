@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.2</title>
+<title>UYDU İZ v1.3</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -18,6 +18,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 #top input{flex:1 1 160px;padding:10px;border-radius:10px;border:0;background:#000c;color:#fff;font-size:16px}
 button,select{font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:0;background:#26352d;color:var(--ink);cursor:pointer}
 button.a{background:var(--acc);color:#111;font-weight:700}
+.leaflet-top.leaflet-right{top:56px}
 #ver{position:absolute;z-index:1000;top:60px;left:10px;background:#000a;padding:3px 8px;border-radius:8px;font-size:12px;color:var(--acc)}
 #swipe{position:absolute;z-index:999;top:0;bottom:0;width:4px;background:var(--acc);display:none;cursor:ew-resize}
 #swipe b{position:absolute;top:45%;left:-16px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center}
@@ -51,7 +52,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.2</div>
+<div id="ver">UYDU İZ v1.3</div>
 <div id="sheet">
  <div id="tabs">
   <button data-t="kar" class="on">1 Karşılaştır</button>
@@ -68,6 +69,7 @@ a{color:var(--acc)}
    <div class="row"><label>Eski tarih (A)</label><select id="relA"></select></div>
    <div class="row"><label>Yeni tarih (B)</label><select id="relB"></select></div>
    <div class="row"><button id="loadRel">Bu yerdeki tarihleri bul</button><button id="swBtn">Kaydırmalı karşılaştır</button></div>
+   <p class="h" id="corBilgi"></p>
    <p class="h">“Bu yerdeki tarihleri bul” yalnızca bu bölgede görüntüsü gerçekten değişen tarihleri listeler. Tarihler görüntünün yayın tarihidir.</p>
    <h3>Diğer kaynaklar</h3>
    <p class="h"><a href="https://earthexplorer.usgs.gov/" target="_blank">CORONA 1960–72 casus uydu fotoğrafları (USGS EarthExplorer → Declassified Data)</a><br>Google Earth Pro → saat simgesi → geçmiş görüntüler (2002'den beri)</p>
@@ -124,26 +126,56 @@ const st=LS.get('view',{c:[41.3111,69.2797],z:15});
 const map=L.map('map',{zoomControl:false,maxZoom:21}).setView(st.c,st.z);
 L.control.zoom({position:'topright'}).addTo(map);
 map.createPane('paneB');map.getPane('paneB').style.zIndex=250;
-let layA=L.tileLayer(ESRI,{maxZoom:21,maxNativeZoom:19,crossOrigin:true}).addTo(map);
+let layA=L.layerGroup().addTo(map);
 let layB=null;
 const ovl=L.layerGroup().addTo(map), cand=L.layerGroup().addTo(map), nokL=L.layerGroup().addTo(map);
 map.on('moveend',()=>LS.set('view',{c:[map.getCenter().lat,map.getCenter().lng],z:map.getZoom()}));
 
 // ---------- wayback tarihleri ----------
 let rels=[]; // {n,date}
-const tplOf=n=>n==='cur'?ESRI:WB+n+'/{z}/{y}/{x}';
-const dateOf=n=>n==='cur'?'Güncel':(rels.find(r=>r.n==n)||{}).date||n;
+const GLSB='https://landsat2.arcgis.com/arcgis/rest/services/LandsatGLS/MS/ImageServer';
+const COR=[["1006-2118Fore","1964-06-12",[[68.567,47.309],[68.603,47.1],[72.117,47.785],[72.047,47.883],[71.978,47.978]]],["1010-1055Fore","1964-09-18",[[61.225,39.321],[61.4,37.598],[61.425,37.448],[64.522,37.718],[64.437,38.953],[64.388,39.598],[64.314,39.8],[61.238,39.53]]],["1010-2071Fore","1964-09-19",[[56.117,38.273],[56.187,37.513],[56.929,37.292],[59.351,37.466],[59.286,38.529],[59.211,38.736],[56.132,38.481]]],["1011-1039Fore","1964-10-08",[[65.369,40.279],[65.387,40.064],[65.833,38.428],[68.986,39.009],[68.831,39.91],[68.699,40.516],[68.586,40.71],[67.692,40.698]]],["1023-1055Fore","1965-08-17",[[59.154,38.005],[60.222,36.008],[63.023,37.046],[62.544,38.033],[62.11,38.878],[61.95,39.051]]],["1043-1103Fore","1967-08-14",[[63.409,40.24],[63.44,39.857],[63.55,39.372],[64.093,37.315],[67.37,37.783],[67.152,38.899],[66.859,40.343],[66.761,40.551],[66.012,40.602]]],["1101-2198Fore","1967-09-28",[[72.133,46.198],[72.144,46.027],[75.127,46.484],[75.032,46.642]]],["1107-2265Aft","1969-08-09",[[81.294,42.134],[81.48,41.839],[84.345,42.536],[84.26,42.858]]],["1109-1024Aft","1970-03-06",[[63.768,40.272],[63.778,39.983],[63.828,39.8],[66.766,39.8],[66.82,40.267]]],["1110-1137Fore","1970-05-29",[[65.237,36.475],[68.299,36.742],[68.23,36.935],[65.249,36.673]]],["1115-2137Fore","1971-09-19",[[62.732,39.408],[62.76,39.234],[65.41,39.869],[65.304,40.024]]]];
+const R=20037508.342789244,mb=(z,x,y)=>{const t=2*R/2**z;return[-R+x*t,R-(y+1)*t,-R+(x+1)*t,R-y*t]};
+const qk=(z,x,y)=>{let q='';for(let i=z;i>0;i--){let d=0;const m=1<<(i-1);if(x&m)d++;if(y&m)d+=2;q+=d}return q};
+const inPoly=(lat,lon,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>lat)!==(yj>lat))&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)c=!c}return c};
+const EX={
+ bing:{ad:'Bing (güncel, Esri’den farklı tarih)',mx:19,f:(z,x,y)=>`https://ecn.t${(x+y)%4}.tiles.virtualearth.net/tiles/a${qk(z,x,y)}.jpeg?g=14000`},
+ gls1975:{ad:'Landsat 1975 (60 m)',mx:13},gls1990:{ad:'Landsat 1990 (30 m)',mx:14},gls2000:{ad:'Landsat 2000 (30 m)',mx:14},gls2005:{ad:'Landsat 2005 (30 m)',mx:14},gls2010:{ad:'Landsat 2010 (30 m)',mx:14}};
+['1975','1990','2000','2005','2010'].forEach(y=>EX['gls'+y].f=(z,x,yy)=>`${GLSB}/exportImage?bbox=${mb(z,x,yy).join(',')}&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image&mosaicRule=${encodeURIComponent(JSON.stringify({mosaicMethod:'esriMosaicAttribute',sortField:'Best',sortValue:'0',ascending:true,where:`dataset_id='GLS-${y}'`}))}&renderingRule=${encodeURIComponent(JSON.stringify({rasterFunction:'Natural Color'}))}`);
+[2016,2018,2019,2020,2021,2022,2023,2024].forEach(y=>EX['eox'+y]={ad:'Sentinel-2 '+y+' (10 m)',mx:16,f:(z,x,yy)=>`https://tiles.maps.eox.at/wmts/1.0.0/${y===2016?'s2cloudless':'s2cloudless-'+y}_3857/default/g/${z}/${yy}/${x}.jpg`});
+COR.forEach(([id,d])=>EX['cor'+id]={ad:'CORONA '+d+' ('+id+')',mx:18,cor:id,f:(z,x,y)=>`https://geoserve.cast.uark.edu/geoserver/gwc/service/wms?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=true&LAYERS=corona:${id}&TILED=true&SRS=EPSG:900913&STYLES=&WIDTH=256&HEIGHT=256&BBOX=${mb(z,x,y).join(',')}`});
+const tplOf=n=>n==='cur'?(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}?blankTile=false`:EX[n]?EX[n].f:(z,x,y)=>`${WB}${n}/${z}/${y}/${x}`;
+const maxOf=n=>EX[n]?EX[n].mx:19;
+const dateOf=n=>n==='cur'?'Güncel':EX[n]?EX[n].ad:(rels.find(r=>r.n==n)||{}).date||n;
+const FnLayer=L.TileLayer.extend({initialize(fn,o){this._fn=fn;L.TileLayer.prototype.initialize.call(this,'',o)},getTileUrl(c){return this._fn(c.z,c.x,c.y)},
+ createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),fn=this._fn,lay=this;
+  const dene=dz=>{const z=c.z-dz,k=2**dz,x=Math.floor(c.x/k),y=Math.floor(c.y/k),sub=256/k,im=new Image();
+   im.onload=()=>{g.imageSmoothingEnabled=dz<3;g.drawImage(im,(c.x%k)*sub,(c.y%k)*sub,sub,sub,0,0,256,256);if(dz)cv.dataset.alt=z;done(null,cv)};
+   im.onerror=()=>{if(dz<6&&z>3)dene(dz+1);else{lay.fire('tileerror',{tile:cv,coords:c});done(null,cv)}};im.src=fn(z,x,y)};
+  dene(0);return cv}});
 async function loadAllRels(){
  try{
   const j=await (await fetch('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json')).json();
   rels=Object.keys(j).map(k=>({n:+k,date:((j[k].itemTitle||'').match(/\d{4}-\d{2}-\d{2}/)||[''])[0]})).filter(r=>r.date).sort((a,b)=>a.date<b.date?1:-1);
   fillSel(rels);msg(rels.length+' tarih yüklendi. Bu yer için “tarihleri bul”a bas.');
- }catch(e){msg('Tarih listesi alınamadı (internet?). Yalnızca güncel görüntü var.');fillSel([])}
+ }catch(e){msg('Esri tarih listesi alınamadı (internet?). Diğer kaynaklar duruyor.');fillSel([])}
 }
+let wbList=[];
+function corHere(){const c=map.getCenter();return COR.filter(k=>inPoly(c.lat,c.lng,k[2]))}
 function fillSel(list){
- const o='<option value="cur">Güncel</option>'+list.map(r=>`<option value="${r.n}">${r.date}</option>`).join('');
+ if(list)wbList=list;const A=$('#relA').value,B=$('#relB').value;
+ const ch=corHere();
+ const g=(t,a)=>a.length?`<optgroup label="${t}">${a.join('')}</optgroup>`:'';
+ const o='<option value="cur">Güncel (Esri)</option><option value="bing">'+EX.bing.ad+'</option>'
+  +g('CORONA casus uydu 1964–1971 (bu yer)',ch.map(k=>`<option value="cor${k[0]}">CORONA ${k[1]} (${k[0]})</option>`))
+  +g('Landsat eski yıllar',['1975','1990','2000','2005','2010'].map(y=>`<option value="gls${y}">${EX['gls'+y].ad}</option>`))
+  +g('Esri arşiv (yakın, 0.3–1 m)',wbList.map(r=>`<option value="${r.n}">${r.date}</option>`))
+  +g('Sentinel-2 yıllık',[2016,2018,2019,2020,2021,2022,2023,2024].map(y=>`<option value="eox${y}">Sentinel-2 ${y}</option>`));
  $('#relA').innerHTML=o;$('#relB').innerHTML=o;
- if(list.length){$('#relA').value=list[list.length-1].n;$('#relB').value='cur'}
+ const has=v=>[...$('#relA').options].some(x=>x.value==v);
+ if(has(A)&&A!=='cur'){$('#relA').value=A;$('#relB').value=has(B)?B:'cur'}
+ else if(wbList.length){$('#relA').value=wbList[wbList.length-1].n;$('#relB').value='cur'}
+ $('#corBilgi').innerHTML=ch.length?'Bu yeri kapsayan CORONA çekimleri: '+ch.map(k=>`<b>${k[1]}</b> <a href="https://cast-ftp1.cast.uark.edu/coronaftp/${k[0].slice(0,9)}d/${k[0].slice(0,9)}${k[0].endsWith('Aft')?'da':'df'}/" target="_blank">ham dosya (NITF, ~800 MB)</a>`).join(' • '):'Bu yeri kapsayan CORONA çekimi listede yok (Özbekistan’da 1964–1971 arası 11 çekim var).';
  setLayers();
 }
 async function localRels(){
@@ -161,12 +193,17 @@ async function localRels(){
  if(!ok||!list.length){msg('Yerel tarih bulunamadı, tüm liste duruyor.');return}
  fillSel(list);msg(`Bu yerde ${list.length} farklı görüntü tarihi var. En eski: ${list[list.length-1].date}`);
 }
+let corHata=0;
+function mkLayer(n,o){const l=new FnLayer(tplOf(n),Object.assign({maxZoom:21,maxNativeZoom:maxOf(n)},o));
+ if(EX[n]&&EX[n].cor){corHata=0;l.on('tileerror',()=>{if(++corHata===4)msg('CORONA sunucusu (Arkansas Üniversitesi CORONA Atlas) şu an cevap vermiyor. Biraz sonra tekrar seç; ham dosya linki aşağıda.')});l.on('tileload',()=>{corHata=-99})}
+ return l}
 function setLayers(){
  const a=$('#relA').value,b=$('#relB').value;
- map.removeLayer(layA);layA=L.tileLayer(tplOf(a),{maxZoom:21,maxNativeZoom:19,crossOrigin:true}).addTo(map);
+ map.removeLayer(layA);layA=mkLayer(a,{}).addTo(map);
  if(layB){map.removeLayer(layB);layB=null}
- if(swOn){layB=L.tileLayer(tplOf(b),{maxZoom:21,maxNativeZoom:19,pane:'paneB',crossOrigin:true}).addTo(map);clip()}
+ if(swOn){layB=mkLayer(b,{pane:'paneB'}).addTo(map);clip()}
 }
+let corSon='';map.on('moveend',()=>{const k=corHere().map(c=>c[0]).join();if(k!==corSon){corSon=k;fillSel()}});
 $('#relA').onchange=setLayers;$('#relB').onchange=setLayers;$('#loadRel').onclick=localRels;
 
 // ---------- kaydırmalı karşılaştırma ----------
@@ -199,9 +236,9 @@ async function mosaic(tpl,z,maxT){
  while((y1-y0+1)>maxT){y0++;if((y1-y0+1)>maxT)y1--}
  const W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
  const g=cv.getContext('2d');const jobs=[];let bad=0;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(loadImg(tpl.replace('{z}',z).replace('{y}',y).replace('{x}',x)+'?blankTile=false').then(i=>{if(i)g.drawImage(i,(x-x0)*256,(y-y0)*256);else bad++}));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(loadImg(tpl(z,x,y)).then(i=>{if(i)g.drawImage(i,(x-x0)*256,(y-y0)*256);else bad++}));
  await Promise.all(jobs);
- let d;try{d=g.getImageData(0,0,W,H).data}catch(e){throw new Error('Görüntü okunamadı (CORS)')}
+ let d;try{d=g.getImageData(0,0,W,H).data}catch(e){throw new Error('Bu kaynak piksel karşılaştırmaya izin vermiyor; “Kaydırmalı karşılaştır” ile gözle bak.')}
  return{d,W,H,x0,y0,z,bad};
 }
 
@@ -272,8 +309,9 @@ $('#runIz').onclick=async()=>{
  try{
   let mA,mB,z2=z;
   for(;;){[mA,mB]=await Promise.all([mosaic(tplOf(a),z2,8),mosaic(tplOf(b),z2,8)]);
-   const tot=(mA.W/256)*(mA.H/256);if((mA.bad+mB.bad)<=tot*0.1||z2<=15)break;z2--;msg('Bu yerde z'+(z2+1)+' fotoğrafı yok, z'+z2+' deneniyor…')}
+   const tot=(mA.W/256)*(mA.H/256);if((mA.bad+mB.bad)<=tot*0.1||z2<=12)break;z2--;msg('Bu yerde z'+(z2+1)+' fotoğrafı yok, z'+z2+' deneniyor…')}
   const z0=z;z=z2;
+  {const tot=(mA.W/256)*(mA.H/256);if(mA.bad>tot*0.5||mB.bad>tot*0.5)throw new Error((mA.bad>tot*0.5?dateOf(a):dateOf(b))+' bu yerde yüklenemedi'+((EX[a]&&EX[a].cor)||(EX[b]&&EX[b].cor)?' (CORONA sunucusu kapalı olabilir ya da piksel izni vermiyor; kaydırmalı karşılaştırla gözle bak).':'.'))}
   msg('Karşılaştırılıyor…');await new Promise(r=>setTimeout(r,30));
   const W=mA.W,H=mA.H,n=W*H,fA=feats(mA),fB=feats(mB);
   const [dx,dy]=bestShift(fA.L,fB.L,W,H);
@@ -304,7 +342,7 @@ $('#runIz').onclick=async()=>{
   // katmanı boya
   for(let i=0;i<n;i++){if(!mask[i])continue;const c=dG[i]/sdG>0.5?[61,220,132]:dL[i]>0?[255,77,61]:[74,163,255];rgba.set([c[0],c[1],c[2],200],i*4)}
   overlay(rgba,mA);if(map.getZoom()>z)map.setZoom(z);
-  const mo=d=>/^\d{4}-\d\d/.test(d)?+d.slice(5,7):new Date().getMonth()+1,dm=Math.abs(mo(dateOf(a))-mo(dateOf(b))),sez=Math.min(dm,12-dm)>2?' Not: iki tarih farklı mevsimde; tarla, kar ve bitki farkı da iz olarak çıkar. Aynı mevsimden iki tarih seçersen sonuç daha temiz olur.':'';
+  const mo=d=>{const m=d.match(/\d{4}-(\d\d)/);return m?+m[1]:/Landsat/.test(d)?7:new Date().getMonth()+1},dm=Math.abs(mo(dateOf(a))-mo(dateOf(b))),sez=Math.min(dm,12-dm)>2?' Not: iki tarih farklı mevsimde; tarla, kar ve bitki farkı da iz olarak çıkar. Aynı mevsimden iki tarih seçersen sonuç daha temiz olur.':'';
   list.sort((p,q)=>q.score-p.score);
   showCands(list.slice(0,60),$('#listIz'),`${dateOf(a)} → ${dateOf(b)}`);
   msg(`Bitti (z${z}${z<z0?', bu yerde daha yakın fotoğraf yok':''}). Kayma düzeltmesi: ${dx},${dy} px. Piksel ≈ ${px.toFixed(2)} m. ${list.length} iz bulundu${list.length>60?' (ilk 60 gösteriliyor)':''}.${mA.bad+mB.bad?' Eksik karo: '+(mA.bad+mB.bad):''}${sez}`);
@@ -468,7 +506,7 @@ $('#gps').onclick=()=>{if(!navigator.geolocation){msg('GPS yok.');return}
   if(!me){me=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#4aa3ff',fillOpacity:1}).addTo(map);map.setView(ll,18)}else me.setLatLng(ll);
   msg(`Konum: ${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`)},e=>msg('GPS izni yok: '+e.message),{enableHighAccuracy:true})};
 
-drawNok();loadAllRels();
+drawNok();fillSel([]);loadAllRels();
 }
 </script>
 </body>
