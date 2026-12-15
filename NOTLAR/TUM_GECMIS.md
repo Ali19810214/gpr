@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 156**
+Son güncelleme: 15.12.2026 — site **Sürüm 168**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,18 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s168 (15.12.2026 ~21:00) — MAGPRO GİBİ 1 (site Sürüm 168)
+- Kullanıcı: Facebook'ta gördüğü MagPro (Kastamonu ŞAH dedektör) PC resimleri + com.magpro.scanmap-154.xapk (MagPro Pro 3D 9.1-pro) gönderdi; "aynısını yap, hepsini yap", kodu çözmeye izin verdi.
+- İnceleme: telefon uygulaması TYPE_MAGNETIC_FIELD |B|; Tare = 100 örnek ortalaması; uyarlamalı EMA (|Δ|>0.18 → 0.85 / 0.35); gösterim = (kazanç/2.4)·(EMA−taban), kazanç otomatik 5.5 ya da gain%·çarpan·0.7, ölü bölge, ±150 sınır; ses eşiği. Modlar: Grid, Sürekli Logger, Ölçekli Saha (25/50/100 cm, Hz, zigzag/paralel), GPS Logger. Arşiv: analiz, 3D izoyüzey, 4D, PDF, CSV; filtreler ham/medyan/düşey türev/analitik sinyal/kalıntı/tilt; paletler classic/jet/thermal/neon/terra. "AI rapor" derinliği genlikten uydurma formül (3.5/(√(max/3·0.8)+0.6)) — bizde KULLANILMADI, yerine yarı-genişlik yöntemi (sensör yüksekliği düşülür). PC DEM istasyonu APK'da yok; resimlerden kuruldu.
+- YENİ magpro_gibi.html + magpro_gibi.js: Generic Sensor Magnetometer (Chrome Android: chrome://flags Generic Sensor Extra Classes), aynı EMA/kazanç; ÇEKİM 4 mod; ANALİZ (MagPro V4 gibi: bilgi kutusu, ısı haritası + veri değerleri, CANLI X/Y-KESİTİ, HAM SİNYAL, hedef kutuları ODA-n / METAL-n = medyan ± eşik·MAD bağlı bölge + mutlak alt sınır, 2D mesafe, yerel saha raporu, PDF yazdır, PNG, CSV, .grd); 3D three.js (yüzey, izoyüzey eşiği, 4D katman oynat); DEM istasyonu (UY.Harita, Nominatim, GİT/YAPIŞTIR/Konum, parsel çiz, 25m mikro odak, Terrarium z15 DEM ~3.6 m/piksel + Esri foto, plan düzeltme + yerel ortalama farkı, çöküntü tarayıcı ≥5 cm, Z-Scale, hassasiyet, hibrit, A-B kesit/mesafe, 3D GPS seç/3D mesafe, BU PARSELİ MAGPRO'DA AÇ → G.dem=true: ÇÖKÜNTÜ/KABARIKLIK, derinlik yok); ARŞİV (localStorage magpro_arsiv); AYARLAR; KILAVUZ.
+- Test: mp.py / mp2.py (sahte Magnetometer, 6×6 grid → ODA-1 + METAL-1, ölçekli saha 4 hat, CSV, 3D three.js yerel, DEM sahte terrarium → düz alanda çöküntü yok), telefon 412 px + PC 1400 px, hata 0.
+
+## s167 (15.12.2026 ~20:30) — ORBİTRA GİBİ 9 / UYDU ANALİZ GİBİ 9 (site Sürüm 167)
+- Kullanıcı (Şamalıkam, Eğim (°) + Sıcak palet, Çevre yarıçapı 36 ekran resimleri): "filtrede yükselttiğim zaman içindeki şeyler küçük kalıyor, onlar da beraber yükselmiyor; oraya da bir kaydırıcı koy; kırmızıyı da kaydırsak".
+- uydu_spektral.js: SP.kuc (0–100) 🔆 Küçükleri yükselt = gösterim dizisi d = sign(v)·|v|^p, p = 1 − 0.75·kuc/100 (sıra korunur, yeni tepe yok; yerel maks/RMS bölme denendi → çizgi çevresinde hale + gürültü şişmesi yaptığı için bırakıldı); SP.kir (−50…+50) 🔴 Kırmızı kaydır = palet gamma 2^(−kir/25); ↺ sıfırla. Yüzdelik germe, kontur d üzerinde; değer oku / .grd / XYZ gerçek değer (GOSTER.a). kuc>0 iken lejant "zayıf / güçlü".
+- orbitra_gibi.html, uydu_analiz_gibi.html Sürüm 9; yeni sürüm tazelemesine uydu_spektral.js eklendi.
+- Test: sentetik eğim (1 güçlü çizgi + 5 zayıf leke) 0/60/100 % → lekeler birlikte yükseldi, hale yok; Playwright iki sayfa panel açıldı, hata 0.
 
 ## s165 (15.12.2026 ~17:00) — ANALİZ STÜDYOSU+ 3 (site Sürüm 165)
 - Kullanıcı (Voxler ekran resimleri: Network Manager — Gridder, Filter, Axes, Contours, VolRender, Isosurface, ObliqueImage; Filter listesi): stüdyoda renkler karışık, en güçlü kırmızı ayrı görünsün; Voxler gibi filtre seçince anında değişsin.
