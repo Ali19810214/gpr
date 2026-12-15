@@ -88,7 +88,9 @@ function karoAl(src, fx, z, x, y) {
   const bitir = im => { if (!fx) { t.c = im; t.hazir = true; H.yenile(); return; } try { t.c = FX.uygula(fx, im, src); t.hazir = true; } catch (e) { t.c = im; t.hazir = true; } H.yenile(); };
   if (fx && KC.get(ham) && KC.get(ham).hazir && KC.get(ham).c instanceof HTMLImageElement) { bitir(KC.get(ham).c); return t; }
   if (src.ozel) { src.ozel(z, x, y).then(c => { if (c) { t.c = c; t.hazir = true; t.veri = c._veri; H.yenile(); } else t.yok = true; }).catch(() => t.yok = true); return t; }
-  const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { if (!fx) { const h = KC.get(ham); if (!h) KC.set(ham, {hazir: true, c: im}); } bitir(im); }; im.onerror = () => { t.yok = true; }; im.src = src.url(z, x, y); return t;
+  const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => { if (!KC.get(ham) || !KC.get(ham).hazir) KC.set(ham, {hazir: true, c: im}); bitir(im); if (fx && !FX.stat && !src.ozel) FX.sonra(); };
+  // s160: Esri'de o yakınlıkta fotoğraf yoksa (köyler) gri "Map data not yet available" karosu yerine hata gelir → bir alt yakınlık yüklenir, onun parçası büyütülerek çizilir (filtre bembeyaz olmaz)
+  im.onerror = () => { t.yok = true; if (src.id === "esri" && z > 3) karoAl(src, fx, z - 1, x >> 1, y >> 1); }; im.src = src.url(z, x, y) + (src.id === "esri" ? "?blankTile=false" : ""); return t;
 }
 function karolariCiz(g, K, src, fx, alfa, kesX) {
   const W = H.cv.width, Hh = H.cv.height, zi = Math.min(src.maxZ, Math.max(src.minZ || 2, Math.floor(H.z))), sc = 2 ** (H.z - zi);
@@ -97,7 +99,7 @@ function karolariCiz(g, K, src, fx, alfa, kesX) {
   g.save(); g.globalAlpha = alfa; if (kesX != null) { g.beginPath(); g.rect(0, 0, kesX, Hh); g.clip(); } g.imageSmoothingEnabled = true;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < 0 || y >= 2 ** zi) continue; const X = W / 2 + (x * 256 - cx) * sc * K, Y = Hh / 2 + (y * 256 - cy) * sc * K;
     const t = karoAl(src, fx, zi, x, y); if (t.hazir && t.c) { g.drawImage(t.c, X, Y, ts + 1, ts + 1); continue; }
-    for (let d = 1; d <= 4 && zi - d >= 1; d++) { const p = KC.get(src.id + "|" + (fx || "") + "|" + (zi - d) + "/" + (((x >> d) % 2 ** (zi - d)) + 2 ** (zi - d)) % 2 ** (zi - d) + "/" + (y >> d)); if (p && p.hazir && p.c) { const f = 256 / 2 ** d, sx = (x - ((x >> d) << d)) * f, sy = (y - ((y >> d) << d)) * f; g.drawImage(p.c, sx, sy, f, f, X, Y, ts + 1, ts + 1); break; } } }
+    for (let d = 1; d <= 6 && zi - d >= 1; d++) { const p = KC.get(src.id + "|" + (fx || "") + "|" + (zi - d) + "/" + (((x >> d) % 2 ** (zi - d)) + 2 ** (zi - d)) % 2 ** (zi - d) + "/" + (y >> d)); if (p && p.hazir && p.c) { const f = 256 / 2 ** d, sx = (x - ((x >> d) << d)) * f, sy = (y - ((y >> d) << d)) * f; g.drawImage(p.c, sx, sy, f, f, X, Y, ts + 1, ts + 1); break; } } }
   g.restore();
 }
 const ESRI = {id: "esri", ad: "Bugün (Esri)", url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`, maxZ: 19};
@@ -329,8 +331,14 @@ function demPan() { panAc("⛰ Kabartma (arazi yüksekliği)", `<div class="ekKu
 
 // ======================= 🎨 FİLTRELER =======================
 const FX = {stat: null, ADLAR: [["", "Yok (normal)"], ["germe", "Kontrast germe"], ["esit", "Histogram eşitleme"], ["dstr", "Renk ayrıştırma (DStretch)"], ["yesil", "Yeşillik indeksi (bitki izi)"], ["toprak", "Toprak / nem izi"], ["sahte", "Sahte renk"], ["kir", "Kırmızı kanal"], ["yes", "Yeşil kanal"], ["mav", "Mavi kanal"], ["keskin", "Gri + keskin"], ["kenar", "Kenar (çizgi)"], ["ters", "Ters renk"]]};
-FX.istatistik = () => { const v = [[], [], []]; for (const [k, t] of KC) { if (!t.hazir || !(t.c instanceof HTMLImageElement) || !k.includes("||")) continue; try { const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d"); g.drawImage(t.c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; for (let i = 0; i < d.length; i += 4) { v[0].push(d[i]); v[1].push(d[i + 1]); v[2].push(d[i + 2]); } } catch (e) {} if (v[0].length > 60000) break; }
-  if (!v[0].length) return null; const p = (a, q) => { a.sort((x, y) => x - y); return a[Math.floor(a.length * q)]; }; const lo = v.map(a => p(a.slice(), 0.02)), hi = v.map(a => p(a.slice(), 0.98));
+// s160: istatistik yalnız şu an ekranda görünen ham karolardan (başka yerlerin / boş karoların değerleri filtreyi bembeyaz yapıyordu)
+FX.gorunen = () => { const src = (YIL.aktif && YIL.L[YIL.i]) || ESRI, KK = H.cv.width / Math.max(1, H.cv.clientWidth || H.cv.width) || 1, s = new Set(); for (let d = 0; d <= 6; d++) { const zi = Math.min(src.maxZ || 19, Math.floor(H.z)) - d; if (zi < 1) break; const cx = UY.lon2x(H.lon, zi), cy = UY.lat2y(H.lat, zi), sc = 2 ** (H.z - zi), W = H.cv.width / 2 / KK / sc, Hh = H.cv.height / 2 / KK / sc;
+  for (let y = Math.floor((cy - Hh) / 256); y <= Math.floor((cy + Hh) / 256); y++) for (let x = Math.floor((cx - W) / 256); x <= Math.floor((cx + W) / 256); x++) s.add(src.id + "||" + zi + "/" + ((x % 2 ** zi) + 2 ** zi) % 2 ** zi + "/" + y); } return s; };
+EK.FX = FX; EK.KC = KC;
+// s160: filtre açıkken ekrandaki ham karolar geldikçe istatistik bir kez kurulur, filtreli karolar yeniden yapılır
+FX.sonra = () => { clearTimeout(FX._z); FX._z = setTimeout(() => { if (FX.stat || !AYR.fx) return; const s = FX.istatistik(); if (!s) return; FX.stat = s; for (const k of [...KC.keys()]) if (!k.includes("||")) KC.delete(k); H.yenile(); }, 700); };
+FX.istatistik = () => { const v = [[], [], []], gor = FX.gorunen(); for (const [k, t] of KC) { if (!t.hazir || !(t.c instanceof HTMLImageElement) || !k.includes("||") || !gor.has(k)) continue; try { const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d"); g.drawImage(t.c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 250) continue; v[0].push(d[i]); v[1].push(d[i + 1]); v[2].push(d[i + 2]); } } catch (e) {} if (v[0].length > 60000) break; }
+  if (!v[0].length) return null; const p = (a, q) => { a.sort((x, y) => x - y); return a[Math.floor(a.length * q)]; }; const lo = v.map(a => p(a.slice(), 0.02)), hi = v.map(a => p(a.slice(), 0.98)); if (v[0].length < 500 || hi.some((h, i) => h - lo[i] < 8)) return null;   // s160: yazı/boş karolardan istatistik çıkmaz (bembeyaz ekran)
   const cdf = v.map(a => { const h = new Float32Array(256); a.forEach(x => h[x]++); for (let i = 1; i < 256; i++) h[i] += h[i - 1]; return h.map(x => x / a.length * 255); }); return {lo, hi, cdf}; };
 FX.uygula = (fx, im) => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); g.drawImage(im, 0, 0, 256, 256); const I = g.getImageData(0, 0, 256, 256), d = I.data, n = 65536, S = FX.stat || {lo: [0, 0, 0], hi: [255, 255, 255], cdf: null};
   const gri = new Float32Array(n); for (let i = 0; i < n; i++) gri[i] = 0.3 * d[4 * i] + 0.59 * d[4 * i + 1] + 0.11 * d[4 * i + 2];
