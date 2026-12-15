@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>MAGPRO GİBİ · Sürüm 1</title>
+<link rel="icon" href="simge-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+<script src="uydu_ortak.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1220;color:#e2e8f0;font:14px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+#bas{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0f1a2e;border-bottom:1px solid #1e3a5f}
+#bas b{font-size:16px;letter-spacing:2px;color:#00e5ff}
+#bas small{color:#64748b}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+#bas a{margin-left:auto;color:#67e8f9;text-decoration:none;font-size:13px}
+#govde{flex:1;min-height:0;position:relative}
+.sayfa{position:absolute;inset:0;overflow:auto;padding:10px;display:none}
+.sayfa.ac{display:block}
+#sekme{display:flex;background:#0f1a2e;border-top:1px solid #1e3a5f;overflow-x:auto}
+#sekme button{flex:1;min-width:64px;background:none;border:0;color:#94a3b8;padding:8px 4px 10px;font:700 11px system-ui;cursor:pointer}
+#sekme button i{display:block;font-style:normal;font-size:18px}
+#sekme button.ac{color:#00e5ff;background:#132440}
+.kutu{background:#101c30;border:1px solid #1e3a5f;border-radius:12px;padding:10px;margin-bottom:10px}
+.kutu h3{margin:0 0 8px;font-size:13px;letter-spacing:1px;color:#00e5ff}
+.sat{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0}
+.sat label{display:flex;align-items:center;gap:4px}
+input[type=number],input[type=text],select{background:#0a1424;border:1px solid #1e3a5f;color:#e2e8f0;border-radius:8px;padding:7px;font:inherit;min-width:0}
+input[type=number]{width:80px}
+input[type=range]{flex:1;min-width:120px;accent-color:#00e5ff}
+button.d{background:#132440;color:#e2e8f0;border:1px solid #1e3a5f;border-radius:9px;padding:8px 11px;font:700 12px system-ui;cursor:pointer;white-space:nowrap}
+button.d.ac{background:#0e7490;border-color:#22d3ee;color:#fff}
+button.y{background:#00b8d4;color:#04111f;border:0}
+button.k{background:#b91c1c;color:#fff;border:0}
+button.s{background:#ca8a04;color:#111;border:0}
+button.v{background:#15803d;color:#fff;border:0}
+button.buyuk{padding:14px;font-size:15px;flex:1}
+#canli{font:800 44px ui-monospace,Consolas,monospace;color:#00ffe1;text-align:center;letter-spacing:1px}
+#canliA{text-align:center;color:#94a3b8;font-size:12px}
+.not{color:#94a3b8;font-size:12px}
+canvas{display:block;max-width:100%}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:1000px){.grid2{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+#anBilgi{font:700 13px ui-monospace,Consolas,monospace;border:2px solid #22d3ee;border-radius:8px;padding:8px;text-align:center;color:#e2e8f0;background:#0a1424}
+#anBilgi em{font-style:normal;color:#fb923c}
+.hedef{border:1px solid #1e3a5f;border-radius:8px;padding:7px;margin:5px 0;font-size:12px;cursor:pointer}
+.hedef b{color:#00e5ff}
+.hedef.bos b{color:#60a5fa}.hedef.met b{color:#f87171}
+#uc,#demUc{width:100%;height:56vh;min-height:300px;background:#050b16;border-radius:10px;touch-action:none;position:relative}
+#demHarita{width:100%;height:46vh;min-height:280px;display:block;touch-action:none;border-radius:10px}
+.lst{border:1px solid #1e3a5f;border-radius:9px;padding:8px;margin:6px 0}
+.lst .sat button{padding:6px 9px}
+#rapor{display:none}
+#bildir{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#0e7490;color:#fff;padding:9px 14px;border-radius:10px;font-weight:700;display:none;z-index:50;max-width:90%;text-align:center}
+#mod{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:40}
+#modK{background:#101c30;border:1px solid #22d3ee;border-radius:14px;max-width:560px;width:94%;max-height:86vh;overflow:auto;padding:14px}
+#modK h3{margin:0 0 10px;color:#00e5ff}
+pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0}
+.kl h4{color:#00e5ff;margin:14px 0 4px}.kl p,.kl li{color:#cbd5e1;line-height:1.5}
+@media print{body *{visibility:hidden}#rapor,#rapor *{visibility:visible}#rapor{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}}
+</style>
+</head>
+<body>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 1</span><a href="index.html">⌂ Menü</a></div>
+<div id="govde">
+
+<!-- ================= ÇEKİM ================= -->
+<div class="sayfa ac" id="s_cek">
+ <div class="kutu">
+  <div id="canli">0.0 µT</div>
+  <div id="canliA">SİSTEM HAZIR</div>
+  <canvas id="sinyal" style="width:100%;height:90px;margin-top:6px"></canvas>
+  <div class="sat"><button class="d" id="tare">⚖ SIFIRLA (Tare)</button><button class="d" id="sesB">🔈 Ses</button><button class="d" id="csvAc">📥 CSV aç</button><span class="not" id="sensDur"></span></div>
+ </div>
+ <div class="kutu">
+  <h3>ÇEKİM MODU</h3>
+  <div class="sat" id="modlar">
+   <button class="d ac" data-m="grid">▦ Grid (Adım)</button>
+   <button class="d" data-m="saha">📐 Ölçekli Saha</button>
+   <button class="d" data-m="logger">〰 Sürekli Logger</button>
+   <button class="d" data-m="gps">🛰 GPS Logger</button>
+  </div>
+  <div id="ayGrid">
+   <div class="sat"><label>Yan hat sayısı (X) <input type="number" id="gX" min="2" max="80" value="10"></label><label>İleri adım sayısı (Y) <input type="number" id="gY" min="2" max="120" value="10"></label></div>
+   <div class="sat"><label>Adım aralığı (cm) <input type="number" id="gAd" min="5" max="500" value="50"></label>
+    <select id="gYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option></select>
+    <select id="gKip"><option value="m">Manuel</option><option value="o">Otomatik</option></select>
+    <label>Otomatik aralık (sn) <input type="number" id="gSn" min="0.3" max="10" step="0.1" value="1"></label></div>
+  </div>
+  <div id="aySaha" style="display:none">
+   <div class="sat"><label>X Genişlik (m) <input type="number" id="sW" min="1" max="200" step="0.5" value="10"></label><label>Y Uzunluk (m) <input type="number" id="sL" min="1" max="200" step="0.5" value="10"></label><label>Hat sayısı <input type="number" id="sN" min="2" max="100" value="10"></label></div>
+   <div class="sat"><select id="sAd"><option value="25">Hassas (25 cm - 4 nokta/m)</option><option value="50" selected>Standart (50 cm - 2 nokta/m)</option><option value="100">Hızlı (100 cm - 1 nokta/m)</option></select>
+    <select id="sYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option></select>
+    <label>Hız (Hz) <input type="number" id="sHz" min="1" max="10" value="5"></label></div>
+   <div class="not" id="sGeo"></div>
+  </div>
+  <div id="ayLog" style="display:none">
+   <div class="sat"><label>Kayıt hızı (Hz) <input type="number" id="lHz" min="1" max="10" value="5"></label><label>Hedef hat <input type="number" id="lN" min="1" max="100" value="5"></label><label>Hat süresi kilidi (sn, 0=yok) <input type="number" id="lKil" min="0" max="600" value="0"></label></div>
+  </div>
+  <div id="ayGps" style="display:none">
+   <div class="sat"><label>Genişlik (m) <input type="number" id="pW" min="1" max="500" step="0.5" value="5"></label><label>Uzunluk (m) <input type="number" id="pL" min="1" max="500" step="0.5" value="5"></label><label>Hat sayısı <input type="number" id="pN" min="1" max="100" value="5"></label><label>Hız (Hz) <input type="number" id="pHz" min="1" max="10" value="2"></label></div>
+   <div class="not" id="gpsDur">GPS bekleniyor…</div>
+  </div>
+ </div>
+ <div class="kutu">
+  <div class="sat"><b id="sayac" style="color:#00e5ff">HAT: 0 / 0 | ÖRNEK: 0</b><span class="not" id="durum">HAZIR / BEKLEMEDE</span><span class="not" id="zaman"></span></div>
+  <div class="sat"><button class="d y buyuk" id="bBas">▶ ÇEKİME BAŞLA</button><button class="d s" id="bDur">⏸ DURAKLAT</button></div>
+  <div class="sat"><button class="d" id="bOrn">● ÖRNEK AL</button><button class="d" id="bHat">SONRAKİ HAT ➔</button><button class="d" id="bGeri">↶ Geri al</button><button class="d v" id="bKay">💾 KAYDET VE BİTİR</button><button class="d k" id="bSil">✕ Sil</button></div>
+  <canvas id="canliHar" style="width:100%;margin-top:8px;border-radius:8px"></canvas>
+ </div>
+</div>
+
+<!-- ================= ANALİZ ================= -->
+<div class="sayfa" id="s_an">
+ <div class="kutu"><div id="anBilgi">X: — | Y: — | DEĞER: — | DERİNLİK: —<br><em id="anMod">MOD: DENGELİ ANALİZ | PEAK: —</em></div>
+  <div class="not" id="anAd" style="margin-top:6px">Veri yok — ÇEKİM yapın, ARŞİV'den açın ya da CSV açın.</div></div>
+ <div class="grid2">
+  <div>
+   <div class="kutu"><canvas id="isi" style="width:100%;touch-action:none"></canvas>
+    <div class="sat"><button class="d" id="olcB">📏 2D MESAFE ÖLÇ</button><span class="not" id="olcY"></span></div></div>
+  </div>
+  <div>
+   <div class="kutu"><h3 id="xkB">CANLI X-KESİTİ</h3><canvas id="xk" style="width:100%;height:150px"></canvas>
+    <h3 id="ykB" style="margin-top:8px">CANLI Y-KESİTİ</h3><canvas id="yk" style="width:100%;height:150px"></canvas>
+    <h3 style="margin-top:8px">HAM SİNYAL AKIŞI (RAW PULSE)</h3><canvas id="hk" style="width:100%;height:110px"></canvas></div>
+  </div>
+ </div>
+ <div class="kutu"><h3>VERİ &amp; FİLTRE</h3>
+  <div class="sat"><select id="fSec">
+   <option value="ham">1. Ham / Filtresiz Veri (Orijinal)</option>
+   <option value="medyan">2. Mineral ve Gürültü Süzgeci (Median)</option>
+   <option value="keskin">3. Yapı / Kenar Keskinleştirme (Düşey Türev)</option>
+   <option value="analitik">4. Analitik Sinyal (Çift Kutupları Birleştir)</option>
+   <option value="kalinti">5. Bölgesel Eğim Ayrıştırma (Kalıntı/Hedef)</option>
+   <option value="tilt">6. Tilt Türevi (Derin Hedef AGC)</option></select>
+   <select id="pSec"><option value="classic">Klasik MagPro (Yeşil / Kırmızı / Mavi)</option><option value="jet">Surfer Rainbow / Jet</option><option value="thermal">Termal Demir</option><option value="neon">Neon Hi-Contrast</option><option value="terra">Terra Arkeoloji</option></select></div>
+  <div class="sat"><button class="d ac" id="kV">V (TF)</button><button class="d" id="kG">GRAD (∇)</button><button class="d ac" id="kYum">2D (YUMUŞAK)</button><button class="d" id="kDuz">2D (DÜZ HAT)</button><button class="d" id="kVeri">⊞ VERİ DEĞERLERİ</button><button class="d" id="kZig">⇅ Zigzag çizgi düzeltme</button></div>
+  <div class="sat">GÖRSEL HASSASİYET (DİNAMİK GAIN) <input type="range" id="anGain" min="25" max="400" value="100"><b id="anGainY">1.00×</b></div>
+  <div class="sat">Renk aralığı (Span) <input type="range" id="anSpan" min="5" max="100" value="100"><b id="anSpanY">%100</b></div>
+  <div class="sat">Zemin eşik barajı (Deadband µT) <input type="range" id="anDb" min="0" max="200" value="10"><b id="anDbY">0.10</b></div>
+  <div class="sat">Hedef eşiği (σ) <input type="range" id="anEs" min="10" max="40" value="20"><b id="anEsY">2.0</b></div>
+ </div>
+ <div class="kutu"><h3>HEDEFLER</h3><div id="hedefler" class="not">—</div>
+  <div class="sat"><button class="d y" id="aiB">🧠 SAHA ANALİZ RAPORU</button><button class="d" id="pdfB">📄 Rapor (PDF)</button><button class="d" id="pngB">⇩ PNG</button><button class="d" id="csvB">⇩ CSV (Surfer/Voxler)</button><button class="d" id="grdB">⇩ Surfer .grd</button><button class="d" id="arsB">📁 Arşive kaydet</button></div></div>
+</div>
+
+<!-- ================= 3D ================= -->
+<div class="sayfa" id="s_3d">
+ <div class="kutu"><div class="sat"><button class="d ac" data-u="yuzey">3D (YÜZEY)</button><button class="d" data-u="iso">3D İZOYÜZEY</button><button class="d" data-u="4d">4D KATMAN</button><button class="d" id="ucSif">⟲ Kamera</button></div>
+  <div id="uc"></div>
+  <div class="sat">Z-Scale <input type="range" id="ucZ" min="5" max="300" value="80"><b id="ucZY">0.8×</b></div>
+  <div class="sat" id="isoSat">İzo eşik (|µT|) <input type="range" id="ucIso" min="0" max="100" value="40"><b id="ucIsoY"></b></div>
+  <div class="sat" id="d4Sat" style="display:none"><button class="d" id="d4Oyn">▶ Oynat</button>Katman <input type="range" id="d4K" min="0" max="100" value="0"><b id="d4KY"></b></div>
+  <div class="not" id="ucBilgi"></div></div>
+</div>
+
+<!-- ================= DEM İSTASYONU ================= -->
+<div class="sayfa" id="s_dem">
+ <div class="grid2">
+  <div>
+   <div class="kutu"><h3>CANLI UYDU HARİTASI &amp; PARSEL ÇİZİMİ</h3>
+    <canvas id="demHarita"></canvas>
+    <div class="sat"><button class="d" id="dCiz">▭ PARSEL ÇİZ</button><button class="d" id="dMikro">🔍 25m MİKRO ODAK</button><button class="d" id="dGps">📍 HARİTADAN GPS PİNİ SEÇ</button><button class="d" id="dAB">📏 A-B MESAFE ÖLÇ</button><button class="d k" id="dSil">🗑 PARSELİ SİL / TEMİZLE</button></div>
+   </div>
+   <div class="kutu"><h3>3D ÖN KEŞİF</h3><div id="demUc"></div>
+    <div class="sat"><button class="d" id="d3Gps">🎯 3D GPS SEÇ</button><button class="d" id="d3Ol">📐 3D MESAFE ÖLÇ</button><button class="d" id="dPin">👁 HEDEF PİNLERİNİ GİZLE</button><button class="d" id="dKam">⟲ KAMERA</button></div>
+    <canvas id="demProf" style="width:100%;height:150px;display:none;margin-top:6px"></canvas></div>
+  </div>
+  <div>
+   <div class="kutu"><h3>SAHRA İSTASYONU KONTROL</h3>
+    <div class="sat"><input type="text" id="dAra" placeholder="yer adı (ör. kastamonu geyikli)" style="flex:1"><button class="d y" id="dAraB">BUL</button></div>
+    <div class="sat"><label>Enlem <input type="number" id="dLat" step="0.000001" style="width:120px"></label><label>Boylam <input type="number" id="dLon" step="0.000001" style="width:120px"></label><label>Çap (km) <input type="number" id="dCap" step="0.01" value="0.15" style="width:70px"></label></div>
+    <div class="sat"><button class="d" id="dGit">🎯 GİT</button><button class="d" id="dYap">📋 YAPIŞTIR</button><button class="d" id="dKonum">📡 Konumum</button></div>
+    <div class="sat"><button class="d y buyuk" id="d3B">⛰ 3D ANALİZ ET</button><button class="d" id="dFoto">🌍 UYDU FOTO</button></div>
+    <div class="sat"><button class="d" id="dKes">📈 A-B YANDAN KESİT PROFİLİ</button></div>
+    <div class="sat">FİLTRE <select id="dFil" style="flex:1">
+      <option value="sematik">ŞEMATİK: Çok Katmanlı Alt Çekirdek</option>
+      <option value="cokoda">ÇOKLU ODA &amp; ÖN MEZAR TARAYICI</option>
+      <option value="ham">Ham DEM (Rakım)</option>
+      <option value="sapma">Mikro çöküntü (Yerel sapma)</option>
+      <option value="egim">Eğim (°)</option>
+      <option value="laplace">Laplace (tepe / çukur)</option></select></div>
+    <div class="sat">Z-Scale <input type="range" id="dZ" min="10" max="200" value="64"><b id="dZY">x6.4</b></div>
+    <div class="sat">ANOMALY SENSITIVITY <input type="range" id="dHas" min="8" max="30" value="10"><b id="dHasY">1.0x</b></div>
+    <div class="not">0.8x: Sulak/Kil (Leke Süzer) | 1.0x: Standart | 1.6x–2.0x+: Derin/Kurak Zemin (Silik İzleri Açar)</div>
+    <div class="sat">HİBRİT <input type="range" id="dHib" min="0" max="100" value="12"><b id="dHibY">%12</b></div>
+   </div>
+   <div class="kutu"><h3>MAGPRO 3D ÖN KEŞİF PANELİ</h3><pre class="r" id="dPanel">Parsel çizin ya da 25m MİKRO ODAK'a basın, sonra 3D ANALİZ ET.</pre>
+    <div class="sat"><button class="d v buyuk" id="dAc">🚀 BU PARSELİ MAGPRO'DA AÇ</button></div>
+    <div class="sat"><button class="d" id="dCsv">💾 CSV KAYDET</button><button class="d" id="dRap">📁 RAPORLAR</button><button class="d" id="dKap">✕ KAPAT</button></div></div>
+  </div>
+ </div>
+</div>
+
+<!-- ================= ARŞİV ================= -->
+<div class="sayfa" id="s_ars"><div class="kutu"><h3>ARŞİV VE ANALİZ</h3><div id="arsL" class="not">Arşiv boş.</div></div></div>
+
+<!-- ================= AYARLAR ================= -->
+<div class="sayfa" id="s_ay">
+ <div class="kutu"><h3>🔧 SENSÖR &amp; KAZANÇ AYARLARI</h3>
+  <div class="sat"><label><input type="checkbox" id="yAuto"> Otomatik Kazanç Optimizasyonu (Auto Gain)</label></div>
+  <div class="sat">SENSÖR HASSASİYETİ (GAIN) <input type="range" id="yGain" min="5" max="100" value="50"><b id="yGainY"></b></div>
+  <div class="sat">Hassasiyet çarpanı <input type="range" id="yMul" min="1" max="30" value="13"><b id="yMulY"></b></div>
+  <div class="sat"><label><input type="checkbox" id="ySmart"> Akıllı Referans Sıfırlama (Smart Zero, 5 örnek)</label></div>
+  <div class="sat"><label>Sensör yüksekliği (cm) <input type="number" id="yYuk" min="0" max="300" value="30"></label><label>Adım aralığı (cm) <input type="number" id="yAdim" min="5" max="500" value="50"></label></div>
+  <div class="sat"><button class="d" id="yKunye">📟 DONANIM KÜNYESİ</button></div></div>
+ <div class="kutu"><h3>🎨 SİNYAL &amp; ISI HARİTASI FİLTRELERİ</h3>
+  <div class="sat">Zemin Eşik Barajı (Deadband µT) <input type="range" id="yDb" min="0" max="200" value="10"><b id="yDbY"></b></div>
+  <div class="sat">Renk Skalası Aralığı (Span) <input type="range" id="ySpan" min="5" max="100" value="75"><b id="ySpanY"></b></div>
+  <div class="sat">RENK YOĞUNLUĞU <input type="range" id="yYog" min="30" max="100" value="100"><b id="yYogY"></b></div>
+  <div class="sat">Isı haritası paleti <select id="yPal"><option value="classic">Klasik MagPro</option><option value="jet">Jet</option><option value="thermal">Termal Demir</option><option value="neon">Neon Hi-Contrast</option><option value="terra">Terra Arkeoloji</option></select></div>
+  <div class="sat"><label><input type="checkbox" id="yDuz"> Otomatik Grid Düzeltme (hat ortancası dengeleme)</label></div></div>
+ <div class="kutu"><h3>⚙️ SES, GÜÇ &amp; EKRAN AYARLARI</h3>
+  <div class="sat"><label><input type="checkbox" id="ySes"> Ses (Anomali Uyarısı)</label></div>
+  <div class="sat">UYARI SES EŞİĞİ <input type="range" id="yEsik" min="1" max="100" value="30"><b id="yEsikY"></b></div>
+  <div class="sat"><label><input type="checkbox" id="yUyku" checked> Ekran Kapandığında Duraklat</label></div>
+  <div class="sat"><label><input type="checkbox" id="yOtoKay" checked> CSV Dosyasını Otomatik Kaydet (arşive)</label></div></div>
+ <div class="sat"><button class="d y buyuk" id="yKay">AYARLARI KAYDET</button></div>
+</div>
+
+<!-- ================= KILAVUZ ================= -->
+<div class="sayfa kl" id="s_kl"><div class="kutu">
+ <h3>MAGPRO GİBİ — KULLANIM KILAVUZU</h3>
+ <h4>Nasıl ölçer</h4><p>Telefonun içindeki üç eksenli manyetometre X, Y, Z alanını okur; program toplam alan şiddetini (√(X²+Y²+Z²), µT) hesaplar. SIFIRLA ile o yerin doğal değeri referans alınır; ekranda referanstan farkı (Δ µT) görürsünüz. Kazanç (Gain) bu farkı büyütür.</p>
+ <h4>Hazırlık</h4><ul><li>Üzerinizde kemer tokası, saat, anahtar gibi metal olmasın.</li><li>Telefonu bel hizasında, yere paralel tutun; SIFIRLA'ya basıp 2 saniye sabit tutun.</li><li>Tarama boyunca telefonun baktığı yönü değiştirmeyin.</li><li>Değerler takılırsa telefonu havada "8" çizerek sallayın.</li></ul>
+ <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür.</li></ul>
+ <h4>Analiz</h4><ul><li>Kırmızı/sıcak: yüksek manyetik (metal / dipol). Mavi/soğuk: düşük manyetik (boşluk, yapı ya da manyetiği düşük dolgu).</li><li>Haritaya dokununca X, Y, değer ve o noktadan geçen X/Y kesitleri görünür.</li><li>Filtreler: Medyan (gürültü), Düşey türev (kenar), Analitik sinyal (çift kutupları birleştirir), Kalıntı (bölgesel eğimi çıkarır), Tilt (derin, zayıf hedefleri dengeler).</li><li>Derinlik, anomalinin yarı-genişliğinden tahmin edilir (sensör yüksekliği düşülür). Hedef ne kadar derinse anomali o kadar geniş ve yayvan görünür.</li><li>Yüksek gerilim hatları, trafo, araba ve demir çit yakınında ölçümler yanıltıcı olabilir.</li></ul>
+ <h4>DEM İstasyonu</h4><p>Uydu haritasında parsel çizilir; o parselin arazi yüksekliği (DEM) indirilir, 3D yüzey, yerel çöküntü/kabarıklık haritası, A-B yan kesit çıkarılır. "BU PARSELİ MAGPRO'DA AÇ" ile DEM sapma haritası ANALİZ ekranında açılır. DEM yüzeyin şeklidir; yer altını ölçmez — sahada manyetometre ile teyit edilir.</p>
+ <h4>Veri paylaşımı</h4><p>PDF raporu (harita + özet), CSV (x, y, değer — Excel, Surfer, Voxler ile açılır), Surfer .grd ve PNG.</p>
+</div></div>
+
+</div>
+<div id="sekme">
+ <button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
+</div>
+<div id="bildir"></div>
+<div id="mod"><div id="modK"></div></div>
+<div id="rapor"></div>
+<script src="magpro_gibi.js"></script>
+</body>
+</html>
