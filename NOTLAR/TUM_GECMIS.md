@@ -398,6 +398,17 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
 
+## s184 (16.12.2026 ~03:30) — UYDU İZ 1.0: yeni program uydu_iz.html (site Sürüm 184)
+- Kullanıcı (03:11) bir drone + yapay zekâ mantar bulma videosu gösterdi: "uydudan açılıp kapatılmış, kazılmış, gömülmüş yerleri bulsak". 03:17: "Açılıp kapatılmış yerlerin farkına varacak bir uygulama yap".
+- uydu_iz.html (tek dosya, Leaflet 1.9.4 + geotiff.js 2.1.3), sürüm göstergesi "UYDU İZ v1.0", simge uyduiz-192/512/180.png, uyduiz.webmanifest; index menüsünde UYDU ANALİZ'in altında; sw DOSYALAR'a eklendi.
+- 1 Karşılaştır: Esri Wayback waybackconfig.json; "Bu yerdeki tarihleri bul" = wayback tilemap/{rel}/{z}/{y}/{x} (select / data[0]) ile yalnız değişen sürümler (olmazsa bütün liste); A/B seçimi; ⇆ kaydırmalı perde (paneB clip).
+- 2 Kazı/Dolgu Bul: A ve B z17–19 mozaik (en çok 8×8 karo), parlaklık + ExG z-normalize, ±12 px kayma düzeltmesi (sıfırdan %7 iyi değilse 0), fark 2 px bulanık, 40 px yerel arka plan çıkarılır (mevsim/ışık), hassasiyet T (σ), bağlı bileşenler, alan m² süzgeci; sınıf: toprak açılmış (kırmızı) / bitki artmış (yeşil) / koyulaşmış (mavi); fark gücü %, şekil notu (uzun = yol/hendek/boru?, toplu/yuvarlak).
+- 3 Tek Görüntü İz: tek tarihte ~15 m çevresinden farklı lekeler.
+- 4 Sentinel Bitki: earth-search STAC sentinel-2-l2a (bulut <%8, seçili aylar), red/nir COG pencere okuma, UTM dönüşümü, 2022-01-25 sonrası -1000 düzeltmesi, ~5 m ızgarada NDVI yerel anomali z, birçok tarih ortalaması (|z|>1.3) → hep daha yeşil / hep daha sarı.
+- 5 Höyük/Yükselti: Copernicus GLO-30 COG, yerel kabartma (8 px), ±1.5 m.
+- 6 Noktalar: uzun bas / iz "Noktalara ekle", localStorage uyduiz_noks, GPR alanı dikdörtgeni (en × boy, hat aralığı → hat sayısı, sol-alt / sağ-üst köşe), KML/GPX/CSV, Google Maps yol tarifi.
+- Test: node sözdizimi OK; yapay görüntüde leke bulma, bileşen, UTM (Taşkent 523412 / 4573331) doğru. Canlı uydu sunucularına bu oturumdan çıkılamadı → sahada telefonda denenecek. GitHub'a yükleme bekliyor (bilgisayar bağlı değildi).
+
 ## s183 (16.12.2026 ~03:00) — ORBİTRA GİBİ 11 / UYDU ANALİZ GİBİ 12: uydu_arazi.js (site Sürüm 183)
 - Kullanıcı: "yenilikler varsa araştır, ekle, iki programa da; bilgisayara bağlan, tek tek incele, hatasız eksiksiz". Ayrıca "GPR ne yaptın, düzelttin mi" → s181 anlatıldı.
 - Araştırma: orijinal ORBİTRA / Satellite Map Analyzer'ın web'de sayfası bulunamadı (eski PC'de APK'ları da yok: GPR_APKLAR'da yalnız Tork, Tepegöz, G-Portal). Benzer uygulamalardan alınan fikirler: Arazi Tarama (su yolları, "kırıntı" birikinti noktaları, tepeler 3D), Define Rota 3D (DEM analiz + GPS/pusula ile hedefe), Detector Maps (iz kaydı, çevrimdışı), Earth Maps (GPS kamera + pusula).
