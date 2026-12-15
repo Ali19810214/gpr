@@ -398,6 +398,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
 
+## s163 (15.12.2026 ~15:10) — ORBİTRA GİBİ 7 / UYDU ANALİZ GİBİ 7 (site Sürüm 163)
+- Kullanıcı: filtrelere kaydırıcı, kaydırınca haritanın normal yeri görünsün. uydu_ek.js: FXP {on,x,alfa}, #ekFxP pembe perde (⇔ tutamak %22 yükseklikte, solda filtre adı, sağda "normal"), filtre seçilince perde kendiliğinden x=0.5 açılır; panelde "⇔ Perde" düğmesi ve Saydamlık kaydırıcısı. karolariCiz(g,K,ESRI,fx,FXP.alfa, FXP.on ? x*W : null); yıl + filtre (sayd/tam) da kesilir.
+- Ayrı simge: orbitra.webmanifest (id/start_url ./orbitra_gibi.html, ad ORBİTRA, orbitra-192/512/180.png) ve uydu.webmanifest (UYDU ANALİZ, uydu-*.png); sayfalarda manifest/icon/apple-touch-icon/apple-mobile-web-app-title; sw DOSYALAR'a eklendi; index menüsünde kendi simgeleri. Simgeler PC SIMGELER\orbitra.ico / uydu_analiz.ico ile aynı resim.
+- Test: perde_test.py iki sayfada sürükleme 0.5→0.669, hata 0.
+
 ## s162 (15.12.2026 ~14:55) — ORBİTRA GİBİ 6 / UYDU ANALİZ GİBİ 6 (site Sürüm 162)
 - Canlı denemede (Qamashi 38.82, 66.46, z19) filtre değiştirince z19→z18→z17 zinciri her seferinde yeniden denendiği için harita birkaç saniye kararıyordu. karoAl: Esri ham karosu hata verince KC'ye {yok:true} yazılır; sonraki filtrede hemen alt yakınlık kullanılır.
 
