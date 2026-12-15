@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s159 (15.12.2026): uydu_ek.js — ORBİTRA GİBİ 3 + UYDU ANALİZ GİBİ 3: eski yıllar 1975→bugün (perde/oynat), yer adları, koordinat ara + işaret, kabartma, eski harita bindir, filtreler, çizgi+daire bul, ölçü, KML/GPX, çekimlerim, sesli yön, hedefe yürü, rapor.
 // s158 (15.12.2026): 🛰 Uyduda planla (RADAR+ 10, PORTAL+ 3, KÜRE+ 4.0 → UYDU ANALİZ GİBİ 2 ?lat=&lon=); uydu sayfalarında açıklama yazıları kaldırıldı.
 // s157 (15.12.2026): ORBİTRA GİBİ + UYDU ANALİZ GİBİ uydu sayfaları (uydu_ortak.js), yüzeysel tarama planı, ölçüm bindirme.
 // s156 (15.12.2026): ANALİZ STÜDYOSU+ (yeni) + TORK/G-PORTAL/TEPE GÖZ GİBİ sayfaları; KÜRE+ 3.9, RADAR+ 9, PORTAL+ 2 orijinal formüller.
@@ -75,7 +76,7 @@
 //   Önceden (s69) her açılışta önce internet deneniyordu: zayıf/yok internette 6 sn'ye kadar bekleme ve takılma oluyordu.
 const KUTU = "gpr-otomatik";
 const KARO = "harita-karolari"; // uydu karoları: bir kez bakılan yer internetsiz de görünür (en fazla ~4000 karo)
-const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./tarama.html", "./tork_birlesik.html", "./tepegoz_birlesik.html", "./gportal_birlesik.html", "./studyo.html", "./tork_gibi.html", "./gportal_gibi.html", "./tepegoz_gibi.html", "./uydu_ortak.js", "./orbitra_gibi.html", "./uydu_analiz_gibi.html", "./portal.webmanifest", "./portal-192.png", "./portal-512.png", "./kure.webmanifest", "./kure-192.png", "./kure-512.png", "./radar.webmanifest", "./radar-192.png", "./radar-512.png", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
+const DOSYALAR = ["./", "./index.html", "./gpr.html", "./gr4.html", "./harita.html", "./ortak.html", "./dedektor.html", "./4D_NORMAL.html", "./4D_PRO.html", "./proton.html", "./tarama.html", "./tork_birlesik.html", "./tepegoz_birlesik.html", "./gportal_birlesik.html", "./studyo.html", "./tork_gibi.html", "./gportal_gibi.html", "./tepegoz_gibi.html", "./uydu_ortak.js", "./uydu_ek.js", "./orbitra_gibi.html", "./uydu_analiz_gibi.html", "./portal.webmanifest", "./portal-192.png", "./portal-512.png", "./kure.webmanifest", "./kure-192.png", "./kure-512.png", "./radar.webmanifest", "./radar-192.png", "./radar-512.png", "./proton.webmanifest", "./proton-192.png", "./proton-512.png", "./proton-180.png", "./manifest.json", "./dedektor.webmanifest", "./dedektor-192.png", "./dedektor-512.png", "./simge-192.png", "./simge-512.png"];
 const anahtarOf = u => u.origin + (u.pathname.endsWith("/") ? u.pathname + "index.html" : u.pathname);
 // internetten al, ama en çok 25 sn bekle (takılan bağlantı programı asla bekletmez: bu sadece arka planda)
 function agdan(u) {

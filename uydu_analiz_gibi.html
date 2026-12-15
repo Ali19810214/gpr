@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 2</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 3</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="simge-192.png">
 <script>
@@ -55,7 +55,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 2</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 3</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -205,7 +205,7 @@ const MENU = [["🧭", "Navigasyon ve hedef", () => { penKapat(); navYaz(); if (
   ["▦", "Yüzeysel taramalar", () => { penKapat(); if (TARAMA) { H.lat = TARAMA.P[0].lat; H.lon = TARAMA.P[0].lon; H.z = 19; navYaz(); H.yenile(); } else bilgi("Haritada başlangıç köşesine uzun basın → YÜZEYSEL TARAMA"); }],
   ["📥", "Ölçümümü haritaya koy (GR-4 / Proton CSV)", () => { penKapat(); olcumSec(); }],
   ["〰", "Gradyometre analizi", () => { penKapat(); bilgi("Haritada uzun basın → GRADYOMETRE ANALİZİ"); }],
-  ["💎", "Hazine / define frekansları", () => pen("Frekanslar", `<div class="kutu not">Bu bölüm eklenmedi. Orijinal uygulamadaki frekans listesi hiçbir ölçüme dayanmıyor; uydu ya da telefon bir metale “frekans” gönderemez. Gerçek ölçüm için PROTON, GR-4 ve GPR sayfalarımızı kullanın.</div>`)],
+  ["💎", "Hazine / define frekansları", () => pen("Frekanslar", `<div class="kutu not">Bu ekran orijinal uygulamanın ekranına göre eklenecek.</div>`)],
   ["⚙", "Ayarlar", () => { pen("Ayarlar", `<div class="kutu"><label class="s">Analiz hassasiyeti (ΔE eşiği — küçük = daha çok iz)</label><input id="aEsik" type="range" min="6" max="40" value="${AY.esik}"><label class="s">Temizleme</label><input id="aTem" type="range" min="0" max="100" value="${AY.temizle}"></div>`);
     $("aEsik").oninput = e => { AY.esik = +e.target.value; kayAy(); }; $("aTem").oninput = e => { AY.temizle = +e.target.value; kayAy(); }; }],
   ["📖", "Kullanım kılavuzu", () => pen("Kullanım kılavuzu", `<div class="kutu not"><b>1.</b> Yer arayın ya da koordinat girip GİT’e basın; 📍 ile kendi konumunuza gidin.<br><b>2.</b> Haritada bir yere <b>uzun basın</b>: menü açılır.<br><b>3.</b> ANALİZİ BAŞLAT (60 m) / GENİŞ BAKIŞ (300 m): uydu fotoğrafında zeminden farklı renkteki yerler boyanır, en belirgin 8 iz numaralanır.<br><b>4.</b> SU / NEM: mavi-yeşil ve koyu görünen yerler. GRADYOMETRE: renk değişiminin keskin olduğu çizgiler (yol, duvar, hendek izi).<br><b>5.</b> YÜZEYSEL TARAMA: basılan köşeden zikzak ızgara planı; GPS ile sıradaki noktaya yönlendirir, ✓ Ölçtüm ile ilerlersiniz. CSV indirilebilir.<br><b>6.</b> 📥 Ölçüm koy: GR-4 / Proton / PORTAL taramanızın CSV dosyasını (x,y,değer ya da satır=hat) aynı tarama alanına bindirir; cihaz ölçümünü uydu resmiyle üst üste görürsünüz.</div>`)]];
@@ -234,5 +234,6 @@ $("izBtn").textContent = "İzler: " + (AY.iz ? "açık" : "kapalı"); $("saydBtn
   bilgi(`<b>${ad ? ad.replace(/</g, "&lt;") + " · " : ""}${la.toFixed(6)}, ${lo.toFixed(6)}</b><br>Uzun bas → YÜZEYSEL TARAMA / ANALİZ`, 10); })();
 navYaz(); H.yenile();
 </script>
+<script src="uydu_ek.js"></script>
 </body>
 </html>
