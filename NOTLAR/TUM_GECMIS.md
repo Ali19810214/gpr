@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 168**
+Son güncelleme: 15.12.2026 — site **Sürüm 169**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s169 (15.12.2026 ~21:10) — MAGPRO GİBİ 2 (site Sürüm 169)
+- Canlı denemede (Kastamonu Geyikli 41.264584, 33.964372; 25 m parsel, rakım 1121–1132 m) DEM 3D ham rakımla dik yamaçta sivri kule gibi çıktı; mikro odak z19'da Esri "Map data not yet available".
+- magpro_gibi.js: demUcYuk → demDuz (plan çıkarılmış) yerel kabartma, en büyük |sapma| = 0.12·Z/6.4 birim; 3D GPS seç "yerel kot", 3D mesafe Δh DUC.hk ile; mikro odak z18. Gerçek veride 4 çöküntü (0.15–0.33 m, 0.8–5.9 m).
 
 ## s168 (15.12.2026 ~21:00) — MAGPRO GİBİ 1 (site Sürüm 168)
 - Kullanıcı: Facebook'ta gördüğü MagPro (Kastamonu ŞAH dedektör) PC resimleri + com.magpro.scanmap-154.xapk (MagPro Pro 3D 9.1-pro) gönderdi; "aynısını yap, hepsini yap", kodu çözmeye izin verdi.
