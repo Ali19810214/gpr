@@ -77,7 +77,7 @@ async function izgaraAl(kat, A, w, h, sahneId) { if (kat.ozel === "dem") return 
 async function sahneListe(kat) { const K = KAYNAK[kat.src]; if (!K) return [];
   const anahtar = kat.src + "|" + H.lat.toFixed(3) + "|" + H.lon.toFixed(3) + "|" + SP.bul; if (SAHNE[anahtar]) return SAHNE[anahtar];
   const p = new URLSearchParams({f: "json", geometry: JSON.stringify({x: H.lon, y: H.lat, spatialReference: {wkid: 4326}}), geometryType: "esriGeometryPoint", spatialRel: "esriSpatialRelIntersects", where: `${K.bul}<=${SP.bul / 100}`, outFields: `${K.oid},${K.tar},${K.bul}`, orderByFields: K.tar + " DESC", returnGeometry: "false", resultRecordCount: 300});
-  const j = await (await fetch(K.url + "/query?" + p)).json(); if (j.error) throw new Error(j.error.message || "sahne listesi alınamadı");
+  let j; for (let d = 0; ; d++) { try { j = await (await fetch(K.url + "/query?" + p)).json(); break; } catch (e) { if (d >= 2) throw e; await new Promise(r => setTimeout(r, 1500 * (d + 1))); } } /* s183: koparsa 2 kez daha dene */ if (j.error) throw new Error(j.error.message || "sahne listesi alınamadı");
   const L = (j.features || []).map(f => ({id: f.attributes[K.oid], t: f.attributes[K.tar], bul: f.attributes[K.bul]})).filter(s => s.t);
   const tek = []; const gor = new Set(); for (const s of L) { const g = new Date(s.t).toISOString().slice(0, 10); if (!gor.has(g)) { gor.add(g); tek.push(Object.assign(s, {gun: g})); } }
   SAHNE[anahtar] = tek; return tek; }
