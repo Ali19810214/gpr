@@ -28,6 +28,8 @@ UY.Harita = function (cv, ayar) {
   // ekran (clientX, clientY) → düz haritada ortadan uzaklık (css px)
   const duzlem = (X, Y) => { const r = cer.getBoundingClientRect(), sx = X - r.left - r.width / 2, u = -(Y - r.top - r.height / 2), p = P0(), c = Math.cos(H.egim * RAD), s = Math.sin(H.egim * RAD), y = u * p / Math.max(0.05, p * c - u * s), x = sx * (p + y * s) / p, a = -H.don * RAD; return [x * Math.cos(a) + y * Math.sin(a), x * Math.sin(a) - y * Math.cos(a)]; };
   H.yerel = (X, Y) => { const q = duzlem(X, Y), K = k(); return [cv.width / 2 + q[0] * K, cv.height / 2 + q[1] * K]; };
+  // s178: yer + yükseklik (z, css px) → ekranda sabit tuvaldeki nokta [x, y, derinlik] (3D sütunlar için)
+  H.ekran = (la, lo, z) => { z = z || 0; const x = UY.lon2x(lo, H.z) - UY.lon2x(H.lon, H.z), y = UY.lat2y(la, H.z) - UY.lat2y(H.lat, H.z), a = H.don * RAD, e = H.egim * RAD, xr = x * Math.cos(a) - y * Math.sin(a), yr = x * Math.sin(a) + y * Math.cos(a), z2 = yr * Math.sin(e) + z * Math.cos(e), s = P0() / Math.max(1, P0() - z2), K = tabK(); return [(cer.clientWidth / 2 + xr * s) * K, (cer.clientHeight / 2 + (yr * Math.cos(e) - z * Math.sin(e)) * s) * K, z2]; };
   // perde: ekranın f'den solu (ya da sağı) — çevrilmiş haritada da düz çizgi kalır
   H.kes = (g, f, sag) => { const r = cer.getBoundingClientRect(), a = sag ? f : 0, b = sag ? 1 : f; g.beginPath(); [[a, 0], [b, 0], [b, 1], [a, 1]].forEach(([x, y], i) => { const q = H.yerel(r.left + x * r.width, r.top + y * r.height); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); };
   H.boyut = () => { const w = cer.clientWidth, h = cer.clientHeight, K = k(); let bw = w, bh = h;
@@ -45,7 +47,7 @@ UY.Harita = function (cv, ayar) {
   H.ll = (X, Y) => { const K = k(); return [UY.y2lat(UY.lat2y(H.lat, H.z) + (Y - cv.height / 2) / K, H.z), UY.x2lon(UY.lon2x(H.lon, H.z) + (X - cv.width / 2) / K, H.z)]; };
   H.yenile = () => { if (H._raf) return; H._raf = requestAnimationFrame(() => { H._raf = 0; H.cizim(); }); };
   (UY.hep = UY.hep || []).push(H); UY.onKaro = () => UY.hep.forEach(h => h.yenile());   // s173: sayfada birden çok harita
-  H.cizim = () => { const K = H.boyut(), g = cv.getContext("2d"), W = cv.width, Hh = cv.height, zi = Math.min(19, Math.max(2, Math.floor(H.z))), sc = Math.pow(2, H.z - zi);
+  H.cizim = () => { const K = H.boyut(), g = cv.getContext("2d"); g._don = H.don; const W = cv.width, Hh = cv.height, zi = Math.min(19, Math.max(2, Math.floor(H.z))), sc = Math.pow(2, H.z - zi);
     g.fillStyle = "#1a1f14"; g.fillRect(0, 0, W, Hh);
     const cx = UY.lon2x(H.lon, zi), cy = UY.lat2y(H.lat, zi), ts = 256 * sc * K, x0 = Math.floor((cx - W / 2 / K / sc) / 256), x1 = Math.floor((cx + W / 2 / K / sc) / 256), y0 = Math.floor((cy - Hh / 2 / K / sc) / 256), y1 = Math.floor((cy + Hh / 2 / K / sc) / 256);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < 0 || y >= Math.pow(2, zi)) continue; const i = UY.karo(zi, x, y), X = W / 2 + (x * 256 - cx) * sc * K, Y = Hh / 2 + (y * 256 - cy) * sc * K;

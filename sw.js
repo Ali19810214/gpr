@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s178 (16.12.2026): MAGPRO GİBİ 12 — bakış yönü seçimi (başlangıç: kuzey arkada), haritada canlı 3D sütunlar, 3D sekmesinde yönler.
 // s177 (16.12.2026): MAGPRO GİBİ 11 — bilgisayar düzeni, sürükle-bırak çoklu CSV, 3D internetsiz (three.module.min.js), kendi simgesi.
 // s176 (15.12.2026): uydu haritaları elle çevrilir ve yatırılır (iki parmak, 🔄, farenin sağ tuşu) — UYDU ANALİZ 11, ORBİTRA 10, MAGPRO 10.
 // s175 (15.12.2026): MAGPRO GİBİ 9 — DEM ayarları 3D'nin altında (3D sabit), ÇEKİM'de koordinat / yer adı, sensör yokken 0 kaydı yok, MAGPRO.apk siteden iner.

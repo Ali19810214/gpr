@@ -5,7 +5,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "11";
+const SURUM = "12";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -266,7 +266,7 @@ function anCiz() {
   if (AN.olc && AN.olc.length) { x.strokeStyle = "#ef4444"; x.lineWidth = 3 * K; x.beginPath(); AN.olc.forEach(([X, Y], i) => i ? x.lineTo(tx(X), ty(Y)) : x.moveTo(tx(X), ty(Y))); x.stroke(); AN.olc.forEach(([X, Y]) => { x.fillStyle = "#ef4444"; x.beginPath(); x.arc(tx(X), ty(Y), 4 * K, 0, 7); x.fill(); }); }
   // bilgi
   const pk = F.reduce((a, q) => Math.abs(q - m0) > Math.abs(a - m0) ? q : a, F[0]); $("anMod").textContent = `MOD: ${{ham: "HAM", medyan: "MEDYAN", keskin: "DÜŞEY TÜREV", analitik: "ANALİTİK SİNYAL", kalinti: "KALINTI", tilt: "TILT"}[AN.f]} | ${AN.k === "G" ? "GRAD" : "V (TF)"} | PEAK: ${fmt(pk)}${birim()}`;
-  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
+  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (konumOf(g) && window.UCEK ? ` · Y yönü ${UCEK.yonAd(konumOf(g).aci)}` : "") + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
   hedefYaz(); kesitCiz(); hamCiz(); if (window.UCEK) UCEK.analiz(); }
 function hedefYaz() { const d = $("hedefler"); if (!AN.H.length) { d.innerHTML = "Eşiği aşan anomali yok — Zemin homojen ve dengeli."; return; }
   d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · tahmini derinlik ${h.derinA[0].toFixed(1)}–${h.derinA[1].toFixed(1)} m`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
@@ -390,6 +390,8 @@ async function ucKur() {
   const tel = new THREE.LineSegments(new THREE.WireframeGeometry(geo), new THREE.LineBasicMaterial({color: 0x0e7490, transparent: true, opacity: 0.18})); D.sc.add(tel);
   const kut = new THREE.Box3Helper(new THREE.Box3(new THREE.Vector3(-Wm * s / 2, -0.3, -Hm * s / 2), new THREE.Vector3(Wm * s / 2, 0.3, Hm * s / 2)), 0x1e3a5f); D.sc.add(kut);
   UCM.yuk = yuk; UCM.geo = geo; UCM.tel = tel; UCM.mat = mat; UCM.mx = mx; UCM.m0 = m0; UCM.col0 = col.slice(); UCM.NX = NX; UCM.NY = NY; UCM.H = hedefBul(P); UCM.olc = {s, Wm, Hm};
+  // s178: yönler (çekimin baktığı yöne göre)
+  const kn = konumOf(g); if (kn) { const a = kn.aci * Math.PI / 180; [["KUZEY", 0], ["DOĞU", 90], ["GÜNEY", 180], ["BATI", 270]].forEach(([ad, y]) => { const q = y * Math.PI / 180 - a, X = Math.sin(q), Y = Math.cos(q), u = 1 / Math.max(Math.abs(X) / (Wm * s / 2 + 0.1), Math.abs(Y) / (Hm * s / 2 + 0.1)), c = document.createElement("canvas"); c.width = 160; c.height = 48; const x = c.getContext("2d"); x.font = "800 34px system-ui"; x.textAlign = "center"; x.lineWidth = 6; x.strokeStyle = "#000"; x.strokeText(ad, 80, 36); x.fillStyle = y ? "#e2e8f0" : "#ef4444"; x.fillText(ad, 80, 36); const sp = new THREE.Sprite(new THREE.SpriteMaterial({map: new THREE.CanvasTexture(c), depthTest: false})); sp.scale.set(0.2, 0.06, 1); sp.position.set(X * u, -0.02, -Y * u); D.sc.add(sp); }); }
   // hedef işaretleri
   for (const h of UCM.H) { const geoK = new THREE.ConeGeometry(0.025, 0.08, 12), mk = new THREE.Mesh(geoK, new THREE.MeshBasicMaterial({color: h.tur === "bos" ? 0x22d3ee : 0xef4444})); mk.rotation.x = Math.PI; mk.position.set((h.px * g.dx - Wm / 2) * s, 0.42, -(h.py * g.dy - Hm / 2) * s); mk.userData.h = h; D.sc.add(mk); }
   ucGuncel(); }
