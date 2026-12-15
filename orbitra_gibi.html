@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0f17">
-<title>ORBİTRA GİBİ · Sürüm 7</title>
+<title>ORBİTRA GİBİ · Sürüm 8</title>
 <link rel="manifest" href="orbitra.webmanifest">
 <link rel="icon" href="orbitra-192.png">
 <link rel="apple-touch-icon" href="orbitra-180.png">
@@ -56,7 +56,7 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
 </style>
 </head>
 <body>
-<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 7</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 8</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
   <!-- HARİTA -->
   <div class="sayfa ac" id="sHarita">
@@ -79,9 +79,14 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
       <div class="satr"><span style="width:110px">Temizleme</span><input type="range" id="temizle" min="0" max="100" value="60"><b id="temizleY"></b></div>
       <div class="satr"><span style="width:110px">Hassasiyet</span><input type="range" id="esik" min="6" max="40" value="14"><b id="esikY"></b></div>
       <div class="satr"><span style="width:110px">Saydamlık</span><input type="range" id="sayd" min="10" max="100" value="70"><b id="saydY"></b></div>
+      <div class="satr"><span style="width:110px">Alan (metre)</span><input id="alW" type="number" min="2" max="2000" step="1" style="width:78px"> × <input id="alH" type="number" min="2" max="2000" step="1" style="width:78px"> m</div>
+      <div class="grup" id="alHaz"></div>
+      <div class="satr"><span style="width:110px">Yakınlık</span><div class="grup" id="gZ"><button class="cip" data-v="0">Otomatik</button><button class="cip" data-v="17">17</button><button class="cip" data-v="18">18</button><button class="cip" data-v="19">19 (en net)</button></div></div>
+      <div class="satr" id="alBilgi" style="color:#94a3b8;font-size:13px"></div>
+      <div class="grup"><button class="d m" id="alUyg">📐 Ekranın ortasına bu ölçüde koy + analiz</button></div>
       <div class="grup"><button class="d m" id="yeniden">↻ Yeniden analiz</button><button class="d" id="resimInd">⇩ Sonuç resmi indir</button><button class="d" id="alanKay">💾 Alanı kaydet</button></div>
     </div>
-    <div class="kutu not" id="analizOzet">Henüz analiz yok. Harita’da ✎ ile köşelere dokunun ya da ▭ ile kare çizin, ▶’e basın. Alan çizmeden ▶ / Yeniden analiz: ekranın ortasındaki 120 × 120 m analiz edilir.</div>
+    <div class="kutu not" id="analizOzet">Henüz analiz yok. Harita’da ✎ ile köşelere dokunun ya da ▭ ile kare çizin, ▶’e basın. Alan çizmeden ▶ / Yeniden analiz: ekranın ortasındaki, aşağıda yazdığınız ölçüdeki alan (başta 120 × 120 m) analiz edilir.</div>
     
   </div></div>
   <!-- 3D -->
@@ -136,7 +141,7 @@ async function analizEt() {
   const A = {k: Math.max(...POLI.map(p => p[0])), g: Math.min(...POLI.map(p => p[0])), b: Math.min(...POLI.map(p => p[1])), d: Math.max(...POLI.map(p => p[1]))};
   const genis = UY.mesafe(A.k, A.b, A.k, A.d), boy = UY.mesafe(A.k, A.b, A.g, A.b); if (genis * boy > 4e6) { $("durumY").textContent = "Alan çok büyük (en çok 2×2 km)"; return; }
   $("ilerle").style.display = "block"; $("ilerleY").textContent = "Tarama hazırlığı %0"; $("ilerleI").style.width = "0";
-  try { const z = genis > 900 || boy > 900 ? 17 : 19, R = await UY.alanResmi(A, z, f => { $("ilerleY").textContent = "Tarama hazırlığı %" + Math.round(f * 80); $("ilerleI").style.width = f * 80 + "%"; });
+  try { const z = ALAN.z || (genis > 900 || boy > 900 ? 17 : 19), R = await UY.alanResmi(A, z, f => { $("ilerleY").textContent = "Tarama hazırlığı %" + Math.round(f * 80); $("ilerleI").style.width = f * 80 + "%"; });
     await new Promise(r => setTimeout(r, 30)); $("ilerleY").textContent = "Renk analizi %90"; $("ilerleI").style.width = "90%"; await new Promise(r => setTimeout(r, 30));
     if (POLI.length > 2) { for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const la = A.k - (A.k - A.g) * (y + .5) / R.H, lo = A.b + (A.d - A.b) * (x + .5) / R.W; if (!nokIc([la, lo], POLI)) { const o = 4 * (y * R.W + x); R.d[o + 3] = 0; } } }
     const An = UY.analiz(R, {bitkiDisla: AY.bitki, temizle: AY.temizle, esik: AY.esik});
@@ -228,19 +233,31 @@ for (const [id, k] of [["gGos", "gos"], ["gPal", "pal"]]) $(id).querySelectorAll
 $("bitki").onchange = e => { AY.bitki = e.target.checked; kayAy(); };
 for (const k of ["temizle", "esik", "sayd"]) $(k).oninput = e => { AY[k] = +e.target.value; $(k + "Y").textContent = AY[k]; kayAy(); if (k === "sayd") H.yenile(); };
 // Sürüm 4: alan çizilmemişse ekranın ortasındaki 120 × 120 m alan analiz edilir
-function ortaAlan() { const m = 60, dl = m / 111320, dn = m / (111320 * Math.cos(H.lat * Math.PI / 180)); POLI = [[H.lat + dl, H.lon - dn], [H.lat + dl, H.lon + dn], [H.lat - dl, H.lon + dn], [H.lat - dl, H.lon - dn]]; }
+// Sürüm 8: analiz alanının ölçüsü elle (metre × metre), yakınlık seçimi
+const ALAN = Object.assign({w: 120, h: 120, z: 0}, UY.oku("orbAlan", {}));
+function alanYaz() { $("alW").value = ALAN.w; $("alH").value = ALAN.h; document.querySelectorAll("#gZ .cip").forEach(b => b.classList.toggle("ac", +b.dataset.v === ALAN.z));
+  if (POLI.length >= 3) { const k = Math.max(...POLI.map(p => p[0])), g = Math.min(...POLI.map(p => p[0])), b = Math.min(...POLI.map(p => p[1])), d = Math.max(...POLI.map(p => p[1])); $("alBilgi").textContent = "Şu anki alan: " + Math.round(UY.mesafe(k, b, k, d)) + " × " + Math.round(UY.mesafe(k, b, g, b)) + " m"; } else $("alBilgi").textContent = "Alan çizilmedi — ölçüyü yazıp 📐 düğmesine basın"; }
+$("alHaz").innerHTML = [10, 20, 30, 50, 60, 100, 120, 200, 300, 500, 1000].map(m => `<button class="cip" data-m="${m}">${m}×${m}</button>`).join("");
+$("alHaz").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { ALAN.w = ALAN.h = +b.dataset.m; UY.kaydet("orbAlan", ALAN); alanYaz(); });
+$("alW").onchange = e => { ALAN.w = Math.max(2, Math.min(2000, +e.target.value || 120)); UY.kaydet("orbAlan", ALAN); alanYaz(); };
+$("alH").onchange = e => { ALAN.h = Math.max(2, Math.min(2000, +e.target.value || 120)); UY.kaydet("orbAlan", ALAN); alanYaz(); };
+document.querySelectorAll("#gZ .cip").forEach(b => b.onclick = () => { ALAN.z = +b.dataset.v; UY.kaydet("orbAlan", ALAN); alanYaz(); });
+$("alUyg").onclick = () => { ortaAlan(); CIZ = false; $("bCiz").classList.remove("ac"); sekme("sHarita"); const m = Math.max(ALAN.w, ALAN.h); H.z = Math.min(20, Math.max(13, Math.log2(156543 * Math.cos(H.lat * Math.PI / 180) * 300 / m))); H.yenile(); durum(); analizEt(); };
+setTimeout(alanYaz, 0);
+function ortaAlan() { const dl = ALAN.h / 2 / 111320, dn = ALAN.w / 2 / (111320 * Math.cos(H.lat * Math.PI / 180)); POLI = [[H.lat + dl, H.lon - dn], [H.lat + dl, H.lon + dn], [H.lat - dl, H.lon + dn], [H.lat - dl, H.lon - dn]]; }
 $("yeniden").onclick = () => { if (POLI.length < 3) ortaAlan(); CIZ = false; $("bCiz").classList.remove("ac"); sekme("sHarita"); durum(); analizEt(); };
 // ---------- konum / ara ----------
 $("bKonum").onclick = () => { if (GPS == null) GPS = UY.gps(p => { const ilk = !BEN; BEN = p; if (ilk) { H.lat = p.lat; H.lon = p.lon; H.z = Math.max(H.z, 18); } H.yenile(); }); if (BEN) { H.lat = BEN.lat; H.lon = BEN.lon; H.yenile(); } };
 $("bAra").onclick = async () => { const q = prompt("Yer adı ya da koordinat (enlem, boylam)"); if (!q) return; const m = q.match(/(-?\d+[.,]\d+)\s*[, ]\s*(-?\d+[.,]\d+)/);
   if (m) { H.lat = +m[1].replace(",", "."); H.lon = +m[2].replace(",", "."); H.z = 18; H.yenile(); return; } try { const r = await UY.ara(q); if (r) { H.lat = r.lat; H.lon = r.lon; H.z = 16; H.yenile(); $("durumY").textContent = r.ad.slice(0, 40); } else $("durumY").textContent = "Bulunamadı"; } catch (e) { $("durumY").textContent = "Arama için internet gerekli"; } };
 $("c2d").onclick = () => sekme("sHarita"); $("c3d").onclick = () => sekme("s3d");
-function sekme(id) { document.querySelectorAll(".sayfa").forEach(s => s.classList.toggle("ac", s.id === id)); document.querySelectorAll("#sek button").forEach(b => b.classList.toggle("ac", b.dataset.s === id)); if (id === "sHarita") H.yenile(); if (id === "s3d") ciz3(); if (id === "sYer") cizY(); if (id === "sKayit") kayitYaz(); }
+function sekme(id) { if (id === "sAnaliz") setTimeout(() => { try { alanYaz(); } catch (e) {} }, 0); document.querySelectorAll(".sayfa").forEach(s => s.classList.toggle("ac", s.id === id)); document.querySelectorAll("#sek button").forEach(b => b.classList.toggle("ac", b.dataset.s === id)); if (id === "sHarita") H.yenile(); if (id === "s3d") ciz3(); if (id === "sYer") cizY(); if (id === "sKayit") kayitYaz(); }
 document.querySelectorAll("#sek button").forEach(b => b.onclick = () => sekme(b.dataset.s));
 addEventListener("resize", () => { ciz3(); cizY(); });
 ayarYaz(); kayitYaz(); durum();
 </script>
 <script src="uydu_ek.js"></script>
+<script src="uydu_spektral.js"></script>
 <script>/* s160: yeni sürüm inince sayfa kendisi yenilenir (önce eski sürümde kalıyordu); uydu_ortak.js + uydu_ek.js de tazelenir */
 (function(){if(!("serviceWorker"in navigator))return;var sayfa=location.pathname.split("/").pop(),ok=false;
 async function tazele(){try{const c=await caches.open("gpr-otomatik");for(const f of["uydu_ortak.js","uydu_ek.js"]){const u=new URL(f,location.href);const r=await fetch(u.href+"?_="+Date.now(),{cache:"no-store"});if(r.ok)await c.put(u.origin+u.pathname,r);}}catch(e){}}

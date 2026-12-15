@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 7</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 8</title>
 <link rel="manifest" href="uydu.webmanifest">
 <link rel="icon" href="uydu-192.png">
 <link rel="apple-touch-icon" href="uydu-180.png">
@@ -57,7 +57,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 7</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 8</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -120,22 +120,38 @@ function olcumKur(ad, t) { const sat = t.split(/\r?\n/).map(x => x.trim()).filte
 const yon = (a, b, c, d) => { const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 function menuAc(ll) { MENUN = ll; H.yenile(); const m = $("menu");
   m.innerHTML = `<div class="bas">${ll[0].toFixed(6)}, ${ll[1].toFixed(6)}</div>` + [["hedef", "🎯 Hedef yap"], ["paylas", "📤 Konumu paylaş"], ["kaydet", "📌 Konum olarak kaydet"], ["arac", "🚙 Araç noktası olarak kaydet"],
-    ["analiz", "▶ ANALİZİ BAŞLAT (60 m)", 1], ["genis", "▶ GENİŞ BAKIŞ ANALİZİ (300 m)", 1], ["yuzey", "▦ YÜZEYSEL TARAMA (ızgara planı)", 1], ["su", "💧 SU / NEM ANALİZİ", 1], ["grad", "〰 GRADYOMETRE ANALİZİ (renk eğimi)", 1], ["kapat", "✕ Kapat"]]
+    ["analiz", "▶ ANALİZİ BAŞLAT (60 m)", 1], ["genis", "▶ GENİŞ BAKIŞ ANALİZİ (300 m)", 1], ["ozel", `📐 ÖZEL ALAN ANALİZİ (${AY.ozW || 100} × ${AY.ozH || 100} m)`, 1], ["yuzey", "▦ YÜZEYSEL TARAMA (ızgara planı)", 1], ["su", "💧 SU / NEM ANALİZİ", 1], ["grad", "〰 GRADYOMETRE ANALİZİ (renk eğimi)", 1], ["kapat", "✕ Kapat"]]
     .map(([k, t, v]) => `<button data-k="${k}" class="${v ? "v" : ""}">${t}</button>`).join("");
   m.style.display = "block"; m.querySelectorAll("button").forEach(b => b.onclick = () => { m.style.display = "none"; const k = b.dataset.k; MENUN = null; H.yenile();
     if (k === "hedef") { HEDEF = {lat: ll[0], lon: ll[1]}; UY.kaydet("uaHedef", HEDEF); navYaz(); }
     if (k === "paylas") { const t = `${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} https://maps.google.com/?q=${ll[0]},${ll[1]}`; navigator.share ? navigator.share({text: t}).catch(() => {}) : navigator.clipboard && navigator.clipboard.writeText(t).then(() => bilgi("Panoya kopyalandı")); }
     if (k === "kaydet" || k === "arac") { const ad = prompt("Nokta adı", k === "arac" ? "Araç" : "Nokta " + (NOKTALAR().length + 1)); if (ad) { const L = NOKTALAR(); L.push({ad, lat: ll[0], lon: ll[1], arac: k === "arac", t: Date.now()}); UY.kaydet("uaNokta", L); H.yenile(); } }
     if (k === "analiz") analiz(ll, 60, "Analiz"); if (k === "genis") analiz(ll, 300, "Geniş bakış"); if (k === "su") analiz(ll, 120, "Su / nem", "su"); if (k === "grad") analiz(ll, 120, "Gradyometre", "grad");
+    if (k === "ozel") ozelPen(ll);
     if (k === "yuzey") taramaPen(ll); }); }
 H.uzunBas = menuAc;
 H.dokun = () => { $("menu").style.display = "none"; MENUN = null; H.yenile(); };
 // ---------- analizler ----------
 function bilgi(t, sn) { const b = $("bilgi"); b.innerHTML = t; b.style.display = "block"; clearTimeout(bilgi.z); bilgi.z = setTimeout(() => b.style.display = "none", (sn || 6) * 1000); }
-async function analiz(ll, m, ad, tur) {
-  const dl = m / 2 / 111320, dn = m / 2 / (111320 * Math.cos(ll[0] * Math.PI / 180)), A = {k: ll[0] + dl, g: ll[0] - dl, b: ll[1] - dn, d: ll[1] + dn};
+// Sürüm 8: kaç metreye kaç metre — elle; tür, hassasiyet, temizleme, yakınlık da burada
+function ozelPen(ll, eskiI) { const w = AY.ozW || 100, h = AY.ozH || 100;
+  pen("📐 Özel alan analizi", `<div class="kutu"><div class="not">${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} — alanın ortası</div>
+  <label class="s">Genişlik (doğu-batı) × Yükseklik (kuzey-güney), metre</label><div class="sat"><input id="ozW" type="number" min="2" max="2000" value="${w}" style="width:90px"> × <input id="ozH" type="number" min="2" max="2000" value="${h}" style="width:90px"> m</div>
+  <div class="sat">${[10, 20, 30, 50, 60, 100, 150, 200, 300, 500, 1000].map(m => `<button class="g" data-oz="${m}">${m}×${m}</button>`).join("")}</div>
+  <label class="s">Analiz türü</label><select id="ozT"><option value="">Renk izi (ana analiz)</option><option value="su">💧 Su / nem</option><option value="grad">〰 Gradyometre (renk eğimi)</option></select>
+  <label class="s">Hassasiyet (küçük = daha çok iz): <b id="ozEY">${AY.esik}</b></label><input id="ozE" type="range" min="6" max="40" value="${AY.esik}">
+  <label class="s">Temizleme (küçük lekeleri sil): <b id="ozCY">${AY.temizle}</b></label><input id="ozC" type="range" min="0" max="100" value="${AY.temizle}">
+  <label class="s">Yakınlık (fotoğraf netliği)</label><select id="ozZ"><option value="0">Otomatik</option><option value="17">17</option><option value="18">18</option><option value="19">19 (en net)</option></select>
+  <div class="sat" style="margin-top:10px"><button class="v" id="ozB">▶ ANALİZ ET</button></div></div>`, () => {
+    $("ozZ").value = AY.ozZ || 0; $("pen").querySelectorAll("[data-oz]").forEach(b => b.onclick = () => { $("ozW").value = $("ozH").value = b.dataset.oz; });
+    $("ozE").oninput = e => $("ozEY").textContent = e.target.value; $("ozC").oninput = e => $("ozCY").textContent = e.target.value;
+    $("ozB").onclick = () => { AY.ozW = Math.max(2, Math.min(2000, +$("ozW").value || 100)); AY.ozH = Math.max(2, Math.min(2000, +$("ozH").value || 100)); AY.esik = +$("ozE").value; AY.temizle = +$("ozC").value; AY.ozZ = +$("ozZ").value; kayAy(); penKapat();
+      if (eskiI != null) ANALIZLER.splice(eskiI, 1); const t = $("ozT").value; analiz(ll, {w: AY.ozW, h: AY.ozH}, t === "su" ? "Su / nem" : t === "grad" ? "Gradyometre" : "Özel alan", t || undefined, AY.ozZ); }; }); }
+async function analiz(ll, m, ad, tur, zSec) {
+  const mw = typeof m === "object" ? m.w : m, mh = typeof m === "object" ? m.h : m; m = Math.max(mw, mh);
+  const dl = mh / 2 / 111320, dn = mw / 2 / (111320 * Math.cos(ll[0] * Math.PI / 180)), A = {k: ll[0] + dl, g: ll[0] - dl, b: ll[1] - dn, d: ll[1] + dn};
   $("ilerle").style.display = "block"; $("ilerleY").textContent = ad + " %0"; $("ilerleI").style.width = 0;
-  try { const R = await UY.alanResmi(A, m > 200 ? 18 : 19, f => { $("ilerleY").textContent = ad + " %" + Math.round(f * 85); $("ilerleI").style.width = f * 85 + "%"; }); await new Promise(r => setTimeout(r, 20));
+  try { const R = await UY.alanResmi(A, zSec || (m > 200 ? 18 : 19), f => { $("ilerleY").textContent = ad + " %" + Math.round(f * 85); $("ilerleI").style.width = f * 85 + "%"; }); await new Promise(r => setTimeout(r, 20));
     let An;
     if (tur === "su") { // nem / su rengi: koyu + mavi-yeşil (NDWI benzeri görünür ışık indeksi), ölçüm değil
       const n = R.W * R.H, N = new Float32Array(n); let mx = 0; for (let i = 0; i < n; i++) { const r = R.d[4 * i], g = R.d[4 * i + 1], b = R.d[4 * i + 2], v = Math.max(0, (g + b) / 2 - r) + Math.max(0, 110 - (r + g + b) / 3) * 0.6; N[i] = v; mx = Math.max(mx, v); }
@@ -149,7 +165,7 @@ async function analiz(ll, m, ad, tur) {
     const ad2 = (An.ad || []).slice(0, 8).map(t => { const [la, lo] = ll2(t.tx, t.ty); return Object.assign({}, t, {lat: la, lon: lo, tur: t.tur === "Genel anomali" ? "Renk izi" : t.tur}); });
     const stil = tur ? "kontur" : AY.stil, a = {ad: `${ad} · ${new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"})}`, A, R, An, ad2, stil, ovl: UY.boya(R, An, stil === "kontur" ? "kontur" : "isi", STIL[stil])};
     ANALIZLER.push(a); H.yenile();
-    bilgi(`<b>${a.ad}</b> · ${m}×${m} m · ${ad2.length ? ad2.length + " renk izi: " + ad2.map((t, i) => `${i + 1} ${t.tur}`).join(", ") : tur === "su" ? "mavi-yeşil / koyu (nemli görünen) yerler kırmızı" : tur === "grad" ? "çizgi ve kenarlar kırmızı" : "eşiği geçen renk izi yok"}`, 12);
+    bilgi(`<b>${a.ad}</b> · ${Math.round(mw)}×${Math.round(mh)} m · ${ad2.length ? ad2.length + " renk izi: " + ad2.map((t, i) => `${i + 1} ${t.tur}`).join(", ") : tur === "su" ? "mavi-yeşil / koyu (nemli görünen) yerler kırmızı" : tur === "grad" ? "çizgi ve kenarlar kırmızı" : "eşiği geçen renk izi yok"}`, 12);
   } catch (e) { bilgi("Analiz yapılamadı: " + e.message); }
   $("ilerle").style.display = "none";
 }
@@ -202,7 +218,8 @@ $("yukari").onclick = () => { $("ust").style.display = $("ust").style.display ==
 // ---------- çekmece menü ----------
 const MENU = [["🧭", "Navigasyon ve hedef", () => { penKapat(); navYaz(); if (!HEDEF && !TARAMA) bilgi("Haritada bir yere uzun basın → Hedef yap"); }],
   ["📁", "Kayıtlı noktalar", () => pen("Kayıtlı noktalar", NOKTALAR().map((n, i) => `<div class="kutu"><b>${n.arac ? "🚙" : "📌"} ${n.ad}</b><div class="not">${n.lat.toFixed(6)}, ${n.lon.toFixed(6)} · ${new Date(n.t).toLocaleString("tr-TR")}</div><div class="sat"><button class="g" data-git="${i}">Git</button><button class="g" data-hed="${i}">Hedef yap</button><button class="g" data-sil="${i}">Sil</button></div></div>`).join("") || `<div class="not">Kayıt yok. Haritada uzun basın → Konum olarak kaydet.</div>`, noktaOlay)],
-  ["📊", "Analizleri yönet", () => pen("Analizler (bu oturum)", ANALIZLER.map((a, i) => `<div class="kutu"><b>${a.ad}</b><div class="not">${a.ad2.length} renk izi</div><div class="sat"><button class="g" data-agit="${i}">Göster</button><button class="g" data-asil="${i}">Kaldır</button></div></div>`).join("") || `<div class="not">Analiz yok.</div>`, analizOlay)],
+  ["📊", "Analizleri yönet", () => pen("Analizler (bu oturum)", ANALIZLER.map((a, i) => `<div class="kutu"><b>${a.ad}</b><div class="not">${a.ad2.length} renk izi</div><div class="sat"><button class="g" data-agit="${i}">Göster</button><button class="g" data-aboy="${i}">📐 Ölçüsünü değiştir</button><button class="g" data-asil="${i}">Kaldır</button></div></div>`).join("") || `<div class="not">Analiz yok.</div>`, analizOlay)],
+  ["📐", "Özel alan analizi (ölçüyü sen yaz)", () => ozelPen([H.lat, H.lon])],
   ["⬇", "Çevrimdışı harita", () => cevrimdisi()],
   ["▦", "Yüzeysel taramalar", () => { penKapat(); if (TARAMA) { H.lat = TARAMA.P[0].lat; H.lon = TARAMA.P[0].lon; H.z = 19; navYaz(); H.yenile(); } else bilgi("Haritada başlangıç köşesine uzun basın → YÜZEYSEL TARAMA"); }],
   ["📥", "Ölçümümü haritaya koy (GR-4 / Proton CSV)", () => { penKapat(); olcumSec(); }],
@@ -220,6 +237,7 @@ function noktaOlay() { const p = $("pen"); p.querySelectorAll("[data-git]").forE
   p.querySelectorAll("[data-hed]").forEach(b => b.onclick = () => { const n = NOKTALAR()[+b.dataset.hed]; HEDEF = {lat: n.lat, lon: n.lon}; UY.kaydet("uaHedef", HEDEF); penKapat(); navYaz(); H.yenile(); });
   p.querySelectorAll("[data-sil]").forEach(b => b.onclick = () => { const L = NOKTALAR(); L.splice(+b.dataset.sil, 1); UY.kaydet("uaNokta", L); MENU[1][2](); H.yenile(); }); }
 function analizOlay() { const p = $("pen"); p.querySelectorAll("[data-agit]").forEach(b => b.onclick = () => { const a = ANALIZLER[+b.dataset.agit]; penKapat(); H.lat = (a.A.k + a.A.g) / 2; H.lon = (a.A.b + a.A.d) / 2; H.z = 18; H.yenile(); });
+  p.querySelectorAll("[data-aboy]").forEach(b => b.onclick = () => { const i = +b.dataset.aboy, a = ANALIZLER[i]; ozelPen([(a.A.k + a.A.g) / 2, (a.A.b + a.A.d) / 2], i); });
   p.querySelectorAll("[data-asil]").forEach(b => b.onclick = () => { ANALIZLER.splice(+b.dataset.asil, 1); MENU[2][2](); H.yenile(); }); }
 async function cevrimdisi() { penKapat(); const r = $("harita").getBoundingClientRect(), [k, b] = H.ll(0, 0), [g, d] = H.ll($("harita").width, $("harita").height), L = [];
   for (let z = Math.max(12, Math.floor(H.z)); z <= Math.min(19, Math.floor(H.z) + 3); z++) { const x0 = Math.floor(UY.lon2x(b, z) / 256), x1 = Math.floor(UY.lon2x(d, z) / 256), y0 = Math.floor(UY.lat2y(k, z) / 256), y1 = Math.floor(UY.lat2y(g, z) / 256); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) L.push(UY.KARO(z, x, y)); }
@@ -237,6 +255,7 @@ $("izBtn").textContent = "İzler: " + (AY.iz ? "açık" : "kapalı"); $("saydBtn
 navYaz(); H.yenile();
 </script>
 <script src="uydu_ek.js"></script>
+<script src="uydu_spektral.js"></script>
 <script>/* s160: yeni sürüm inince sayfa kendisi yenilenir (önce eski sürümde kalıyordu); uydu_ortak.js + uydu_ek.js de tazelenir */
 (function(){if(!("serviceWorker"in navigator))return;var sayfa=location.pathname.split("/").pop(),ok=false;
 async function tazele(){try{const c=await caches.open("gpr-otomatik");for(const f of["uydu_ortak.js","uydu_ek.js"]){const u=new URL(f,location.href);const r=await fetch(u.href+"?_="+Date.now(),{cache:"no-store"});if(r.ok)await c.put(u.origin+u.pathname,r);}}catch(e){}}

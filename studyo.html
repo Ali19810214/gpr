@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>ANALİZ STÜDYOSU+ · Sürüm 1</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="simge-192.png">
+<title>ANALİZ STÜDYOSU+ · Sürüm 2</title>
+<link rel="manifest" href="studyo.webmanifest">
+<link rel="icon" href="studyo-192.png">
+<link rel="apple-touch-icon" href="studyo-180.png">
+<meta name="apple-mobile-web-app-title" content="ANALİZ STÜDYOSU">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
@@ -38,10 +40,36 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 #bilgi{padding:5px 10px;font-size:12px;color:#93a4bd;background:#0b1222;min-height:22px}
 #lst{position:absolute;right:8px;top:8px;background:rgba(10,18,34,.85);border:1px solid #27365a;border-radius:10px;padding:6px 8px;font-size:12px;max-width:46%;display:none}
 #lst div{margin:2px 0}
-</style>
+/* Sürüm 2: büyük yazı (telefon), yakınlaştırma düğmeleri, hedef listesi açılır/kapanır, bilgisayar düzeni */
+#zmB{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#zmB button{width:48px;height:48px;border-radius:50%;font-size:22px;font-weight:800;padding:0;background:rgba(24,36,63,.92)}
+#zmB button.ac{background:#1d8cf8}
+#lstB{display:none}
+#cvKap{position:absolute;inset:0}
+@media (max-width:899px){
+ html,body{font-size:16px}
+ #ust b{font-size:17px}.surumNo{font-size:13px}
+ button,select,label.btn{padding:10px 12px;font-size:16px}
+ #baslik{font-size:13px}
+ #ust2{flex-wrap:wrap;right:64px}
+ #ust2 button{padding:8px 10px;font-size:15px}
+ #bilgi{font-size:14px}
+ #lst{display:none!important;position:absolute;left:8px;right:64px;top:auto;bottom:8px;max-width:none;max-height:40%;overflow:auto;font-size:16px;z-index:4}
+ #lst.ac{display:block!important}
+ #lstB{display:inline-block}
+ #buyuk{font-size:24px;top:58px}
+ #akis{font-size:15px;bottom:auto;top:56px;width:auto;left:8px;right:64px}
+}
+@media (min-width:900px){
+ #sahne{display:flex}
+ #cvKap{position:relative;inset:auto;flex:1;min-height:0;min-width:0}
+ #lst{position:static;display:block!important;width:300px;max-width:none;border-radius:0;border-width:0 0 0 1px;overflow:auto;font-size:14px;padding:12px}
+ #lst:empty::before{content:"Hedef listesi (dosya açınca)";color:#93a4bd}
+ #lst div{margin:6px 0}
+}</style>
 </head>
 <body>
-<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 1</span>
+<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 2</span>
   <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple accept=".csv,.txt,.sgy,.segy,.SGY,.SEGY" style="display:none"></label>
   <select id="toprak" title="GR-4 / G-Portal toprak katsayısı"></select>
   <select id="hiz" title="GPR zemin hızı"></select>
@@ -50,9 +78,10 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 <div id="sek">
   <button data-g="iso" class="ac">6D · ISO Hacim</button><button data-g="yuzey">3B · Yüzey</button><button data-g="sinema">7D · Derinlik Sineması</button><button data-g="terra">Yeraltı · İzometrik</button><button data-g="ozet">Özet</button>
 </div>
-<div id="sahne"><canvas id="cv"></canvas>
-  <div id="ust2"><div id="baslik">—</div><button id="akisB">Akış</button><button id="donB">⟳ Döndür</button></div>
-  <div id="buyuk"></div><div id="lst"></div>
+<div id="sahne"><div id="cvKap"><canvas id="cv"></canvas>
+  <div id="ust2"><div id="baslik">—</div><button id="akisB">Akış</button><button id="donB">⟳ Döndür</button><button id="lstB">📋 Hedefler</button></div>
+  <div id="buyuk"></div>
+  <div id="zmB"><button id="zmArti" title="Yakınlaştır (+)">＋</button><button id="zmEksi" title="Uzaklaştır (−)">−</button><button id="zmSif" title="Sıfırla (0)">⟲</button><button id="zmEl" title="Tek parmak: kaydır / döndür">✋</button></div>
   <div id="akis"><b>AKIŞ</b>
     <label><input type="checkbox" id="aEksen" checked> Eksenler (Axes)</label>
     <label><input type="checkbox" id="aIso" checked> ISO Yüzey</label>
@@ -60,6 +89,7 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
     <label><input type="checkbox" id="aTel"> Tel Kafes</label>
     <label><input type="checkbox" id="aKutu" checked> Kutu</label>
   </div>
+</div><div id="lst"></div>
 </div>
 <div id="alt">
   <div class="sat"><span id="esLbl">Eşik</span><input type="range" id="esik" min="0.05" max="0.95" step="0.01" value="0.35"><b id="esikY"></b></div>
@@ -73,6 +103,8 @@ const TOPRAK = [["Nötr", 25], ["Beton", 2], ["Alüvyon", 5], ["Kumlu", 3], ["Ki
 const HIZ = [["Kum (Kuru)", 15], ["Toprak", 12], ["Beton", 10], ["Islak Toprak", 6], ["Hava", 30], ["Kireçtaşı", 12], ["Çamur", 7], ["Kil", 6], ["Granit", 13], ["Buz", 16]];
 TOPRAK.forEach((t, i) => $("toprak").add(new Option(`Toprak: ${t[0]} (${t[1]})`, i))); HIZ.forEach((t, i) => $("hiz").add(new Option(`GPR: ${t[0]} (${t[1]} cm/ns)`, i))); $("hiz").value = 1;
 let VOL = null, GOR = "iso", CAM = {a: -0.7, e: 0.45, z: 1}, OTO = false, OYN = false, HED = [];
+// Sürüm 2: bütün görünümlerde yakınlaştır / kaydır (ZM), telefonda büyük yazı (YZ)
+const ZM = {s: 1, x: 0, y: 0}; let ELMOD = false; const YZ = () => innerWidth < 900 ? 1.45 : 1.15;
 const RB = [[0, 0, 255], [0, 160, 255], [0, 255, 200], [0, 220, 0], [200, 255, 0], [255, 200, 0], [255, 60, 0]];
 const rb = t => { t = Math.min(1, Math.max(0, t)); const f = t * (RB.length - 1), i = Math.min(RB.length - 2, Math.floor(f)), r = f - i; return RB[i].map((a, k) => Math.round(a + (RB[i + 1][k] - a) * r)); };
 
@@ -126,7 +158,7 @@ function kamera(W, H) { const {gx, gy} = VOL, ZS = Math.min(3, Math.max(0.15, 1.
 const vx = (i, j, k) => [i / Math.max(1, VOL.nx - 1) * VOL.gx, j / Math.max(1, VOL.ny - 1) * VOL.gy, k / Math.max(1, VOL.nz - 1) * VOL.gz];
 function kutu(g, P, k) { const {gx, gy, gz} = VOL, c = [[0, 0, 0], [gx, 0, 0], [gx, gy, 0], [0, gy, 0], [0, 0, gz], [gx, 0, gz], [gx, gy, gz], [0, gy, gz]].map(p => P(...p));
   g.strokeStyle = "rgba(200,215,240,.45)"; g.lineWidth = k; for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]) { g.beginPath(); g.moveTo(c[a][0], c[a][1]); g.lineTo(c[b][0], c[b][1]); g.stroke(); } }
-function eksen(g, P, k) { if (!$("aEksen").checked) return; const {gx, gy, gz} = VOL; g.lineWidth = 2 * k; g.font = `${11 * k}px system-ui`;
+function eksen(g, P, k) { if (!$("aEksen").checked) return; const {gx, gy, gz} = VOL; g.lineWidth = 2 * k; g.font = `${11 * k * YZ()}px system-ui`;
   const ok = (a, b, renk, et) => { const p = P(...a), q = P(...b); g.strokeStyle = renk; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.fillStyle = "#e6eefc"; g.fillText(et, q[0] + 4, q[1]); };
   ok([0, 0, 0], [gx, 0, 0], "#f43f5e", "X cm"); ok([0, 0, 0], [0, gy, 0], "#e6eefc", "Y cm"); ok([0, 0, 0], [0, 0, gz], "#3b82f6", "derinlik");
   const ad = Math.pow(10, Math.floor(Math.log10(Math.max(gx, gy, gz) / 3 || 1))) * (Math.max(gx, gy, gz) / 3 > 5 * Math.pow(10, Math.floor(Math.log10(Math.max(gx, gy, gz) / 3 || 1))) ? 5 : 1);
@@ -152,7 +184,7 @@ function yuzeyCiz(g, W, H, k) { const M = yuzeyIzgara(), h = M.length, w = M[0].
   const X = i => i / Math.max(1, w - 1) * gx, Y = j => j / Math.max(1, h - 1) * gy, Z = v => -(v - mn) / ar * gz * 0.25, Q = [];
   for (let j = 0; j < h - 1 || (h === 1 && j === 0); j++) for (let i = 0; i < w - 1; i++) { const j1 = Math.min(h - 1, j + 1), p = [P(X(i), Y(j), Z(M[j][i])), P(X(i + 1), Y(j), Z(M[j][i + 1])), P(X(i + 1), Y(j1) + (h === 1 ? gy || 1 : 0), Z(M[j1][i + 1])), P(X(i), Y(j1) + (h === 1 ? gy || 1 : 0), Z(M[j1][i]))];
     Q.push([p, (p[0][2] + p[2][2]) / 2, (M[j][i] + M[j][i + 1] + M[j1][i] + M[j1][i + 1]) / 4, M[j][i]]); }
-  Q.sort((a, b) => a[1] - b[1]); g.font = `700 ${10 * k}px system-ui`; g.textAlign = "center";
+  Q.sort((a, b) => a[1] - b[1]); g.font = `700 ${10 * k * YZ()}px system-ui`; g.textAlign = "center";
   for (const [p, , v, v0] of Q) { g.beginPath(); p.forEach((q, n) => n ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = `rgb(${rb((v - mn) / ar)})`; g.fill(); g.strokeStyle = "rgba(255,255,255,.35)"; g.stroke();
     if (VOL.tur === "gr4" && Math.abs(p[1][0] - p[0][0]) > 26 * k) { g.fillStyle = "rgba(0,0,0,.75)"; g.fillText(v0.toFixed(1), (p[0][0] + p[2][0]) / 2, (p[0][1] + p[2][1]) / 2); } }
   HED.slice(0, 5).forEach((t, n) => { const i = Math.round(t.x / Math.max(1, VOL.nx - 1) * (w - 1)), j = Math.round(t.y / Math.max(1, VOL.ny - 1) * (h - 1)), q = P(X(i), Y(j), Z(M[j][i]) - gz * 0.04);
@@ -165,7 +197,7 @@ function sinemaCiz(g, W, H, k) { const {V, nx, ny, nz, gz} = VOL, d = +$("kesit"
   const a = P(0, 0, d * gz), b = P(VOL.gx, 0, d * gz), c2 = P(0, VOL.gy || 1, d * gz); g.save(); g.globalAlpha = 0.82; g.setTransform((b[0] - a[0]) / nx, (b[1] - a[1]) / nx, (c2[0] - a[0]) / ny, (c2[1] - a[1]) / ny, a[0], a[1]); g.imageSmoothingEnabled = true; g.drawImage(t, 0, 0); g.restore();
   const thr = +$("esik").value; for (let z = 0; z < nz; z += 2) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = V[(z * ny + j) * nx + i]; if (v < thr || z > kk) continue; const p = P(...vx(i, j, z)); g.fillStyle = `rgba(255,220,80,${0.15 + 0.5 * v})`; g.fillRect(p[0] - k, p[1] - k, 2.5 * k, 2.5 * k); }
   HED.forEach(h => { const top = P(...vx(h.x, h.y, 0)), q = P(...vx(h.x, h.y, h.z)); g.strokeStyle = h.sg > 0 ? "#f87171" : "#a78bfa"; g.setLineDash([4 * k, 3 * k]); g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]);
-    g.fillStyle = "#fde047"; g.beginPath(); g.arc(q[0], q[1], 4 * k, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = `700 ${11 * k}px system-ui`; g.fillText(h.ad, top[0] + 4 * k, top[1] - 4 * k); });
+    g.fillStyle = "#fde047"; g.beginPath(); g.arc(q[0], q[1], 4 * k, 0, 7); g.fill(); g.fillStyle = "#fff"; g.font = `700 ${11 * k * YZ()}px system-ui`; g.fillText(h.ad, top[0] + 4 * k, top[1] - 4 * k); });
   $("buyuk").innerHTML = `${Math.round(d * gz)} cm<small>tarama derinliği · ${VOL.zNot}</small>`; eksen(g, P, k); }
 // İzometrik yeraltı: üstte ölçülen yüzey kabartması (beyaz, saydam), altta hacim gövdeleri, hedeften yüzeye iğne, altta ızgara zemin
 function terraCiz(g, W, H, k) { const P = kamera(W, H), {gx, gy, gz} = VOL, M = yuzeyIzgara(), h = M.length, w = M[0].length, fl = M.flat(), mn = Math.min(...fl), ar = (Math.max(...fl) - mn) || 1;
@@ -175,16 +207,17 @@ function terraCiz(g, W, H, k) { const P = kamera(W, H), {gx, gy, gz} = VOL, M = 
   for (let j = 0; j < h; j++) { g.beginPath(); for (let i = 0; i < w; i++) { const q = P(i / Math.max(1, w - 1) * gx, j / Math.max(1, h - 1) * gy, -(M[j][i] - mn) / ar * gz * 0.18); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.strokeStyle = "rgba(240,245,255,.55)"; g.stroke(); }
   for (let i = 0; i < w; i++) { g.beginPath(); for (let j = 0; j < h; j++) { const q = P(i / Math.max(1, w - 1) * gx, j / Math.max(1, h - 1) * gy, -(M[j][i] - mn) / ar * gz * 0.18); j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.strokeStyle = "rgba(240,245,255,.3)"; g.stroke(); }
   HED.forEach(t => { const a = P(...vx(t.x, t.y, t.z)), b = P(...vx(t.x, t.y, 0)); g.strokeStyle = "#67e8f9"; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1] - 18 * k); g.stroke();
-    g.strokeStyle = "#facc15"; g.beginPath(); g.ellipse(b[0], b[1] - 18 * k, 9 * k, 3.5 * k, 0, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.font = `${10 * k}px system-ui`; g.fillText(`${t.ad} ${Math.round(t.cm)} cm`, b[0] + 11 * k, b[1] - 18 * k); }); }
-function ozetCiz(g, W, H, k) { g.fillStyle = "#e6eefc"; g.font = `${14 * k}px system-ui`; const s = [`Dosya: ${VOL.ad}`, `Tür: ${VOL.tur === "gr4" ? "GR-4 / G-Portal ızgarası (yüzeyde ölçüldü)" : "Tork GPR SGY (zaman ölçüldü)"}`,
+    g.strokeStyle = "#facc15"; g.beginPath(); g.ellipse(b[0], b[1] - 18 * k, 9 * k, 3.5 * k, 0, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.font = `${10 * k * YZ()}px system-ui`; g.fillText(`${t.ad} ${Math.round(t.cm)} cm`, b[0] + 11 * k, b[1] - 18 * k); }); }
+function ozetCiz(g, W, H, k) { g.fillStyle = "#e6eefc"; g.font = `${14 * k * YZ()}px system-ui`; const s = [`Dosya: ${VOL.ad}`, `Tür: ${VOL.tur === "gr4" ? "GR-4 / G-Portal ızgarası (yüzeyde ölçüldü)" : "Tork GPR SGY (zaman ölçüldü)"}`,
   `Alan: ${Math.round(VOL.gx)} × ${Math.round(VOL.gy)} cm · derinlik ekseni ${Math.round(VOL.gz)} cm`, `Derinlik: ${VOL.zNot}`, `Hedef sayısı (eşik ${$("esik").value}): ${HED.length}`, ...HED.map(t => `${t.ad}: ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm · ${t.n} voksel · güç ${t.pk.toFixed(2)}`)];
   s.forEach((t, i) => g.fillText(t, 20 * k, (90 + i * 24) * k)); $("buyuk").innerHTML = ""; }
 const BAS = {iso: "ISO YÜZEY · ÖLÇÜLEN SİNYAL", yuzey: "3B YÜZEY · ÖLÇÜLEN DEĞERLER", sinema: "DERİNLİK SİNEMASI · KATMANLI HACİM", terra: "YERALTI YAPISI · İZOMETRİK", ozet: "ÖZET"};
 function ciz() { const k = boyut(), cv = $("cv"), g = cv.getContext("2d"), W = cv.width, H = cv.height, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#14203a"); gr.addColorStop(1, "#070b16"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   $("baslik").textContent = BAS[GOR]; $("kesitS").style.display = GOR === "sinema" ? "" : "none"; $("akis").style.display = AKIS && (GOR === "iso" || GOR === "terra") ? "block" : "none";
   if (!VOL) { $("buyuk").innerHTML = ""; return; } if (GOR !== "sinema" && GOR !== "yuzey") $("buyuk").innerHTML = "";
-  ({iso: isoCiz, yuzey: yuzeyCiz, sinema: sinemaCiz, terra: terraCiz, ozet: ozetCiz})[GOR](g, W, H, k);
-  $("lst").style.display = HED.length && GOR !== "ozet" ? "block" : "none"; $("lst").innerHTML = HED.slice(0, 6).map(t => `<div><b style="color:${t.sg > 0 ? "#f87171" : "#a78bfa"}">● ${t.ad}</b> ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm</div>`).join(""); }
+  g.save(); g.translate(W / 2 + ZM.x * k, H / 2 + ZM.y * k); g.scale(ZM.s, ZM.s); g.translate(-W / 2, -H / 2);
+  ({iso: isoCiz, yuzey: yuzeyCiz, sinema: sinemaCiz, terra: terraCiz, ozet: ozetCiz})[GOR](g, W, H, k); g.restore();
+  $("lst").style.display = HED.length && GOR !== "ozet" ? "block" : "none"; $("lst").innerHTML = HED.slice(0, 12).map(t => `<div><b style="color:${t.sg > 0 ? "#f87171" : "#a78bfa"}">● ${t.ad}</b> ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm</div>`).join(""); $("lstB").textContent = "📋 Hedefler (" + HED.length + ")"; }
 let AKIS = false;
 function yenidenHesapla() { if (!VOL) return; HED = hedefler(+$("esik").value); $("esikY").textContent = (+$("esik").value).toFixed(2); ciz(); }
 document.querySelectorAll("#sek button").forEach(b => b.onclick = () => { GOR = b.dataset.g; document.querySelectorAll("#sek button").forEach(x => x.classList.toggle("ac", x === b)); ciz(); });
@@ -193,11 +226,23 @@ $("donB").onclick = () => { OTO = !OTO; $("donB").textContent = OTO ? "⏸ Dönd
 function don() { if (!OTO) return; CAM.a += 0.012; ciz(); requestAnimationFrame(don); }
 $("esik").oninput = yenidenHesapla; $("kesit").oninput = ciz;
 $("oynat").onclick = () => { OYN = !OYN; $("oynat").textContent = OYN ? "⏸" : "▶"; const a = () => { if (!OYN) return; let v = +$("kesit").value + 0.004; if (v > 1) v = 0; $("kesit").value = v; ciz(); requestAnimationFrame(a); }; a(); };
-(() => { const cv = $("cv"), P = new Map(); let d0 = 0, z0 = 1;
-  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = CAM.z; } });
+(() => { const cv = $("cv"), P = new Map(); let d0 = 0, s0 = 1, m0 = null, x0 = 0, y0 = 0;
+  const orta = () => { const [a, b] = [...P.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1])]; };
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const o = orta(); d0 = o[2]; s0 = ZM.s; m0 = o; x0 = ZM.x; y0 = ZM.y; } });
   cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
-    if (P.size === 1) { CAM.a += (e.clientX - o[0]) * 0.01; CAM.e = Math.min(1.5, Math.max(-0.2, CAM.e + (e.clientY - o[1]) * 0.008)); } else { const [a, b] = [...P.values()]; CAM.z = Math.min(5, Math.max(0.3, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); } ciz(); });
-  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, e => P.delete(e.pointerId))); cv.addEventListener("wheel", e => { e.preventDefault(); CAM.z = Math.min(5, Math.max(0.3, CAM.z * (e.deltaY < 0 ? 1.1 : 0.9))); ciz(); }, {passive: false}); })();
+    if (P.size === 1) { if (ELMOD || GOR === "ozet" || e.buttons === 2 || e.buttons === 4) { ZM.x += e.clientX - o[0]; ZM.y += e.clientY - o[1]; } else { CAM.a += (e.clientX - o[0]) * 0.01; CAM.e = Math.min(1.5, Math.max(-0.2, CAM.e + (e.clientY - o[1]) * 0.008)); } }
+    else if (P.size === 2) { const m = orta(); ZM.s = Math.min(12, Math.max(0.3, s0 * m[2] / (d0 || 1))); ZM.x = x0 + m[0] - m0[0]; ZM.y = y0 + m[1] - m0[1]; } ciz(); });
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, e => P.delete(e.pointerId))); cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(), f = e.deltaY < 0 ? 1.15 : 1 / 1.15, ns = Math.min(12, Math.max(0.3, ZM.s * f)), px = e.clientX - r.left - r.width / 2, py = e.clientY - r.top - r.height / 2;
+    ZM.x = px - (px - ZM.x) * ns / ZM.s; ZM.y = py - (py - ZM.y) * ns / ZM.s; ZM.s = ns; ciz(); }, {passive: false}); })();
+const zmAyar = f => { ZM.s = Math.min(12, Math.max(0.3, ZM.s * f)); ZM.x *= f; ZM.y *= f; ciz(); };
+$("zmArti").onclick = () => zmAyar(1.3); $("zmEksi").onclick = () => zmAyar(1 / 1.3); $("zmSif").onclick = () => { ZM.s = 1; ZM.x = ZM.y = 0; CAM.z = 1; ciz(); };
+$("zmEl").onclick = () => { ELMOD = !ELMOD; $("zmEl").classList.toggle("ac", ELMOD); $("bilgi").textContent = ELMOD ? "✋ Tek parmak / fare: kaydırır. İki parmak: yakınlaştır + kaydır." : "Tek parmak / fare: döndürür. İki parmak: yakınlaştır + kaydır. Tekerlek: yakınlaştır."; };
+$("lstB").onclick = () => $("lst").classList.toggle("ac");
+addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return; const k = e.key;
+  if (k === "+" || k === "=") zmAyar(1.2); else if (k === "-") zmAyar(1 / 1.2); else if (k === "0") $("zmSif").onclick(); else if (k === " ") { e.preventDefault(); $("donB").onclick(); }
+  else if (k.startsWith("Arrow")) { const d = 40; if (k === "ArrowLeft") ZM.x += d; if (k === "ArrowRight") ZM.x -= d; if (k === "ArrowUp") ZM.y += d; if (k === "ArrowDown") ZM.y -= d; e.preventDefault(); ciz(); }
+  else if (/^[1-5]$/.test(k)) document.querySelectorAll("#sek button")[+k - 1].click(); });
 let SON = null;
 async function yukle(files) { const csv = files.filter(f => /\.(csv|txt)$/i.test(f.name)), sgy = files.filter(f => /\.(sgy|segy)$/i.test(f.name));
   if (sgy.length) { const H = []; for (const f of sgy.sort((a, b) => a.name.localeCompare(b.name))) H.push(sgyOku(await f.arrayBuffer())); SON = () => sgyHacim(H, sgy.map(f => f.name).join(", ")); }

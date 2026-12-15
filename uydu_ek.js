@@ -683,11 +683,13 @@ function artiPan() { panAc("✚ Araçlar", `<div class="ekIzg">
   <button id="a1"><span>🕰</span>Eski yıllar</button><button id="a2"><span>⛰</span>Kabartma</button><button id="a3"><span>🖼</span>Eski harita bindir</button><button id="a4"><span>🎨</span>Filtreler</button>
   <button id="a5"><span>⌖</span>Çizgi + daire bul</button><button id="a6"><span>📏</span>Ölçü</button><button id="a7"><span>🌍</span>KML / GPX</button><button id="a8"><span>📍</span>Çekimlerim</button>
   <button id="a9"><span>🔊</span>Sesli yön</button><button id="a10"><span>🧭</span>Hedefe yürü</button><button id="a11"><span>🧾</span>Rapor</button><button id="a12"><span>🏷</span>Yer adları</button>
-  <button id="a13"><span>🔎</span>Ara / işaret</button><button id="a14"><span>🎯</span>Ekranın ortası hedef</button></div>
+  <button id="a13"><span>🔎</span>Ara / işaret</button><button id="a14"><span>🎯</span>Ekranın ortası hedef</button>${(EK.artiEk || []).map((o, i) => `<button id="aE${i}"><span>${o.ikon}</span>${o.ad}</button>`).join("")}</div>
   <div class="ekNot" style="margin-top:8px">${[YIL.aktif ? "🕰 açık" : "", DEM.aktif ? "⛰ açık" : "", AYR.fx ? "🎨 " + AYR.fx : "", AYR.ses ? "🔊 açık" : "", AYR.cek ? "📍 açık" : "", HAR.L.filter(o => o.gor).length ? "🖼 " + HAR.L.filter(o => o.gor).length : ""].filter(Boolean).join(" · ")}</div>`, () => {
   const b = (id, f) => $e(id).onclick = f; b("a1", () => { panKapat(); YIL.aktif ? yilPan() : yilAc(); }); b("a2", demPan); b("a3", harPan); b("a4", filtrePan); b("a5", bulguPan); b("a6", olcuPan); b("a7", kmlPan); b("a8", cekimPan); b("a9", sesPan);
-  b("a10", () => { panKapat(); pusAc(); }); b("a11", raporPan); b("a12", adlarPan); b("a13", araPan); b("a14", () => { EK.hedefYap(H.lat, H.lon, "Hedef"); bildir("🎯 Ekranın ortası hedef yapıldı"); panKapat(); }); }); }
+  b("a10", () => { panKapat(); pusAc(); }); b("a11", raporPan); b("a12", adlarPan); b("a13", araPan); b("a14", () => { EK.hedefYap(H.lat, H.lon, "Hedef"); bildir("🎯 Ekranın ortası hedef yapıldı"); panKapat(); }); (EK.artiEk || []).forEach((o, i) => b("aE" + i, o.f)); }); }
 $e("ekArtiB").onclick = artiPan;
+// s164: uydu_spektral.js için dışa açılanlar
+Object.assign(EK, {panAc, bildir, indir, dosyaSec, YIL, ESRI, harPan, cekimPan, artiPan, PAN, GOV, yilHazirla: async () => { await wbYukle(); listeKur(); return YIL.L; }});
 // sayfanın menülerine kısayollar
 try { if (SAYFA === "ua" && typeof MENU !== "undefined") { const yeni = [["🕰", "Eski yıllar (1975 → bugün)", () => { penKapat(); YIL.aktif ? yilPan() : yilAc(); }], ["✚", "Araçlar: kabartma, eski harita, filtre, ölçü, KML, rapor…", () => { penKapat(); artiPan(); }], ["🔎", "Koordinat / yer ara · işaretler", () => { penKapat(); araPan(); }]];
     MENU.splice(MENU.length - 1, 0, ...yeni); $e("cekmece").innerHTML = `<div style="padding:14px 16px;background:#3f6212;font-weight:800">MENÜ</div>` + MENU.map((m, i) => `<div class="oge" data-i="${i}"><span>${m[0]}</span>${m[1]}</div>`).join("");
