@@ -387,3 +387,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   studyo.html 1: 6D ISO Hacim, 3B Yüzey, 7D Derinlik Sineması, Yeraltı İzometrik, Özet. Kaynak: GR-4/G-Portal CSV (derinlik = G-Portal formülü, "tahmin") ya da Tork SGY (birkaç hat = 3B hacim; işlem dewow + arka plan + zarf).
 - DENENDİ: sahte SGY (3 hat) ve araclar/test/ESKI_CEKIM_20CM.csv ile bütün sayfalar, JS hata yok; tork_gibi SGY yaz → geri aç aynı.
 - SIRADA: studyo'yu kullanıcının gerçek çekimleriyle videolardaki ekranlarla yan yana karşılaştırıp düzelt (Vitrin, Anomali sekmesi, 9D Saha, Akış düğüm görünümü). Bilgisayar bağlı değildi → TELEFON_PROGRAMLARI güncellenmedi, yükleme tarayıcıdan bekliyor.
+
+## s157 (15.12.2026 ~11:45) — uydu sayfaları (site Sürüm 157)
+- DEVAM_15122026 zipindeki 3 yeni dosya yüklendi: uydu_ortak.js (ortak motor UY: Esri karoları, UY.Harita, Lab ΔE analiz, tür tahmini, paletler, Nominatim arama, kaydet/oku), orbitra_gibi.html (ORBİTRA'nın aynısı: alan çiz, analiz, 3D spektrum / uydu+renk, X-Ray kutuları, adaylar, kayıtlar), uydu_analiz_gibi.html (Satellite Map Analyzer'ın aynısı: koordinat GİT, ARA, pusula, uzun bas menüsü, yüzeysel tarama planı + GPS yönlendirme + CSV, 📥 Ölçüm koy, çevrimdışı harita).
+- Dürüstlük: etiketler "renk tahmini", derinlik "uydu ölçemez", hazine frekans listesi ve kredi yok.
+- index.html Sürüm 157 + menüye 2 link (gportal_birlesik önüne); sw.js s157 + DOSYALAR'a 3 dosya. Mevcut programlara dokunulmadı.
