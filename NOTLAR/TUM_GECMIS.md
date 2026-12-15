@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 170**
+Son güncelleme: 15.12.2026 — site **Sürüm 171**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s171 (15.12.2026 ~21:30) — ANALİZ STÜDYOSU+ 4 (site Sürüm 171)
+- Kullanıcı (telefon ekran resmi, 5 Shahrisabz SGY): "hiçbir şey gözükmüyor" — uzun dosya adları başlığı büyütüp sahneyi ~350 px'e indiriyordu, üstüne düğmeler ve hedef listesi biniyordu.
+- studyo.html (≤899 px): #ad tek satır üç nokta, body kayar, #sahne 62vh (en az 330 px), #ust2/#zmB küçük, #lst en çok %30. Test: 412 px, 5 SGY → sahne 484 px, hata 0.
+- Kullanıcı: DEM'de derinlik yazsın, açıklama/uyarı ekleme ("seni ilgilendirmesin"). magpro_gibi.js MAGPRO GİBİ 4: hedefBul DEM'de de yarı-genişlik derinliği (sensör 0) → panel "~x m", harita pini, 3D etiket, ANALİZ listesi, DEM raporu; kılavuzdaki "DEM yer altını ölçmez" cümlesi kaldırıldı.
+- Ayrıca kullanıcı MAGPRO GİBİ'yi uydu programı sandı: o telefonun kendi manyetik sensörüyle ölçen program; uydu kısmı DEM sekmesi.
 
 ## s170 (15.12.2026 ~21:20) — MAGPRO GİBİ 3 (site Sürüm 170)
 - Canlı Geyikli denemesinde 4 "çöküntü" parselin dört köşesindeydi (tepe arazide plan düzeltmesi + kenarda tek yanlı ortalama → yalancı). demIslem: tepe noktası kenardan R hücre içindeki sonuçlar atılır.
