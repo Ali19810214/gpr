@@ -397,3 +397,21 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s159 (15.12.2026 ~13:30) — uydu_ek.js: iki uydu sayfasına 12 yenilik (site Sürüm 159)
+- Kullanıcı 12:25-12:35: "yenilik ekle; 30 yıl geri eski haritalar kaydırıcıyla; hepsini ekle; ikisine de; ORBİTRA'ya koordinat girip arama / konum ekleme; ilçe-köy adları yazsın".
+- Yeni ortak dosya uydu_ek.js (iki sayfa da en sonda yükler; sayfanın H haritasını kullanır; sayfa kodlarına yalnız <script> + sürüm eklendi):
+  * 🕰 Eski yıllar: Landsat GLS ImageServer exportImage karo olarak (landsat2.arcgis.com LandsatGLS/MS, where dataset_id='GLS-1975/1990/2000/2005/2010', Natural Color / Color Infrared; çekim tarihi + uydu query ile: Taşkent 1975-07-31 Landsat-2, 1989-10-26 Landsat-5, 2000-09-14 Landsat-7…), Sentinel-2 cloudless EOX (2016=s2cloudless_3857, 2018-2024 s2cloudless-YYYY_3857, z≤16), Esri Wayback (waybackconfig.json, 199 sürüm 2014-02-20→; tile/{rel}/{z}/{y}/{x}); varsayılan Esri yıl başına 1; "bu yerde değişenleri bul" = merkez karonun baytları her sürümde karşılaştırılır. Perde / saydam / tam, ▶ oynat, analizler seçili yılda (UY.alanResmi sarmalandı).
+  * 🏷 Esri World_Boundaries_and_Places + World_Transportation karoları; üstte Nominatim reverse (uz,tr,ru) yer adı.
+  * 🔎 koordinat (ondalık, DMS, Google Maps linki, "41 18 40 69 14 26") / Nominatim arama; 📌 işaretler (ek_isaret; UA'da uaNokta'ya da yazılır); ORBİTRA 🔍 düğmesi bu pencereyi açar.
+  * ⛰ Terrarium (s3 elevation-tiles-prod, z≤15): gölge, renkli, yerel kabartma (LRM), eğim, eş yükselti, rakım, 📏 profil.
+  * 🖼 Eski harita: resim / GeoTIFF (geotiff.js jsdelivr, 4326/3857/UTM) / KMZ-KML GroundOverlay (kendi zip okuyucu); 3+ nokta afin (en küçük kareler); IndexedDB "uyduEk".harita.
+  * 🎨 filtreler karo başına (kontrast, histogram, DStretch Lab×3.2, yeşillik, toprak, sahte renk, kanallar, keskin, kenar, ters).
+  * ⌖ Hough çizgi + eğim yönlü Hough daire (ekrandaki alan ≤800 m, 480 px).
+  * 📏 mesafe / alan / yön / profil / buradan git (H.dokun geçici).
+  * 🌍 KML/GPX/GeoJSON dışa, KML/KMZ/GPX/GeoJSON içe (ek_ithal).
+  * 📍 çekimler: IndexedDB gprCekimHaritasi.taramalar, radarArti.kayit, portal_arti.dosyalar, proton_telefon.kayit (indexedDB.databases() ile varsa açılır — yoksa YARATMAZ).
+  * 🔊 speechSynthesis tr-TR; 🧭 tam ekran ok + bip + titreşim; 🧾 A4 PNG / PDF (kendi PDF yazıcı, JPEG).
+- UA MENU'ye 3 kısayol (sondan önce; MENU[1]/[2] indeksleri korunur). Frekans menüsündeki benim açıklama yazım kaldırıldı ("orijinal ekranına göre eklenecek").
+- 12:47 kullanıcı ORBİTRA analiz resmini gönderdi: "kaydırınca yer görünsün" → ⇔ ANALİZ PERDESİ (uydu_ek.js): sayfanın kendi H.ciz çizimleri perdenin solunda kırpılır, sağında çıplak uydu görüntüsü; iki sayfada. Örnek koordinat 38.935274, 66.844210 (kullanıcının verdiği) ile denendi.
+- Yerel Playwright testi (araclar yok; /home/claude/t/ek_test.py, sahte karolar): iki sayfada bütün paneller, yıl kaydırıcısı (16 dönem), DEM rakım/profil, DStretch, çizgi/daire, ölçü, KML 26 / GPX, PDF, DMS arama, işaret, 3 noktayla oturtma, pusula — JS hata 0.
