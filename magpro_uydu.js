@@ -33,7 +33,7 @@
     const a = yonOku(); if (a != null) { g.save(); g.translate(...q); g.rotate(a * DR); g.fillStyle = "rgba(59,130,246,.85)"; g.beginPath(); g.moveTo(0, -26 * K); g.lineTo(-8 * K, -10 * K); g.lineTo(8 * K, -10 * K); g.fill(); g.restore(); }
     g.fillStyle = "#fff"; g.beginPath(); g.arc(q[0], q[1], 9 * K, 0, 7); g.fill(); g.fillStyle = "#2563eb"; g.beginPath(); g.arc(q[0], q[1], 6.5 * K, 0, 7); g.fill(); }
   function olcek(g, H, K) { const mp = UY.mpp(H.lat, H.z) / K, en = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(m => m / mp > 50 * K) || 10000, w = en / mp, x = 10 * K, y = 18 * K; g.strokeStyle = "#000"; g.lineWidth = 5 * K; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = 2.5 * K; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); etiket(g, K, en < 1000 ? en + " m" : en / 1000 + " km", x + w / 2, y + 14 * K); }
-  function sigdir(H, k, p) { const [W, L] = boyut(p), c = yerLL(k, W / 2, L / 2), r = H.cv.getBoundingClientRect(), m = Math.hypot(W + p.dx, L + p.dy); H.lat = c[0]; H.lon = c[1]; H.z = kis(Math.log2(156543.03392 * Math.cos(c[0] * DR) * Math.min(r.width || 360, r.height || 360) * 0.8 / m), 3, ZEN); H.yenile(); }
+  function sigdir(H, k, p) { const [W, L] = boyut(p), c = yerLL(k, W / 2, L / 2), r = H.cer.getBoundingClientRect(), m = Math.hypot(W + p.dx, L + p.dy); H.lat = c[0]; H.lon = c[1]; H.z = kis(Math.log2(156543.03392 * Math.cos(c[0] * DR) * Math.min(r.width || 360, r.height || 360) * 0.8 / m), 3, ZEN); H.yenile(); }
   // alanın çevresindeki karoları sakla (sahada internet olmasa da görünsün)
   let sonInen = ""; function karoSakla(la, lo) { const a = Math.floor(UY.lon2x(lo, 17) / 128) + "/" + Math.floor(UY.lat2y(la, 17) / 128); if (a === sonInen || !navigator.onLine) return; sonInen = a;
     for (let z = 15; z <= 19; z++) { const r = 130 / UY.mpp(la, z), X = UY.lon2x(lo, z), Y = UY.lat2y(la, z); for (let y = Math.floor((Y - r) / 256); y <= Math.floor((Y + r) / 256); y++) for (let x = Math.floor((X - r) / 256); x <= Math.floor((X + r) / 256); x++) UY.karo(z, x, y); } }
@@ -71,7 +71,8 @@
     if (h >= 0 && h < p.nx) { const a = p.hucre ? sy : dev ? p.ny - 1 : 0, b = dev ? 0 : p.ny - 1; if (a !== b) ok(g, K, CH.px(...yerLL(k, h * p.dx, a * p.dy)), CH.px(...yerLL(k, h * p.dx, b * p.dy)), "#facc15", 2.5);
       const c = CH.px(...yerLL(k, h * p.dx, a * p.dy)); if (p.hucre) donusum(g, CH, k, p, x => { x.beginPath(); x.rect(h, a, 1, 1); x.restore(); x.save(); x.strokeStyle = "#fff"; x.lineWidth = 3.5 * K; x.stroke(); }); else { g.fillStyle = "#facc15"; g.beginPath(); g.arc(c[0], c[1], 6 * K, 0, 7); g.fill(); }
       etiket(g, K, C.aktif ? "HAT " + (h + 1) : "BAŞLA", c[0], c[1] + 20 * K, "#facc15"); }
-    ben(g, CH, K); olcek(g, CH, K); });
+    ben(g, CH, K); });
+  CH.ust.push((g, K) => olcek(g, CH, K));
   CH.dokun = ll => { if (C.aktif && C.konum && C.mod === "grid" && G) { const [X, Y] = llYer(C.konum, ...ll), x = Math.round(X / G.dx), y = Math.round(Y / G.dy); if (x < 0 || y < 0 || x >= G.nx || y >= G.ny) return; C.sec = siraK(G, gIdx(G, x, y)); C.hat = x; sayacYaz(); CK.ciz(); return; }   // sıradaki hücreyi seç
     if (C.aktif && (C.konum || C.mod === "gps")) return; const k = yerGor(); YER = {lat: ll[0], lon: ll[1], aci: k.aci}; oto = false; if (C.aktif) { C.konum = YER; if (G) G.konum = YER; } kay("yer", YER); CK.ciz(); };
   CH.kareBit = A => { CH.kareMod = false; CK.b.alan.classList.remove("ac"); const W = UY.mesafe(A.g, A.b, A.g, A.d), L = UY.mesafe(A.g, A.b, A.k, A.b), yz = (i, v) => $(i).value = v, y1 = v => Math.round(v * 10) / 10; let ek = 0;
@@ -100,7 +101,8 @@
       for (const h of AN.H) { const r = h.tur === "bos" ? "#22d3ee" : "#f87171", A = [[h.x0, h.y0], [h.x1 + 1, h.y0], [h.x1 + 1, h.y1 + 1], [h.x0, h.y1 + 1]].map(([a, b]) => AH.px(...yerLL(k, (a - 0.5) * p.dx, (b - 0.5) * p.dy))); g.strokeStyle = r; g.lineWidth = (h === secH ? 4 : 2.2) * K; g.beginPath(); A.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke(); const ust = A.reduce((a, q) => q[1] < a[1] ? q : a); etiket(g, K, `${h.ad} ~${h.derin.toFixed(1)} m`, (A[0][0] + A[2][0]) / 2, ust[1] - 11 * K, r); }
       if (gitM && secH && C.gpsSon) { const t = hedefLL(secH), a = AH.px(C.gpsSon.lat, C.gpsSon.lon), b = AH.px(...t); ok(g, K, a, b, "#facc15", 3); } }
     if (nokta) { const q = AH.px(...nokta); g.strokeStyle = "#fff"; g.lineWidth = 2 * K; g.beginPath(); g.moveTo(q[0] - 10 * K, q[1]); g.lineTo(q[0] + 10 * K, q[1]); g.moveTo(q[0], q[1] - 10 * K); g.lineTo(q[0], q[1] + 10 * K); g.stroke(); }
-    if (gitM || !k) ben(g, AH, K); olcek(g, AH, K); });
+    if (gitM || !k) ben(g, AH, K); });
+  AH.ust.push((g, K) => olcek(g, AH, K));
   AH.dokun = ll => { if (!G) return; const k = konumOf(G); if (koyM || !k) { G.konum = {lat: ll[0], lon: ll[1], aci: k ? k.aci : 0}; koyM = false; AK.b.koy.classList.remove("ac"); konumKaydet(); AK.sig(); AK.ciz(); return; }
     const [X, Y] = llYer(k, ...ll), ic = X >= -G.dx / 2 && Y >= -G.dy / 2 && X <= (G.nx - 0.5) * G.dx && Y <= (G.ny - 0.5) * G.dy; nokta = ll; if (ic) { AN.cur = [kis(X, 0, ANCIZ.Wm), kis(Y, 0, ANCIZ.Hm)]; secH = AN.H.find(h => X >= (h.x0 - 0.5) * G.dx && X <= (h.x1 + 0.5) * G.dx && Y >= (h.y0 - 0.5) * G.dy && Y <= (h.y1 + 0.5) * G.dy) || secH; anCiz(); bilgiYaz(); } AK.ciz(); };
   AK.b.koy.onclick = () => { koyM = !koyM; AK.b.koy.classList.toggle("ac", koyM); if (koyM) bildir("Başlangıç köşesinin yerine dokunun"); };

@@ -17,8 +17,30 @@ UY.karo = (z, x, y) => { const n = Math.pow(2, z); x = ((x % n) + n) % n; const 
 // ---------- kaydırılabilir harita ----------
 UY.Harita = function (cv, ayar) {
   const H = this; H.cv = cv; H.lat = ayar.lat || 39.05; H.lon = ayar.lon || 66.83; H.z = ayar.z || 17; H.ciz = []; H.dokun = null; H.uzunBas = null; H.kareMod = false; H.kareBit = null; H.zEn = ayar.zEn || 20;   // s173: en çok yakınlık (karo 19'dan sonrası büyütülür)
-  const k = () => Math.min(2, devicePixelRatio || 1);
-  H.boyut = () => { const r = cv.getBoundingClientRect(), K = k(); const W = Math.max(1, Math.round(r.width * K)), Hh = Math.max(1, Math.round(r.height * K)); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; } return K; };
+  // s176: haritayı elle çevirme (don °) ve yatırma (egim °). Düz tuval büyütülüp CSS ile döndürülür; çizimler ve H.px / H.ll düz haritada kalır,
+  // parmak yeri H.yerel ile düz haritaya çevrilir. H.ust: ekranda sabit duran çizimler (ölçek, renk çubuğu).
+  const cer = document.createElement("div"); cer.className = "uyCer"; cer.style.cssText = "position:relative;overflow:hidden;width:100%;height:100%;touch-action:none;background:#1a1f14"; cv.parentNode.insertBefore(cer, cv); cer.appendChild(cv); H.cer = cer; H.don = 0; H.egim = 0; H.ust = [];
+  const ucv = document.createElement("canvas"); H.ustCv = ucv; cer.appendChild(ucv);
+  const st = (e, o) => { for (const q in o) e.style.setProperty(q, o[q], "important"); }, RAD = Math.PI / 180, egik = () => H.don || H.egim;
+  st(cv, {position: "absolute", "min-height": "0", "max-width": "none", "touch-action": "none", inset: "auto"}); st(ucv, {position: "absolute", left: "0", top: "0", width: "100%", height: "100%", "min-height": "0", "pointer-events": "none"});
+  const tabK = () => Math.min(2, devicePixelRatio || 1), k = () => H.egim ? Math.min(1.3, tabK()) : H.don ? Math.min(1.6, tabK()) : tabK();
+  const P0 = () => 2 * cer.clientHeight || 1;
+  // ekran (clientX, clientY) → düz haritada ortadan uzaklık (css px)
+  const duzlem = (X, Y) => { const r = cer.getBoundingClientRect(), sx = X - r.left - r.width / 2, u = -(Y - r.top - r.height / 2), p = P0(), c = Math.cos(H.egim * RAD), s = Math.sin(H.egim * RAD), y = u * p / Math.max(0.05, p * c - u * s), x = sx * (p + y * s) / p, a = -H.don * RAD; return [x * Math.cos(a) + y * Math.sin(a), x * Math.sin(a) - y * Math.cos(a)]; };
+  H.yerel = (X, Y) => { const q = duzlem(X, Y), K = k(); return [cv.width / 2 + q[0] * K, cv.height / 2 + q[1] * K]; };
+  // perde: ekranın f'den solu (ya da sağı) — çevrilmiş haritada da düz çizgi kalır
+  H.kes = (g, f, sag) => { const r = cer.getBoundingClientRect(), a = sag ? f : 0, b = sag ? 1 : f; g.beginPath(); [[a, 0], [b, 0], [b, 1], [a, 1]].forEach(([x, y], i) => { const q = H.yerel(r.left + x * r.width, r.top + y * r.height); i ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); };
+  H.boyut = () => { const w = cer.clientWidth, h = cer.clientHeight, K = k(); let bw = w, bh = h;
+    if (egik()) { const p = P0(), c = Math.cos(H.egim * RAD), s = Math.sin(H.egim * RAD), y = h / 2 * p / Math.max(0.05, p * c - h / 2 * s), x = w / 2 * (p + y * s) / p; bw = bh = Math.ceil(2 * Math.hypot(x, y)) + 4; }
+    const W = Math.max(1, Math.round(bw * K)), Hh = Math.max(1, Math.round(bh * K)); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
+    st(cv, {width: bw + "px", height: bh + "px", left: (w - bw) / 2 + "px", top: (h - bh) / 2 + "px", transform: egik() ? `perspective(${P0()}px) rotateX(${H.egim}deg) rotateZ(${H.don}deg)` : "none"}); return K; };
+  H.cevir = (don, egim) => { H.don = ((don + 180) % 360 + 360) % 360 - 180; H.egim = Math.min(50, Math.max(0, egim)); if (Math.abs(H.don) < 1.5 && H.egim < 2) H.don = H.egim = 0; pusYaz(); H.yenile(); };
+  H.duz = () => { H.don = H.egim = 0; pusYaz(); H.yenile(); };
+  const dug = document.createElement("div"); dug.className = "uyDon"; dug.style.cssText = "position:absolute;left:8px;top:56%;display:flex;flex-direction:column;gap:8px;z-index:2";
+  const dB = document.createElement("button"), nB = document.createElement("button"); for (const q of [dB, nB]) { q.type = "button"; q.style.cssText = "width:46px;height:46px;border-radius:50%;border:1.5px solid #65a30d;background:rgba(10,14,10,.86);color:#fff;font:700 21px system-ui;padding:0;cursor:pointer;touch-action:manipulation"; dug.appendChild(q); }
+  dB.textContent = "🔄"; dB.title = "Çevir / yatır"; nB.title = "Kuzey yukarı"; nB.innerHTML = '<i style="display:block;font-style:normal;line-height:1"><b style="color:#ef4444;font-size:15px;display:block">▲</b><span style="font-size:11px">K</span></i>'; cer.appendChild(dug);
+  H.cevirMod = false; dB.onclick = e => { e.stopPropagation(); H.cevirMod = !H.cevirMod; dB.style.background = H.cevirMod ? "#65a30d" : "rgba(10,14,10,.86)"; }; nB.onclick = e => { e.stopPropagation(); H.duz(); };
+  const pusYaz = () => { nB.style.display = egik() ? "" : "none"; nB.firstChild.style.transform = `rotate(${H.don}deg)`; }; pusYaz();
   H.px = (lat, lon) => { const K = k(); return [cv.width / 2 + (UY.lon2x(lon, H.z) - UY.lon2x(H.lon, H.z)) * K, cv.height / 2 + (UY.lat2y(lat, H.z) - UY.lat2y(H.lat, H.z)) * K]; };
   H.ll = (X, Y) => { const K = k(); return [UY.y2lat(UY.lat2y(H.lat, H.z) + (Y - cv.height / 2) / K, H.z), UY.x2lon(UY.lon2x(H.lon, H.z) + (X - cv.width / 2) / K, H.z)]; };
   H.yenile = () => { if (H._raf) return; H._raf = requestAnimationFrame(() => { H._raf = 0; H.cizim(); }); };
@@ -28,23 +50,31 @@ UY.Harita = function (cv, ayar) {
     const cx = UY.lon2x(H.lon, zi), cy = UY.lat2y(H.lat, zi), ts = 256 * sc * K, x0 = Math.floor((cx - W / 2 / K / sc) / 256), x1 = Math.floor((cx + W / 2 / K / sc) / 256), y0 = Math.floor((cy - Hh / 2 / K / sc) / 256), y1 = Math.floor((cy + Hh / 2 / K / sc) / 256);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < 0 || y >= Math.pow(2, zi)) continue; const i = UY.karo(zi, x, y), X = W / 2 + (x * 256 - cx) * sc * K, Y = Hh / 2 + (y * 256 - cy) * sc * K;
       if (i.complete && i.naturalWidth) g.drawImage(i, X, Y, ts + 1, ts + 1); }
-    for (const f of H.ciz) f(g, K); };
-  // dokunma: sürükle / iki parmak / uzun bas / kare çiz
-  const P = new Map(); let d0 = 0, z0 = 0, top = null, bas = null, ut = null, hare = false;
-  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); hare = false; bas = [e.clientX, e.clientY];
-    if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = H.z; clearTimeout(ut); }
-    else { const r = cv.getBoundingClientRect(), K = k(); top = [(e.clientX - r.left) * K, (e.clientY - r.top) * K];
+    for (const f of H.ciz) f(g, K);
+    const uK = tabK(), uW = Math.round(cer.clientWidth * uK), uH = Math.round(cer.clientHeight * uK); if (ucv.width !== uW || ucv.height !== uH) { ucv.width = uW; ucv.height = uH; } const ug = ucv.getContext("2d"); ug.clearRect(0, 0, uW, uH); for (const f of H.ust) f(ug, uK, uW, uH); };
+  // dokunma: sürükle / iki parmak (yakınlaştır + çevir; birlikte yukarı-aşağı = yatır) / uzun bas / kare çiz. 🔄 açıkken ya da farenin sağ tuşuyla tek parmak çevirir-yatırır
+  const P = new Map(); let d0 = 0, z0 = 0, top = null, bas = null, ut = null, hare = false, iki = null, sagT = false;
+  const aci = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, fark = a => ((a + 180) % 360 + 360) % 360 - 180;
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { hare = false; bas = [e.clientX, e.clientY]; sagT = e.button === 2 || e.ctrlKey; }
+    if (P.size === 2) { hare = true; const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = H.z; iki = {a: a.slice(), b: b.slice(), ac: aci(a, b), don: H.don, egim: H.egim, tur: "", dondu: false}; clearTimeout(ut); if (H.kareCiz) { H.kareCiz = null; H.yenile(); } }
+    else if (P.size === 1) { top = H.yerel(e.clientX, e.clientY);
       if (H.kareMod) { H.kareCiz = {a: H.ll(...top), b: H.ll(...top)}; H.yenile(); return; }
-      clearTimeout(ut); ut = setTimeout(() => { if (!hare && H.uzunBas) H.uzunBas(H.ll(...top)); }, 650); } });
-  cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); const K = k();
+      clearTimeout(ut); if (!sagT && !H.cevirMod) ut = setTimeout(() => { if (!hare && H.uzunBas) H.uzunBas(H.ll(...top)); }, 650); } });
+  cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
     if (Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) { hare = true; clearTimeout(ut); }
-    if (H.kareMod && H.kareCiz && P.size === 1) { const r = cv.getBoundingClientRect(); H.kareCiz.b = H.ll((e.clientX - r.left) * K, (e.clientY - r.top) * K); H.yenile(); return; }
-    if (P.size === 1) { const x = UY.lon2x(H.lon, H.z) - (e.clientX - o[0]), y = UY.lat2y(H.lat, H.z) - (e.clientY - o[1]); H.lon = UY.x2lon(x, H.z); H.lat = UY.y2lat(y, H.z); H.yenile(); H.oynadi && H.oynadi(); }
-    else if (P.size === 2) { const [a, b] = [...P.values()]; H.z = Math.min(H.zEn, Math.max(3, z0 + Math.log2(Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1)))); H.yenile(); H.oynadi && H.oynadi(); } });
-  const bit = e => { P.delete(e.pointerId); clearTimeout(ut);
+    if (H.kareMod && H.kareCiz && P.size === 1) { H.kareCiz.b = H.ll(...H.yerel(e.clientX, e.clientY)); H.yenile(); return; }
+    if (P.size === 1 && (sagT || H.cevirMod)) { if (hare) H.cevir(H.don + (e.clientX - o[0]) * 0.5, H.egim - (e.clientY - o[1]) * 0.3); H.oynadi && H.oynadi(); }
+    else if (P.size === 1) { const a = duzlem(...o), b = duzlem(e.clientX, e.clientY), x = UY.lon2x(H.lon, H.z) - (b[0] - a[0]), y = UY.lat2y(H.lat, H.z) - (b[1] - a[1]); H.lon = UY.x2lon(x, H.z); H.lat = UY.y2lat(y, H.z); H.yenile(); H.oynadi && H.oynadi(); }
+    else if (P.size === 2 && iki) { const [a, b] = [...P.values()], dis = Math.hypot(a[0] - b[0], a[1] - b[1]), da = a[1] - iki.a[1], db = b[1] - iki.b[1], dA = fark(aci(a, b) - iki.ac);
+      if (!iki.tur) { if (Math.abs(dis - d0) > 14 || Math.abs(dA) > 7) iki.tur = "yak"; else if (da * db > 0 && Math.min(Math.abs(da), Math.abs(db)) > 12) { iki.tur = "yat"; iki.y = (a[1] + b[1]) / 2; } else return; }
+      if (iki.tur === "yat") H.cevir(H.don, iki.egim - ((a[1] + b[1]) / 2 - iki.y) * 0.3);
+      else { H.z = Math.min(H.zEn, Math.max(3, z0 + Math.log2(dis / (d0 || 1)))); if (!iki.dondu && Math.abs(dA) > 9) { iki.dondu = true; iki.ac += dA; } if (iki.dondu) H.cevir(iki.don + fark(aci(a, b) - iki.ac), H.egim); H.yenile(); }
+      H.oynadi && H.oynadi(); } });
+  const bit = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); clearTimeout(ut); iki = null;
     if (H.kareMod && H.kareCiz) { const q = H.kareCiz; H.kareCiz = null; const n = [Math.max(q.a[0], q.b[0]), Math.min(q.a[1], q.b[1]), Math.min(q.a[0], q.b[0]), Math.max(q.a[1], q.b[1])];
       if (UY.mesafe(n[0], n[1], n[2], n[3]) > 3 && H.kareBit) H.kareBit({k: n[0], b: n[1], g: n[2], d: n[3]}); H.yenile(); return; }
-    if (!hare && top && e.type === "pointerup" && H.dokun) { const r = cv.getBoundingClientRect(), K = k(); H.dokun(H.ll((e.clientX - r.left) * K, (e.clientY - r.top) * K), [(e.clientX - r.left) * K, (e.clientY - r.top) * K]); } };
+    if (!hare && !sagT && top && e.type === "pointerup" && H.dokun) { const q = H.yerel(e.clientX, e.clientY); H.dokun(H.ll(...q), q); } };
   cv.addEventListener("pointerup", bit); cv.addEventListener("pointercancel", bit);
   cv.addEventListener("wheel", e => { e.preventDefault(); H.z = Math.min(H.zEn, Math.max(3, H.z + (e.deltaY < 0 ? 0.5 : -0.5))); H.yenile(); }, {passive: false});
   H.ciz.push((g, K) => { if (!H.kareCiz) return; const a = H.px(...H.kareCiz.a), b = H.px(...H.kareCiz.b); g.setLineDash([6 * K, 4 * K]); g.strokeStyle = "#22d3ee"; g.lineWidth = 2 * K; g.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.setLineDash([]); });

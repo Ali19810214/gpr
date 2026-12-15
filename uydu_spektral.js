@@ -131,15 +131,16 @@ function lejant() { const c = $s("spLej"); if (!c || !GOSTER) return; const g = 
 const izgPx = (L, gx, gy) => H.px(L.A.k - (L.A.k - L.A.g) * gy / L.h, L.A.b + (L.A.d - L.A.b) * gx / L.w);
 // çizim: uydu_ek görüntü katmanının üstü, sayfanın analiz katmanlarının altı
 H.ciz.splice(Math.min(1, H.ciz.length), 0, (g, K) => { if (!KATMAN || !GOSTER) return; const L = KATMAN, p = H.px(L.A.k, L.A.b), q = H.px(L.A.g, L.A.d);
-  g.save(); if (SP.perde) { g.beginPath(); g.rect(0, 0, SP.px * H.cv.width, H.cv.height); g.clip(); } g.globalAlpha = SP.alfa / 100; g.imageSmoothingEnabled = SP.islem !== "deger" || L.w < 200; g.drawImage(GOSTER.c, p[0], p[1], q[0] - p[0], q[1] - p[1]); g.globalAlpha = 1;
+  g.save(); if (SP.perde) { H.kes(g, SP.px); g.clip(); } g.globalAlpha = SP.alfa / 100; g.imageSmoothingEnabled = SP.islem !== "deger" || L.w < 200; g.drawImage(GOSTER.c, p[0], p[1], q[0] - p[0], q[1] - p[1]); g.globalAlpha = 1;
   if (KONT.length) { const sx = (q[0] - p[0]) / L.w, sy = (q[1] - p[1]) / L.h; for (const k of KONT) { g.strokeStyle = k.ana ? "rgba(0,0,0,.9)" : "rgba(0,0,0,.55)"; g.lineWidth = (k.ana ? 2.2 : 1.1) * K; g.beginPath(); const s = k.seg; for (let i = 0; i < s.length; i += 4) { g.moveTo(p[0] + (s[i] + .5) * sx, p[1] + (s[i + 1] + .5) * sy); g.lineTo(p[0] + (s[i + 2] + .5) * sx, p[1] + (s[i + 3] + .5) * sy); } g.stroke();
       if (k.ana && s.length > 8) { const i = Math.floor(s.length / 8) * 4; g.fillStyle = "#000"; g.font = `bold ${11 * K}px system-ui`; g.fillText(fmt(k.L), p[0] + s[i] * sx, p[1] + s[i + 1] * sy); } } }
   g.restore();
   for (const [i, t] of TEPE.entries()) { const c = izgPx(L, t.x + .5, t.y + .5); g.fillStyle = "rgba(0,0,0,.6)"; g.strokeStyle = "#fde047"; g.lineWidth = 2.5 * K; g.beginPath(); g.arc(c[0], c[1], 11 * K, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#fde047"; g.font = `bold ${12 * K}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i + 1, c[0], c[1] + K); g.textAlign = "left"; g.textBaseline = "alphabetic"; }
   if (OKU && OKU.son) { const c = H.px(...OKU.son); g.strokeStyle = "#fff"; g.lineWidth = 2 * K; g.beginPath(); g.arc(c[0], c[1], 7 * K, 0, 7); g.stroke(); }
-  if (PROF && PROF.P.length) { g.strokeStyle = "#22d3ee"; g.lineWidth = 3 * K; g.beginPath(); PROF.P.forEach((ll, i) => { const c = H.px(...ll); i ? g.lineTo(...c) : g.moveTo(...c); }); g.stroke(); }
+  if (PROF && PROF.P.length) { g.strokeStyle = "#22d3ee"; g.lineWidth = 3 * K; g.beginPath(); PROF.P.forEach((ll, i) => { const c = H.px(...ll); i ? g.lineTo(...c) : g.moveTo(...c); }); g.stroke(); } });
+H.ust.push((g, K, W, Hh) => { if (!KATMAN || !GOSTER) return; const L = KATMAN;
   // küçük renk çubuğu haritada (sol alt)
-  const bw = 150 * K, bh = 10 * K, bx = 10 * K, by = H.cv.height - 92 * K; g.fillStyle = "rgba(10,14,10,.8)"; g.fillRect(bx - 6 * K, by - 18 * K, bw + 12 * K, bh + 36 * K);
+  const bw = 150 * K, bh = 10 * K, bx = 10 * K, by = Hh - 92 * K; g.fillStyle = "rgba(10,14,10,.8)"; g.fillRect(bx - 6 * K, by - 18 * K, bw + 12 * K, bh + 36 * K);
   for (let x = 0; x < bw; x++) { const [r, gg, b] = GOSTER.pal(x / bw); g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(bx + x, by, 1, bh); }
   g.fillStyle = "#fff"; g.font = `bold ${11 * K}px system-ui`; g.fillText(katBul(L.katId).ad.replace(/^\S+\s/, "").slice(0, 26), bx, by - 5 * K); g.fillText(GOSTER.goreli ? "zayıf" : fmt(GOSTER.lo), bx, by + bh + 13 * K); g.textAlign = "right"; g.fillText(GOSTER.goreli ? "güçlü" : fmt(GOSTER.hi) + " " + birimi(), bx + bw, by + bh + 13 * K); g.textAlign = "left"; });
 

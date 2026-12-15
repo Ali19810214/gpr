@@ -97,7 +97,7 @@ function karolariCiz(g, K, src, fx, alfa, kesX) {
   const W = H.cv.width, Hh = H.cv.height, zi = Math.min(src.maxZ, Math.max(src.minZ || 2, Math.floor(H.z))), sc = 2 ** (H.z - zi);
   const cx = UY.lon2x(H.lon, zi), cy = UY.lat2y(H.lat, zi), ts = 256 * sc * K;
   const x0 = Math.floor((cx - W / 2 / K / sc) / 256), x1 = Math.floor((cx + W / 2 / K / sc) / 256), y0 = Math.floor((cy - Hh / 2 / K / sc) / 256), y1 = Math.floor((cy + Hh / 2 / K / sc) / 256);
-  g.save(); g.globalAlpha = alfa; if (kesX != null) { g.beginPath(); g.rect(0, 0, kesX, Hh); g.clip(); } g.imageSmoothingEnabled = true;
+  g.save(); g.globalAlpha = alfa; if (kesX != null) { H.kes(g, kesX); g.clip(); } g.imageSmoothingEnabled = true;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < 0 || y >= 2 ** zi) continue; const X = W / 2 + (x * 256 - cx) * sc * K, Y = Hh / 2 + (y * 256 - cy) * sc * K;
     const t = karoAl(src, fx, zi, x, y); if (t.hazir && t.c) { g.drawImage(t.c, X, Y, ts + 1, ts + 1); continue; }
     for (let d = 1; d <= 6 && zi - d >= 1; d++) { const p = KC.get(src.id + "|" + (fx || "") + "|" + (zi - d) + "/" + (((x >> d) % 2 ** (zi - d)) + 2 ** (zi - d)) % 2 ** (zi - d) + "/" + (y >> d)); if (p && p.hazir && p.c) { const f = 256 / 2 ** d, sx = (x - ((x >> d) << d)) * f, sy = (y - ((y >> d) << d)) * f; g.drawImage(p.c, sx, sy, f, f, X, Y, ts + 1, ts + 1); break; } } }
@@ -110,7 +110,7 @@ const YOLLAR = {id: "yollar", url: (z, x, y) => `https://server.arcgisonline.com
 // ======================= ⇔ ANALİZ PERDESİ =======================
 // sayfanın kendi çizimleri (analiz renkleri, adaylar, izler) perdenin SOLUNDA görünür; sağında altındaki uydu görüntüsü (yer) çıplak görünür
 const AP = {aktif: false, x: 0.5};
-for (let i = 0; i < H.ciz.length; i++) { const f = H.ciz[i]; H.ciz[i] = (g, K) => { if (!AP.aktif) return f(g, K); g.save(); g.beginPath(); g.rect(0, 0, AP.x * H.cv.width, H.cv.height); g.clip(); f(g, K); g.restore(); }; }
+for (let i = 0; i < H.ciz.length; i++) { const f = H.ciz[i]; H.ciz[i] = (g, K) => { if (!AP.aktif) return f(g, K); g.save(); H.kes(g, AP.x); g.clip(); f(g, K); g.restore(); }; }
 (() => { const p = $e("ekAP"), tut = p.querySelector("i"); let s = false;
   const yerles = () => { p.style.left = AP.x * 100 + "%"; };
   tut.addEventListener("pointerdown", e => { s = true; tut.setPointerCapture(e.pointerId); e.stopPropagation(); });
@@ -122,10 +122,10 @@ for (let i = 0; i < H.ciz.length; i++) { const f = H.ciz[i]; H.ciz[i] = (g, K) =
 // 1) görüntü katmanı (eski yıl ve/veya filtre) — sayfanın analiz katmanlarının ALTINDA
 H.ciz.unshift((g, K) => {
   const yilS = YIL.aktif ? YIL.L[YIL.i] : null, fx = AYR.fx || "";
-  if (yilS && YIL.mod === "perde") { const kx = YIL.perde * H.cv.width; karolariCiz(g, K, yilS, fx, 1, kx);
-    if (fx) { g.save(); g.beginPath(); g.rect(kx, 0, H.cv.width, H.cv.height); g.clip(); karolariCiz(g, K, ESRI, fx, 1); g.restore(); } }   // perdenin solu: eski yıl, sağı: bugün
-  else if (yilS) karolariCiz(g, K, yilS, fx, YIL.mod === "sayd" ? AYR.katSay / 100 : 1, fx && FXP.on ? FXP.x * H.cv.width : null);
-  else if (fx) karolariCiz(g, K, ESRI, fx, FXP.alfa, FXP.on ? FXP.x * H.cv.width : null);
+  if (yilS && YIL.mod === "perde") { const kx = YIL.perde; karolariCiz(g, K, yilS, fx, 1, kx);
+    if (fx) { g.save(); H.kes(g, kx, true); g.clip(); karolariCiz(g, K, ESRI, fx, 1); g.restore(); } }   // perdenin solu: eski yıl, sağı: bugün
+  else if (yilS) karolariCiz(g, K, yilS, fx, YIL.mod === "sayd" ? AYR.katSay / 100 : 1, fx && FXP.on ? FXP.x : null);
+  else if (fx) karolariCiz(g, K, ESRI, fx, FXP.alfa, FXP.on ? FXP.x : null);
   if (DEM.aktif) karolariCiz(g, K, DEM.src(), "", AYR.demSay / 100);
   for (const o of HAR.L) if (o.gor && o.cv) harCiz(g, K, o);
   if (HAR.ref && HAR.ref.o && !HAR.ref.o.gor) harCiz(g, K, HAR.ref.o);
@@ -611,7 +611,7 @@ function cekimPan() { panAc("📍 Çekimlerim haritada", `<div class="ekKutu"><d
   d.querySelectorAll("[data-cp]").forEach(b => b.onclick = () => { location.href = L[+b.dataset.cp].sayfa; }); }); }
 if (AYR.cek) setTimeout(cekimYukle, 800);
 // haritada çekim kutusuna dokununca kart
-H.cv.addEventListener("pointerup", e => { if (!AYR.cek || !CEKIM.length || OLC.mod || HAR.ref) return; const r = H.cv.getBoundingClientRect(), K = H.cv.width / r.width, x = (e.clientX - r.left) * K, y = (e.clientY - r.top) * K;
+H.cv.addEventListener("pointerup", e => { if (!AYR.cek || !CEKIM.length || OLC.mod || HAR.ref) return; const K = H.cv.width / H.cv.clientWidth, [x, y] = H.yerel(e.clientX, e.clientY);
   const c = CEKIM.find(c => { const q = H.px(...c.p); return Math.abs(q[0] - x) < 14 * K && Math.abs(q[1] - y) < 14 * K; }); if (!c) return;
   const kt = $e("ekKart"); kt.innerHTML = `<b style="color:${c.renk}">■</b> <b>${esc(c.ad)}</b><div class="ekNot" style="color:#c7d2b5">${esc(c.cihaz)} · ${c.tarih ? new Date(c.tarih).toLocaleString("tr-TR") : ""}<br>${c.p[0].toFixed(6)}, ${c.p[1].toFixed(6)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="ekBtn m" id="ekKP">Programda aç</button><button class="ekBtn" id="ekKH">🎯 Hedef</button><button class="ekBtn" id="ekKX">✕</button></div>`;
   kt.style.display = "block"; $e("ekKP").onclick = () => location.href = c.sayfa; $e("ekKH").onclick = () => { EK.hedefYap(c.p[0], c.p[1], c.ad); kt.style.display = "none"; }; $e("ekKX").onclick = () => kt.style.display = "none"; });
@@ -652,7 +652,7 @@ async function raporYap() { const W = 1240, Hh = 1754, c = document.createElemen
   const kat = [YIL.aktif && YIL.L[YIL.i] ? `Görüntü: ${YIL.L[YIL.i].tur} ${YIL.L[YIL.i].ad} (${YIL.mod})` : "Görüntü: bugün (Esri)", AYR.fx ? "Filtre: " + (FX.ADLAR.find(f => f[0] === AYR.fx) || [0, AYR.fx])[1] : "", DEM.aktif ? "Kabartma: " + AYR.demMod : ""].filter(Boolean).join("   ·   "); g.fillText(kat, 40, y); y += 20;
   const mw = W - 80, mh = Math.round(mw * H.cv.height / H.cv.width), mh2 = Math.min(mh, 900); try { g.drawImage(H.cv, 0, 0, H.cv.width, H.cv.height * mh2 / mh, 40, y + 10, mw, mh2); } catch (e) { g.fillText("(harita resmi alınamadı)", 40, y + 40); } g.strokeStyle = "#333"; g.lineWidth = 2; g.strokeRect(40, y + 10, mw, mh2);
   // ölçek çubuğu
-  const mppE = UY.mpp(H.lat, H.z) / (H.cv.width / H.cv.getBoundingClientRect().width) * H.cv.width / mw; let sm = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(v => v / mppE > 120) || 5000; const sp = sm / mppE;
+  const mppE = UY.mpp(H.lat, H.z) / (H.cv.width / H.cv.clientWidth) * H.cv.width / mw; let sm = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(v => v / mppE > 120) || 5000; const sp = sm / mppE;
   g.fillStyle = "#fff"; g.fillRect(56, y + mh2 - 34, sp + 20, 28); g.fillStyle = "#000"; g.fillRect(66, y + mh2 - 16, sp, 6); g.font = "bold 16px system-ui"; g.fillText(mFmt(sm), 66 + sp + 6 > 56 + sp + 20 ? 70 : 70, y + mh2 - 20);
   g.fillStyle = "#000"; g.font = "bold 26px system-ui"; g.fillText("K ↑", W - 100, y + 50); y += mh2 + 50;
   const sat = []; try { if (SAYFA === "ua" && typeof ANALIZLER !== "undefined") ANALIZLER.forEach(a => sat.push(`${a.ad}: ${a.ad2.map((t, i) => `${i + 1} ${t.tur} (${t.lat.toFixed(6)}, ${t.lon.toFixed(6)})`).join("; ") || "iz yok"}`));

@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s176 (15.12.2026): uydu haritaları elle çevrilir ve yatırılır (iki parmak, 🔄, farenin sağ tuşu) — UYDU ANALİZ 11, ORBİTRA 10, MAGPRO 10.
 // s175 (15.12.2026): MAGPRO GİBİ 9 — DEM ayarları 3D'nin altında (3D sabit), ÇEKİM'de koordinat / yer adı, sensör yokken 0 kaydı yok, MAGPRO.apk siteden iner.
 // s174 (15.12.2026): MAGPRO GİBİ 8 + UYDU ANALİZ GİBİ 10 — birleşik: MAGPRO'da UYDU sekmesi, uyduda seçilen yerde manyetik çekim, katmanlar iki haritada.
 // s173 (15.12.2026): MAGPRO GİBİ 7 — çekim uydu haritasının üzerinde (magpro_uydu.js): alan haritada, hücreler yerinde boyanır, GPS + pusula, sonuç ve hedefler uyduda.

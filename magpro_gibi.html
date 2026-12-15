@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 9</title>
+<title>MAGPRO GİBİ · Sürüm 10</title>
 <link rel="icon" href="simge-192.png">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
@@ -52,7 +52,6 @@ canvas{display:block;max-width:100%}
 .hedef b{color:#00e5ff}
 .hedef.bos b{color:#60a5fa}.hedef.met b{color:#f87171}
 #uc,#demUc{width:100%;height:56vh;min-height:300px;background:#050b16;border-radius:10px;touch-action:none;position:relative}
-#demHarita{width:100%;height:46vh;min-height:280px;display:block;touch-action:none;border-radius:10px}
 .lst{border:1px solid #1e3a5f;border-radius:9px;padding:8px;margin:6px 0}
 .lst .sat button{padding:6px 9px}
 #rapor{display:none}
@@ -73,7 +72,9 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 .uyKur .uyGit{flex:1 1 100%;margin:0}
 /* s173: uydu haritası üzerinde çekim */
 .uy{position:relative;margin-top:8px;border-radius:10px;overflow:hidden;background:#0b1220}
-.uy canvas{width:100%;height:46vh;min-height:260px;touch-action:none}
+.uy .uyCer{height:46vh!important;min-height:260px}
+.uy:not(.tam) .uyDon{display:none!important}
+.demCer{height:46vh;min-height:280px}
 .uy:not(.tam) .uyUst,.uy:not(.tam) .uyAlt,.uy:not(.tam) .uyKur{display:none}
 .uy:not(.tam) .uyYan .yt,.uy.tam [data-k=tam]{display:none}
 .uyYan{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
@@ -82,7 +83,7 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 .uyHar{position:relative;flex:1;min-height:0}
 .uyYaz{position:absolute;left:8px;bottom:8px;right:60px;pointer-events:none;font:700 13px system-ui;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
 .uy.tam{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-.uy.tam canvas{position:absolute;inset:0;height:100%;min-height:0;border-radius:0}
+.uy.tam .uyCer{position:absolute!important;inset:0;height:100%!important;min-height:0}
 .uyUst{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#0f1a2e;border-bottom:1px solid #1e3a5f}
 .uyUst .dg{font:800 26px ui-monospace,Consolas,monospace;color:#00ffe1;white-space:nowrap}
 .uyUst .bl{font:700 12px/1.35 system-ui;color:#cbd5e1;min-width:0;flex:1}
@@ -97,7 +98,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 9</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 10</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -202,7 +203,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
  <div class="grid2">
   <div>
    <div class="kutu"><h3>CANLI UYDU HARİTASI &amp; PARSEL ÇİZİMİ</h3>
-    <canvas id="demHarita"></canvas>
+    <div class="demCer"><canvas id="demHarita"></canvas></div>
     <div class="sat"><button class="d" id="dCiz">▭ PARSEL ÇİZ</button><button class="d" id="dMikro">🔍 25m MİKRO ODAK</button><button class="d" id="dGps">📍 HARİTADAN GPS PİNİ SEÇ</button><button class="d" id="dAB">📏 A-B MESAFE ÖLÇ</button><button class="d k" id="dSil">🗑 PARSELİ SİL / TEMİZLE</button></div>
    </div>
    <div class="kutu"><h3>3D ÖN KEŞİF</h3><div id="demUcY"><div id="demUc"></div></div>
