@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.0</title>
+<title>UYDU İZ v1.1</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -51,7 +51,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.0</div>
+<div id="ver">UYDU İZ v1.1</div>
 <div id="sheet">
  <div id="tabs">
   <button data-t="kar" class="on">1 Karşılaştır</button>
@@ -199,7 +199,7 @@ async function mosaic(tpl,z,maxT){
  while((y1-y0+1)>maxT){y0++;if((y1-y0+1)>maxT)y1--}
  const W=(x1-x0+1)*256,H=(y1-y0+1)*256,cv=document.createElement('canvas');cv.width=W;cv.height=H;
  const g=cv.getContext('2d');const jobs=[];let bad=0;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(loadImg(tpl.replace('{z}',z).replace('{y}',y).replace('{x}',x)).then(i=>{if(i)g.drawImage(i,(x-x0)*256,(y-y0)*256);else bad++}));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)jobs.push(loadImg(tpl.replace('{z}',z).replace('{y}',y).replace('{x}',x)+'?blankTile=false').then(i=>{if(i)g.drawImage(i,(x-x0)*256,(y-y0)*256);else bad++}));
  await Promise.all(jobs);
  let d;try{d=g.getImageData(0,0,W,H).data}catch(e){throw new Error('Görüntü okunamadı (CORS)')}
  return{d,W,H,x0,y0,z,bad};
@@ -266,11 +266,14 @@ window.__add=k=>{const c=window.__cur[k];addNok(c.lat,c.lon,c.name+' (%'+c.score
 $('#runIz').onclick=async()=>{
  const a=$('#relA').value,b=$('#relB').value;
  if(a===b){msg('A ve B farklı tarih olmalı. Önce 1. sekmede tarih seç.');return}
- const z=Math.min(+$('#zSel').value,19);
+ let z=Math.min(+$('#zSel').value,19);
  if(map.getZoom()<z-3){msg('Alan çok geniş; biraz yakınlaş (en az '+(z-3)+'. seviye).');return}
  msg('Görüntüler indiriliyor…');
  try{
-  const [mA,mB]=await Promise.all([mosaic(tplOf(a),z,8),mosaic(tplOf(b),z,8)]);
+  let mA,mB,z2=z;
+  for(;;){[mA,mB]=await Promise.all([mosaic(tplOf(a),z2,8),mosaic(tplOf(b),z2,8)]);
+   const tot=(mA.W/256)*(mA.H/256);if((mA.bad+mB.bad)<=tot*0.1||z2<=15)break;z2--;msg('Bu yerde z'+(z2+1)+' fotoğrafı yok, z'+z2+' deneniyor…')}
+  const z0=z;z=z2;
   msg('Karşılaştırılıyor…');await new Promise(r=>setTimeout(r,30));
   const W=mA.W,H=mA.H,n=W*H,fA=feats(mA),fB=feats(mB);
   const [dx,dy]=bestShift(fA.L,fB.L,W,H);
@@ -303,17 +306,17 @@ $('#runIz').onclick=async()=>{
   overlay(rgba,mA);
   list.sort((p,q)=>q.score-p.score);
   showCands(list.slice(0,60),$('#listIz'),`${dateOf(a)} → ${dateOf(b)}`);
-  msg(`Bitti. Kayma düzeltmesi: ${dx},${dy} px. Piksel ≈ ${px.toFixed(2)} m. ${list.length} iz bulundu${list.length>60?' (ilk 60 gösteriliyor)':''}.${mA.bad+mB.bad?' Eksik karo: '+(mA.bad+mB.bad):''}`);
+  msg(`Bitti (z${z}${z<z0?', bu yerde daha yakın fotoğraf yok':''}). Kayma düzeltmesi: ${dx},${dy} px. Piksel ≈ ${px.toFixed(2)} m. ${list.length} iz bulundu${list.length>60?' (ilk 60 gösteriliyor)':''}.${mA.bad+mB.bad?' Eksik karo: '+(mA.bad+mB.bad):''}`);
  }catch(e){msg('Hata: '+e.message)}
 };
 
 // ---------- 3: tek görüntü iz ----------
 $('#runTek').onclick=async()=>{
- const a=$('#relA').value,z=Math.min(19,map.getZoom()+1);
+ const a=$('#relA').value;let z=Math.min(19,map.getZoom()+1);
  if(map.getZoom()<15){msg('Biraz yakınlaş (en az 15. seviye).');return}
  msg('Görüntü indiriliyor…');
  try{
-  const m=await mosaic(tplOf(a),z,8);const W=m.W,H=m.H,n=W*H,f=feats(m);
+  let m,z2=z;for(;;){m=await mosaic(tplOf(a),z2,8);if(m.bad<=(m.W/256)*(m.H/256)*0.1||z2<=15)break;z2--}z=z2;const W=m.W,H=m.H,n=W*H,f=feats(m);
   let L1=boxBlur(f.L,W,H,2),G1=boxBlur(f.G,W,H,2);
   const lat0=t2ll(m.x0,m.y0+H/512,z)[0],px=mPerPx(lat0,z),R=Math.max(8,Math.round(15/px));
   const bL=boxBlur(L1,W,H,R),bG=boxBlur(G1,W,H,R);
