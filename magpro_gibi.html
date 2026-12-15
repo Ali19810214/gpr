@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 12</title>
+<title>MAGPRO GİBİ · Sürüm 13</title>
 <link rel="icon" href="magpro-192.png">
 <link rel="manifest" href="magpro.webmanifest">
 <script>
@@ -115,7 +115,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 12</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 13</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -137,14 +137,14 @@ body.uyTam #bildir{bottom:auto;top:130px}
   <div id="ayGrid">
    <div class="sat"><label>Yan hat sayısı (X) <input type="number" id="gX" min="2" max="80" value="10"></label><label>İleri adım sayısı (Y) <input type="number" id="gY" min="2" max="120" value="10"></label></div>
    <div class="sat"><label>Adım aralığı (cm) <input type="number" id="gAd" min="5" max="500" value="50"></label>
-    <select id="gYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option></select>
+    <select id="gYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option><option value="c">⇅ İki yön (gidiş + dönüş)</option></select>
     <select id="gKip"><option value="m">Manuel</option><option value="o">Otomatik</option></select>
     <label>Otomatik aralık (sn) <input type="number" id="gSn" min="0.3" max="10" step="0.1" value="1"></label></div>
   </div>
   <div id="aySaha" style="display:none">
    <div class="sat"><label>X Genişlik (m) <input type="number" id="sW" min="1" max="200" step="0.5" value="10"></label><label>Y Uzunluk (m) <input type="number" id="sL" min="1" max="200" step="0.5" value="10"></label><label>Hat sayısı <input type="number" id="sN" min="2" max="100" value="10"></label></div>
    <div class="sat"><select id="sAd"><option value="25">Hassas (25 cm - 4 nokta/m)</option><option value="50" selected>Standart (50 cm - 2 nokta/m)</option><option value="100">Hızlı (100 cm - 1 nokta/m)</option></select>
-    <select id="sYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option></select>
+    <select id="sYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option><option value="c">⇅ İki yön (gidiş + dönüş)</option></select>
     <label>Hız (Hz) <input type="number" id="sHz" min="1" max="10" value="5"></label></div>
    <div class="not" id="sGeo"></div>
   </div>
@@ -289,7 +289,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
  <h3>MAGPRO GİBİ — KULLANIM KILAVUZU</h3>
  <h4>Nasıl ölçer</h4><p>Telefonun içindeki üç eksenli manyetometre X, Y, Z alanını okur; program toplam alan şiddetini (√(X²+Y²+Z²), µT) hesaplar. SIFIRLA ile o yerin doğal değeri referans alınır; ekranda referanstan farkı (Δ µT) görürsünüz. Kazanç (Gain) bu farkı büyütür.</p>
  <h4>Hazırlık</h4><ul><li>Üzerinizde kemer tokası, saat, anahtar gibi metal olmasın.</li><li>Telefonu bel hizasında, yere paralel tutun; SIFIRLA'ya basıp 2 saniye sabit tutun.</li><li>Tarama boyunca telefonun baktığı yönü değiştirmeyin.</li><li>Değerler takılırsa telefonu havada "8" çizerek sallayın.</li></ul>
- <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere oturur; 🧭 ile bakış yönünü seçin (güneye bakarak = kuzey arkada, kuzeye bakarak = güney arkada, doğu, batı, pusula). 3D düğmesi ölçümleri haritanın üstünde sütun olarak yükseltir. ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür.</li></ul>
+ <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere oturur; 🧭 ile bakış yönünü seçin (güneye bakarak = kuzey arkada, kuzeye bakarak = güney arkada, doğu, batı, pusula). 3D düğmesi ölçümleri haritanın üstünde sütun olarak yükseltir. ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür. ⇅ İki yön: aynı hat önce gidiş, sonra dönüş ölçülür, ikisinin ortalaması alınır.</li></ul>
  <h4>Uydu analizi</h4><p>UYDU sekmesinde haritaya uzun basın: analizler, hedef, kayıtlı nokta ve 🧲 BURADA MANYETİK ÇEKİM. Uydu analizinin izleri çekim haritasında da görünür; çekiminizin sonucu da UYDU haritasında görünür.</p>
  <h4>Analiz</h4><ul><li>Kırmızı/sıcak: yüksek manyetik (metal / dipol). Mavi/soğuk: düşük manyetik (boşluk, yapı ya da manyetiği düşük dolgu).</li><li>Haritaya dokununca X, Y, değer ve o noktadan geçen X/Y kesitleri görünür.</li><li>Filtreler: Medyan (gürültü), Düşey türev (kenar), Analitik sinyal (çift kutupları birleştirir), Kalıntı (bölgesel eğimi çıkarır), Tilt (derin, zayıf hedefleri dengeler).</li><li>Derinlik, anomalinin yarı-genişliğinden tahmin edilir (sensör yüksekliği düşülür). Hedef ne kadar derinse anomali o kadar geniş ve yayvan görünür.</li><li>Yüksek gerilim hatları, trafo, araba ve demir çit yakınında ölçümler yanıltıcı olabilir.</li></ul>
  <h4>DEM İstasyonu</h4><p>Uydu haritasında parsel çizilir; o parselin arazi yüksekliği (DEM) indirilir, 3D yüzey, yerel çöküntü/kabarıklık haritası, A-B yan kesit çıkarılır. "BU PARSELİ MAGPRO'DA AÇ" ile DEM sapma haritası ANALİZ ekranında açılır. Her çöküntünün ölçüsü ve tahmini derinliği (~) yanında yazar.</p>

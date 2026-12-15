@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s179 (16.12.2026): MAGPRO GİBİ 13 — ⇅ iki yön çekim (aynı hat gidiş + dönüş, ortalama).
 // s178 (16.12.2026): MAGPRO GİBİ 12 — bakış yönü seçimi (başlangıç: kuzey arkada), haritada canlı 3D sütunlar, 3D sekmesinde yönler.
 // s177 (16.12.2026): MAGPRO GİBİ 11 — bilgisayar düzeni, sürükle-bırak çoklu CSV, 3D internetsiz (three.module.min.js), kendi simgesi.
 // s176 (15.12.2026): uydu haritaları elle çevrilir ve yatırılır (iki parmak, 🔄, farenin sağ tuşu) — UYDU ANALİZ 11, ORBİTRA 10, MAGPRO 10.

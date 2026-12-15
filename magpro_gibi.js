@@ -5,7 +5,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "12";
+const SURUM = "13";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -99,8 +99,8 @@ document.querySelectorAll("#modlar button").forEach(b => b.onclick = () => { if 
 function sahaGeo() { const w = +$("sW").value, n = +$("sN").value, d = n > 1 ? w / (n - 1) : w, a = +$("sAd").value / 100; $("sGeo").textContent = Math.abs(d - a) < 0.01 ? `✅ Kare Grid: Hatlar arası ${d.toFixed(2)} m` : `⚠️ Asimetrik Grid: Hatlar arası ${d.toFixed(2)} m (adım ${a.toFixed(2)} m)`; }
 ["sW", "sN", "sAd"].forEach(i => $(i).oninput = sahaGeo);
 const durumYazi = () => !C.aktif ? "HAZIR / BEKLEMEDE" : C.dur ? (C.mod === "grid" ? "DURAKLATILDI" : `HAT ${C.hat + 1} BİTTİ - BEKLİYOR`) : `● KAYITTA - HAT ${C.hat + 1} / ${hedefHat()}`;
-const hedefHat = () => C.mod === "grid" ? +$("gX").value : C.mod === "saha" ? +$("sN").value : C.mod === "logger" ? +$("lN").value : +$("pN").value;
-function sayacYaz() { const orn = C.mod === "grid" ? (G && C.aktif ? G.sira.length : 0) : C.hatlar.reduce((a, h) => a + h.length, 0) + C.hatV.length + (C.mod === "gps" ? 0 : 0);
+const hedefHat = () => C.mod === "grid" ? +$("gX").value : C.mod === "saha" ? +$("sN").value * ($("sYol").value === "c" ? 2 : 1) : C.mod === "logger" ? +$("lN").value : +$("pN").value;
+function sayacYaz() { const orn = C.mod === "grid" ? (G && C.aktif ? cift(G) ? C.kc : G.sira.length : 0) : C.hatlar.reduce((a, h) => a + h.length, 0) + C.hatV.length + (C.mod === "gps" ? 0 : 0);
   $("sayac").textContent = `HAT: ${C.aktif ? Math.min(C.hat + 1, hedefHat()) : 0} / ${hedefHat()} | ÖRNEK: ${!C.aktif ? 0 : C.mod === "gps" ? C.gps.length : orn}`; $("durum").textContent = durumYazi(); $("canliA").textContent = durumYazi();
   $("bBas").textContent = C.aktif ? (C.dur ? "▶ DEVAM ET" : "● ÇEKİM…") : "▶ ÇEKİME BAŞLA"; $("bDur").textContent = C.dur ? "▶ DEVAM ET" : "⏸ DURAKLAT"; }
 function zamanYaz() { if (!C.aktif) { $("zaman").textContent = ""; return; } const s = Math.round((performance.now() - C.t0) / 1000), hs = Math.round((performance.now() - C.hatT0) / 1000), kil = +$("lKil").value;
@@ -109,7 +109,7 @@ setInterval(zamanYaz, 500);
 function cekBaslat() {
   if (C.aktif) { if (C.dur) duraklat(); return; }
   if (!S.var) { if (window.UCEK) UCEK.sensorYok(); else bildir("⚠ Manyetometre veri vermiyor", 3); return; }   // s175: sensör yokken 0 kaydedilmez
-  C.aktif = true; C.dur = false; C.hat = 0; C.adim = 0; C.hatV = []; C.hatR = []; C.hatlar = []; C.hatlarR = []; C.gps = []; C.t0 = C.hatT0 = performance.now(); C.kilit = 0; C.sec = null; C.sonI = null; C.geri = []; C.konum = window.UCEK ? UCEK.konumAl() : null;
+  C.aktif = true; C.dur = false; C.hat = 0; C.adim = 0; C.hatV = []; C.hatR = []; C.hatlar = []; C.hatlarR = []; C.gps = []; C.t0 = C.hatT0 = performance.now(); C.kilit = 0; C.kc = 0; C.sec = null; C.sonI = null; C.geri = []; C.konum = window.UCEK ? UCEK.konumAl() : null;
   if (C.mod === "grid") { const nx = +$("gX").value, ny = +$("gY").value, a = +$("gAd").value / 100; G = gYeni(nx, ny, a, a, "Grid_" + tarihAd(), "telefon"); G.yol = $("gYol").value; G.konum = C.konum; if ($("gKip").value === "o") otoBasla(); }
   else { G = null; const hz = C.mod === "saha" ? +$("sHz").value : C.mod === "logger" ? +$("lHz").value : +$("pHz").value; C.ornT = setInterval(surekliOrnek, 1000 / kis(hz, 1, 10)); if (C.mod === "gps") gpsIzle(); }
   sayacYaz(); canliHarCiz(); if (window.UCEK) UCEK.basladi(); }
@@ -119,19 +119,26 @@ function surekliOrnek() { if (!C.aktif || C.dur) return; if (C.mod === "gps") { 
     if (C.mod === "logger" && C.kilit && (performance.now() - C.hatT0) / 1000 >= C.kilit) sonrakiHat(); }
   sayacYaz(); if (AKTIF === "s_cek") canliHarCiz(); }
 // grid modunda bir örnek: yürüyüş sırasına göre hücre
-function hucreSira(G, k) { const ny = G.ny, x = Math.floor(k / ny), j = k % ny, y = G.yol === "z" && x % 2 ? ny - 1 - j : j; return [x, y]; }
+// s179 çift yön: her hat önce gidiş sonra aynı hattan dönüş ölçülür (k = 0 … 2·nx·ny); hücre = iki ölçümün ortalaması
+const cift = g => !!g && g.yol === "c";
+function ciftKoy(g, i, don, v, r) { const n = g.nx * g.ny; if (!g.gGit) for (const a of ["gGit", "gDon", "rGit", "rDon"]) g[a] = new Array(n).fill(NaN); g[don ? "gDon" : "gGit"][i] = v; g[don ? "rDon" : "rGit"][i] = r; const o = (a, b) => Number.isFinite(a) ? Number.isFinite(b) ? (a + b) / 2 : a : b; g.v[i] = o(g.gGit[i], g.gDon[i]); g.r[i] = o(g.rGit[i], g.rDon[i]); }
+// kayıt: telefonun dönüşten gelen sabit farkı bulunur; yalnız tek yönü ölçülmüş hücreler bu farka göre düzeltilir
+function ciftBitir(g) { if (!cift(g) || !g.gGit) return; for (const [a, b, h] of [["gGit", "gDon", "v"], ["rGit", "rDon", "r"]]) { const f = g[a].map((q, i) => g[b][i] - q).filter(Number.isFinite), m = f.length ? medyan(f) : 0; if (h === "v") g.fark = f.length ? m : null; g[h] = g[a].map((q, i) => { const w = g[b][i]; return Number.isFinite(q) ? Number.isFinite(w) ? (q + w) / 2 : q + m / 2 : Number.isFinite(w) ? w - m / 2 : g[h][i]; }); } for (const a of ["gGit", "gDon", "rGit", "rDon"]) delete g[a]; }
+function hucreSira(G, k) { if (cift(G)) { const j = k % (2 * G.ny); return [Math.floor(k / (2 * G.ny)), j < G.ny ? j : 2 * G.ny - 1 - j]; } const ny = G.ny, x = Math.floor(k / ny), j = k % ny, y = G.yol === "z" && x % 2 ? ny - 1 - j : j; return [x, y]; }
 // s173: sıradaki hücre; haritada dokunulan hücre (C.sec) öne geçer, sonra oradan devam edilir
 const siraK = (g, i) => { const x = i % g.nx, y = (i / g.nx) | 0; return x * g.ny + (g.yol === "z" && x % 2 ? g.ny - 1 - y : y); };
-function sonrakiK(g) { if (C.sec != null) return C.sec; const n = g.nx * g.ny, alin = new Set(g.sira); if (alin.size >= n) return -1; const son = C.sonI != null ? C.sonI : g.sira.length ? g.sira[g.sira.length - 1] : -1, k0 = son < 0 ? 0 : siraK(g, son) + 1;
+function sonrakiK(g) { if (cift(g)) return C.kc < 2 * g.nx * g.ny ? C.kc : -1; if (C.sec != null) return C.sec; const n = g.nx * g.ny, alin = new Set(g.sira); if (alin.size >= n) return -1; const son = C.sonI != null ? C.sonI : g.sira.length ? g.sira[g.sira.length - 1] : -1, k0 = son < 0 ? 0 : siraK(g, son) + 1;
   for (let q = 0; q < n; q++) { const k = (k0 + q) % n; if (!alin.has(gIdx(g, ...hucreSira(g, k)))) return k; } return -1; }
 function ornekAl() { if (!C.aktif || C.mod !== "grid" || !G) return; const k = sonrakiK(G); if (k < 0) { bildir("Tarama Tamamlandı, Lütfen Kaydedin veya Sıfırlayın."); return; }
+  if (cift(G)) { const ny = G.ny, [x, y] = hucreSira(G, k), i = gIdx(G, x, y), don = Math.floor(k / ny) % 2 === 1; ciftKoy(G, i, don, S.deg, S.dHam); if (!G.sira.includes(i)) G.sira.push(i); C.kc = k + 1;
+    if (C.kc >= 2 * G.nx * ny) { C.hat = G.nx - 1; clearInterval(C.oto); bildir("Tüm hatlar tamamlandı. Kayıt hazırlanıyor…"); setTimeout(cekKaydet, 600); } else { C.hat = Math.floor(C.kc / (2 * ny)); if (C.kc % ny === 0) bildir(don ? `Yeni Hat: ${C.hat + 1}` : `↩ HAT ${C.hat + 1} dönüş`, 1.5); } sayacYaz(); canliHarCiz(); return; }
   const [x, y] = hucreSira(G, k), i = gIdx(G, x, y), yeni = !G.sira.includes(i); C.geri.push([{i, v: G.v[i], r: G.r[i], yeni}]); G.v[i] = S.deg; G.r[i] = S.dHam; if (yeni) G.sira.push(i); C.sonI = i; C.sec = null;
   const s = sonrakiK(G); if (s >= 0) { const h = Math.floor(s / G.ny); if (h !== x) bildir(`Yeni Hat: ${h + 1}`, 1.5); C.hat = h; }
   else { C.hat = G.nx - 1; clearInterval(C.oto); bildir("Tüm hatlar tamamlandı. Kayıt hazırlanıyor…"); setTimeout(cekKaydet, 600); }
   sayacYaz(); canliHarCiz(); }
 function sonrakiHat() {
   if (!C.aktif) { bildir("Önce çekimi başlatmalısınız!"); return; }
-  if (C.mod === "grid") { if (!G) return; const k = sonrakiK(G), ny = G.ny; if (k < 0) return; if (k % ny || !G.sira.length) { const L = []; for (let q = k; q < (Math.floor(k / ny) + 1) * ny; q++) { const i = gIdx(G, ...hucreSira(G, q)); if (!G.sira.includes(i)) { G.sira.push(i); L.push({i, v: NaN, r: NaN, yeni: true}); } C.sonI = i; } C.sec = null; C.geri.push(L); }
+  if (C.mod === "grid") { if (!G) return; const k = sonrakiK(G), ny = G.ny; if (k < 0) return; if (cift(G)) { if (k % ny || !k) C.kc = (Math.floor(k / ny) + 1) * ny; C.hat = Math.min(G.nx - 1, Math.floor(C.kc / (2 * ny))); sayacYaz(); canliHarCiz(); return; } if (k % ny || !G.sira.length) { const L = []; for (let q = k; q < (Math.floor(k / ny) + 1) * ny; q++) { const i = gIdx(G, ...hucreSira(G, q)); if (!G.sira.includes(i)) { G.sira.push(i); L.push({i, v: NaN, r: NaN, yeni: true}); } C.sonI = i; } C.sec = null; C.geri.push(L); }
     const s = sonrakiK(G); C.hat = s < 0 ? G.nx - 1 : Math.floor(s / ny); sayacYaz(); canliHarCiz(); return; }
   if (C.mod === "gps") { const n = C.gps.filter(p => p.hat === C.hat).length; if (!n) { bildir("Bu hatta henüz veri yok! Birkaç adım yürüyün."); return; } }
   else { if (C.hatV.length < 2) { bildir("Bu hatta henüz veri yok! Birkaç adım yürüyün."); return; } if (C.mod === "logger" && C.hat === 0 && !C.kilit && +$("lKil").value === 0) {} C.hatlar.push(C.hatV); C.hatlarR.push(C.hatR); C.hatV = []; C.hatR = []; }
@@ -140,7 +147,7 @@ function sonrakiHat() {
   C.dur = C.mod === "saha" || C.mod === "gps"; if (C.dur) bildir(`${C.hat}. Hat Bitti! Tarlanın başına geçip 'DEVAM ET' butonuna basın.`, 3); else bildir("YENİ HATTA GEÇİLİYOR...", 1.5);
   sayacYaz(); canliHarCiz(); }
 function duraklat() { if (!C.aktif) return; C.dur = !C.dur; if (!C.dur) C.hatT0 = performance.now(); sayacYaz(); }
-function geriAl() { if (!C.aktif) return; if (C.mod === "grid" && G && C.geri.length) { for (const q of C.geri.pop().reverse()) { G.v[q.i] = q.v; G.r[q.i] = q.r; if (q.yeni) G.sira.splice(G.sira.lastIndexOf(q.i), 1); } C.sonI = null; C.sec = null; C.hat = Math.floor(Math.max(0, sonrakiK(G)) / G.ny); }
+function geriAl() { if (!C.aktif) return; if (C.mod === "grid" && cift(G)) { if (C.kc) { C.kc--; const i = gIdx(G, ...hucreSira(G, C.kc)), don = Math.floor(C.kc / G.ny) % 2 === 1; ciftKoy(G, i, don, NaN, NaN); if (!don) G.sira = G.sira.filter(q => q !== i); C.hat = Math.floor(C.kc / (2 * G.ny)); } sayacYaz(); canliHarCiz(); return; } if (C.mod === "grid" && G && C.geri.length) { for (const q of C.geri.pop().reverse()) { G.v[q.i] = q.v; G.r[q.i] = q.r; if (q.yeni) G.sira.splice(G.sira.lastIndexOf(q.i), 1); } C.sonI = null; C.sec = null; C.hat = Math.floor(Math.max(0, sonrakiK(G)) / G.ny); }
   else if (C.hatV.length) { C.hatV.pop(); C.hatR.pop(); } sayacYaz(); canliHarCiz(); }
 function cekSil() { if (!C.aktif && !G) return; if (!confirm("Veriler temizlenecek. Emin misiniz?")) return; cekBitir(); G = null; bildir("Çekim silindi"); canliHarCiz(); anCiz(); }
 function cekBitir() { clearInterval(C.oto); clearInterval(C.ornT); C.aktif = false; C.dur = false; sayacYaz(); }
@@ -150,7 +157,8 @@ function hatlardanG(canli) {
   if (!hatlar.length) return null;
   if (C.mod === "saha") { const W = +$("sW").value, L = +$("sL").value, N = +$("sN").value, a = +$("sAd").value / 100, ny = Math.max(2, Math.round(L / a) + 1), yol = $("sYol").value;
     const g = gYeni(N, ny, N > 1 ? W / (N - 1) : W, L / (ny - 1), "Saha_" + tarihAd(), "telefon-saha");
-    for (let x = 0; x < N; x++) { const h = hatlar[x], hr = hatlarR[x]; if (!h) continue; let s = yeniden(h, ny), sr = yeniden(hr, ny); if (yol === "z" && x % 2) { s.reverse(); sr.reverse(); } for (let y = 0; y < ny; y++) { g.v[gIdx(g, x, y)] = s[y]; g.r[gIdx(g, x, y)] = sr[y]; g.sira.push(gIdx(g, x, y)); } }
+    if (yol === "c") { g.yol = "c"; hatlar.slice(0, 2 * N).forEach((h, q) => { const x = q >> 1, don = q % 2 === 1, s = yeniden(h, ny), sr = yeniden(hatlarR[q], ny); if (don) { s.reverse(); sr.reverse(); } for (let y = 0; y < ny; y++) { const i = gIdx(g, x, y); ciftKoy(g, i, don, s[y], sr[y]); if (!don) g.sira.push(i); } }); if (!canli) ciftBitir(g); }
+    else for (let x = 0; x < N; x++) { const h = hatlar[x], hr = hatlarR[x]; if (!h) continue; let s = yeniden(h, ny), sr = yeniden(hr, ny); if (yol === "z" && x % 2) { s.reverse(); sr.reverse(); } for (let y = 0; y < ny; y++) { g.v[gIdx(g, x, y)] = s[y]; g.r[gIdx(g, x, y)] = sr[y]; g.sira.push(gIdx(g, x, y)); } }
     // eksik hatlar nötr zeminle (0) dengelenir
     if (!canli) for (let i = 0; i < g.v.length; i++) if (!Number.isFinite(g.v[i])) { g.v[i] = 0; g.r[i] = 0; }
     return g; }
@@ -168,7 +176,7 @@ function gpsdenG() { const P = C.gps; if (P.length < 4) return null; const la0 =
 function cekKaydet() {
   if (!C.aktif && !G) { bildir("Kaydedilecek veri bulunamadı!"); return; }
   let g = C.mod === "grid" ? G : C.mod === "gps" ? gpsdenG() : hatlardanG(); cekBitir();
-  if (g && C.mod !== "gps" && C.konum) g.konum = C.konum;
+  if (g && C.mod !== "gps" && C.konum) g.konum = C.konum; ciftBitir(g);
   if (!g || !g.v.some(Number.isFinite)) { bildir("Kaydedilecek veri yok!"); return; }
   const plan = hedefHat(), alinan = C.mod === "grid" ? Math.ceil(g.sira.length / g.ny) : C.mod === "gps" ? new Set(C.gps.map(p => p.hat)).size : C.hatlar.length + (C.hatV.length > 1 ? 1 : 0);
   const ad = prompt(`Planlanan: ${plan} Hat | Alınan: ${alinan} Hat\nProje Adı:`, g.ad); if (ad === null) { bildir("Kaydetme iptal — veri ANALİZ ekranında"); } else g.ad = ad.trim() || g.ad;
@@ -186,7 +194,7 @@ function canliHarCiz() { if (window.UCEK && UCEK.ciz()) return; const c = $("can
   const r = c.getBoundingClientRect(), h = Math.min(320, r.width * g.ny / g.nx), [x, W, Hh, K] = tuval(c, h), a = g.v, F = a.filter(Number.isFinite), m = Math.max(AY.span / 100, ...F.map(Math.abs)), pal = PAL[AY.pal] || PAL.classic;
   x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); const cw = W / g.nx, ch = Hh / g.ny;
   for (let yy = 0; yy < g.ny; yy++) for (let xx = 0; xx < g.nx; xx++) { const v = a[gIdx(g, xx, yy)]; if (!Number.isFinite(v)) continue; const [rr, gg, bb] = pal(0.5 + 0.5 * v / m); x.fillStyle = `rgb(${rr},${gg},${bb})`; x.fillRect(xx * cw, Hh - (yy + 1) * ch, cw + 0.5, ch + 0.5); }
-  if (C.aktif && C.mod === "grid" && G.sira.length < g.nx * g.ny) { const [xx, yy] = hucreSira(g, Math.max(0, sonrakiK(g))); x.strokeStyle = "#fff"; x.lineWidth = 2.5 * K; x.strokeRect(xx * cw + 1, Hh - (yy + 1) * ch + 1, cw - 2, ch - 2); } }
+  if (C.aktif && C.mod === "grid" && sonrakiK(g) >= 0) { const [xx, yy] = hucreSira(g, Math.max(0, sonrakiK(g))); x.strokeStyle = "#fff"; x.lineWidth = 2.5 * K; x.strokeRect(xx * cw + 1, Hh - (yy + 1) * ch + 1, cw - 2, ch - 2); } }
 
 // ---------------- paletler ----------------
 const dur = (S) => t => { t = kis(t, 0, 1); const f = t * (S.length - 1), i = Math.min(S.length - 2, Math.floor(f)), r = f - i; return S[i].map((c, k) => Math.round(c + (S[i + 1][k] - c) * r)); };
@@ -266,7 +274,7 @@ function anCiz() {
   if (AN.olc && AN.olc.length) { x.strokeStyle = "#ef4444"; x.lineWidth = 3 * K; x.beginPath(); AN.olc.forEach(([X, Y], i) => i ? x.lineTo(tx(X), ty(Y)) : x.moveTo(tx(X), ty(Y))); x.stroke(); AN.olc.forEach(([X, Y]) => { x.fillStyle = "#ef4444"; x.beginPath(); x.arc(tx(X), ty(Y), 4 * K, 0, 7); x.fill(); }); }
   // bilgi
   const pk = F.reduce((a, q) => Math.abs(q - m0) > Math.abs(a - m0) ? q : a, F[0]); $("anMod").textContent = `MOD: ${{ham: "HAM", medyan: "MEDYAN", keskin: "DÜŞEY TÜREV", analitik: "ANALİTİK SİNYAL", kalinti: "KALINTI", tilt: "TILT"}[AN.f]} | ${AN.k === "G" ? "GRAD" : "V (TF)"} | PEAK: ${fmt(pk)}${birim()}`;
-  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (konumOf(g) && window.UCEK ? ` · Y yönü ${UCEK.yonAd(konumOf(g).aci)}` : "") + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
+  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (konumOf(g) && window.UCEK ? ` · Y yönü ${UCEK.yonAd(konumOf(g).aci)}` : "") + (Number.isFinite(g.fark) ? ` · çift yön (gidiş-dönüş farkı ${fmt(g.fark)} µT)` : "") + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
   hedefYaz(); kesitCiz(); hamCiz(); if (window.UCEK) UCEK.analiz(); }
 function hedefYaz() { const d = $("hedefler"); if (!AN.H.length) { d.innerHTML = "Eşiği aşan anomali yok — Zemin homojen ve dengeli."; return; }
   d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · tahmini derinlik ${h.derinA[0].toFixed(1)}–${h.derinA[1].toFixed(1)} m`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
