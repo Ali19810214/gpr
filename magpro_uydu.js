@@ -111,8 +111,25 @@
     if (nokta && k) { const [X, Y] = llYer(k, ...nokta); t = `${nokta.map(q => q.toFixed(6)).join(", ")}` + (X >= -G.dx && Y >= -G.dy && X <= G.nx * G.dx && Y <= G.ny * G.dy ? ` · ${fmt(deger(AN.P, X, Y), 2)}${birim()}` : ""); }
     if (gitM && secH && k) { const h = hedefLL(secH), q = C.gpsSon; t = q ? `${secH.ad}: ${UY.mesafe(q.lat, q.lon, ...h).toFixed(1)} m (GPS ±${Math.round(q.acc)} m)` : "GPS bekleniyor…"; } AK.yaz.textContent = t; AK.dg.textContent = ""; AK.bl.textContent = G.ad; AH.yenile(); };
 
+  // ================= UYDU ANALİZ ile birleşik (s174) =================
+  let UF = null, uyG = null; const kopru = () => { try { return UF && UF.contentWindow.KOPRU || null; } catch (e) { return null; } };
+  function uyduAc() { if (UF) { const k = kopru(); k && k.yenile(); return; } UF = document.createElement("iframe"); UF.allow = "geolocation; clipboard-read; clipboard-write; web-share; accelerometer; gyroscope; magnetometer"; UF.style.cssText = "width:100%;height:100%;border:0;display:block"; UF.src = "uydu_analiz_gibi.html?magpro=1" + (C.gpsSon ? `&lat=${C.gpsSon.lat.toFixed(7)}&lon=${C.gpsSon.lon.toFixed(7)}` : ""); $("s_uy").appendChild(UF); }
+  document.querySelector('#sekme [data-s="s_uy"]').addEventListener("click", uyduAc);
+  // uydu analizinin resmi ve izleri → çekim ve sonuç haritalarına (ızgaranın altına)
+  const uyduKat = (H, M) => (g, K) => { const k = kopru(); if (!k || M.uyKapa) return; for (const a of k.analizler()) { if (!a.ovl) continue; const p = H.px(a.A.k, a.A.b), q = H.px(a.A.g, a.A.d); g.save(); g.globalAlpha = 0.4; g.drawImage(a.ovl, p[0], p[1], q[0] - p[0], q[1] - p[1]); g.restore(); g.strokeStyle = "#bef264"; g.lineWidth = 1.5 * K; g.strokeRect(p[0], p[1], q[0] - p[0], q[1] - p[1]);
+      a.ad2.forEach((t, i) => { const c = H.px(t.lat, t.lon); g.fillStyle = UY.TUR_RENK[t.tur] || "#fff"; g.beginPath(); g.arc(c[0], c[1], 5 * K, 0, 7); g.fill(); etiket(g, K, `${i + 1} ${t.tur}`, c[0], c[1] - 15 * K, "#d9f99d"); }); }
+    const h = k.hedef(); if (h) { const c = H.px(h.lat, h.lon); g.strokeStyle = "#ef4444"; g.lineWidth = 3 * K; g.beginPath(); g.arc(c[0], c[1], 11 * K, 0, 7); g.stroke(); } };
+  CH.ciz.unshift(uyduKat(CH, CK)); AH.ciz.unshift(uyduKat(AH, AK));
+  [CK, AK].forEach(M => { const b = document.createElement("button"); b.className = "yt ac"; b.textContent = "🌍"; b.title = "Uydu analizi"; b.onclick = () => { M.uyKapa = !M.uyKapa; b.classList.toggle("ac", !M.uyKapa); M.H.yenile(); }; M.kok.querySelector(".uyYan").appendChild(b); });
+  // manyetik çekim → UYDU haritasına
+  function katman(g, K, H) { if (!G || !Array.isArray(G.v)) return; const k = C.aktif ? C.konum : konumOf(G); if (!k) return; const v = C.aktif ? G.v : (AN.P && AN.P.v.length === G.v.length ? AN.P.v : G.v), F = v.filter(Number.isFinite); if (!F.length) return; if (C.aktif || !uyG || uyG.v !== v) { const m0 = C.aktif ? 0 : medyan(F); uyG = {v, c: renkli(G, v, m0, Math.max(0.1, ...F.map(q => Math.abs(q - m0))), 0)}; }
+    const p = {nx: G.nx, ny: G.ny, dx: G.dx, dy: G.dy}; donusum(g, H, k, p, x => { x.globalAlpha = 0.75; x.drawImage(uyG.c, 0, 0); }); const c = H.px(...yerLL(k, 0, 0)); etiket(g, K, "🧲 " + G.ad, c[0], c[1] + 14 * K, "#67e8f9");
+    if (!C.aktif && AN.H) for (const h of AN.H) { const ll = yerLL(k, h.px * G.dx, h.py * G.dy), q = H.px(...ll); g.fillStyle = h.tur === "bos" ? "#22d3ee" : "#ef4444"; g.beginPath(); g.arc(q[0], q[1], 5 * K, 0, 7); g.fill(); etiket(g, K, h.ad, q[0], q[1] - 14 * K); } }
+  // uyduda seçilen yer → çekim alanının ortası
+  function burada(la, lo) { if (C.aktif) { bildir("Kayıt devam ediyor! Önce durdurun / kaydedin."); return; } const [W, L] = boyut(plan()), q = yerLL({lat: la, lon: lo, aci: 0}, -W / 2, -L / 2); YER = {lat: q[0], lon: q[1], aci: 0}; oto = false; kay("yer", YER); gorunum = "uydu"; gorunumYaz(); sekmeGit("s_cek"); CK.tam(true); CK.ciz(); karoSakla(la, lo); }
+
   // ================= köprü =================
-  window.UCEK = {CK, AK, yonOku,
+  window.UCEK = {CK, AK, yonOku, katman, burada, indir: (ad, b) => indir(ad, b, b.type),
     konumAl: () => { const k = yer(true); return k ? {lat: k.lat, lon: k.lon, aci: k.aci} : null; },
     basladi: () => { if (gorunum === "uydu" && AKTIF === "s_cek") { CK.gez = false; CK.tam(true); } const k = C.konum; if (k) karoSakla(k.lat, k.lon); CK.ciz(); },
     ciz: () => { if (gorunum !== "uydu") return false; CK.ciz(); return true; },
@@ -126,6 +143,8 @@
     if (AKTIF === "s_cek" && gorunum === "uydu") CK.ciz(); else if (AKTIF === "s_an" && gitM) AK.ciz(); }, 250);
   const e0 = oku("yer", null); if (e0 && Number.isFinite(e0.lat)) { CH.lat = e0.lat; CH.lon = e0.lon; }
   gorunumYaz(); if (gorunum === "uydu") gpsIzle(); requestAnimationFrame(() => { CK.sig(); });
+
+  const sp = new URLSearchParams(location.search); if (Number.isFinite(parseFloat(sp.get("lat"))) && Number.isFinite(parseFloat(sp.get("lon")))) requestAnimationFrame(() => burada(+sp.get("lat"), +sp.get("lon")));
 
   // yeni sürüm inince sayfa kendisi yenilenir (çekim sürüyorsa bekler, çekim bitince)
   if ("serviceWorker" in navigator) { let bir = false; navigator.serviceWorker.addEventListener("message", async e => { const d = e.data; if (bir || !d || d.tip !== "yeniHazir" || (d.sayfa && d.sayfa !== location.pathname.split("/").pop())) return; bir = true;

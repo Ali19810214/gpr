@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 7</title>
+<title>MAGPRO GİBİ · Sürüm 8</title>
 <link rel="icon" href="simge-192.png">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
@@ -91,7 +91,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 7</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 8</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -141,6 +141,9 @@ body.uyTam #bildir{bottom:auto;top:130px}
   <canvas id="canliHar" style="width:100%;margin-top:8px;border-radius:8px"></canvas>
  </div>
 </div>
+
+<!-- ================= UYDU (UYDU ANALİZ GİBİ, birleşik) ================= -->
+<div class="sayfa" id="s_uy" style="padding:0;overflow:hidden"></div>
 
 <!-- ================= ANALİZ ================= -->
 <div class="sayfa" id="s_an">
@@ -257,6 +260,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
  <h4>Nasıl ölçer</h4><p>Telefonun içindeki üç eksenli manyetometre X, Y, Z alanını okur; program toplam alan şiddetini (√(X²+Y²+Z²), µT) hesaplar. SIFIRLA ile o yerin doğal değeri referans alınır; ekranda referanstan farkı (Δ µT) görürsünüz. Kazanç (Gain) bu farkı büyütür.</p>
  <h4>Hazırlık</h4><ul><li>Üzerinizde kemer tokası, saat, anahtar gibi metal olmasın.</li><li>Telefonu bel hizasında, yere paralel tutun; SIFIRLA'ya basıp 2 saniye sabit tutun.</li><li>Tarama boyunca telefonun baktığı yönü değiştirmeyin.</li><li>Değerler takılırsa telefonu havada "8" çizerek sallayın.</li></ul>
  <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere ve baktığınız yöne oturur; ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür.</li></ul>
+ <h4>Uydu analizi</h4><p>UYDU sekmesinde haritaya uzun basın: analizler, hedef, kayıtlı nokta ve 🧲 BURADA MANYETİK ÇEKİM. Uydu analizinin izleri çekim haritasında da görünür; çekiminizin sonucu da UYDU haritasında görünür.</p>
  <h4>Analiz</h4><ul><li>Kırmızı/sıcak: yüksek manyetik (metal / dipol). Mavi/soğuk: düşük manyetik (boşluk, yapı ya da manyetiği düşük dolgu).</li><li>Haritaya dokununca X, Y, değer ve o noktadan geçen X/Y kesitleri görünür.</li><li>Filtreler: Medyan (gürültü), Düşey türev (kenar), Analitik sinyal (çift kutupları birleştirir), Kalıntı (bölgesel eğimi çıkarır), Tilt (derin, zayıf hedefleri dengeler).</li><li>Derinlik, anomalinin yarı-genişliğinden tahmin edilir (sensör yüksekliği düşülür). Hedef ne kadar derinse anomali o kadar geniş ve yayvan görünür.</li><li>Yüksek gerilim hatları, trafo, araba ve demir çit yakınında ölçümler yanıltıcı olabilir.</li></ul>
  <h4>DEM İstasyonu</h4><p>Uydu haritasında parsel çizilir; o parselin arazi yüksekliği (DEM) indirilir, 3D yüzey, yerel çöküntü/kabarıklık haritası, A-B yan kesit çıkarılır. "BU PARSELİ MAGPRO'DA AÇ" ile DEM sapma haritası ANALİZ ekranında açılır. Her çöküntünün ölçüsü ve tahmini derinliği (~) yanında yazar.</p>
  <h4>Veri paylaşımı</h4><p>PDF raporu (harita + özet), CSV (x, y, değer — Excel, Surfer, Voxler ile açılır), Surfer .grd ve PNG.</p>
@@ -264,7 +268,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 
 </div>
 <div id="sekme">
- <button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
+ <button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_uy"><i>🌍</i>UYDU</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
 </div>
 <div id="bildir"></div>
 <div id="mod"><div id="modK"></div></div>

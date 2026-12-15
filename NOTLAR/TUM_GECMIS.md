@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 172**
+Son güncelleme: 15.12.2026 — site **Sürüm 174**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,17 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s174 (15.12.2026 ~23:20) — MAGPRO GİBİ 8 + UYDU ANALİZ GİBİ 10 BİRLEŞİK (site Sürüm 174)
+- Kullanıcı (UYDU_ANALIZ_GIBI.url gönderdi): "bununla birleştir", "biraz hızlandır".
+- MAGPRO'da UYDU sekmesi (s_uy): uydu_analiz_gibi.html?magpro=1 iframe olarak (ilk dokunuşta yüklenir), bütün özellikleri durur. Köprü: iframe'de window.KOPRU (analizler, hedef, git); üstte window.UCEK (katman = manyetik sonuç uydu haritasına, burada = seçilen yere çekim alanı, indir = APK'da dosya kaydı). Uzun bas menüsünde 🧲 BURADA MANYETİK ÇEKİM; UYDU ANALİZ tek başına açıkken magpro_gibi.html?lat=&lon= açar. Uydu analizi resmi + izleri çekim ve ANALİZ haritalarında (🌍 düğmesi aç/kapat).
+
+## s173 (15.12.2026 ~23:10) — MAGPRO GİBİ 7: çekim uydu haritasının üzerinde (site Sürüm 173)
+- Kullanıcı (ÇEKİM ekran resimleri, yeşil ızgara): "uydu haritasını ekle de o haritanın üzerinden çekimi alsın".
+- YENİ magpro_uydu.js: ÇEKİM'de yeşil ızgara yerine uydu haritası (▦ IZGARA ile eskisi); ÇEKİME BAŞLA tam ekran açar, kaydırmasız. G.konum = {lat, lon, aci}: GPS + pusula ile kendiliğinden, ya da ▭ Alan çiz / dokun / Yön. Dört mod. GPS çekiminde her örnek gerçek GPS noktasında. GPS yoksa konum yazılmaz, sonra dokunarak konur. ANALİZ'de uydu kutusu: ısı haritası, hedef kutuları, 🧭 Hedefe git, PNG. CSV'de KONUM satırı (gidiş-dönüş). Alan çevresindeki karolar z15–19 kendiliğinden saklanır.
+- magpro_gibi.js: haritada dokunulan hücre sıradaki olur (C.sec), geri al yığını (C.geri), konum izni sonradan verilirse GPS yeniden bağlanır. uydu_ortak.js: ayar.zEn (yakınlık sınırı), bir sayfada birden çok harita.
+- APK'yı yeniden kurmak gerekmez: APK siteyi açıyor.
+- Bilinen: küçük ızgarada (6×6) güçlü hedef MAD eşiğini büyütüyor, tek hücrelik kalan hedef listeye girmiyor → "Hedef eşiği (σ)" düşürülünce çıkıyor.
 
 ## s172 (15.12.2026 ~22:00) — MAGPRO GİBİ 6 + MAGPRO APK (site Sürüm 172)
 - Kullanıcı: telefonunda Chrome 158'de chrome://flags'ta 'Generic Sensor Extra Classes' YOK (sensor araması boş) → tarayıcıda manyetometre okunamıyor. Çözüm: MAGPRO APK (uz.xoliyor.magpro, sürüm 5): WebView, SensorManager TYPE_MAGNETIC_FIELD → evaluateJavascript MAGPRO_SENS(x,y,z) ~33 Hz; siteyi açar (internet yoksa assets kopyası); Android.saveFile/saveBase64 (SAF kaydet), Android.yazdir (PrintManager), konum izni (GPS logger/DEM). Derleme: eski PC LOCALAPPDATA\ProtonAR_build (jdk17, sdk 35, gradle 8.10.2, AGP 8.7.3 önbellekte, --offline) → ProtonAR_build\MagPro; masaüstünde MAGPRO_APK_DERLE.pyw (çıktı Downloads\MAGPRO_GIBI_5.apk, günlük Downloads\MAGPRO_derleme_SONUC.txt; Türkçe Windows'ta gradle 'BU?LD' yazar → 'SUCCESSFUL' ile bak). Computer use: Explorer/Terminal yalnız tıklama; IDLE açılmadı; masaüstü .pyw çift tıkla çalıştı.

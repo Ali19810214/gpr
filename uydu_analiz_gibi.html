@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 8</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 10</title>
 <link rel="manifest" href="uydu.webmanifest">
 <link rel="icon" href="uydu-192.png">
 <link rel="apple-touch-icon" href="uydu-180.png">
@@ -57,7 +57,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 9</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 10</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -102,6 +102,11 @@ H.ciz.push((g, K) => {
   if (BEN) { const c = H.px(BEN.lat, BEN.lon); g.fillStyle = "rgba(101,163,13,.25)"; g.beginPath(); g.arc(c[0], c[1], Math.max(9 * K, BEN.acc / UY.mpp(BEN.lat, H.z) * K), 0, 7); g.fill(); g.fillStyle = "#65a30d"; g.strokeStyle = "#fff"; g.lineWidth = 3 * K; g.beginPath(); g.arc(c[0], c[1], 7 * K, 0, 7); g.fill(); g.stroke(); }
   if (MENUN) { const c = H.px(MENUN[0], MENUN[1]); g.fillStyle = "#facc15"; g.beginPath(); g.arc(c[0], c[1], 6 * K, 0, 7); g.fill(); }
 });
+// ---------- s174: MAGPRO ile birleşik (MAGPRO'nun UYDU sekmesinde açılınca) ----------
+const MAG = (() => { try { return parent !== window && parent.UCEK || null; } catch (e) { return null; } })();
+window.KOPRU = {analizler: () => ANALIZLER, hedef: () => HEDEF, git: (la, lo) => { H.lat = la; H.lon = lo; H.z = Math.max(H.z, 19); H.yenile(); }, yenile: () => H.yenile()};
+if (MAG) { document.querySelector("#ust h1").style.display = "none"; H.ciz.push((g, K) => MAG.katman(g, K, H));
+  const tik = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download && parent.Android && /^(blob|data):/.test(this.href)) { const ad = this.download; fetch(this.href).then(r => r.blob()).then(b => MAG.indir(ad, b)); return; } return tik.call(this); }; }   // uygulamada dosya kaydı
 // ---------- uzun bas menüsü ----------
 let MENUN = null, OLCUM = null;
 // ---------- gerçek ölçümü (GR-4 / Proton / PORTAL CSV) tarama alanına bindir ----------
@@ -119,10 +124,11 @@ function olcumKur(ad, t) { const sat = t.split(/\r?\n/).map(x => x.trim()).filte
   bilgi(`<b>${ad}</b> → ${nx}×${ny} değer, ${TARAMA.gen}×${TARAMA.uz} m tarama alanına konuldu (1. satır = güney kenarı, 1. sütun = batı). Kırmızı = yüksek değer. Bu gerçek cihaz ölçümüdür; uydu renk izleriyle üst üste bakabilirsiniz.`, 12); }
 const yon = (a, b, c, d) => { const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return (Math.atan2(y, x) / r + 360) % 360; };
 function menuAc(ll) { MENUN = ll; H.yenile(); const m = $("menu");
-  m.innerHTML = `<div class="bas">${ll[0].toFixed(6)}, ${ll[1].toFixed(6)}</div>` + [["hedef", "🎯 Hedef yap"], ["paylas", "📤 Konumu paylaş"], ["kaydet", "📌 Konum olarak kaydet"], ["arac", "🚙 Araç noktası olarak kaydet"],
+  m.innerHTML = `<div class="bas">${ll[0].toFixed(6)}, ${ll[1].toFixed(6)}</div>` + [["cekim", "🧲 BURADA MANYETİK ÇEKİM", 1], ["hedef", "🎯 Hedef yap"], ["paylas", "📤 Konumu paylaş"], ["kaydet", "📌 Konum olarak kaydet"], ["arac", "🚙 Araç noktası olarak kaydet"],
     ["analiz", "▶ ANALİZİ BAŞLAT (60 m)", 1], ["genis", "▶ GENİŞ BAKIŞ ANALİZİ (300 m)", 1], ["ozel", `📐 ÖZEL ALAN ANALİZİ (${AY.ozW || 100} × ${AY.ozH || 100} m)`, 1], ["yuzey", "▦ YÜZEYSEL TARAMA (ızgara planı)", 1], ["su", "💧 SU / NEM ANALİZİ", 1], ["grad", "〰 GRADYOMETRE ANALİZİ (renk eğimi)", 1], ["kapat", "✕ Kapat"]]
     .map(([k, t, v]) => `<button data-k="${k}" class="${v ? "v" : ""}">${t}</button>`).join("");
   m.style.display = "block"; m.querySelectorAll("button").forEach(b => b.onclick = () => { m.style.display = "none"; const k = b.dataset.k; MENUN = null; H.yenile();
+    if (k === "cekim") { if (MAG) MAG.burada(ll[0], ll[1]); else location.href = `magpro_gibi.html?lat=${ll[0].toFixed(7)}&lon=${ll[1].toFixed(7)}`; }
     if (k === "hedef") { HEDEF = {lat: ll[0], lon: ll[1]}; UY.kaydet("uaHedef", HEDEF); navYaz(); }
     if (k === "paylas") { const t = `${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} https://maps.google.com/?q=${ll[0]},${ll[1]}`; navigator.share ? navigator.share({text: t}).catch(() => {}) : navigator.clipboard && navigator.clipboard.writeText(t).then(() => bilgi("Panoya kopyalandı")); }
     if (k === "kaydet" || k === "arac") { const ad = prompt("Nokta adı", k === "arac" ? "Araç" : "Nokta " + (NOKTALAR().length + 1)); if (ad) { const L = NOKTALAR(); L.push({ad, lat: ll[0], lon: ll[1], arac: k === "arac", t: Date.now()}); UY.kaydet("uaNokta", L); H.yenile(); } }
