@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14180f">
+<title>UYDU ANALİZ GİBİ · Sürüm 1</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="simge-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+<script src="uydu_ortak.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#14180f;color:#eef2e6;font:14px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+#ust{background:#1d2316;padding:8px 10px 6px;border-bottom:1px solid #39432a}
+#ust h1{margin:0 0 4px;font-size:15px;letter-spacing:1.5px;color:#d9f99d;display:flex;align-items:center;gap:8px}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700;letter-spacing:0}
+#ust h1 a{margin-left:auto;color:#bef264;font-size:13px;letter-spacing:0;text-decoration:none}
+#konumY{font-size:12px;color:#c7d2b5;margin-bottom:6px}
+.sat{display:flex;gap:6px;margin:4px 0}
+.sat input{flex:1;min-width:0;background:#0f130b;border:1px solid #39432a;color:#eef2e6;border-radius:8px;padding:8px;font:inherit}
+button.b{background:#3f6212;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:700 13px system-ui;cursor:pointer;white-space:nowrap}
+button.g{background:#262e1c;color:#eef2e6;border:1px solid #39432a;border-radius:8px;padding:7px 10px;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
+button.g.ac{background:#65a30d;border-color:#65a30d}
+#araclar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+#govde{flex:1;position:relative;min-height:0}
+#harita{width:100%;height:100%;display:block;touch-action:none}
+#pusula{position:absolute;right:10px;top:10px;width:64px;height:64px;border-radius:50%;background:rgba(15,19,11,.85);border:2px solid #65a30d;display:none;align-items:center;justify-content:center;font-weight:800;z-index:3}
+#pusula i{position:absolute;width:4px;height:26px;background:linear-gradient(#ef4444 50%,#fff 50%);border-radius:2px;top:17px;left:28px;transform-origin:2px 13px}
+#nav{position:absolute;left:10px;right:10px;top:10px;background:rgba(15,19,11,.92);border:1px solid #65a30d;border-radius:12px;padding:8px 10px;display:none;z-index:3;font-size:13px}
+#nav b{color:#bef264}
+#menu{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#1d2316;border:1px solid #65a30d;border-radius:14px;width:290px;max-width:92%;display:none;z-index:8;overflow:hidden}
+#menu .bas{background:#3f6212;padding:8px 12px;font-weight:800;font-size:13px}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #2f3822;color:#eef2e6;padding:11px 14px;font:600 14px system-ui;cursor:pointer}
+#menu button.v{color:#bef264}
+#cekmece{position:absolute;left:0;top:0;bottom:0;width:300px;max-width:88%;background:#1a2013;border-right:1px solid #39432a;z-index:9;transform:translateX(-105%);transition:transform .2s;overflow:auto}
+#cekmece.ac{transform:none}
+#cekmece .oge{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #2a3320;cursor:pointer}
+#cekmece .oge span{font-size:20px;width:26px;text-align:center}
+#pen{position:absolute;inset:0;background:#14180f;z-index:10;display:none;overflow:auto;padding:14px}
+#pen h2{margin:0 0 10px;font-size:17px;color:#d9f99d;display:flex;align-items:center}#pen h2 button{margin-left:auto}
+.kutu{background:#1d2316;border:1px solid #39432a;border-radius:12px;padding:10px;margin:8px 0}
+.not{color:#b5c19f;font-size:12px;line-height:1.45}
+label.s{display:block;margin:8px 0 3px;color:#c7d2b5;font-size:12px}
+select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:#eef2e6;border-radius:8px;padding:8px;font:inherit}
+#alt{display:flex;gap:6px;padding:8px;background:#1d2316;border-top:1px solid #39432a}
+#alt button{flex:1}
+#bilgi{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(15,19,11,.9);border-radius:10px;padding:7px 10px;font-size:12px;z-index:3;display:none}
+#ilerle{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#1d2316;border:1px solid #65a30d;border-radius:12px;padding:12px 16px;width:240px;display:none;z-index:8;text-align:center}
+#ilerle i{display:block;height:6px;background:#65a30d;border-radius:3px;margin-top:8px;width:0}
+</style>
+</head>
+<body>
+<div id="ust">
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 1</span><a href="index.html">⌂ Menü</a></h1>
+  <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
+  <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
+  <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
+  <div id="araclar"><button class="g" id="konumBul">📍 Konumumu bul</button><button class="g" id="izBtn">İzler: açık</button><button class="g" id="pusBtn">🧭 Pusula</button><button class="g" id="saydBtn">Şeffaflık %70</button><button class="g" id="stilBtn">Stil: renkli</button></div>
+</div>
+<div id="govde">
+  <canvas id="harita"></canvas>
+  <div id="pusula"><i id="pusI"></i><span style="position:absolute;top:2px;font-size:10px">K</span></div>
+  <div id="nav"></div>
+  <div id="bilgi"></div>
+  <div id="ilerle"><b id="ilerleY">Analiz</b><i id="ilerleI"></i></div>
+  <div id="menu"></div>
+  <div id="cekmece"></div>
+  <div id="pen"></div>
+</div>
+<div id="alt"><button class="g" id="kapat">HER ŞEYİ KAPAT</button><button class="g" id="yukari">▲</button><button class="b" id="menuB">☰ MENÜ</button></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const AY = Object.assign({lat: 39.06, lon: 66.83, z: 15, stil: "renkli", sayd: 70, iz: true, esik: 14, temizle: 50}, UY.oku("uaAyar", {}));
+const kayAy = () => UY.kaydet("uaAyar", AY);
+const H = new UY.Harita($("harita"), {lat: AY.lat, lon: AY.lon, z: AY.z});
+H.oynadi = () => { AY.lat = H.lat; AY.lon = H.lon; AY.z = H.z; kayAy(); };
+let BEN = null, GPS = null, HEDEF = UY.oku("uaHedef", null), ANALIZLER = [], TARAMA = UY.oku("uaTarama", null), YON = null;
+const NOKTALAR = () => UY.oku("uaNokta", []);
+const STIL = {renkli: UY.YESIL, sicak: UY.SICAK, kontur: UY.JET};
+// ---------- çizim ----------
+H.ciz.push((g, K) => {
+  for (const a of ANALIZLER) { if (!a.ovl) continue; const p = H.px(a.A.k, a.A.b), q = H.px(a.A.g, a.A.d); g.save(); g.globalAlpha = AY.sayd / 100; g.imageSmoothingEnabled = a.stil !== "kontur"; g.drawImage(a.ovl, p[0], p[1], q[0] - p[0], q[1] - p[1]); g.restore();
+    g.strokeStyle = "#bef264"; g.lineWidth = 2 * K; g.strokeRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); g.fillStyle = "#bef264"; g.font = `700 ${11 * K}px system-ui`; g.fillText(a.ad, p[0] + 4 * K, p[1] - 5 * K);
+    if (AY.iz) a.ad2.forEach((t, i) => { const c = H.px(t.lat, t.lon); g.fillStyle = "rgba(0,0,0,.7)"; const s = `${i + 1} ${t.tur}`; g.font = `700 ${11 * K}px system-ui`; const w = g.measureText(s).width + 10 * K; g.fillRect(c[0] - w / 2, c[1] - 26 * K, w, 16 * K);
+      g.fillStyle = UY.TUR_RENK[t.tur] || "#fff"; g.textAlign = "center"; g.fillText(s, c[0], c[1] - 14 * K); g.textAlign = "left"; g.beginPath(); g.arc(c[0], c[1], 4 * K, 0, 7); g.fill(); }); }
+  if (OLCUM) { const o = OLCUM.o, dl = 1 / 111320, dn = 1 / (111320 * Math.cos(o[0] * Math.PI / 180)), p = H.px(o[0] + OLCUM.uz * dl, o[1]), q = H.px(o[0], o[1] + OLCUM.gen * dn);
+    g.save(); g.globalAlpha = AY.sayd / 100; g.imageSmoothingEnabled = true; g.drawImage(OLCUM.cv, p[0], p[1], q[0] - p[0], q[1] - p[1]); g.restore(); g.strokeStyle = "#38bdf8"; g.lineWidth = 2 * K; g.strokeRect(p[0], p[1], q[0] - p[0], q[1] - p[1]);
+    g.fillStyle = "#38bdf8"; g.font = `700 ${11 * K}px system-ui`; g.fillText("Ölçüm: " + OLCUM.ad, p[0] + 4 * K, q[1] + 14 * K); }
+  if (TARAMA) { const P = TARAMA.P; g.strokeStyle = "rgba(190,242,100,.8)"; g.lineWidth = 2 * K; g.beginPath(); P.forEach((p, i) => { const c = H.px(p.lat, p.lon); i ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1]); }); g.stroke();
+    P.forEach((p, i) => { const c = H.px(p.lat, p.lon), r = (i === TARAMA.sira ? 8 : 5) * K; g.fillStyle = p.ok ? "#22c55e" : i === TARAMA.sira ? "#facc15" : "#fff"; g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fill(); g.strokeStyle = "#000"; g.lineWidth = 1; g.stroke();
+      if (H.z >= 19 || i === TARAMA.sira) { g.fillStyle = "#fff"; g.font = `700 ${10 * K}px system-ui`; g.fillText(i + 1, c[0] + 7 * K, c[1] - 6 * K); } }); }
+  for (const n of NOKTALAR()) { const c = H.px(n.lat, n.lon); g.fillStyle = n.arac ? "#38bdf8" : "#f472b6"; g.beginPath(); g.moveTo(c[0], c[1]); g.arc(c[0], c[1] - 14 * K, 7 * K, Math.PI * 0.8, Math.PI * 2.2); g.closePath(); g.fill(); g.fillStyle = "#fff"; g.font = `600 ${10 * K}px system-ui`; g.fillText(n.ad, c[0] + 9 * K, c[1] - 12 * K); }
+  if (HEDEF) { const c = H.px(HEDEF.lat, HEDEF.lon); g.strokeStyle = "#ef4444"; g.lineWidth = 3 * K; g.beginPath(); g.arc(c[0], c[1], 12 * K, 0, 7); g.moveTo(c[0] - 18 * K, c[1]); g.lineTo(c[0] + 18 * K, c[1]); g.moveTo(c[0], c[1] - 18 * K); g.lineTo(c[0], c[1] + 18 * K); g.stroke();
+    if (BEN) { const b = H.px(BEN.lat, BEN.lon); g.setLineDash([6 * K, 5 * K]); g.strokeStyle = "rgba(239,68,68,.8)"; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.stroke(); g.setLineDash([]); } }
+  if (BEN) { const c = H.px(BEN.lat, BEN.lon); g.fillStyle = "rgba(101,163,13,.25)"; g.beginPath(); g.arc(c[0], c[1], Math.max(9 * K, BEN.acc / UY.mpp(BEN.lat, H.z) * K), 0, 7); g.fill(); g.fillStyle = "#65a30d"; g.strokeStyle = "#fff"; g.lineWidth = 3 * K; g.beginPath(); g.arc(c[0], c[1], 7 * K, 0, 7); g.fill(); g.stroke(); }
+  if (MENUN) { const c = H.px(MENUN[0], MENUN[1]); g.fillStyle = "#facc15"; g.beginPath(); g.arc(c[0], c[1], 6 * K, 0, 7); g.fill(); }
+});
+// ---------- uzun bas menüsü ----------
+let MENUN = null, OLCUM = null;
+// ---------- gerçek ölçümü (GR-4 / Proton / PORTAL CSV) tarama alanına bindir ----------
+function olcumSec() { if (!TARAMA || !TARAMA.o) { bilgi("Önce YÜZEYSEL TARAMA ile alanı oluşturun (uzun bas → YÜZEYSEL TARAMA); ölçüm o alana yerleşir."); return; }
+  const i = document.createElement("input"); i.type = "file"; i.accept = ".csv,.txt,.dat"; i.onchange = async () => { const f = i.files[0]; if (!f) return; try { olcumKur(f.name, await f.text()); } catch (e) { bilgi("Dosya okunamadı: " + e.message); } }; i.click(); }
+function olcumKur(ad, t) { const sat = t.split(/\r?\n/).map(x => x.trim()).filter(x => x && /\d/.test(x)).map(x => x.split(/[;,\t ]+/).map(Number)).filter(r => r.length && r.every(v => !isNaN(v)));
+  if (sat.length < 2) throw new Error("sayı satırı yok");
+  let M; const c = sat[0].length;
+  if (c === 3 && sat.length > 3) { const xs = [...new Set(sat.map(r => r[0]))].sort((a, b) => a - b), ys = [...new Set(sat.map(r => r[1]))].sort((a, b) => a - b); M = ys.map(() => xs.map(() => NaN)); for (const r of sat) M[ys.indexOf(r[1])][xs.indexOf(r[0])] = r[2]; }
+  else M = sat;   // her satır bir hat
+  const ny = M.length, nx = Math.max(...M.map(r => r.length)), dz = M.flat().filter(v => !isNaN(v)).sort((a, b) => a - b), lo = dz[Math.floor(dz.length * .02)], hi = dz[Math.floor(dz.length * .98)] || lo + 1;
+  const cv = document.createElement("canvas"); cv.width = nx; cv.height = ny; const g = cv.getContext("2d"), im = g.createImageData(nx, ny);
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const v = M[y][x], o = 4 * ((ny - 1 - y) * nx + x); if (v == null || isNaN(v)) continue; const k = Math.max(0, Math.min(1, (v - lo) / (hi - lo))), j = UY.JET(k); im.data[o] = j[0]; im.data[o + 1] = j[1]; im.data[o + 2] = j[2]; im.data[o + 3] = 255; }
+  g.putImageData(im, 0, 0); OLCUM = {ad, cv, o: TARAMA.o, gen: TARAMA.gen, uz: TARAMA.uz}; H.yenile();
+  bilgi(`<b>${ad}</b> → ${nx}×${ny} değer, ${TARAMA.gen}×${TARAMA.uz} m tarama alanına konuldu (1. satır = güney kenarı, 1. sütun = batı). Kırmızı = yüksek değer. Bu gerçek cihaz ölçümüdür; uydu renk izleriyle üst üste bakabilirsiniz.`, 12); }
+const yon = (a, b, c, d) => { const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r), x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r); return (Math.atan2(y, x) / r + 360) % 360; };
+function menuAc(ll) { MENUN = ll; H.yenile(); const m = $("menu");
+  m.innerHTML = `<div class="bas">${ll[0].toFixed(6)}, ${ll[1].toFixed(6)}</div>` + [["hedef", "🎯 Hedef yap"], ["paylas", "📤 Konumu paylaş"], ["kaydet", "📌 Konum olarak kaydet"], ["arac", "🚙 Araç noktası olarak kaydet"],
+    ["analiz", "▶ ANALİZİ BAŞLAT (60 m)", 1], ["genis", "▶ GENİŞ BAKIŞ ANALİZİ (300 m)", 1], ["yuzey", "▦ YÜZEYSEL TARAMA (ızgara planı)", 1], ["su", "💧 SU / NEM ANALİZİ", 1], ["grad", "〰 GRADYOMETRE ANALİZİ (renk eğimi)", 1], ["kapat", "✕ Kapat"]]
+    .map(([k, t, v]) => `<button data-k="${k}" class="${v ? "v" : ""}">${t}</button>`).join("");
+  m.style.display = "block"; m.querySelectorAll("button").forEach(b => b.onclick = () => { m.style.display = "none"; const k = b.dataset.k; MENUN = null; H.yenile();
+    if (k === "hedef") { HEDEF = {lat: ll[0], lon: ll[1]}; UY.kaydet("uaHedef", HEDEF); navYaz(); }
+    if (k === "paylas") { const t = `${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} https://maps.google.com/?q=${ll[0]},${ll[1]}`; navigator.share ? navigator.share({text: t}).catch(() => {}) : navigator.clipboard && navigator.clipboard.writeText(t).then(() => bilgi("Panoya kopyalandı")); }
+    if (k === "kaydet" || k === "arac") { const ad = prompt("Nokta adı", k === "arac" ? "Araç" : "Nokta " + (NOKTALAR().length + 1)); if (ad) { const L = NOKTALAR(); L.push({ad, lat: ll[0], lon: ll[1], arac: k === "arac", t: Date.now()}); UY.kaydet("uaNokta", L); H.yenile(); } }
+    if (k === "analiz") analiz(ll, 60, "Analiz"); if (k === "genis") analiz(ll, 300, "Geniş bakış"); if (k === "su") analiz(ll, 120, "Su / nem", "su"); if (k === "grad") analiz(ll, 120, "Gradyometre", "grad");
+    if (k === "yuzey") taramaPen(ll); }); }
+H.uzunBas = menuAc;
+H.dokun = () => { $("menu").style.display = "none"; MENUN = null; H.yenile(); };
+// ---------- analizler ----------
+function bilgi(t, sn) { const b = $("bilgi"); b.innerHTML = t; b.style.display = "block"; clearTimeout(bilgi.z); bilgi.z = setTimeout(() => b.style.display = "none", (sn || 6) * 1000); }
+async function analiz(ll, m, ad, tur) {
+  const dl = m / 2 / 111320, dn = m / 2 / (111320 * Math.cos(ll[0] * Math.PI / 180)), A = {k: ll[0] + dl, g: ll[0] - dl, b: ll[1] - dn, d: ll[1] + dn};
+  $("ilerle").style.display = "block"; $("ilerleY").textContent = ad + " %0"; $("ilerleI").style.width = 0;
+  try { const R = await UY.alanResmi(A, m > 200 ? 18 : 19, f => { $("ilerleY").textContent = ad + " %" + Math.round(f * 85); $("ilerleI").style.width = f * 85 + "%"; }); await new Promise(r => setTimeout(r, 20));
+    let An;
+    if (tur === "su") { // nem / su rengi: koyu + mavi-yeşil (NDWI benzeri görünür ışık indeksi), ölçüm değil
+      const n = R.W * R.H, N = new Float32Array(n); let mx = 0; for (let i = 0; i < n; i++) { const r = R.d[4 * i], g = R.d[4 * i + 1], b = R.d[4 * i + 2], v = Math.max(0, (g + b) / 2 - r) + Math.max(0, 110 - (r + g + b) / 3) * 0.6; N[i] = v; mx = Math.max(mx, v); }
+      for (let i = 0; i < n; i++) N[i] = mx ? N[i] / mx * 100 : 0; An = {N, W: R.W, H: R.H, ad: []};
+    } else if (tur === "grad") { // renk eğimi (Sobel): kenar, iz, duvar çizgisi
+      const n = R.W * R.H, L = new Float32Array(n), N = new Float32Array(n); for (let i = 0; i < n; i++) L[i] = UY.lab(R.d[4 * i], R.d[4 * i + 1], R.d[4 * i + 2])[0]; let mx = 0;
+      for (let y = 1; y < R.H - 1; y++) for (let x = 1; x < R.W - 1; x++) { const o = y * R.W + x, gx = L[o - R.W + 1] + 2 * L[o + 1] + L[o + R.W + 1] - L[o - R.W - 1] - 2 * L[o - 1] - L[o + R.W - 1], gy = L[o + R.W - 1] + 2 * L[o + R.W] + L[o + R.W + 1] - L[o - R.W - 1] - 2 * L[o - R.W] - L[o - R.W + 1]; N[o] = Math.hypot(gx, gy); mx = Math.max(mx, N[o]); }
+      for (let i = 0; i < n; i++) N[i] = mx ? Math.min(100, N[i] / mx * 160) : 0; An = {N, W: R.W, H: R.H, ad: []};
+    } else An = UY.analiz(R, {bitkiDisla: true, temizle: AY.temizle, esik: AY.esik});
+    const ll2 = (x, y) => [A.k - (A.k - A.g) * (y + .5) / R.H, A.b + (A.d - A.b) * (x + .5) / R.W];
+    const ad2 = (An.ad || []).slice(0, 8).map(t => { const [la, lo] = ll2(t.tx, t.ty); return Object.assign({}, t, {lat: la, lon: lo, tur: t.tur === "Genel anomali" ? "Renk izi" : t.tur}); });
+    const stil = tur ? "kontur" : AY.stil, a = {ad: `${ad} · ${new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"})}`, A, R, An, ad2, stil, ovl: UY.boya(R, An, stil === "kontur" ? "kontur" : "isi", STIL[stil])};
+    ANALIZLER.push(a); H.yenile();
+    bilgi(`<b>${a.ad}</b> · ${m}×${m} m · ${ad2.length ? ad2.length + " renk izi: " + ad2.map((t, i) => `${i + 1} ${t.tur}`).join(", ") : tur === "su" ? "mavi-yeşil / koyu (nemli görünen) yerler kırmızı" : tur === "grad" ? "çizgi ve kenarlar kırmızı" : "eşiği geçen renk izi yok"}<br><span style="color:#a3b18a">Uydu fotoğrafındaki renk farkıdır; etiketler renk tahmini, yer altı ve derinlik ölçülmez. Kazmadan önce cihazla ölçün.</span>`, 12);
+  } catch (e) { bilgi("Analiz yapılamadı: " + e.message); }
+  $("ilerle").style.display = "none";
+}
+// ---------- yüzeysel tarama (ızgara planı + yürüyerek yönlendirme) ----------
+function taramaPen(ll) { pen("Yeni tarama alanını belirle", `<div class="kutu"><label class="s">Tarama adı</label><input id="tAd" value="Tarama ${new Date().toLocaleDateString("tr-TR")}">
+  <label class="s">Başlangıç: basılan nokta (alanın sol alt köşesi)</label><div class="not">${ll[0].toFixed(6)}, ${ll[1].toFixed(6)}</div>
+  <label class="s">Tarama yönü</label><select id="tYon"><option value="KG">Kuzey → Güney</option><option value="GK" selected>Güney → Kuzey</option><option value="BD">Batı → Doğu</option><option value="DB">Doğu → Batı</option></select>
+  <label class="s">Hücre (nokta aralığı)</label><select id="tHuc"><option value="0.3">30 cm (GR-4)</option><option value="0.5">50 cm</option><option value="1" selected>1 × 1 m</option><option value="3">3 × 3 m</option><option value="5">5 × 5 m</option><option value="10">10 × 10 m</option></select>
+  <label class="s">Genişlik (m)</label><input id="tGen" type="number" value="10"><label class="s">Uzunluk (m)</label><input id="tUz" type="number" value="10">
+  <label class="s">Hedefe yaklaşma (m) — bu kadar yaklaşınca nokta “geldin” olur</label><input id="tYak" type="number" value="1.5">
+  <div class="sat" style="margin-top:10px"><button class="b" id="tOlus">OLUŞTUR</button></div></div><div class="kutu not">Zikzak (sol-zikzak) yolu çıkar: GR-4 / Proton / GPR ile aynı düzende yürürsün. Noktalar CSV olarak da indirilebilir.</div>`);
+  $("tOlus").onclick = () => { const c = +$("tHuc").value, gen = Math.max(c, +$("tGen").value), uz = Math.max(c, +$("tUz").value), nx = Math.round(gen / c) + 1, ny = Math.round(uz / c) + 1; if (nx * ny > 4000) { alert("Çok fazla nokta (en çok 4000)"); return; }
+    const dlat = 1 / 111320, dlon = 1 / (111320 * Math.cos(ll[0] * Math.PI / 180)), yonT = $("tYon").value, P = [];
+    const satirlar = yonT === "KG" || yonT === "GK" ? nx : ny, sutun = yonT === "KG" || yonT === "GK" ? ny : nx;
+    for (let s = 0; s < satirlar; s++) for (let k = 0; k < sutun; k++) { const kk = s % 2 ? sutun - 1 - k : k; let x, y;
+      if (yonT === "GK") { x = s * c; y = kk * c; } else if (yonT === "KG") { x = s * c; y = uz - kk * c; } else if (yonT === "BD") { y = s * c; x = kk * c; } else { y = s * c; x = gen - kk * c; }
+      P.push({lat: ll[0] + y * dlat, lon: ll[1] + x * dlon, hat: s + 1, no: k + 1, ok: false}); }
+    let top = 0; for (let i = 1; i < P.length; i++) top += UY.mesafe(P[i - 1].lat, P[i - 1].lon, P[i].lat, P[i].lon);
+    TARAMA = {ad: $("tAd").value, o: ll, P, sira: 0, yak: +$("tYak").value || 1.5, huc: c, top, gen, uz}; UY.kaydet("uaTarama", TARAMA); penKapat(); H.lat = ll[0] + uz / 2 * dlat; H.lon = ll[1] + gen / 2 * dlon; H.z = Math.max(H.z, 19); navYaz(); H.yenile(); }; }
+function navYaz() { const n = $("nav"); let s = "";
+  if (TARAMA) { const p = TARAMA.P[TARAMA.sira]; s += `<b>${TARAMA.ad}</b> · ${TARAMA.P.filter(x => x.ok).length}/${TARAMA.P.length} nokta · toplam ${TARAMA.top.toFixed(0)} m<br>`;
+    if (p) { s += `Sıradaki: <b>${TARAMA.sira + 1}</b> (hat ${p.hat}, nokta ${p.no})`; if (BEN) { const d = UY.mesafe(BEN.lat, BEN.lon, p.lat, p.lon), y = yon(BEN.lat, BEN.lon, p.lat, p.lon); s += ` · <b>${d.toFixed(1)} m</b> · yön ${y.toFixed(0)}°`; if (d <= TARAMA.yak) s += ` · <b style="color:#22c55e">GELDİN</b>`; } s += ` <button class="g" id="nOk">✓ Ölçtüm</button> <button class="g" id="nGeri">↶</button>`; } else s += "<b style='color:#22c55e'>Tarama bitti</b>";
+    s += ` <button class="g" id="nOl">📥 Ölçüm koy</button> <button class="g" id="nCsv">CSV</button> <button class="g" id="nSil">Sil</button><br>`; }
+  if (HEDEF) { s += `Hedef: ${HEDEF.lat.toFixed(6)}, ${HEDEF.lon.toFixed(6)}`; if (BEN) s += ` · <b>${UY.mesafe(BEN.lat, BEN.lon, HEDEF.lat, HEDEF.lon).toFixed(1)} m</b> · yön ${yon(BEN.lat, BEN.lon, HEDEF.lat, HEDEF.lon).toFixed(0)}°`; s += ` <button class="g" id="hSil">✕</button>`; }
+  n.innerHTML = s; n.style.display = s ? "block" : "none";
+  const b = (id, f) => $(id) && ($(id).onclick = f);
+  b("nOk", () => { TARAMA.P[TARAMA.sira].ok = true; TARAMA.sira = Math.min(TARAMA.P.length, TARAMA.sira + 1); UY.kaydet("uaTarama", TARAMA); navYaz(); H.yenile(); });
+  b("nGeri", () => { TARAMA.sira = Math.max(0, TARAMA.sira - 1); TARAMA.P[TARAMA.sira].ok = false; UY.kaydet("uaTarama", TARAMA); navYaz(); H.yenile(); });
+  b("nSil", () => { if (confirm("Tarama silinsin mi?")) { TARAMA = null; localStorage.removeItem("uaTarama"); navYaz(); H.yenile(); } });
+  b("nCsv", () => { const t = "no,hat,nokta,enlem,boylam,olculdu\n" + TARAMA.P.map((p, i) => `${i + 1},${p.hat},${p.no},${p.lat.toFixed(7)},${p.lon.toFixed(7)},${p.ok ? 1 : 0}`).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], {type: "text/csv"})); a.download = TARAMA.ad.replace(/[^\wığüşöçİĞÜŞÖÇ -]/g, "") + ".csv"; a.click(); });
+  b("nOl", olcumSec);
+  b("hSil", () => { HEDEF = null; localStorage.removeItem("uaHedef"); navYaz(); H.yenile(); }); }
+// ---------- konum / pusula ----------
+function gpsAc() { if (GPS != null) return; GPS = UY.gps(p => { const ilk = !BEN; BEN = p; $("konumY").textContent = `Anlık Konum: ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)} | Hassasiyet: ±${Math.round(p.acc)} m | Rakım: ${p.alt != null ? Math.round(p.alt) + " m" : "—"}`;
+  if (ilk) { H.lat = p.lat; H.lon = p.lon; H.z = Math.max(H.z, 18); } if (TARAMA && TARAMA.P[TARAMA.sira] && UY.mesafe(p.lat, p.lon, TARAMA.P[TARAMA.sira].lat, TARAMA.P[TARAMA.sira].lon) <= TARAMA.yak && navigator.vibrate) navigator.vibrate(120); navYaz(); H.yenile(); }); }
+$("konumBul").onclick = () => { gpsAc(); if (BEN) { H.lat = BEN.lat; H.lon = BEN.lon; H.z = Math.max(H.z, 18); H.yenile(); } };
+$("pusBtn").onclick = async () => { const p = $("pusula"); const ac = p.style.display !== "flex"; p.style.display = ac ? "flex" : "none"; $("pusBtn").classList.toggle("ac", ac);
+  if (ac && typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) { try { await DeviceOrientationEvent.requestPermission(); } catch (e) {} } };
+addEventListener("deviceorientationabsolute", e => pusula(e.alpha != null ? 360 - e.alpha : null), true);
+addEventListener("deviceorientation", e => pusula(e.webkitCompassHeading != null ? e.webkitCompassHeading : (e.absolute ? 360 - e.alpha : null)), true);
+function pusula(h) { if (h == null) return; YON = h; let a = 0; const p = TARAMA && TARAMA.P[TARAMA.sira], t = p || HEDEF; if (t && BEN) a = yon(BEN.lat, BEN.lon, t.lat, t.lon) - h; else a = -h; $("pusI").style.transform = `rotate(${a}deg)`; }
+// ---------- üst araçlar ----------
+$("git").onclick = () => { const m = $("koord").value.match(/(-?\d+[.,]\d+)\s*[, ]\s*(-?\d+[.,]\d+)/); if (!m) { bilgi("Koordinat biçimi: 39.0612, 66.8345"); return; } H.lat = +m[1].replace(",", "."); H.lon = +m[2].replace(",", "."); H.z = 18; H.yenile(); menuAc([H.lat, H.lon]); };
+$("ara").onclick = async () => { const q = $("yer").value.trim(); if (!q) return; try { const r = await UY.ara(q); if (r) { H.lat = r.lat; H.lon = r.lon; H.z = 15; H.yenile(); bilgi(r.ad); } else bilgi("Bulunamadı"); } catch (e) { bilgi("Arama için internet gerekli"); } };
+$("izBtn").onclick = () => { AY.iz = !AY.iz; kayAy(); $("izBtn").textContent = "İzler: " + (AY.iz ? "açık" : "kapalı"); H.yenile(); };
+$("saydBtn").onclick = () => { AY.sayd = AY.sayd >= 90 ? 30 : AY.sayd + 20; kayAy(); $("saydBtn").textContent = "Şeffaflık %" + AY.sayd; H.yenile(); };
+$("stilBtn").onclick = () => { AY.stil = {renkli: "sicak", sicak: "kontur", kontur: "renkli"}[AY.stil]; kayAy(); $("stilBtn").textContent = "Stil: " + AY.stil; for (const a of ANALIZLER) if (!a.ad.startsWith("Su") && !a.ad.startsWith("Grad")) { a.stil = AY.stil; a.ovl = UY.boya(a.R, a.An, a.stil === "kontur" ? "kontur" : "isi", STIL[a.stil]); } H.yenile(); };
+$("kapat").onclick = () => { ANALIZLER = []; OLCUM = null; $("menu").style.display = "none"; $("bilgi").style.display = "none"; H.yenile(); };
+$("yukari").onclick = () => { $("ust").style.display = $("ust").style.display === "none" ? "" : "none"; H.yenile(); };
+// ---------- çekmece menü ----------
+const MENU = [["🧭", "Navigasyon ve hedef", () => { penKapat(); navYaz(); if (!HEDEF && !TARAMA) bilgi("Haritada bir yere uzun basın → Hedef yap"); }],
+  ["📁", "Kayıtlı noktalar", () => pen("Kayıtlı noktalar", NOKTALAR().map((n, i) => `<div class="kutu"><b>${n.arac ? "🚙" : "📌"} ${n.ad}</b><div class="not">${n.lat.toFixed(6)}, ${n.lon.toFixed(6)} · ${new Date(n.t).toLocaleString("tr-TR")}</div><div class="sat"><button class="g" data-git="${i}">Git</button><button class="g" data-hed="${i}">Hedef yap</button><button class="g" data-sil="${i}">Sil</button></div></div>`).join("") || `<div class="not">Kayıt yok. Haritada uzun basın → Konum olarak kaydet.</div>`, noktaOlay)],
+  ["📊", "Analizleri yönet", () => pen("Analizler (bu oturum)", ANALIZLER.map((a, i) => `<div class="kutu"><b>${a.ad}</b><div class="not">${a.ad2.length} renk izi</div><div class="sat"><button class="g" data-agit="${i}">Göster</button><button class="g" data-asil="${i}">Kaldır</button></div></div>`).join("") || `<div class="not">Analiz yok.</div>`, analizOlay)],
+  ["⬇", "Çevrimdışı harita", () => cevrimdisi()],
+  ["▦", "Yüzeysel taramalar", () => { penKapat(); if (TARAMA) { H.lat = TARAMA.P[0].lat; H.lon = TARAMA.P[0].lon; H.z = 19; navYaz(); H.yenile(); } else bilgi("Haritada başlangıç köşesine uzun basın → YÜZEYSEL TARAMA"); }],
+  ["📥", "Ölçümümü haritaya koy (GR-4 / Proton CSV)", () => { penKapat(); olcumSec(); }],
+  ["〰", "Gradyometre analizi", () => { penKapat(); bilgi("Haritada uzun basın → GRADYOMETRE ANALİZİ"); }],
+  ["💎", "Hazine / define frekansları", () => pen("Frekanslar", `<div class="kutu not">Bu bölüm eklenmedi. Orijinal uygulamadaki frekans listesi hiçbir ölçüme dayanmıyor; uydu ya da telefon bir metale “frekans” gönderemez. Gerçek ölçüm için PROTON, GR-4 ve GPR sayfalarımızı kullanın.</div>`)],
+  ["⚙", "Ayarlar", () => { pen("Ayarlar", `<div class="kutu"><label class="s">Analiz hassasiyeti (ΔE eşiği — küçük = daha çok iz)</label><input id="aEsik" type="range" min="6" max="40" value="${AY.esik}"><label class="s">Temizleme</label><input id="aTem" type="range" min="0" max="100" value="${AY.temizle}"></div>`);
+    $("aEsik").oninput = e => { AY.esik = +e.target.value; kayAy(); }; $("aTem").oninput = e => { AY.temizle = +e.target.value; kayAy(); }; }],
+  ["📖", "Kullanım kılavuzu", () => pen("Kullanım kılavuzu", `<div class="kutu not"><b>1.</b> Yer arayın ya da koordinat girip GİT’e basın; 📍 ile kendi konumunuza gidin.<br><b>2.</b> Haritada bir yere <b>uzun basın</b>: menü açılır.<br><b>3.</b> ANALİZİ BAŞLAT (60 m) / GENİŞ BAKIŞ (300 m): uydu fotoğrafında zeminden farklı renkteki yerler boyanır, en belirgin 8 iz numaralanır. Etiketler (Metal, Boşluk, Oda, Tünel, Mezar) rengin ve şeklin tahminidir.<br><b>4.</b> SU / NEM: mavi-yeşil ve koyu görünen yerler. GRADYOMETRE: renk değişiminin keskin olduğu çizgiler (yol, duvar, hendek izi).<br><b>5.</b> YÜZEYSEL TARAMA: basılan köşeden zikzak ızgara planı; GPS ile sıradaki noktaya yönlendirir, ✓ Ölçtüm ile ilerlersiniz. CSV indirilebilir.<br><b>6.</b> 📥 Ölçüm koy: GR-4 / Proton / PORTAL taramanızın CSV dosyasını (x,y,değer ya da satır=hat) aynı tarama alanına bindirir; cihaz ölçümünü uydu resmiyle üst üste görürsünüz.<br><b>Önemli:</b> Uydu fotoğrafı yalnız yüzeyi gösterir; yer altı ve derinlik buradan ölçülmez. Kazmadan önce aynı yeri cihazla ölçün.</div>`)]];
+$("cekmece").innerHTML = `<div style="padding:14px 16px;background:#3f6212;font-weight:800">MENÜ</div>` + MENU.map((m, i) => `<div class="oge" data-i="${i}"><span>${m[0]}</span>${m[1]}</div>`).join("");
+$("cekmece").querySelectorAll(".oge").forEach(o => o.onclick = () => { $("cekmece").classList.remove("ac"); MENU[+o.dataset.i][2](); });
+$("menuB").onclick = () => $("cekmece").classList.toggle("ac");
+function pen(bas, html, olay) { const p = $("pen"); p.innerHTML = `<h2>${bas}<button class="g" id="penK">✕</button></h2>` + html; p.style.display = "block"; $("penK").onclick = penKapat; olay && olay(); }
+function penKapat() { $("pen").style.display = "none"; }
+function noktaOlay() { const p = $("pen"); p.querySelectorAll("[data-git]").forEach(b => b.onclick = () => { const n = NOKTALAR()[+b.dataset.git]; penKapat(); H.lat = n.lat; H.lon = n.lon; H.z = 18; H.yenile(); });
+  p.querySelectorAll("[data-hed]").forEach(b => b.onclick = () => { const n = NOKTALAR()[+b.dataset.hed]; HEDEF = {lat: n.lat, lon: n.lon}; UY.kaydet("uaHedef", HEDEF); penKapat(); navYaz(); H.yenile(); });
+  p.querySelectorAll("[data-sil]").forEach(b => b.onclick = () => { const L = NOKTALAR(); L.splice(+b.dataset.sil, 1); UY.kaydet("uaNokta", L); MENU[1][2](); H.yenile(); }); }
+function analizOlay() { const p = $("pen"); p.querySelectorAll("[data-agit]").forEach(b => b.onclick = () => { const a = ANALIZLER[+b.dataset.agit]; penKapat(); H.lat = (a.A.k + a.A.g) / 2; H.lon = (a.A.b + a.A.d) / 2; H.z = 18; H.yenile(); });
+  p.querySelectorAll("[data-asil]").forEach(b => b.onclick = () => { ANALIZLER.splice(+b.dataset.asil, 1); MENU[2][2](); H.yenile(); }); }
+async function cevrimdisi() { penKapat(); const r = $("harita").getBoundingClientRect(), [k, b] = H.ll(0, 0), [g, d] = H.ll($("harita").width, $("harita").height), L = [];
+  for (let z = Math.max(12, Math.floor(H.z)); z <= Math.min(19, Math.floor(H.z) + 3); z++) { const x0 = Math.floor(UY.lon2x(b, z) / 256), x1 = Math.floor(UY.lon2x(d, z) / 256), y0 = Math.floor(UY.lat2y(k, z) / 256), y1 = Math.floor(UY.lat2y(g, z) / 256); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) L.push(UY.KARO(z, x, y)); }
+  if (L.length > 3000 && !confirm(`${L.length} karo indirilecek (çok). Devam?`)) return; $("ilerle").style.display = "block"; let n = 0;
+  const c = null; /* karolar sw.js karo önbelleğine kendiliğinden yazılır (en çok 4000) */
+  for (let i = 0; i < L.length; i += 8) { await Promise.all(L.slice(i, i + 8).map(async u => { try { const res = await fetch(u, {mode: "cors"}); if (c && res.ok) await c.put(u, res.clone()); } catch (e) {} n++; })); $("ilerleY").textContent = `Çevrimdışı harita ${n}/${L.length}`; $("ilerleI").style.width = n / L.length * 100 + "%"; }
+  $("ilerle").style.display = "none"; bilgi(`${L.length} karo kaydedildi (bu alan, şu yakınlıktan 3 kat yakına kadar).`); }
+$("izBtn").textContent = "İzler: " + (AY.iz ? "açık" : "kapalı"); $("saydBtn").textContent = "Şeffaflık %" + AY.sayd; $("stilBtn").textContent = "Stil: " + AY.stil;
+navYaz(); H.yenile();
+</script>
+</body>
+</html>

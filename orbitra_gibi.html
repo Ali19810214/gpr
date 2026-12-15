@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0f17">
+<title>ORBİTRA GİBİ · Sürüm 1</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="simge-192.png">
+<script>
+ if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+</script>
+<script src="uydu_ortak.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0f17;color:#e8edf6;font:14px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+#bas{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;color:#0b1430}
+#bas b{font-size:18px;letter-spacing:2px;font-weight:900}
+#bas .logo{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7dd3fc,#1d4ed8 60%,#0b1430);box-shadow:0 0 0 3px #dbeafe}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+#bas a{margin-left:auto;color:#1d4ed8;text-decoration:none;font-weight:700}
+#govde{flex:1;position:relative;min-height:0}
+.sayfa{position:absolute;inset:0;display:none}.sayfa.ac{display:block}
+#harita{width:100%;height:100%;display:block;touch-action:none}
+.yuz{position:absolute;display:flex;gap:6px;z-index:3}
+.cip{background:rgba(12,18,30,.88);border:1px solid #2a3550;color:#e8edf6;border-radius:999px;padding:7px 12px;font:600 13px system-ui;cursor:pointer}
+.cip.ac{background:#2563eb;border-color:#2563eb}
+.yuv{width:46px;height:46px;border-radius:50%;background:rgba(12,18,30,.9);border:1px solid #2a3550;color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.yuv.ac{background:#2563eb}
+#solB{left:10px;top:64px;flex-direction:column}#sagB{right:10px;top:64px;flex-direction:column}
+#skala{position:absolute;right:16px;bottom:120px;width:16px;height:180px;border-radius:8px;z-index:3;display:none}
+#skalaY{position:absolute;right:38px;bottom:120px;height:180px;display:none;flex-direction:column;justify-content:space-between;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;z-index:3}
+#nokta{left:10px;bottom:12px}
+#ilerle{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(10,15,25,.95);border:1px solid #2563eb;border-radius:14px;padding:14px 18px;width:250px;display:none;z-index:6;text-align:center}
+#ilerle i{display:block;height:6px;border-radius:3px;background:#2563eb;margin-top:8px;width:0}
+#kart{position:absolute;left:8px;right:8px;bottom:8px;background:#121a2a;border:1px solid #2a3550;border-radius:16px;padding:12px;z-index:7;display:none;max-width:520px;margin:auto}
+#kart h3{margin:0 0 6px;font-size:16px}#kart .sat{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #1d2840;font-size:13px}
+#kart .dug{display:flex;gap:6px;margin-top:10px}#kart .dug button{flex:1}
+button.d{background:#1b2540;color:#e8edf6;border:1px solid #2a3550;border-radius:10px;padding:9px;font:600 13px system-ui;cursor:pointer}
+button.d.m{background:#2563eb;border-color:#2563eb}
+.not{color:#93a4c0;font-size:12px;line-height:1.4}
+#sek{display:flex;background:#0e1422;border-top:1px solid #1d2840}
+#sek button{flex:1;background:none;border:0;color:#8793ad;padding:8px 0 10px;font:600 11px system-ui;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#sek button span{font-size:19px}#sek button.ac{color:#60a5fa}
+.pan{position:absolute;inset:0;overflow:auto;padding:14px;background:#0b0f17}
+.pan h2{font-size:15px;margin:14px 0 6px;color:#93c5fd}
+.satr{display:flex;align-items:center;gap:8px;margin:8px 0}.satr input[type=range]{flex:1}
+.grup{display:flex;gap:6px;flex-wrap:wrap}
+.kutu{background:#121a2a;border:1px solid #1d2840;border-radius:12px;padding:10px;margin:8px 0}
+canvas.tam{width:100%;height:100%;display:block;touch-action:none}
+.liste div.e{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #1d2840;border-radius:12px;margin:6px 0;background:#121a2a;cursor:pointer}
+.liste .no{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#000}
+</style>
+</head>
+<body>
+<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 1</span><a href="index.html">⌂ Menü</a></div>
+<div id="govde">
+  <!-- HARİTA -->
+  <div class="sayfa ac" id="sHarita">
+    <canvas id="harita"></canvas>
+    <div class="yuz" style="left:10px;top:10px"><button class="cip ac" id="c2d">2D</button><button class="cip" id="c3d">3D</button><select class="cip" id="filtre"><option value="">Genel anomali</option><option>Metal</option><option>Boşluk</option><option>Oda</option><option>Tünel</option><option>Mezar</option></select></div>
+    <div class="yuz" id="solB"><div class="yuv" id="bCiz" title="Alan çiz">✎</div><div class="yuv" id="bKare" title="Kare çiz">▭</div><div class="yuv" id="bGeri" title="Geri al">↶</div><div class="yuv" id="bSil" title="Temizle">🗑</div><div class="yuv" id="bBitir" title="Analiz et" style="background:#16a34a">▶</div></div>
+    <div class="yuz" id="sagB"><div class="yuv" id="bKonum" title="Konumum">◎</div><div class="yuv" id="bAra" title="Ara">🔍</div><div class="yuv" id="bKaydet" title="Kaydet">💾</div><div class="yuv" id="bResim" title="Sonuç resmi">⇩</div></div>
+    <div id="skala"></div><div id="skalaY"><span>100</span><span>50</span><span>0</span></div>
+    <div class="yuz" id="nokta"><span class="cip" id="noktaY">Nokta: 0</span><span class="cip" id="durumY">Alan çizin</span></div>
+    <div id="ilerle"><b id="ilerleY">Tarama hazırlığı</b><i id="ilerleI"></i></div>
+    <div id="kart"></div>
+  </div>
+  <!-- ANALİZ -->
+  <div class="sayfa" id="sAnaliz"><div class="pan">
+    <h2>Analiz ayarları</h2>
+    <div class="kutu">
+      <div class="satr"><span style="width:110px">Gösterim</span><div class="grup" id="gGos"><button class="cip ac" data-v="kontur">Kontur</button><button class="cip" data-v="isi">Isı</button><button class="cip" data-v="mineral">Mineral</button></div></div>
+      <div class="satr"><span style="width:110px">Renk skalası</span><div class="grup" id="gPal"><button class="cip ac" data-v="JET">Gökkuşağı</button><button class="cip" data-v="SICAK">Sıcak</button><button class="cip" data-v="YESIL">Yeşil zemin</button></div></div>
+      <div class="satr"><label><input type="checkbox" id="bitki" checked> Bitki örtüsünü dışla</label></div>
+      <div class="satr"><span style="width:110px">Temizleme</span><input type="range" id="temizle" min="0" max="100" value="60"><b id="temizleY"></b></div>
+      <div class="satr"><span style="width:110px">Hassasiyet</span><input type="range" id="esik" min="6" max="40" value="14"><b id="esikY"></b></div>
+      <div class="satr"><span style="width:110px">Saydamlık</span><input type="range" id="sayd" min="10" max="100" value="70"><b id="saydY"></b></div>
+      <div class="grup"><button class="d m" id="yeniden">↻ Yeniden analiz</button><button class="d" id="resimInd">⇩ Sonuç resmi indir</button><button class="d" id="alanKay">💾 Alanı kaydet</button></div>
+    </div>
+    <div class="kutu not" id="analizOzet">Henüz analiz yok. Harita’da alanı çizip ▶’e basın.</div>
+    <div class="kutu not"><b>Bu analiz ne yapar?</b> Çizilen alanın uydu fotoğrafında her pikselin, alanın baskın zemin renginden ne kadar farklı olduğunu (renk sapması, ΔE) hesaplar. Isı haritası 0–100 alandaki en yüksek sapmaya göredir. Adaylar, “Hassasiyet” eşiğini geçen renk lekeleridir; türleri (Metal, Boşluk, Oda, Tünel, Mezar) lekenin rengi ve şekline göre <b>tahmindir</b>. Uydu fotoğrafı yer altını göstermez, derinlik ölçmez. Kazmadan önce aynı yeri GR-4 / Proton / GPR ile ölçün.</div>
+  </div></div>
+  <!-- 3D -->
+  <div class="sayfa" id="s3d"><canvas class="tam" id="c3"></canvas>
+    <div class="yuz" style="left:10px;top:10px;flex-wrap:wrap;right:10px"><button class="cip ac" data-g="spektrum" id="g3s">Spektrum</button><button class="cip" data-g="uydu" id="g3u">Uydu + renk</button><span class="cip">Yükseklik <input type="range" id="yuk" min="0" max="100" value="45" style="width:90px;vertical-align:middle"></span></div>
+    <div class="yuz" style="left:10px;bottom:12px" id="f3"></div></div>
+  <!-- YERALTI -->
+  <div class="sayfa" id="sYer"><canvas class="tam" id="cY"></canvas>
+    <div class="yuz" style="left:10px;top:10px;right:10px;flex-wrap:wrap"><span class="cip">X-Ray</span><span class="cip">Saydamlık <input type="range" id="ySay" min="0" max="100" value="55" style="width:90px;vertical-align:middle"></span></div>
+    <div class="yuz not" style="left:10px;bottom:10px;right:10px;background:rgba(10,15,25,.85);padding:8px;border-radius:10px">Kutular renk lekelerinin yeri ve boyutudur, yer altındaki şekil değildir; kutu yüksekliği sapma gücünü gösterir, derinlik değildir.</div></div>
+  <!-- ADAYLAR -->
+  <div class="sayfa" id="sAday"><div class="pan"><h2>Adaylar</h2><div class="liste" id="adayL"><div class="not">Analiz yok.</div></div></div></div>
+  <!-- KAYITLAR -->
+  <div class="sayfa" id="sKayit"><div class="pan"><h2>Kayıtlar</h2><div class="liste" id="kayitL"></div></div></div>
+</div>
+<div id="sek">
+  <button class="ac" data-s="sHarita"><span>🗺</span>Harita</button><button data-s="sAnaliz"><span>⚙</span>Analiz</button><button data-s="s3d"><span>⛰</span>3D</button><button data-s="sYer"><span>☢</span>Yeraltı</button><button data-s="sAday"><span>◎</span>Adaylar</button><button data-s="sKayit"><span>📁</span>Kayıtlar</button>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const AY = Object.assign({gos: "kontur", pal: "JET", bitki: true, temizle: 60, esik: 14, sayd: 70, lat: 39.06, lon: 66.83, z: 16}, UY.oku("orbAyar", {}));
+const kayAy = () => UY.kaydet("orbAyar", AY);
+const H = new UY.Harita($("harita"), {lat: AY.lat, lon: AY.lon, z: AY.z});
+let POLI = [], CIZ = false, SON = null, SECILI = null, GPS = null, BEN = null;
+H.oynadi = () => { AY.lat = H.lat; AY.lon = H.lon; AY.z = H.z; kayAy(); };
+// ---------- çizim katmanları ----------
+const nokIc = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[0] > p[0]) !== (b[0] > p[0]) && p[1] < (b[1] - a[1]) * (p[0] - a[0]) / (b[0] - a[0]) + a[1]) c = !c; } return c; };
+H.ciz.push((g, K) => {
+  if (SON && SON.ovl) { const A = SON.A, a = H.px(A.k, A.b), b = H.px(A.g, A.d); g.save(); if (SON.poli.length > 2) { g.beginPath(); SON.poli.forEach((p, i) => { const q = H.px(...p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.clip(); }
+    g.globalAlpha = AY.sayd / 100; g.imageSmoothingEnabled = AY.gos !== "kontur"; g.drawImage(SON.ovl, a[0], a[1], b[0] - a[0], b[1] - a[1]); g.restore(); }
+  if (POLI.length) { g.strokeStyle = "#22d3ee"; g.lineWidth = 2.5 * K; g.fillStyle = "rgba(34,211,238,.10)"; g.beginPath(); POLI.forEach((p, i) => { const q = H.px(...p); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (!CIZ) g.closePath(); g.fill(); g.stroke();
+    POLI.forEach(p => { const q = H.px(...p); g.fillStyle = "#fff"; g.beginPath(); g.arc(q[0], q[1], 5 * K, 0, 7); g.fill(); }); }
+  if (SON) { const f = $("filtre").value; SON.ad.forEach((t, i) => { if (f && t.tur !== f) return; const q = H.px(t.lat, t.lon), r = 13 * K; g.fillStyle = UY.TUR_RENK[t.tur]; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill();
+    g.lineWidth = (SECILI === i ? 4 : 2) * K; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = "#000"; g.font = `800 ${12 * K}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i + 1, q[0], q[1]); }); }
+  if (BEN) { const q = H.px(BEN.lat, BEN.lon); g.fillStyle = "rgba(37,99,235,.25)"; g.beginPath(); g.arc(q[0], q[1], Math.max(8 * K, BEN.acc / UY.mpp(BEN.lat, H.z) * K), 0, 7); g.fill(); g.fillStyle = "#2563eb"; g.strokeStyle = "#fff"; g.lineWidth = 3 * K; g.beginPath(); g.arc(q[0], q[1], 7 * K, 0, 7); g.fill(); g.stroke(); }
+});
+function durum() { $("noktaY").textContent = "Nokta: " + POLI.length; $("durumY").textContent = CIZ ? "Köşelere dokun, ▶ ile analiz" : H.kareMod ? "Parmakla kare çiz" : SON ? `${SON.ad.length} aday · ${$("filtre").value || "Genel anomali"}` : "Alan çizin"; H.yenile(); }
+H.dokun = (ll, px) => {
+  if (CIZ) { POLI.push(ll); durum(); return; }
+  if (SON) { let en = -1, ed = 1e9; SON.ad.forEach((t, i) => { const q = H.px(t.lat, t.lon), d = Math.hypot(q[0] - px[0], q[1] - px[1]); if (d < ed) { ed = d; en = i; } }); if (en >= 0 && ed < 28 * Math.min(2, devicePixelRatio || 1)) { kartAc(en); return; } }
+  $("kart").style.display = "none"; SECILI = null; H.yenile(); };
+H.kareBit = A => { H.kareMod = false; $("bKare").classList.remove("ac"); POLI = [[A.k, A.b], [A.k, A.d], [A.g, A.d], [A.g, A.b]]; CIZ = false; durum(); analizEt(); };
+$("bCiz").onclick = () => { CIZ = !CIZ; H.kareMod = false; $("bKare").classList.remove("ac"); if (CIZ) { POLI = []; $("kart").style.display = "none"; } $("bCiz").classList.toggle("ac", CIZ); durum(); };
+$("bKare").onclick = () => { H.kareMod = !H.kareMod; CIZ = false; $("bCiz").classList.remove("ac"); $("bKare").classList.toggle("ac", H.kareMod); durum(); };
+$("bGeri").onclick = () => { POLI.pop(); durum(); };
+$("bSil").onclick = () => { POLI = []; SON = null; CIZ = false; SECILI = null; $("bCiz").classList.remove("ac"); $("kart").style.display = "none"; $("skala").style.display = $("skalaY").style.display = "none"; listeYaz(); durum(); };
+$("bBitir").onclick = () => { if (POLI.length < 3) { $("durumY").textContent = "En az 3 köşe gerekli"; return; } CIZ = false; $("bCiz").classList.remove("ac"); durum(); analizEt(); };
+$("filtre").onchange = () => { durum(); listeYaz(); ciz3(); };
+// ---------- analiz ----------
+async function analizEt() {
+  const A = {k: Math.max(...POLI.map(p => p[0])), g: Math.min(...POLI.map(p => p[0])), b: Math.min(...POLI.map(p => p[1])), d: Math.max(...POLI.map(p => p[1]))};
+  const genis = UY.mesafe(A.k, A.b, A.k, A.d), boy = UY.mesafe(A.k, A.b, A.g, A.b); if (genis * boy > 4e6) { $("durumY").textContent = "Alan çok büyük (en çok 2×2 km)"; return; }
+  $("ilerle").style.display = "block"; $("ilerleY").textContent = "Tarama hazırlığı %0"; $("ilerleI").style.width = "0";
+  try { const z = genis > 900 || boy > 900 ? 17 : 19, R = await UY.alanResmi(A, z, f => { $("ilerleY").textContent = "Tarama hazırlığı %" + Math.round(f * 80); $("ilerleI").style.width = f * 80 + "%"; });
+    await new Promise(r => setTimeout(r, 30)); $("ilerleY").textContent = "Renk analizi %90"; $("ilerleI").style.width = "90%"; await new Promise(r => setTimeout(r, 30));
+    if (POLI.length > 2) { for (let y = 0; y < R.H; y++) for (let x = 0; x < R.W; x++) { const la = A.k - (A.k - A.g) * (y + .5) / R.H, lo = A.b + (A.d - A.b) * (x + .5) / R.W; if (!nokIc([la, lo], POLI)) { const o = 4 * (y * R.W + x); R.d[o + 3] = 0; } } }
+    const An = UY.analiz(R, {bitkiDisla: AY.bitki, temizle: AY.temizle, esik: AY.esik});
+    if (POLI.length > 2) { for (let i = 0; i < An.W * An.H; i++) if (R.d[4 * i + 3] === 0) An.N[i] = 0; An.ad = An.ad.filter(t => R.d[4 * ((Math.round(t.y) * R.W) + Math.round(t.x)) + 3] !== 0); }
+    const ll = (x, y) => [A.k - (A.k - A.g) * (y + .5) / R.H, A.b + (A.d - A.b) * (x + .5) / R.W];
+    An.ad.forEach(t => { [t.lat, t.lon] = ll(t.tx, t.ty); });
+    SON = {A, R, An, ad: An.ad, poli: POLI.slice(), ovl: UY.boya(R, An, AY.gos, UY[AY.pal]), zaman: Date.now(), alanM2: genis * boy};
+    $("skala").style.display = "block"; $("skalaY").style.display = "flex"; skala(); SECILI = null; listeYaz(); ozet(); durum(); ciz3(); cizY();
+  } catch (e) { $("durumY").textContent = "Hata: " + e.message; }
+  $("ilerle").style.display = "none";
+}
+function skala() { const F = UY[AY.pal]; $("skala").style.background = `linear-gradient(to top,${[0, .2, .4, .6, .8, 1].map(t => `rgb(${F(t)})`).join(",")})`; }
+function yenidenBoya() { if (!SON) return; SON.ovl = UY.boya(SON.R, SON.An, AY.gos, UY[AY.pal]); skala(); H.yenile(); ciz3(); cizY(); }
+function ozet() { if (!SON) return; const say = {}; SON.ad.forEach(t => say[t.tur] = (say[t.tur] || 0) + 1);
+  $("analizOzet").innerHTML = `<b>Son analiz</b> · ${new Date(SON.zaman).toLocaleString("tr-TR")}<br>Alan ≈ ${Math.round(SON.alanM2).toLocaleString("tr-TR")} m² · çözünürlük ${SON.R.mpp.toFixed(2)} m/piksel (yakınlık ${SON.R.z})<br>Baskın zemin rengi (Lab) ${SON.An.m0.map(v => v.toFixed(0)).join(" / ")} · en yüksek sapma ΔE ${SON.An.mx.toFixed(1)}<br>Adaylar: ${SON.ad.length ? Object.entries(say).map(([k, v]) => `${k} ${v}`).join(" · ") : "eşiği geçen leke yok"}`; }
+// ---------- aday kartı ----------
+function kartAc(i) { SECILI = i; const t = SON.ad[i], K = $("kart");
+  K.innerHTML = `<h3><span style="color:${UY.TUR_RENK[t.tur]}">●</span> #${i + 1} · ${t.tur} <small style="color:#93a4c0;font-weight:400">(renk tahmini)</small></h3>
+  <div class="sat"><span>Sapma (ΔE)</span><b>${t.sap}</b></div><div class="sat"><span>Güç</span><b>${t.guc}/100</b></div>
+  <div class="sat"><span>Boyut</span><b>≈ ${t.w.toFixed(1)} × ${t.h.toFixed(1)} m</b></div><div class="sat"><span>Alan</span><b>≈ ${t.alan.toFixed(1)} m²</b></div>
+  <div class="sat"><span>Zemine göre</span><b>${t.acik > 3 ? "açık renk" : t.acik < -3 ? "koyu renk" : "benzer parlaklık"}</b></div>
+  <div class="sat"><span>Derinlik</span><b style="color:#fbbf24">uydu ölçemez</b></div>
+  <div class="sat"><span>Konum</span><b>${t.lat.toFixed(6)}, ${t.lon.toFixed(6)}</b></div>
+  <div class="dug"><button class="d" id="kKop">Kopyala</button><button class="d m" id="kGit">Yol tarifi</button><button class="d" id="kSil">Sil</button><button class="d" id="kKap">✕</button></div>`;
+  K.style.display = "block"; $("kKop").onclick = () => navigator.clipboard && navigator.clipboard.writeText(`${t.lat.toFixed(6)}, ${t.lon.toFixed(6)}`).then(() => $("kKop").textContent = "Kopyalandı");
+  $("kGit").onclick = () => window.open(`https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}`); $("kSil").onclick = () => { SON.ad.splice(i, 1); K.style.display = "none"; SECILI = null; listeYaz(); durum(); };
+  $("kKap").onclick = () => { K.style.display = "none"; SECILI = null; H.yenile(); }; H.yenile(); }
+function listeYaz() { const f = $("filtre").value; if (!SON || !SON.ad.length) { $("adayL").innerHTML = `<div class="not">${SON ? "Eşiği geçen renk lekesi yok." : "Analiz yok."}</div>`; return; }
+  $("adayL").innerHTML = ""; SON.ad.forEach((t, i) => { if (f && t.tur !== f) return; const e = document.createElement("div"); e.className = "e";
+    e.innerHTML = `<div class="no" style="background:${UY.TUR_RENK[t.tur]}">${i + 1}</div><div style="flex:1"><b>${t.tur}</b> <small class="not">renk tahmini</small><br><span class="not">Sapma ${t.sap} · güç ${t.guc}/100 · ≈ ${t.w.toFixed(1)}×${t.h.toFixed(1)} m</span></div><span>›</span>`;
+    e.onclick = () => { sekme("sHarita"); H.lat = t.lat; H.lon = t.lon; H.z = Math.max(H.z, 19); kartAc(i); }; $("adayL").appendChild(e); }); }
+// ---------- 3D ----------
+let R3 = {a: -0.6, e: 0.85, z: 1}, G3 = "spektrum";
+function ciz3() { const cv = $("c3"); if (!cv.offsetParent) return; const r = cv.getBoundingClientRect(), K = Math.min(2, devicePixelRatio || 1); cv.width = r.width * K; cv.height = r.height * K; const g = cv.getContext("2d"), W = cv.width, Hh = cv.height;
+  const gr = g.createLinearGradient(0, 0, 0, Hh); gr.addColorStop(0, "#1e293b"); gr.addColorStop(1, "#05070c"); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+  if (!SON) { g.fillStyle = "#93a4c0"; g.font = `${14 * K}px system-ui`; g.textAlign = "center"; g.fillText("Önce Harita’da analiz yapın", W / 2, Hh / 2); return; }
+  const {An, R} = SON, n = 90, st = Math.max(1, Math.ceil(Math.max(An.W, An.H) / n)), w = Math.floor(An.W / st), h = Math.floor(An.H / st), yk = +$("yuk").value / 100, ca = Math.cos(R3.a), sa = Math.sin(R3.a), ce = Math.cos(R3.e), se = Math.sin(R3.e), S = Math.min(W, Hh) * 0.8 / Math.max(w, h) * R3.z;
+  const P = (x, y, z) => { const X = x - w / 2, Y = y - h / 2, x1 = X * ca - Y * sa, y1 = X * sa + Y * ca; return [W / 2 + x1 * S, Hh / 2 + (y1 * se - z * ce) * S * 0.85, y1 * ce + z * se]; };
+  const v = (x, y) => An.N[Math.min(An.H - 1, y * st) * An.W + Math.min(An.W - 1, x * st)], zz = (x, y) => v(x, y) / 100 * Math.max(w, h) * 0.25 * yk, F = UY[AY.pal], Q = [];
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) { const p = [P(x, y, zz(x, y)), P(x + 1, y, zz(x + 1, y)), P(x + 1, y + 1, zz(x + 1, y + 1)), P(x, y + 1, zz(x, y + 1))]; let c;
+    if (G3 === "uydu") { const o = 4 * (Math.min(An.H - 1, y * st) * An.W + Math.min(An.W - 1, x * st)), t = v(x, y) / 100, k2 = F(t), a = Math.min(.75, t); c = [0, 1, 2].map(k => Math.round(R.d[o + k] * (1 - a) + k2[k] * a)); } else c = F(v(x, y) / 100);
+    if (R.d[4 * (Math.min(An.H - 1, y * st) * An.W + Math.min(An.W - 1, x * st)) + 3] === 0) continue; Q.push([p, (p[0][2] + p[2][2]) / 2, c]); }
+  Q.sort((a, b) => a[1] - b[1]); for (const [p, , c] of Q) { g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = `rgb(${c})`; g.fill(); g.strokeStyle = `rgba(${c},.6)`; g.stroke(); }
+  const f = $("filtre").value; SON.ad.forEach((t, i) => { if (f && t.tur !== f) return; const x = t.tx / st, y = t.ty / st, a = P(x, y, zz(Math.round(x), Math.round(y))), b = P(x, y, zz(Math.round(x), Math.round(y)) + Math.max(w, h) * 0.12);
+    g.strokeStyle = "#fff"; g.lineWidth = 2 * K; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.fillStyle = UY.TUR_RENK[t.tur]; g.beginPath(); g.arc(b[0], b[1], 10 * K, 0, 7); g.fill(); g.fillStyle = "#000"; g.font = `800 ${11 * K}px system-ui`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i + 1, b[0], b[1]); }); }
+$("f3").innerHTML = ["", "Metal", "Boşluk", "Oda", "Tünel", "Mezar"].map(k => `<button class="cip${k ? "" : " ac"}" data-f="${k}">${k || "Tümü"}</button>`).join("");
+$("f3").querySelectorAll("button").forEach(b => b.onclick = () => { $("filtre").value = b.dataset.f; $("f3").querySelectorAll("button").forEach(x => x.classList.toggle("ac", x === b)); durum(); listeYaz(); ciz3(); });
+$("g3s").onclick = () => { G3 = "spektrum"; $("g3s").classList.add("ac"); $("g3u").classList.remove("ac"); ciz3(); }; $("g3u").onclick = () => { G3 = "uydu"; $("g3u").classList.add("ac"); $("g3s").classList.remove("ac"); ciz3(); };
+$("yuk").oninput = ciz3;
+function dondur(cv, o, f) { const P = new Map(); let d0 = 0, z0 = 1; cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = o.z; } });
+  cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const q = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { o.a += (e.clientX - q[0]) * 0.01; o.e = Math.min(1.5, Math.max(0.15, o.e + (e.clientY - q[1]) * 0.008)); } else { const [a, b] = [...P.values()]; o.z = Math.min(4, Math.max(0.4, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); } f(); });
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, e => P.delete(e.pointerId))); }
+dondur($("c3"), R3, ciz3);
+// ---------- YERALTI (X-Ray görünüm) ----------
+let RY = {a: -0.7, e: 0.55, z: 1};
+function cizY() { const cv = $("cY"); if (!cv.offsetParent) return; const r = cv.getBoundingClientRect(), K = Math.min(2, devicePixelRatio || 1); cv.width = r.width * K; cv.height = r.height * K; const g = cv.getContext("2d"), W = cv.width, Hh = cv.height;
+  g.fillStyle = "#04060b"; g.fillRect(0, 0, W, Hh); if (!SON) { g.fillStyle = "#93a4c0"; g.font = `${14 * K}px system-ui`; g.textAlign = "center"; g.fillText("Önce Harita’da analiz yapın", W / 2, Hh / 2); return; }
+  const {An} = SON, w = An.W, h = An.H, m = Math.max(w, h), dep = m * 0.45, ca = Math.cos(RY.a), sa = Math.sin(RY.a), ce = Math.cos(RY.e), se = Math.sin(RY.e), S = Math.min(W, Hh) * 0.6 / m * RY.z;
+  const P = (x, y, z) => { const X = x - w / 2, Y = y - h / 2, Z = z + dep / 2, x1 = X * ca - Y * sa, y1 = X * sa + Y * ca; return [W / 2 + x1 * S, Hh / 2 + (y1 * se + Z * ce) * S * 0.9 - dep * 0.2 * S, y1 * ce - Z * se]; };
+  const kut = (x0, y0, z0, x1, y1, z1, renk, dol) => { const c = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(p => P(...p));
+    if (dol) { for (const f of [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]) { g.beginPath(); f.forEach((k, i) => i ? g.lineTo(c[k][0], c[k][1]) : g.moveTo(c[k][0], c[k][1])); g.closePath(); g.fillStyle = dol; g.fill(); } }
+    g.strokeStyle = renk; g.lineWidth = 1.5 * K; for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]) { g.beginPath(); g.moveTo(c[a][0], c[a][1]); g.lineTo(c[b][0], c[b][1]); g.stroke(); } };
+  kut(0, 0, 0, w, h, dep, "rgba(96,165,250,.6)", null);
+  for (let k = 1; k < 5; k++) { const z = dep * k / 5, a = P(0, 0, z), b = P(w, 0, z), c = P(w, h, z), d = P(0, h, z); g.strokeStyle = "rgba(96,165,250,.15)"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.stroke(); }
+  const a = P(0, 0, 0), b = P(w, 0, 0), d = P(0, h, 0); g.save(); g.globalAlpha = 1 - +$("ySay").value / 100 * 0.85; g.setTransform((b[0] - a[0]) / w, (b[1] - a[1]) / w, (d[0] - a[0]) / h, (d[1] - a[1]) / h, a[0], a[1]); g.drawImage(SON.ovl, 0, 0); g.restore();
+  const f = $("filtre").value; SON.ad.forEach((t, i) => { if (f && t.tur !== f) return; const bw = Math.max(3, t.w / SON.R.mpp), bh = Math.max(3, t.h / SON.R.mpp), hz = dep * 0.15 + dep * 0.5 * t.guc / 100, c = UY.TUR_RENK[t.tur];
+    kut(t.x - bw / 2, t.y - bh / 2, 0, t.x + bw / 2, t.y + bh / 2, hz, c, c + "44"); const q = P(t.x, t.y, 0); g.fillStyle = "#fff"; g.font = `800 ${12 * K}px system-ui`; g.textAlign = "center"; g.fillText(`${i + 1} ${t.tur}`, q[0], q[1] - 8 * K); });
+  g.fillStyle = "#93c5fd"; g.font = `${11 * K}px system-ui`; g.textAlign = "left"; g.fillText("yüzey (uydu renk sapması)", 10 * K, 22 * K); }
+dondur($("cY"), RY, cizY); $("ySay").oninput = cizY;
+// ---------- kayıtlar ----------
+function kayitlar() { return UY.oku("orbKayit", []); }
+function kayitYaz() { const L = kayitlar(); $("kayitL").innerHTML = L.length ? "" : `<div class="not">Kayıt yok. Analizden sonra 💾 ile kaydedin.</div>`;
+  L.forEach((k, i) => { const e = document.createElement("div"); e.className = "e"; e.innerHTML = `${k.res ? `<img src="${k.res}" style="width:56px;height:56px;border-radius:8px;object-fit:cover">` : ""}<div style="flex:1"><b>${k.ad}</b><br><span class="not">${new Date(k.t).toLocaleString("tr-TR")} · ${k.say} aday</span></div><button class="d" data-s="1">Sil</button>`;
+    e.onclick = ev => { if (ev.target.dataset.s) { const L2 = kayitlar(); L2.splice(i, 1); UY.kaydet("orbKayit", L2); kayitYaz(); return; } POLI = k.poli; Object.assign(AY, k.ay); ayarYaz(); sekme("sHarita"); H.lat = (k.poli[0][0] + k.poli[2][0]) / 2; H.lon = (k.poli[0][1] + k.poli[2][1]) / 2; H.z = k.z || 18; durum(); analizEt(); };
+    $("kayitL").appendChild(e); }); }
+function kaydet() { if (!SON) { $("durumY").textContent = "Önce analiz yapın"; return; } const ad = prompt("Kayıt adı", "Alan " + new Date().toLocaleDateString("tr-TR")); if (ad === null) return;
+  const t = document.createElement("canvas"); t.width = t.height = 96; const g = t.getContext("2d"); g.drawImage(SON.R.resim, 0, 0, 96, 96); g.globalAlpha = .6; g.drawImage(SON.ovl, 0, 0, 96, 96);
+  const L = kayitlar(); L.unshift({ad, t: Date.now(), poli: SON.poli, z: H.z, ay: {gos: AY.gos, pal: AY.pal, bitki: AY.bitki, temizle: AY.temizle, esik: AY.esik}, say: SON.ad.length, res: t.toDataURL("image/jpeg", 0.7)}); UY.kaydet("orbKayit", L.slice(0, 40)); kayitYaz(); $("durumY").textContent = "Kaydedildi"; }
+$("bKaydet").onclick = kaydet; $("alanKay").onclick = kaydet;
+function resimIndir() { if (!SON) return; const c = document.createElement("canvas"); c.width = SON.R.W; c.height = SON.R.H; const g = c.getContext("2d"); g.drawImage(SON.R.resim, 0, 0); g.globalAlpha = AY.sayd / 100; g.drawImage(SON.ovl, 0, 0); g.globalAlpha = 1;
+  SON.ad.forEach((t, i) => { g.fillStyle = UY.TUR_RENK[t.tur]; g.beginPath(); g.arc(t.tx, t.ty, 11, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); g.fillStyle = "#000"; g.font = "800 12px system-ui"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(i + 1, t.tx, t.ty); });
+  g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, c.height - 22, c.width, 22); g.fillStyle = "#fff"; g.font = "12px system-ui"; g.textAlign = "left"; g.fillText("ORBİTRA GİBİ · uydu renk sapması (yer altı ölçümü değildir) · " + new Date(SON.zaman).toLocaleString("tr-TR"), 6, c.height - 7);
+  c.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "orbitra_gibi_" + SON.zaman + ".png"; a.click(); }); }
+$("bResim").onclick = resimIndir; $("resimInd").onclick = resimIndir;
+// ---------- ayarlar ----------
+function ayarYaz() { for (const [id, k] of [["gGos", "gos"], ["gPal", "pal"]]) $(id).querySelectorAll("button").forEach(b => b.classList.toggle("ac", b.dataset.v === AY[k])); $("bitki").checked = AY.bitki;
+  for (const k of ["temizle", "esik", "sayd"]) { $(k).value = AY[k]; $(k + "Y").textContent = AY[k]; } }
+for (const [id, k] of [["gGos", "gos"], ["gPal", "pal"]]) $(id).querySelectorAll("button").forEach(b => b.onclick = () => { AY[k] = b.dataset.v; kayAy(); ayarYaz(); yenidenBoya(); });
+$("bitki").onchange = e => { AY.bitki = e.target.checked; kayAy(); };
+for (const k of ["temizle", "esik", "sayd"]) $(k).oninput = e => { AY[k] = +e.target.value; $(k + "Y").textContent = AY[k]; kayAy(); if (k === "sayd") H.yenile(); };
+$("yeniden").onclick = () => { if (POLI.length >= 3) { sekme("sHarita"); analizEt(); } };
+// ---------- konum / ara ----------
+$("bKonum").onclick = () => { if (GPS == null) GPS = UY.gps(p => { const ilk = !BEN; BEN = p; if (ilk) { H.lat = p.lat; H.lon = p.lon; H.z = Math.max(H.z, 18); } H.yenile(); }); if (BEN) { H.lat = BEN.lat; H.lon = BEN.lon; H.yenile(); } };
+$("bAra").onclick = async () => { const q = prompt("Yer adı ya da koordinat (enlem, boylam)"); if (!q) return; const m = q.match(/(-?\d+[.,]\d+)\s*[, ]\s*(-?\d+[.,]\d+)/);
+  if (m) { H.lat = +m[1].replace(",", "."); H.lon = +m[2].replace(",", "."); H.z = 18; H.yenile(); return; } try { const r = await UY.ara(q); if (r) { H.lat = r.lat; H.lon = r.lon; H.z = 16; H.yenile(); $("durumY").textContent = r.ad.slice(0, 40); } else $("durumY").textContent = "Bulunamadı"; } catch (e) { $("durumY").textContent = "Arama için internet gerekli"; } };
+$("c2d").onclick = () => sekme("sHarita"); $("c3d").onclick = () => sekme("s3d");
+function sekme(id) { document.querySelectorAll(".sayfa").forEach(s => s.classList.toggle("ac", s.id === id)); document.querySelectorAll("#sek button").forEach(b => b.classList.toggle("ac", b.dataset.s === id)); if (id === "sHarita") H.yenile(); if (id === "s3d") ciz3(); if (id === "sYer") cizY(); if (id === "sKayit") kayitYaz(); }
+document.querySelectorAll("#sek button").forEach(b => b.onclick = () => sekme(b.dataset.s));
+addEventListener("resize", () => { ciz3(); cizY(); });
+ayarYaz(); kayitYaz(); durum();
+</script>
+</body>
+</html>
