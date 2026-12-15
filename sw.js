@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s165 (15.12.2026): ANALİZ STÜDYOSU+ 3 — Voxler gibi ağ (filtreler, kontur, VolRender, Isosurface, ObliqueImage), renk sınıfları; RADAR+ 11 (Durdur Başlat’ın yanında, 🔌 Bağlan · COM, okunur düğme yazıları).
 // s164 (15.12.2026): uydu_spektral.js (ısı/nem/toprak/bitki katmanları, Surfer işlemleri, 3D/4D, birleşik anomali, CSV ölçüm) + elle analiz alanı (ORBİTRA 8, UYDU ANALİZ 8) + ANALİZ STÜDYOSU+ 2 (yakınlaştır, büyük yazı, PC düzeni, simge).
 // s163 (15.12.2026): ORBİTRA GİBİ 7 + UYDU ANALİZ GİBİ 7 — filtre perdesi (⇔ kaydır: normal harita) + saydamlık; ayrı ana ekran simgesi ve adı (orbitra / uydu .webmanifest).
 // s162 (15.12.2026): ORBİTRA GİBİ 6 + UYDU ANALİZ GİBİ 6 — filtre değişince bekleme/kararma yok.

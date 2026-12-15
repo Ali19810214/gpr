@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>ANALİZ STÜDYOSU+ · Sürüm 2</title>
+<title>ANALİZ STÜDYOSU+ · Sürüm 3</title>
 <link rel="manifest" href="studyo.webmanifest">
 <link rel="icon" href="studyo-192.png">
 <link rel="apple-touch-icon" href="studyo-180.png">
@@ -66,20 +66,30 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
  #lst{position:static;display:block!important;width:300px;max-width:none;border-radius:0;border-width:0 0 0 1px;overflow:auto;font-size:14px;padding:12px}
  #lst:empty::before{content:"Hedef listesi (dosya açınca)";color:#93a4bd}
  #lst div{margin:6px 0}
-}</style>
+}
+/* Sürüm 3: Voxler gibi ağ (Gridder → Filtre → Eksen / Kontur / VolRender / Isosurface / ObliqueImage) */
+#vxPan{position:absolute;left:8px;top:52px;width:300px;max-height:calc(100% - 60px);overflow:auto;background:rgba(10,18,34,.94);border:1px solid #27365a;border-radius:12px;padding:8px;z-index:4;display:none;font-size:13px}
+#vxPan .m{border:1px solid #27365a;border-radius:10px;margin:6px 0;padding:6px 8px;background:#0e172b}
+#vxPan .m>b{display:flex;align-items:center;gap:6px;color:#93c5fd}
+#vxPan .s{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap}#vxPan .s input[type=range]{flex:1;min-width:90px}
+#vxPan select{padding:6px;font-size:13px}#vxPan .ag{color:#64748b;font-size:12px;margin:2px 0 6px}
+#vxLej{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;max-width:calc(100% - 140px);background:rgba(10,18,34,.85);border:1px solid #27365a;border-radius:10px;padding:6px 8px;font-size:12px;display:none;z-index:3}
+@media (max-width:899px){#vxLej{bottom:auto;top:96px;max-width:calc(100% - 80px);font-size:13px}#vxPan{left:8px;right:64px;width:auto;top:auto;bottom:8px;max-height:46%;font-size:15px}#vxPan select{font-size:15px}}
+</style>
 </head>
 <body>
-<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 2</span>
+<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 3</span>
   <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple accept=".csv,.txt,.sgy,.segy,.SGY,.SEGY" style="display:none"></label>
   <select id="toprak" title="GR-4 / G-Portal toprak katsayısı"></select>
   <select id="hiz" title="GPR zemin hızı"></select>
   <span id="ad" style="color:#93a4bd;font-size:12px"></span>
   <button id="geriB" style="margin-left:auto">◀ Geri</button><a href="index.html" style="color:#7fb2ff">⌂ Menü</a></div>
 <div id="sek">
-  <button data-g="iso" class="ac">6D · ISO Hacim</button><button data-g="yuzey">3B · Yüzey</button><button data-g="sinema">7D · Derinlik Sineması</button><button data-g="terra">Yeraltı · İzometrik</button><button data-g="ozet">Özet</button>
+  <button data-g="iso" class="ac">6D · ISO Hacim</button><button data-g="yuzey">3B · Yüzey</button><button data-g="sinema">7D · Derinlik Sineması</button><button data-g="terra">Yeraltı · İzometrik</button><button data-g="vox">🧩 Voxler · Ağ</button><button data-g="ozet">Özet</button>
 </div>
 <div id="sahne"><div id="cvKap"><canvas id="cv"></canvas>
-  <div id="ust2"><div id="baslik">—</div><button id="akisB">Akış</button><button id="donB">⟳ Döndür</button><button id="lstB">📋 Hedefler</button></div>
+  <div id="ust2"><div id="baslik">—</div><button id="akisB">Akış</button><button id="donB">⟳ Döndür</button><button id="lstB">📋 Hedefler</button><button id="vxB">🧩 Ağ</button></div>
+  <div id="vxPan"></div><div id="vxLej"></div>
   <div id="buyuk"></div>
   <div id="zmB"><button id="zmArti" title="Yakınlaştır (+)">＋</button><button id="zmEksi" title="Uzaklaştır (−)">−</button><button id="zmSif" title="Sıfırla (0)">⟲</button><button id="zmEl" title="Tek parmak: kaydır / döndür">✋</button></div>
   <div id="akis"><b>AKIŞ</b>
@@ -93,6 +103,7 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 </div>
 <div id="alt">
   <div class="sat"><span id="esLbl">Eşik</span><input type="range" id="esik" min="0.05" max="0.95" step="0.01" value="0.35"><b id="esikY"></b></div>
+  <div class="sat" style="flex:0 1 auto;min-width:0"><span>Renk</span><select id="palSec"><option value="sinif">Sınıflar (en güçlü = kırmızı)</option><option value="rainbow">Gökkuşağı (Rainbow2)</option><option value="sicak">Sıcak</option><option value="eski">Eski (yeşil / sarı)</option></select></div>
   <div class="sat" id="kesitS"><span>Derinlik</span><input type="range" id="kesit" min="0" max="1" step="0.005" value="0"><button id="oynat">▶</button></div>
 </div>
 <div id="bilgi">GR-4 / G-Portal CSV (x,y,c) ya da Tork GPR SGY (birden çok paralel hat seçilebilir) aç. Her görüntü cihazın kendi verisinden hesaplanır.</div>
@@ -106,7 +117,18 @@ let VOL = null, GOR = "iso", CAM = {a: -0.7, e: 0.45, z: 1}, OTO = false, OYN = 
 // Sürüm 2: bütün görünümlerde yakınlaştır / kaydır (ZM), telefonda büyük yazı (YZ)
 const ZM = {s: 1, x: 0, y: 0}; let ELMOD = false; const YZ = () => innerWidth < 900 ? 1.45 : 1.15;
 const RB = [[0, 0, 255], [0, 160, 255], [0, 255, 200], [0, 220, 0], [200, 255, 0], [255, 200, 0], [255, 60, 0]];
-const rb = t => { t = Math.min(1, Math.max(0, t)); const f = t * (RB.length - 1), i = Math.min(RB.length - 2, Math.floor(f)), r = f - i; return RB[i].map((a, k) => Math.round(a + (RB[i + 1][k] - a) * r)); };
+const rbEski = t => { t = Math.min(1, Math.max(0, t)); const f = t * (RB.length - 1), i = Math.min(RB.length - 2, Math.floor(f)), r = f - i; return RB[i].map((a, k) => Math.round(a + (RB[i + 1][k] - a) * r)); };
+// Sürüm 3: renk haritaları — Sınıflar: zayıf mavi → camgöbeği → yeşil → sarı → en güçlü KIRMIZI; negatif (boşluk) mor
+const SINIF = [[0.25, [40, 110, 255], "Zayıf"], [0.45, [0, 210, 230], "Hafif"], [0.65, [40, 220, 60], "Orta"], [0.82, [255, 215, 0], "Güçlü"], [1.01, [255, 25, 20], "En güçlü"]];
+const RAIN = [[0, 0, 140], [0, 60, 255], [0, 200, 255], [0, 230, 120], [180, 240, 0], [255, 190, 0], [255, 80, 0], [200, 0, 0]];
+let PALSEC = (() => { try { return localStorage.getItem("studyoPal") || "sinif"; } catch (e) { return "sinif"; } })();
+function renk(t, sg) { t = Math.min(1, Math.max(0, t || 0));
+  if (PALSEC === "eski") return rbEski(t);
+  if (PALSEC === "sicak") return [Math.round(255 * Math.min(1, t * 2)), Math.round(255 * Math.max(0, t * 2 - 1) * 0.95), Math.round(255 * Math.max(0, t * 3 - 2))];
+  if (PALSEC === "rainbow") { const f = t * (RAIN.length - 1), i = Math.min(RAIN.length - 2, Math.floor(f)), r = f - i; return RAIN[i].map((a, k) => Math.round(a + (RAIN[i + 1][k] - a) * r)); }
+  if (sg < 0) { const a = 0.45 + 0.55 * t; return [Math.round(170 * a), Math.round(70 * a), Math.round(255 * a)]; }
+  for (const [s, c] of SINIF) if (t < s) return c; return SINIF[4][1]; }
+const rb = t => renk(t, 1);
 
 // ================= VERİ → HACİM =================
 // GR-4 / G-Portal: ızgara ölçülür; derinlik ölçülmez → her hücrenin sapması G-Portal formül derinliğine (|c−ort|/(max−min)×katsayı) yerleştirilir.
@@ -171,9 +193,9 @@ function isoCiz(g, W, H, k) { const {V, nx, ny, nz} = VOL, thr = +$("esik").valu
     if (at(1, 0, 0) >= thr && at(-1, 0, 0) >= thr && at(0, 1, 0) >= thr && at(0, -1, 0) >= thr && at(0, 0, 1) >= thr && at(0, 0, -1) >= thr) continue;
     const ust = v >= thr2; if (ust ? !$("aIso2").checked : !$("aIso").checked) continue;
     let nxv = at(-1, 0, 0) - at(1, 0, 0), nyv = at(0, -1, 0) - at(0, 1, 0), nzv = at(0, 0, 1) - at(0, 0, -1); const nl = Math.hypot(nxv, nyv, nzv) || 1; nxv /= nl; nyv /= nl; nzv /= nl;
-    const sh = Math.max(0.25, nxv * ls[0] + nyv * ls[1] + nzv * ls[2]), p = P(...vx(i, j, kk)); L.push([p, sh, ust]); }
+    const sh = Math.max(0.25, nxv * ls[0] + nyv * ls[1] + nzv * ls[2]), p = P(...vx(i, j, kk)); L.push([p, sh, ust, v, VOL.SG[o]]); }
   L.sort((a, b) => a[0][2] - b[0][2]); const r = Math.max(2 * k, (P(VOL.gx / Math.max(1, nx - 1), 0, 0)[0] - P(0, 0, 0)[0]) * 0.9 + 1.5 * k);
-  for (const [p, sh, ust] of L) { const c = ust ? [255 * sh, 210 * sh, 30 * sh] : [40 * sh, 255 * sh, 40 * sh]; g.fillStyle = `rgb(${c.map(Math.round)})`; g.beginPath(); g.arc(p[0], p[1], Math.max(1.5, r * p[3] / P(0, 0, 0)[3]), 0, 7); g.fill();
+  for (const [p, sh, ust, vv, sgv] of L) { const c = PALSEC === "eski" ? (ust ? [255 * sh, 210 * sh, 30 * sh] : [40 * sh, 255 * sh, 40 * sh]) : renk((vv - thr) / Math.max(1e-6, 1 - thr), sgv).map(x => x * (0.35 + 0.65 * sh)); g.fillStyle = `rgb(${c.map(Math.round)})`; g.beginPath(); g.arc(p[0], p[1], Math.max(1.5, r * p[3] / P(0, 0, 0)[3]), 0, 7); g.fill();
     if ($("aTel").checked) { g.strokeStyle = "rgba(0,0,0,.35)"; g.stroke(); } }
   eksen(g, P, k);
 }
@@ -211,12 +233,101 @@ function terraCiz(g, W, H, k) { const P = kamera(W, H), {gx, gy, gz} = VOL, M = 
 function ozetCiz(g, W, H, k) { g.fillStyle = "#e6eefc"; g.font = `${14 * k * YZ()}px system-ui`; const s = [`Dosya: ${VOL.ad}`, `Tür: ${VOL.tur === "gr4" ? "GR-4 / G-Portal ızgarası (yüzeyde ölçüldü)" : "Tork GPR SGY (zaman ölçüldü)"}`,
   `Alan: ${Math.round(VOL.gx)} × ${Math.round(VOL.gy)} cm · derinlik ekseni ${Math.round(VOL.gz)} cm`, `Derinlik: ${VOL.zNot}`, `Hedef sayısı (eşik ${$("esik").value}): ${HED.length}`, ...HED.map(t => `${t.ad}: ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm · ${t.n} voksel · güç ${t.pk.toFixed(2)}`)];
   s.forEach((t, i) => g.fillText(t, 20 * k, (90 + i * 24) * k)); $("buyuk").innerHTML = ""; }
-const BAS = {iso: "ISO YÜZEY · ÖLÇÜLEN SİNYAL", yuzey: "3B YÜZEY · ÖLÇÜLEN DEĞERLER", sinema: "DERİNLİK SİNEMASI · KATMANLI HACİM", terra: "YERALTI YAPISI · İZOMETRİK", ozet: "ÖZET"};
+// ================= Sürüm 3: VOXLER GİBİ AĞ =================
+// Gridder (hacim) → Filtre (3B komşuluk) → Eksen · Kutu · Kontur (yatay kesit) · VolRender (hacim) · Isosurface · ObliqueImage (dikey kesit)
+const VX = Object.assign({filtre: "yok", cek: 3, gamma: 0.6, kon: true, konD: 0.25, konN: 10, vr: true, vrAlt: 0.3, vrOp: 0.55, iso: true, isoS: 0.55, isoR: "sinif", obl: true, oblY: "x", oblK: 0.5, eksen: true, kutu: true, hed: true, acik: innerWidth >= 900},
+  (() => { try { return JSON.parse(localStorage.getItem("studyoVX") || "{}"); } catch (e) { return {}; } })());
+const vxKay = () => { try { localStorage.setItem("studyoVX", JSON.stringify(VX)); } catch (e) {} };
+const FILTRE = [["yok", "Yok (Gridder çıkışı)"], ["ort", "Average (dikdörtgen)"], ["kure", "Average (küresel)"], ["gauss", "Gauss"], ["medyan", "Median"], ["maks", "Maximum (dilation)"], ["min", "Minimum (erosion)"],
+  ["aralik", "Range"], ["std", "Standard Deviation"], ["cv", "Coefficient of Variation"], ["ortCikar", "Mean Removal"], ["keskin", "Unsharp Mask"], ["laplace", "Laplacian Edge Detect"], ["sobel", "Sobel Norm"], ["prewitt", "Prewitt"],
+  ["hist", "Histogram Equalization"], ["gamma", "Gamma Correction"], ["esikOrt", "Threshold Averaging"], ["sifir", "Zero Crossing"]];
+let VF = null, VFkey = "";
+function vxNorm(o) { let mn = Infinity, mx = -Infinity; for (const v of o) { if (v < mn) mn = v; if (v > mx) mx = v; } const ar = (mx - mn) || 1; for (let i = 0; i < o.length; i++) o[i] = (o[i] - mn) / ar; return o; }
+function vxAyrik(V, nx, ny, nz, r, f, bas) { // ayrık (x, y, z sırayla) komşuluk: f = toplama / maks / min
+  let a = V, b = new Float32Array(V.length); const ad = [[1, nx], [nx, ny], [nx * ny, nz]];
+  for (const [st, n] of ad) { for (let o = 0; o < V.length; o++) { const i = Math.floor(o / st) % n; let s = bas, c = 0; for (let d = -r; d <= r; d++) { const q = i + d; if (q < 0 || q >= n) continue; s = f(s, a[o + d * st]); c++; } b[o] = f === Math.max || f === Math.min ? s : s / c; } [a, b] = [b, new Float32Array(V.length)]; }
+  return a; }
+function vxGauss(V, nx, ny, nz, r) { const sg = r / 1.5 + 0.5, w = []; let s = 0; for (let d = -r; d <= r; d++) { w.push(Math.exp(-d * d / (2 * sg * sg))); s += w[w.length - 1]; } w.forEach((x, i) => w[i] = x / s);
+  let a = V; for (const [st, n] of [[1, nx], [nx, ny], [nx * ny, nz]]) { const b = new Float32Array(V.length); for (let o = 0; o < V.length; o++) { const i = Math.floor(o / st) % n; let t = 0, ws = 0; for (let d = -r; d <= r; d++) { const q = i + d; if (q < 0 || q >= n) continue; t += w[d + r] * a[o + d * st]; ws += w[d + r]; } b[o] = t / ws; } a = b; } return a; }
+function vxFiltre() { if (!VOL) return null; const key = [VOL.ad, VOL.V.length, VX.filtre, VX.cek, VX.gamma, +$("esik").value].join("|"); if (VF && VFkey === key) return VF;
+  const {V, nx, ny, nz} = VOL, r = (VX.cek - 1) / 2, n = V.length, at = (i, j, k) => V[(Math.min(nz - 1, Math.max(0, k)) * ny + Math.min(ny - 1, Math.max(0, j))) * nx + Math.min(nx - 1, Math.max(0, i))]; let o;
+  const ort = () => vxAyrik(V, nx, ny, nz, r, (s, v) => s + v, 0);
+  switch (VX.filtre) {
+    case "ort": o = ort(); break;
+    case "gauss": o = vxGauss(V, nx, ny, nz, r); break;
+    case "maks": o = vxAyrik(V, nx, ny, nz, r, Math.max, -Infinity); break;
+    case "min": o = vxAyrik(V, nx, ny, nz, r, Math.min, Infinity); break;
+    case "aralik": { const a = vxAyrik(V, nx, ny, nz, r, Math.max, -Infinity), b = vxAyrik(V, nx, ny, nz, r, Math.min, Infinity); o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = a[i] - b[i]; break; }
+    case "std": case "cv": { const m = ort(), q = vxAyrik(V.map(x => x * x), nx, ny, nz, r, (s, v) => s + v, 0); o = new Float32Array(n); for (let i = 0; i < n; i++) { const sd = Math.sqrt(Math.max(0, q[i] - m[i] * m[i])); o[i] = VX.filtre === "std" ? sd : sd / (Math.abs(m[i]) + 1e-3); } break; }
+    case "ortCikar": { const m = ort(); o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = Math.max(0, V[i] - m[i]); break; }
+    case "keskin": { const gs = vxGauss(V, nx, ny, nz, Math.max(1, r)); o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = Math.max(0, V[i] + 1.5 * (V[i] - gs[i])); break; }
+    case "kure": case "medyan": { o = new Float32Array(n); const K = []; for (let c = -r; c <= r; c++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (VX.filtre === "medyan" || a * a + b * b + c * c <= r * r + 0.5) K.push([a, b, c]);
+      const tmp = new Float32Array(K.length); for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let s = 0; K.forEach(([a, b, c], q) => { const v = at(i + a, j + b, k + c); tmp[q] = v; s += v; });
+        o[(k * ny + j) * nx + i] = VX.filtre === "kure" ? s / K.length : tmp.slice().sort()[K.length >> 1]; } break; }
+    case "laplace": case "sobel": case "prewitt": case "sifir": { const S = VX.filtre === "prewitt" ? ort() : V, as = (i, j, k) => S[(Math.min(nz - 1, Math.max(0, k)) * ny + Math.min(ny - 1, Math.max(0, j))) * nx + Math.min(nx - 1, Math.max(0, i))]; o = new Float32Array(n);
+      for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const c = as(i, j, k), L = as(i + 1, j, k) + as(i - 1, j, k) + as(i, j + 1, k) + as(i, j - 1, k) + as(i, j, k + 1) + as(i, j, k - 1) - 6 * c;
+        o[(k * ny + j) * nx + i] = VX.filtre === "laplace" ? Math.abs(L) : VX.filtre === "sifir" ? (L * (as(i + 1, j, k) + as(i - 1, j, k) - 2 * c) < 0 ? c : 0) : Math.hypot(as(i + 1, j, k) - as(i - 1, j, k), as(i, j + 1, k) - as(i, j - 1, k), as(i, j, k + 1) - as(i, j, k - 1)); } break; }
+    case "hist": { const s = Array.from(V).sort((a, b) => a - b); o = new Float32Array(n); for (let i = 0; i < n; i++) { let lo = 0, hi = n - 1, x = V[i]; while (lo < hi) { const m = (lo + hi) >> 1; if (s[m] < x) lo = m + 1; else hi = m; } o[i] = lo / n; } break; }
+    case "gamma": o = V.map(x => Math.pow(Math.max(0, x), VX.gamma)); break;
+    case "esikOrt": { const m = ort(), th = +$("esik").value; o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = V[i] >= th ? m[i] : 0; break; }
+    default: o = V.slice(); }
+  VF = vxNorm(o); VFkey = key; return VF; }
+function vxCiz(g, W, H, k) { const F = vxFiltre(); if (!F) return; const {nx, ny, nz, gx, gy, gz, SG} = VOL, P = kamera(W, H), vi = o => [o % nx, Math.floor(o / nx) % ny, Math.floor(o / (nx * ny))];
+  if (VX.kutu) kutu(g, P, k);
+  const D = []; // [derinlik, çizim fonksiyonu]
+  const kare = (i, j, kk, c, a, s) => { const p = P(...vx(i, j, kk)); D.push([p[2], () => { g.globalAlpha = a; g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; g.fillRect(p[0] - s / 2, p[1] - s / 2, s, s); }]); };
+  const hs = Math.max(2 * k, Math.abs(P(gx / Math.max(1, nx - 1), 0, 0)[0] - P(0, 0, 0)[0]) * 1.15 + k);
+  // VolRender: bütün hacim, değere göre renk ve saydamlık
+  if (VX.vr) { const say = F.length, adim = Math.max(1, Math.round(Math.cbrt(say / 70000))); for (let kk = 0; kk < nz; kk += adim) for (let j = 0; j < ny; j += adim) for (let i = 0; i < nx; i += adim) { const o = (kk * ny + j) * nx + i, v = F[o]; if (v < VX.vrAlt) continue;
+      const t = (v - VX.vrAlt) / Math.max(1e-6, 1 - VX.vrAlt); kare(i, j, kk, renk(t, SG[o]), Math.min(1, VX.vrOp * (0.15 + t)), hs * adim * 0.9); } }
+  // Isosurface: seviyedeki yüzey vokselleri, gölgeli
+  if (VX.iso) { const th = VX.isoS, ls = [0.4, -0.5, 0.75], at = (i, j, kk) => i < 0 || j < 0 || kk < 0 || i >= nx || j >= ny || kk >= nz ? 0 : F[(kk * ny + j) * nx + i];
+    for (let kk = 0; kk < nz; kk++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const o = (kk * ny + j) * nx + i, v = F[o]; if (v < th) continue;
+      if (at(i + 1, j, kk) >= th && at(i - 1, j, kk) >= th && at(i, j + 1, kk) >= th && at(i, j - 1, kk) >= th && at(i, j, kk + 1) >= th && at(i, j, kk - 1) >= th) continue;
+      let a = at(i - 1, j, kk) - at(i + 1, j, kk), b = at(i, j - 1, kk) - at(i, j + 1, kk), c = at(i, j, kk + 1) - at(i, j, kk - 1); const L = Math.hypot(a, b, c) || 1, sh = Math.max(0.3, (a * ls[0] + b * ls[1] + c * ls[2]) / L);
+      const baz = VX.isoR === "cam" ? [90, 225, 235] : VX.isoR === "kirmizi" ? [255, 40, 30] : VX.isoR === "altin" ? [255, 200, 40] : renk((v - th) / Math.max(1e-6, 1 - th) * 0.5 + 0.5, SG[o]);
+      const p = P(...vx(i, j, kk)), s = hs * 1.25; D.push([p[2], () => { g.globalAlpha = 1; g.fillStyle = `rgb(${baz.map(x => Math.round(x * sh))})`; g.beginPath(); g.arc(p[0], p[1], s / 2 * p[3] / P(0, 0, 0)[3], 0, 7); g.fill(); }]); } }
+  // ObliqueImage: dikey kesit (X boyunca ya da Y boyunca)
+  if (VX.obl) { if (VX.oblY === "x") { const j = Math.round(VX.oblK * (ny - 1)); for (let kk = 0; kk < nz - 1; kk++) for (let i = 0; i < nx - 1; i++) { const v = F[(kk * ny + j) * nx + i], q = [P(...vx(i, j, kk)), P(...vx(i + 1, j, kk)), P(...vx(i + 1, j, kk + 1)), P(...vx(i, j, kk + 1))], c = renk(v, SG[(kk * ny + j) * nx + i]);
+        D.push([q[0][2], () => { g.globalAlpha = 0.92; g.fillStyle = `rgb(${c})`; g.beginPath(); q.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }]); } }
+    else { const i = Math.round(VX.oblK * (nx - 1)); for (let kk = 0; kk < nz - 1; kk++) for (let j = 0; j < Math.max(1, ny - 1); j++) { const j2 = Math.min(ny - 1, j + 1), v = F[(kk * ny + j) * nx + i], q = [P(...vx(i, j, kk)), P(...vx(i, j2, kk)), P(...vx(i, j2, kk + 1)), P(...vx(i, j, kk + 1))], c = renk(v, SG[(kk * ny + j) * nx + i]);
+        D.push([q[0][2], () => { g.globalAlpha = 0.92; g.fillStyle = `rgb(${c})`; g.beginPath(); q.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }]); } } }
+  // Contours: yatay kesit (seçilen derinlikte) dolgu + eş eğriler
+  if (VX.kon) { const kk = Math.round(VX.konD * (nz - 1)), S = (i, j) => F[(kk * ny + Math.min(ny - 1, j)) * nx + Math.min(nx - 1, i)];
+    for (let j = 0; j < Math.max(1, ny - 1); j++) for (let i = 0; i < nx - 1; i++) { const j2 = Math.min(ny - 1, j + 1), v = (S(i, j) + S(i + 1, j) + S(i + 1, j2) + S(i, j2)) / 4, q = [P(...vx(i, j, kk)), P(...vx(i + 1, j, kk)), P(...vx(i + 1, j2, kk)), P(...vx(i, j2, kk))], c = renk(v, 1);
+      D.push([q[0][2], () => { g.globalAlpha = 0.8; g.fillStyle = `rgb(${c})`; g.beginPath(); q.forEach((p, n) => n ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); }]);
+      for (let L = 1; L < VX.konN; L++) { const lv = L / VX.konN, a = S(i, j), b = S(i + 1, j), c2 = S(i + 1, j2), d = S(i, j2), Pk = [], ke = (va, vb, xa, ya, xb, yb) => { if ((va < lv) !== (vb < lv)) { const t = (lv - va) / (vb - va); Pk.push([xa + (xb - xa) * t, ya + (yb - ya) * t]); } };
+        ke(a, b, i, j, i + 1, j); ke(b, c2, i + 1, j, i + 1, j2); ke(c2, d, i + 1, j2, i, j2); ke(d, a, i, j2, i, j); if (Pk.length >= 2) { const p1 = P(...vx(Pk[0][0], Pk[0][1], kk)), p2 = P(...vx(Pk[1][0], Pk[1][1], kk)); D.push([Math.max(p1[2], p2[2]) + 1e-3, () => { g.globalAlpha = 1; g.strokeStyle = "rgba(0,0,0,.75)"; g.lineWidth = 1.2 * k; g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }]); } } } }
+  D.sort((a, b) => a[0] - b[0]); for (const [, f] of D) f(); g.globalAlpha = 1;
+  if (VX.eksen) { const e = $("aEksen").checked; $("aEksen").checked = true; eksen(g, P, k); $("aEksen").checked = e; }
+  if (VX.hed) HED.forEach(t => { const a = P(...vx(t.x, t.y, t.z)); g.strokeStyle = "#fff"; g.lineWidth = 2 * k; g.beginPath(); g.arc(a[0], a[1], 7 * k, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.font = `700 ${11 * k * YZ()}px system-ui`; g.fillText(`${t.ad} ${Math.round(t.cm)} cm`, a[0] + 9 * k, a[1] - 6 * k); });
+  const lj = $("vxLej"); lj.style.display = "block"; lj.innerHTML = PALSEC === "sinif" ? SINIF.map(([, c, ad]) => `<span style="display:inline-block;width:12px;height:12px;background:rgb(${c});border-radius:3px;vertical-align:-1px"></span> ${ad}`).join(" &nbsp;") + ` &nbsp;<span style="display:inline-block;width:12px;height:12px;background:rgb(170,70,255);border-radius:3px;vertical-align:-1px"></span> Negatif` : `Düşük <span style="display:inline-block;width:120px;height:10px;background:linear-gradient(90deg,${[0, .25, .5, .75, 1].map(t => `rgb(${renk(t, 1)})`).join(",")});border-radius:3px"></span> Yüksek`; }
+const voxCiz = vxCiz;
+function vxArayuz() { const p = $("vxPan"), b = $("vxB"); b.style.display = GOR === "vox" ? "" : "none"; if (GOR !== "vox") { p.style.display = "none"; $("vxLej").style.display = "none"; return; }
+  p.style.display = VX.acik ? "block" : "none"; if (p.dataset.kur) { const f = $("vxFY"); if (f) f.textContent = VOL ? `${VOL.nx}×${VOL.ny}×${VOL.nz} voksel` : "dosya açın"; return; } p.dataset.kur = 1;
+  const sat = (id, et, min, max, st, v) => `<div class="s">${et}<input type="range" id="${id}" min="${min}" max="${max}" step="${st}" value="${v}"><b id="${id}Y">${v}</b></div>`, ck = (id, v) => `<input type="checkbox" id="${id}" ${v ? "checked" : ""}>`;
+  p.innerHTML = `<div class="ag">Ağ: Veri → Gridder → Filtre → Eksen · Kontur · VolRender · Isosurface · ObliqueImage</div>
+  <div class="m"><b>📦 Gridder</b><div class="s" id="vxFY">—</div></div>
+  <div class="m"><b>🧪 Filtre</b><div class="s"><select id="vxF" style="flex:1">${FILTRE.map(([v, a]) => `<option value="${v}" ${VX.filtre === v ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+   <div class="s">Çekirdek <select id="vxC">${[3, 5, 7].map(c => `<option ${VX.cek === c ? "selected" : ""}>${c}</option>`).join("")}</select> ${sat("vxGm", "Gamma", 0.2, 3, 0.05, VX.gamma)}</div></div>
+  <div class="m"><b>${ck("vxE", VX.eksen)} 📐 Eksen &nbsp;${ck("vxK", VX.kutu)} Kutu &nbsp;${ck("vxH", VX.hed)} Hedefler</b></div>
+  <div class="m"><b>${ck("vxKo", VX.kon)} 〰 Contours (yatay kesit)</b>${sat("vxKD", "Derinlik", 0, 1, 0.01, VX.konD)}${sat("vxKN", "Seviye", 3, 40, 1, VX.konN)}</div>
+  <div class="m"><b>${ck("vxV", VX.vr)} ☁ VolRender (hacim)</b>${sat("vxVA", "Alt sınır", 0, 0.95, 0.01, VX.vrAlt)}${sat("vxVO", "Opaklık", 0.05, 1, 0.01, VX.vrOp)}</div>
+  <div class="m"><b>${ck("vxI", VX.iso)} 🫧 Isosurface</b>${sat("vxIS", "Seviye", 0.05, 0.98, 0.01, VX.isoS)}<div class="s">Renk <select id="vxIR"><option value="sinif">Değere göre</option><option value="cam">Camgöbeği</option><option value="kirmizi">Kırmızı</option><option value="altin">Altın sarısı</option></select></div></div>
+  <div class="m"><b>${ck("vxO", VX.obl)} ▭ ObliqueImage (dikey kesit)</b><div class="s">Yön <select id="vxOY"><option value="x">X boyunca</option><option value="y">Y boyunca</option></select></div>${sat("vxOK", "Konum", 0, 1, 0.01, VX.oblK)}</div>`;
+  $("vxIR").value = VX.isoR; $("vxOY").value = VX.oblY;
+  const bag = (id, k, d = x => x) => { const e = $(id); e.oninput = e.onchange = () => { VX[k] = e.type === "checkbox" ? e.checked : d(e.value); const y = $(id + "Y"); if (y) y.textContent = e.value; vxKay(); ciz(); }; };
+  bag("vxF", "filtre"); bag("vxC", "cek", Number); bag("vxGm", "gamma", Number); bag("vxE", "eksen"); bag("vxK", "kutu"); bag("vxH", "hed"); bag("vxKo", "kon"); bag("vxKD", "konD", Number); bag("vxKN", "konN", Number);
+  bag("vxV", "vr"); bag("vxVA", "vrAlt", Number); bag("vxVO", "vrOp", Number); bag("vxI", "iso"); bag("vxIS", "isoS", Number); bag("vxIR", "isoR"); bag("vxO", "obl"); bag("vxOY", "oblY"); bag("vxOK", "oblK", Number);
+  vxArayuz(); }
+$("vxB").onclick = () => { VX.acik = !VX.acik; vxKay(); vxArayuz(); };
+$("palSec").value = PALSEC; $("palSec").onchange = e => { PALSEC = e.target.value; try { localStorage.setItem("studyoPal", PALSEC); } catch (x) {} ciz(); };
+const BAS = {vox: "VOXLER GİBİ · AĞ (FİLTRE + KONTUR + HACİM + ISO + KESİT)", iso: "ISO YÜZEY · ÖLÇÜLEN SİNYAL", yuzey: "3B YÜZEY · ÖLÇÜLEN DEĞERLER", sinema: "DERİNLİK SİNEMASI · KATMANLI HACİM", terra: "YERALTI YAPISI · İZOMETRİK", ozet: "ÖZET"};
 function ciz() { const k = boyut(), cv = $("cv"), g = cv.getContext("2d"), W = cv.width, H = cv.height, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#14203a"); gr.addColorStop(1, "#070b16"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
   $("baslik").textContent = BAS[GOR]; $("kesitS").style.display = GOR === "sinema" ? "" : "none"; $("akis").style.display = AKIS && (GOR === "iso" || GOR === "terra") ? "block" : "none";
   if (!VOL) { $("buyuk").innerHTML = ""; return; } if (GOR !== "sinema" && GOR !== "yuzey") $("buyuk").innerHTML = "";
   g.save(); g.translate(W / 2 + ZM.x * k, H / 2 + ZM.y * k); g.scale(ZM.s, ZM.s); g.translate(-W / 2, -H / 2);
-  ({iso: isoCiz, yuzey: yuzeyCiz, sinema: sinemaCiz, terra: terraCiz, ozet: ozetCiz})[GOR](g, W, H, k); g.restore();
+  ({iso: isoCiz, yuzey: yuzeyCiz, sinema: sinemaCiz, terra: terraCiz, ozet: ozetCiz, vox: voxCiz})[GOR](g, W, H, k); g.restore(); vxArayuz();
   $("lst").style.display = HED.length && GOR !== "ozet" ? "block" : "none"; $("lst").innerHTML = HED.slice(0, 12).map(t => `<div><b style="color:${t.sg > 0 ? "#f87171" : "#a78bfa"}">● ${t.ad}</b> ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm</div>`).join(""); $("lstB").textContent = "📋 Hedefler (" + HED.length + ")"; }
 let AKIS = false;
 function yenidenHesapla() { if (!VOL) return; HED = hedefler(+$("esik").value); $("esikY").textContent = (+$("esik").value).toFixed(2); ciz(); }
