@@ -1,4 +1,4 @@
-/* UYDU SPEKTRAL (s164) — ORBİTRA GİBİ ve UYDU ANALİZ GİBİ için çok kanallı uydu katmanları + Surfer gibi yüzey işlemleri + 3D/4D.
+/* UYDU SPEKTRAL (s164, s167: 🔆 küçükleri yükselt + 🔴 kırmızı kaydır) — ORBİTRA GİBİ ve UYDU ANALİZ GİBİ için çok kanallı uydu katmanları + Surfer gibi yüzey işlemleri + 3D/4D.
    Kaynaklar (CORS açık, ham Float32 değer):
    - Sentinel-2 10 m: https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer (bant indeksi: 2 Mavi, 3 Yeşil, 4 Kırmızı, 5 RedEdge, 8 NIR, 9 B8A, 12 SWIR1, 13 SWIR2)
    - Landsat 8-9 30 m (+ termal Band 10 °C): https://landsat2.arcgis.com/arcgis/rest/services/Landsat/MS/ImageServer (4 Kırmızı, 5 NIR, 6 SWIR1, 7 SWIR2)
@@ -35,7 +35,7 @@ const PAL = {
 const PALAD = [["jet", "Gökkuşağı"], ["sicak", "Sıcak"], ["rdyl", "Kırmızı-yeşil"], ["mavi", "Mavi"], ["ikiyon", "Mavi-kırmızı"], ["gokkusagi", "Renk tekeri"], ["gri", "Gri"]];
 const oku = (k, v) => { try { const s = localStorage.getItem("uydu_sp_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const yaz = (k, v) => { try { localStorage.setItem("uydu_sp_" + k, JSON.stringify(v)); } catch (e) {} };
-const SP = Object.assign({katId: "isi", islem: "deger", r: 10, pal: "", loP: 2, hiP: 98, alfa: 85, kont: false, kontN: 12, bul: 20, mevsim: "hepsi", perde: false, px: 0.5}, oku("ayar", {}));
+const SP = Object.assign({katId: "isi", islem: "deger", r: 10, pal: "", loP: 2, hiP: 98, kuc: 0, kir: 0, alfa: 85, kont: false, kontN: 12, bul: 20, mevsim: "hepsi", perde: false, px: 0.5}, oku("ayar", {}));
 const kayS = () => yaz("ayar", SP);
 let KATMAN = null, GOSTER = null, KONT = [], OKU = null, PROF = null, TEPE = [], SAHNE = {};
 const durumYaz = t => { const d = $s("spDur"); if (d) d.innerHTML = t; };
@@ -110,16 +110,24 @@ function tepeBul(a, w, h, esik, N) { const T = [], R = Math.max(3, Math.round(Ma
   return T.sort((a, b) => b.p - a.p).slice(0, N); }
 
 // ---------- gösterim ----------
+// s167: küçükleri yükselt = değerleri üslü sıkıştırır (|v|^p, p = 1 − 0.75·oran). Sıra hiç değişmez (güçlü yine en güçlü),
+// yeni tepe/çizgi üretmez; yalnız en güçlü çizgi rengi yemesin, zayıf olanlar da onunla birlikte yükselsin diye.
+// Değer oku / .grd / CSV yine gerçek değeri verir.
+function yerelKazanc(a, k) { const p = 1 - 0.75 * k, n = a.length, o = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const v = a[i]; o[i] = Number.isFinite(v) ? Math.sign(v) * Math.pow(Math.abs(v), p) : NaN; } return o; }
+// s167: kırmızı kaydır: renk eğrisi (gamma). + = kırmızı/parlak daha erken başlar (zayıflar da kızarır), − = yalnız en güçlüler kırmızı.
+const kirG = () => Math.pow(2, -(SP.kir || 0) / 25);
 function goster() { if (!KATMAN) { GOSTER = null; KONT = []; H.yenile(); return; }
-  const L = KATMAN, kat = katBul(L.katId), a = L.islemli || islemUygula(L, SP.islem, SP.r), [lo, hi] = yuzdelik(a, [SP.loP, SP.hiP]), pal = PAL[SP.pal || L.pal || kat.pal || "jet"] || PAL.jet;
+  const L = KATMAN, kat = katBul(L.katId), a = L.islemli || islemUygula(L, SP.islem, SP.r), d = SP.kuc > 0 ? yerelKazanc(a, SP.kuc / 100) : a, [lo, hi] = yuzdelik(d, [SP.loP, SP.hiP]), pal0 = PAL[SP.pal || L.pal || kat.pal || "jet"] || PAL.jet, gm = kirG(), pal = gm === 1 ? pal0 : t => pal0(Math.pow(Math.min(1, Math.max(0, t)), gm));
   const c = document.createElement("canvas"); c.width = L.w; c.height = L.h; const g = c.getContext("2d"), I = g.createImageData(L.w, L.h);
-  for (let i = 0; i < a.length; i++) { const v = a[i]; if (!Number.isFinite(v)) { I.data[4 * i + 3] = 0; continue; } const [r, gg, b] = pal((v - lo) / Math.max(1e-9, hi - lo)); I.data[4 * i] = r; I.data[4 * i + 1] = gg; I.data[4 * i + 2] = b; I.data[4 * i + 3] = 255; }
-  g.putImageData(I, 0, 0); GOSTER = {c, a, lo, hi, pal}; KONT = SP.kont ? konturlar(a, L.w, L.h, lo, hi, SP.kontN) : []; lejant(); H.yenile(); }
+  for (let i = 0; i < d.length; i++) { const v = d[i]; if (!Number.isFinite(v)) { I.data[4 * i + 3] = 0; continue; } const [r, gg, b] = pal((v - lo) / Math.max(1e-9, hi - lo)); I.data[4 * i] = r; I.data[4 * i + 1] = gg; I.data[4 * i + 2] = b; I.data[4 * i + 3] = 255; }
+  g.putImageData(I, 0, 0); GOSTER = {c, a, lo, hi, pal, goreli: SP.kuc > 0}; KONT = SP.kont ? konturlar(d, L.w, L.h, lo, hi, SP.kontN) : []; lejant(); H.yenile(); }
 const fmt = v => !Number.isFinite(v) ? "—" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3);
 function birimi() { if (!KATMAN) return ""; const k = katBul(KATMAN.katId); return SP.islem === "egim" ? "°" : SP.islem === "z" ? "σ" : (["deger", "sapma", "yumusak"].includes(SP.islem) && k.birim) || ""; }
 function lejant() { const c = $s("spLej"); if (!c || !GOSTER) return; const g = c.getContext("2d"), W = c.width = c.clientWidth * 2 || 600, Hh = c.height = 44; g.clearRect(0, 0, W, Hh);
   for (let x = 0; x < W; x++) { const [r, gg, b] = GOSTER.pal(x / W); g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(x, 0, 1, 18); }
-  g.fillStyle = "#eef2e6"; g.font = "bold 22px system-ui"; g.textAlign = "left"; g.fillText(fmt(GOSTER.lo) + " " + birimi(), 2, 42); g.textAlign = "right"; g.fillText(fmt(GOSTER.hi) + " " + birimi(), W - 2, 42); g.textAlign = "center"; g.fillText(fmt((GOSTER.lo + GOSTER.hi) / 2), W / 2, 42); }
+  g.fillStyle = "#eef2e6"; g.font = "bold 22px system-ui"; g.textAlign = "left"; if (GOSTER.goreli) { g.fillText("zayıf", 2, 42); g.textAlign = "right"; g.fillText("güçlü", W - 2, 42); g.textAlign = "center"; g.fillText("sıkıştırılmış (sıra aynı)", W / 2, 42); return; }
+  g.fillText(fmt(GOSTER.lo) + " " + birimi(), 2, 42); g.textAlign = "right"; g.fillText(fmt(GOSTER.hi) + " " + birimi(), W - 2, 42); g.textAlign = "center"; g.fillText(fmt((GOSTER.lo + GOSTER.hi) / 2), W / 2, 42); }
 const izgPx = (L, gx, gy) => H.px(L.A.k - (L.A.k - L.A.g) * gy / L.h, L.A.b + (L.A.d - L.A.b) * gx / L.w);
 // çizim: uydu_ek görüntü katmanının üstü, sayfanın analiz katmanlarının altı
 H.ciz.splice(Math.min(1, H.ciz.length), 0, (g, K) => { if (!KATMAN || !GOSTER) return; const L = KATMAN, p = H.px(L.A.k, L.A.b), q = H.px(L.A.g, L.A.d);
@@ -133,7 +141,7 @@ H.ciz.splice(Math.min(1, H.ciz.length), 0, (g, K) => { if (!KATMAN || !GOSTER) r
   // küçük renk çubuğu haritada (sol alt)
   const bw = 150 * K, bh = 10 * K, bx = 10 * K, by = H.cv.height - 92 * K; g.fillStyle = "rgba(10,14,10,.8)"; g.fillRect(bx - 6 * K, by - 18 * K, bw + 12 * K, bh + 36 * K);
   for (let x = 0; x < bw; x++) { const [r, gg, b] = GOSTER.pal(x / bw); g.fillStyle = `rgb(${r},${gg},${b})`; g.fillRect(bx + x, by, 1, bh); }
-  g.fillStyle = "#fff"; g.font = `bold ${11 * K}px system-ui`; g.fillText(katBul(L.katId).ad.replace(/^\S+\s/, "").slice(0, 26), bx, by - 5 * K); g.fillText(fmt(GOSTER.lo), bx, by + bh + 13 * K); g.textAlign = "right"; g.fillText(fmt(GOSTER.hi) + " " + birimi(), bx + bw, by + bh + 13 * K); g.textAlign = "left"; });
+  g.fillStyle = "#fff"; g.font = `bold ${11 * K}px system-ui`; g.fillText(katBul(L.katId).ad.replace(/^\S+\s/, "").slice(0, 26), bx, by - 5 * K); g.fillText(GOSTER.goreli ? "zayıf" : fmt(GOSTER.lo), bx, by + bh + 13 * K); g.textAlign = "right"; g.fillText(GOSTER.goreli ? "güçlü" : fmt(GOSTER.hi) + " " + birimi(), bx + bw, by + bh + 13 * K); g.textAlign = "left"; });
 
 // ---------- değer okuma ve kesit ----------
 function degerAt(ll) { if (!KATMAN) return null; const L = KATMAN, gx = Math.floor((ll[1] - L.A.b) / (L.A.d - L.A.b) * L.w), gy = Math.floor((L.A.k - ll[0]) / (L.A.k - L.A.g) * L.h);
@@ -279,6 +287,8 @@ function spektralPan() { const k = katBul(SP.katId);
   <div class="ekKutu"><b>Görünüm</b><canvas id="spLej" style="width:100%;height:22px;display:block;margin:6px 0"></canvas>
    <div class="ekSat" id="spPal"></div>
    <div class="ekSat">Alt % <input id="spLo" type="range" min="0" max="20" value="${SP.loP}"> Üst % <input id="spHi" type="range" min="80" max="100" value="${SP.hiP}"></div>
+   <div class="ekSat">🔆 Küçükleri yükselt <input id="spKuc" type="range" min="0" max="100" value="${SP.kuc}"><b id="spKucY" style="min-width:42px">${SP.kuc}%</b></div>
+   <div class="ekSat">🔴 Kırmızı kaydır <input id="spKir" type="range" min="-50" max="50" value="${SP.kir}"><b id="spKirY" style="min-width:42px">${SP.kir > 0 ? "+" : ""}${SP.kir}</b><button id="spKS">↺</button></div>
    <div class="ekSat">Saydamlık <input id="spAl" type="range" min="10" max="100" value="${SP.alfa}"><b id="spAlY" style="min-width:42px">${SP.alfa}%</b></div>
    <div class="ekSat"><button id="spPerB">⇔ Perde</button><button id="spOkuB">👆 Değer oku</button><button id="spProfB">📈 Kesit</button><button id="spKontB">〰 Eş eğri</button> Aralık <input id="spKN" type="number" min="3" max="40" value="${SP.kontN}" style="width:60px"></div>
    <canvas id="spProf" style="width:100%;height:150px;display:none;border-radius:8px"></canvas></div>
@@ -295,7 +305,10 @@ function spektralPan() { const k = katBul(SP.katId);
     $s("spBul").oninput = e => { SP.bul = +e.target.value; $s("spBulY").textContent = "%" + SP.bul; }; $s("spBul").onchange = () => { kayS(); sahneSecenek(katBul(SP.katId)); };
     $s("spYuk").onclick = () => { const v = $s("spSah").value; const [id, gun] = v ? v.split("|") : [null, null]; yukleGoster(SP.katId, id ? +id : null, gun); };
     $s("spCsv").onclick = csvAc; $s("spSil").onclick = () => { birak(); KATMAN = null; TEPE = []; goster(); durumYaz("Katman kaldırıldı"); panYaz(); };
-    $s("spLo").oninput = e => { SP.loP = +e.target.value; kayS(); goster(); }; $s("spHi").oninput = e => { SP.hiP = +e.target.value; kayS(); goster(); };
+    $s("spLo").oninput = e => { SP.loP = +e.target.value; kayS(); goster(); };
+    $s("spKuc").oninput = e => { SP.kuc = +e.target.value; $s("spKucY").textContent = SP.kuc + "%"; kayS(); goster(); };
+    $s("spKir").oninput = e => { SP.kir = +e.target.value; $s("spKirY").textContent = (SP.kir > 0 ? "+" : "") + SP.kir; kayS(); goster(); };
+    $s("spKS").onclick = () => { SP.kuc = 0; SP.kir = 0; $s("spKuc").value = 0; $s("spKir").value = 0; $s("spKucY").textContent = "0%"; $s("spKirY").textContent = "0"; kayS(); goster(); }; $s("spHi").oninput = e => { SP.hiP = +e.target.value; kayS(); goster(); };
     $s("spAl").oninput = e => { SP.alfa = +e.target.value; $s("spAlY").textContent = SP.alfa + "%"; kayS(); H.yenile(); };
     $s("spPerB").onclick = () => { SP.perde = !SP.perde; if (SP.perde && (SP.px < .05 || SP.px > .95)) SP.px = .5; kayS(); panYaz(); H.yenile(); };
     $s("spOkuB").onclick = () => { if (OKU) { birak(); panYaz(); } else okuBasla(); }; $s("spProfB").onclick = () => { if (PROF) { birak(); panYaz(); } else profBasla(); };

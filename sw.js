@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s167 (15.12.2026): ORBİTRA GİBİ 9 + UYDU ANALİZ GİBİ 9 — uydu_spektral.js: 🔆 küçükleri yükselt + 🔴 kırmızı kaydır kaydırıcıları.
 // s166 (15.12.2026): GPR OTOMATİK 76 — canlı radar soldan sağa dolar, alt düğmeler Bağlan / Durdur / RADAR+ + yazılar.
 // s165 (15.12.2026): ANALİZ STÜDYOSU+ 3 — Voxler gibi ağ (filtreler, kontur, VolRender, Isosurface, ObliqueImage), renk sınıfları; RADAR+ 11 (Durdur Başlat’ın yanında, 🔌 Bağlan · COM, okunur düğme yazıları).
 // s164 (15.12.2026): uydu_spektral.js (ısı/nem/toprak/bitki katmanları, Surfer işlemleri, 3D/4D, birleşik anomali, CSV ölçüm) + elle analiz alanı (ORBİTRA 8, UYDU ANALİZ 8) + ANALİZ STÜDYOSU+ 2 (yakınlaştır, büyük yazı, PC düzeni, simge).
