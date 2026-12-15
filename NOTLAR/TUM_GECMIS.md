@@ -398,6 +398,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
 
+## s160 (15.12.2026 ~14:00) — ORBİTRA GİBİ 4 / UYDU ANALİZ GİBİ 4 (site Sürüm 160)
+- Telefonda analiz boş çıkıyordu: köylerde z19/z18'de Esri uydu fotoğrafı yok, gri "Map data not yet available" karosu geliyordu. uydu_ortak.js UY.alanResmi ve uydu_ek.js EK.alanResmi artık karoyu ?blankTile=false ile ister; tek karo eksikse bütün alan bir alt yakınlıktan alınır (en az 14 / 12).
+- Analiz sekmesinde alan çizmeden "Yeniden analiz" hiçbir şey yapmıyordu → artık ekran ortasındaki 120×120 m analiz edilir; ▶ da öyle (✎ ile 1–2 köşe konmuşsa "En az 3 köşe gerekli"). Hata olursa ekrana uyarı çıkar.
+- PC'de sayfa eski sürümde (Sürüm 2) kalıyordu (sw önce telefondaki kopyayı verir, uydu sayfalarında "yeniHazir" dinleyicisi yoktu) → iki uydu sayfasına dinleyici: yeni sürüm inince uydu_ortak.js + uydu_ek.js önbellekte tazelenir, sayfa kendisi yenilenir.
+- Test: s160_test.py (z≥18 karo yok taklidi → z17'den analiz, 1 aday, hata 0); tam_denetim 0 hata.
+
 ## s159 (15.12.2026 ~13:30) — uydu_ek.js: iki uydu sayfasına 12 yenilik (site Sürüm 159)
 - Kullanıcı 12:25-12:35: "yenilik ekle; 30 yıl geri eski haritalar kaydırıcıyla; hepsini ekle; ikisine de; ORBİTRA'ya koordinat girip arama / konum ekleme; ilçe-köy adları yazsın".
 - Yeni ortak dosya uydu_ek.js (iki sayfa da en sonda yükler; sayfanın H haritasını kullanır; sayfa kodlarına yalnız <script> + sürüm eklendi):
