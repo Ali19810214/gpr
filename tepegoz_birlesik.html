@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 3.9</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.0</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -183,7 +183,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 3.9</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.0</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -262,6 +262,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <button class="mb" id="mTpgz" onclick="tpgzDisa()"><span class="ik">⇪</span><div>.tpgz olarak ver<small>Açık taramayı orijinal Tepe Göz'de açılacak dosya yap</small></div></button>
   <button class="mb" id="mAci" onclick="aciSec()"><span class="ik">∠</span><div>Tarama açısı<small class="aciD">Otomatik</small></div></button>
   <button class="mb" id="mHedefGit" onclick="hedefHaritaAc()"><span class="ik">🎯</span><div>Hedefe git (haritada)<small>Canlı konumumla: kaç metre, hangi yön, yaklaşınca ses</small></div></button>
+  <button class="mb" id="mUydu" onclick="uyduAcKure()"><span class="ik">🛰</span><div>Uyduda planla<small>KÜRE+ 4.0 · şimdiki konum ya da açık kaydın yeri · UYDU ANALİZ GİBİ</small></div></button>
   <button class="mb" id="mKml" onclick="kmlHepsi()"><span class="ik">🌍</span><div>KML kaydet<small>Bütün kayıtların yeri + hedefleri (Google Earth)</small></div></button>
   <div class="bas">Görüntü</div>
   <button class="mb" id="mInt"><span class="ik">◐</span><div>İnterpolasyon<small>Eşik · Güç · Yumuşat</small></div></button>
@@ -404,7 +405,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "3.9";
+const SURUM = "4.0";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -2702,6 +2703,12 @@ function haritaDokun(px, py, cv) {          // haritada hedefe dokununca seç
   let en = null, ed = 40 * k; for (const h of L) { const [x, y] = yer(h.lat, h.lon), d = Math.hypot(x - px, y - py); if (d < ed) { ed = d; en = h; } }
   if (en) hedefGpsSec(en);
 }
+// KÜRE+ 4.0: 🛰 Uyduda planla — açık kaydın yeri (KAYIT_GPS) ya da şimdiki konum (GPS) UYDU ANALİZ GİBİ'de açılır
+function uyduAcKure() { let k = null; try { k = (typeof KAYIT_GPS !== "undefined" && KAYIT_GPS) || (typeof GPS !== "undefined" && GPS && isFinite(GPS.lat) ? GPS : null); } catch (e) {}
+  const git = (a, o) => { location.href = "uydu_analiz_gibi.html" + (isFinite(a) && isFinite(o) ? `?lat=${(+a).toFixed(7)}&lon=${(+o).toFixed(7)}&ad=KÜRE%2B` : ""); };
+  if (k && isFinite(k.lat) && isFinite(k.lon)) return git(k.lat, k.lon);
+  if (!navigator.geolocation) return git(); let bitti = false; const son = (a, o) => { if (bitti) return; bitti = true; git(a, o); };
+  setTimeout(() => son(), 7000); navigator.geolocation.getCurrentPosition(p => son(p.coords.latitude, p.coords.longitude), () => son(), {enableHighAccuracy: true, timeout: 6500, maximumAge: 30000}); }
 function hedefHaritaAc() { const b = document.querySelector('#sekmeler button[data-harita]') || document.querySelector('#sekmeler button[data-ek="ekSonar"]'); if (b) b.click(); setTimeout(() => { if (!HARITA) harDegis(true); if (!HEDEF_GPS) hedefSiradaki(); }, 150); try { $("yan").classList.remove("acik"); } catch (e) {} }
 aciGuncelle();
 </script>

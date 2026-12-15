@@ -130,7 +130,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
 
 <!-- ===================== ANA SAYFA ===================== -->
 <section class="ekran acik" id="eAna">
-  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 2</span></div>
+  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 3</span></div>
   <h2 id="hosgeldin">Hoş geldiniz</h2>
   <div class="not">G-Portal’ın ekranları + içinde bizim GR-4 (harita, AR, derinlik, analiz). Hesap gerekmez, internetsiz çalışır.</div>
   <div class="kart ipucu">
@@ -210,7 +210,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
     <button id="u3Sifirla">⟳ Sıfırla</button><button id="u3Geri">↶ Geri</button><button id="u3Veri">▦ Veri</button><button id="u3Kaydet">💾 Kaydet</button>
   </div>
   <div class="arac" id="u3AracDosya" style="display:none">
-    <button id="u3Paylas">⇪ Paylaş</button><button id="u3Harita">📍 Harita</button><button id="u3Veri2">▦ Veri</button><button id="u3GenDer">⛰ Genel Derinlik</button><button id="u3Studyo">🎬 Stüdyo</button><button id="u3Derin" class="mavi">📏 Derinlik</button>
+    <button id="u3Paylas">⇪ Paylaş</button><button id="u3Harita">📍 Harita</button><button id="u3Veri2">▦ Veri</button><button id="u3GenDer">⛰ Genel Derinlik</button><button id="u3Studyo">🎬 Stüdyo</button><button id="u3Uydu">🛰 Uydu</button><button id="u3Derin" class="mavi">📏 Derinlik</button>
   </div>
   <div class="arac" id="u3AracNokta" style="margin-top:0">
     <button id="u3Nokta" class="mavi" style="flex:2;font-weight:700">● NOKTA AL</button><button id="u3Bitir">■ Bitir</button>
@@ -268,7 +268,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
 "use strict";
 (function () {
 const $ = id => document.getElementById(id);
-const SURUM = 2;
+const SURUM = 3;
 // ===================== AYARLAR =====================
 const AY = Object.assign({tema: "koyu", mod: "manuel", yon: "sol", yol: "zikzak", w: 10, h: 10, aralik: 30, hiz: 1.5, ses: true, zemin: "toprak", sesAc: true,
   pin: {hass: 10, esik: 5}, ded: {gnd: 5, hass: 5, takip: 3, ses: 5}, sonCihaz: ""}, (() => { try { return JSON.parse(localStorage.getItem("portal_ayar") || "{}"); } catch (e) { return {}; } })());
@@ -563,11 +563,16 @@ async function dosyaCiz() {
     d.querySelector(".dah").onclick = () => dosyaMenu(f);
     kap.appendChild(d); }
 }
+function uyduAc(lat, lon, ad) { const git = (a, o) => { location.href = "uydu_analiz_gibi.html" + (isFinite(a) && isFinite(o) ? `?lat=${(+a).toFixed(7)}&lon=${(+o).toFixed(7)}${ad ? "&ad=" + encodeURIComponent(ad) : ""}` : ""); };
+  if (lat != null && lon != null && isFinite(lat) && isFinite(lon)) return git(lat, lon);
+  if (!navigator.geolocation) return git(); let bitti = false; const son = (a, o) => { if (bitti) return; bitti = true; git(a, o); };
+  setTimeout(() => son(), 7000); navigator.geolocation.getCurrentPosition(p => son(p.coords.latitude, p.coords.longitude), () => son(), {enableHighAccuracy: true, timeout: 6500, maximumAge: 30000}); }
 async function dosyaMenu(f) {
-  const r = await modal(f.ad, `${tarihYaz(f.tarih)} · ${f.w} hat × ${f.h} nokta · ${f.aralik} cm`, [{ad: "⇪ Paylaş", deger: "pay"}, {ad: "✎ Yeniden Adlandır", deger: "ad", ikinci: true}, {ad: "▶ Aç", deger: "ac", ikinci: true}, {ad: "＋ BİZİM: 📏 derinlik · 🗺 harita · 📱 AR · 🧊 3D/5D", deger: "bizim", renk: "#1f9d55"}, {ad: "🗑 Sil", deger: "sil", renk: "#e50c0c"}, {ad: "İptal", deger: null, ikinci: true}]);
+  const r = await modal(f.ad, `${tarihYaz(f.tarih)} · ${f.w} hat × ${f.h} nokta · ${f.aralik} cm`, [{ad: "⇪ Paylaş", deger: "pay"}, {ad: "✎ Yeniden Adlandır", deger: "ad", ikinci: true}, {ad: "▶ Aç", deger: "ac", ikinci: true}, {ad: "＋ BİZİM: 📏 derinlik · 🗺 harita · 📱 AR · 🧊 3D/5D", deger: "bizim", renk: "#1f9d55"}, {ad: f.konum ? "🛰 Uyduda aç (taramanın yeri)" : "🛰 Uyduda planla (şimdiki konum)", deger: "uydu", renk: "#3f6212"}, {ad: "🗑 Sil", deger: "sil", renk: "#e50c0c"}, {ad: "İptal", deger: null, ikinci: true}]);
   if (r.d === "pay") paylas(f);
   else if (r.d === "ac") dosyaAc(f);
   else if (r.d === "bizim") bizimMenu(f);
+  else if (r.d === "uydu") { const k = f.konum || T3.konum; k ? uyduAc(k.lat, k.lon, f.ad) : uyduAc(); }
   else if (r.d === "ad") { const a = await modal("Yeniden Adlandır", "", [{ad: "Kaydet", deger: 1}, {ad: "İptal", ikinci: true, deger: 0}], f.ad); if (a.d === 1 && a.v && a.v.trim()) { f.ad = a.v.replace(/[\\/:*?"<>|]/g, "").trim(); await DB.koy(f); tost("Dosyanız yeniden adlandırıldı."); dosyaCiz(); } }
   else if (r.d === "sil") { const a = await modal("Bu taramayı silmek istediğinizden emin misiniz?", f.ad, [{ad: "Evet", deger: 1, renk: "#e50c0c"}, {ad: "Hayır", ikinci: true, deger: 0}]); if (a.d === 1) { await DB.sil(f.id); tost("Dosyanız silindi."); dosyaCiz(); } }
 }
@@ -578,6 +583,7 @@ function dosyaAc(f) {
 $("u3Paylas").onclick = () => T3.dosya && paylas(T3.dosya.kayit);
 async function studyoAktar(L) { try { const db = await new Promise((r, j) => { const q = indexedDB.open("studyoAktar", 1); q.onupgradeneeded = () => q.result.createObjectStore("v"); q.onsuccess = () => r(q.result); q.onerror = () => j(q.error); });
   await new Promise((r, j) => { const t = db.transaction("v", "readwrite"); t.objectStore("v").put(L, 1); t.oncomplete = r; t.onerror = () => j(t.error); }); location.href = "studyo.html?aktar=1"; } catch (e) { alert("Stüdyoya aktarılamadı: " + (e.message || e)); } }
+$("u3Uydu").onclick = () => { const f = T3.dosya && T3.dosya.kayit, k = (f && f.konum) || T3.konum; k ? uyduAc(k.lat, k.lon, f ? f.ad : "PORTAL+") : uyduAc(); };
 $("u3Studyo").onclick = () => { const f = T3.dosya && T3.dosya.kayit; if (f) studyoAktar([{ad: (f.ad || "tarama") + ".csv", veri: siraliCsv(f)}]); };
 // ===================== PORTAL+ 2: G-PORTAL DERİNLİĞİ (orijinal scan-viewer main.js formülü) =====================
 // dirtTypes (G-Portal 2.0.3 gr4/scan-viewer): ad (Türkçe dil tablosundan) + katsayı
@@ -774,6 +780,7 @@ function menuCiz() {
     ["🔑", "Lisans", C.seri ? "Seri No " + C.seri : "cihaz bağlanınca", () => modal("Lisans", `Cihaz: ${C.ad || "—"}<br>Seri Numarası: ${C.seri || "—"}<br>Üretim Tarihi: ${C.uretim || "—"}`, [{ad: "Tamam"}])],
     ["ℹ", "Hakkımızda", "PORTAL+ Sürüm " + SURUM, () => modal("PORTAL+ Sürüm " + SURUM, "G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) kendi kodumuzla yapıldı; içinde bizim GR-4 programları açılır. Orijinal G-Portal telefonda olduğu gibi kalır. Kayıtlar telefonda kalır, internete gitmez.", [{ad: "Tamam"}])],
     ["❓", "Yardım", "", () => modal("Yardım", "1) Ana Sayfa → Cihaz Ekle (GR-4 açık olsun; orijinal G-Portal kapalı olsun). Bir kez izin verince sonraki açılışta kendisi bağlanmayı dener.<br>2) Tarama → 3D Tarama → Tarama Ayarları → Başlat. Her noktada cihaz düğmesine bas; telefon sayar, hat sonunda “sağa / sola dön” der.<br>3) Kaydet → Dosyalar. ⋮ → Paylaş: CSV (G-Portal biçimi; orijinal G-Portal’da da açılır), GRD, KML.<br>4) ＋ BİZİM → derinlik, analiz, 3D/5D, AR, harita (bizim GR-4 içeride açılır).<br>5) G-Portal’dan paylaşılan CSV: Dosyalar → ＋ Dosya.", [{ad: "Tamam"}])],
+    ["🛰", "Uyduda planla", "uydu harita · tarama planı", () => { const k = T3.konum; k ? uyduAc(k.lat, k.lon, "PORTAL+") : uyduAc(); }],
     ["📜", "Sürüm notları", "", () => { location.href = "index.html#degisiklikler"; }],
     ["⌂", "Programlar menüsü", "", () => { location.href = "index.html"; }]];
   L.innerHTML = ""; satirlar.forEach(([ik, ad, sag, is]) => { const b = document.createElement("button"); b.className = "mSatir";
@@ -826,7 +833,7 @@ window.PORTAL_ARTI = {C, T3, AY, DB, MOD, paketGeldi, csvCoz, siraliCsv, grd, iz
 (function(){function bas(){var e=document.querySelector('.surumNo,.surum');var v=e&&(e.textContent.match(/(\d+)/)||[])[1];if(!v)return;
   var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  var DEG={2:'🎬 Açılan taramada yeni 🎬 Stüdyo düğmesi: tarama ANALİZ STÜDYOSU+’da açılır (ISO hacim, 3B yüzey, Derinlik Sineması, yeraltı izometrik). ⛰ G-PORTAL DERİNLİĞİ ORİJİNAL GİBİ: açılan taramada alttaki ⛰ Genel Derinlik → önce “Toprak Tipini Seçin” (G-Portal’ın 15 toprağı ve katsayıları: Nötr 25 · Beton 2 · Alüvyon 5 · Kumlu 3 · Killi 4 · Az Mineral 4 · Çok Mineral 1 · Taşlık 5 · Tatlı Su 10 · Tuzlu Su 15 · Karlı 8 · Donmuş Toprak 6,5 · Kömür 2,5 · Granit 6 · Tuz 7,5). Sonra Toprak Seviyesi (ortalama), en yüksek / en düşük noktanın derinliği ve 5 renk bandının yüzdesi çıkar. ▦ Veri görünümünde bir kareye dokun → “Derinlik: X m”. Formül G-Portal’ın kendisi: derinlik = |değer − ortalama| ÷ (en büyük − en küçük) × toprak katsayısı. Toprak seçilmeden sayı gösterilmez (orijinal gibi), her taramada yeniden sorulur.',1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
+  var DEG={3:'🛰 Yeni 🛰 Uydu düğmesi (açık taramada ve Dosyalar ⋮ menüsünde): taramanın GPS yeri UYDU ANALİZ GİBİ’de açılır (hedef işaretli; yüzeysel tarama planı, analiz). Menü → 🛰 Uyduda planla: şimdiki konum.',2:'🎬 Açılan taramada yeni 🎬 Stüdyo düğmesi: tarama ANALİZ STÜDYOSU+’da açılır (ISO hacim, 3B yüzey, Derinlik Sineması, yeraltı izometrik). ⛰ G-PORTAL DERİNLİĞİ ORİJİNAL GİBİ: açılan taramada alttaki ⛰ Genel Derinlik → önce “Toprak Tipini Seçin” (G-Portal’ın 15 toprağı ve katsayıları: Nötr 25 · Beton 2 · Alüvyon 5 · Kumlu 3 · Killi 4 · Az Mineral 4 · Çok Mineral 1 · Taşlık 5 · Tatlı Su 10 · Tuzlu Su 15 · Karlı 8 · Donmuş Toprak 6,5 · Kömür 2,5 · Granit 6 · Tuz 7,5). Sonra Toprak Seviyesi (ortalama), en yüksek / en düşük noktanın derinliği ve 5 renk bandının yüzdesi çıkar. ▦ Veri görünümünde bir kareye dokun → “Derinlik: X m”. Formül G-Portal’ın kendisi: derinlik = |değer − ortalama| ÷ (en büyük − en küçük) × toprak katsayısı. Toprak seçilmeden sayı gösterilmez (orijinal gibi), her taramada yeniden sorulur.',1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
     var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
     t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 1</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 2</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="simge-192.png">
 <script>
@@ -55,7 +55,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 1</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 2</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -147,7 +147,7 @@ async function analiz(ll, m, ad, tur) {
     const ad2 = (An.ad || []).slice(0, 8).map(t => { const [la, lo] = ll2(t.tx, t.ty); return Object.assign({}, t, {lat: la, lon: lo, tur: t.tur === "Genel anomali" ? "Renk izi" : t.tur}); });
     const stil = tur ? "kontur" : AY.stil, a = {ad: `${ad} · ${new Date().toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"})}`, A, R, An, ad2, stil, ovl: UY.boya(R, An, stil === "kontur" ? "kontur" : "isi", STIL[stil])};
     ANALIZLER.push(a); H.yenile();
-    bilgi(`<b>${a.ad}</b> · ${m}×${m} m · ${ad2.length ? ad2.length + " renk izi: " + ad2.map((t, i) => `${i + 1} ${t.tur}`).join(", ") : tur === "su" ? "mavi-yeşil / koyu (nemli görünen) yerler kırmızı" : tur === "grad" ? "çizgi ve kenarlar kırmızı" : "eşiği geçen renk izi yok"}<br><span style="color:#a3b18a">Uydu fotoğrafındaki renk farkıdır; etiketler renk tahmini, yer altı ve derinlik ölçülmez. Kazmadan önce cihazla ölçün.</span>`, 12);
+    bilgi(`<b>${a.ad}</b> · ${m}×${m} m · ${ad2.length ? ad2.length + " renk izi: " + ad2.map((t, i) => `${i + 1} ${t.tur}`).join(", ") : tur === "su" ? "mavi-yeşil / koyu (nemli görünen) yerler kırmızı" : tur === "grad" ? "çizgi ve kenarlar kırmızı" : "eşiği geçen renk izi yok"}`, 12);
   } catch (e) { bilgi("Analiz yapılamadı: " + e.message); }
   $("ilerle").style.display = "none";
 }
@@ -208,7 +208,7 @@ const MENU = [["🧭", "Navigasyon ve hedef", () => { penKapat(); navYaz(); if (
   ["💎", "Hazine / define frekansları", () => pen("Frekanslar", `<div class="kutu not">Bu bölüm eklenmedi. Orijinal uygulamadaki frekans listesi hiçbir ölçüme dayanmıyor; uydu ya da telefon bir metale “frekans” gönderemez. Gerçek ölçüm için PROTON, GR-4 ve GPR sayfalarımızı kullanın.</div>`)],
   ["⚙", "Ayarlar", () => { pen("Ayarlar", `<div class="kutu"><label class="s">Analiz hassasiyeti (ΔE eşiği — küçük = daha çok iz)</label><input id="aEsik" type="range" min="6" max="40" value="${AY.esik}"><label class="s">Temizleme</label><input id="aTem" type="range" min="0" max="100" value="${AY.temizle}"></div>`);
     $("aEsik").oninput = e => { AY.esik = +e.target.value; kayAy(); }; $("aTem").oninput = e => { AY.temizle = +e.target.value; kayAy(); }; }],
-  ["📖", "Kullanım kılavuzu", () => pen("Kullanım kılavuzu", `<div class="kutu not"><b>1.</b> Yer arayın ya da koordinat girip GİT’e basın; 📍 ile kendi konumunuza gidin.<br><b>2.</b> Haritada bir yere <b>uzun basın</b>: menü açılır.<br><b>3.</b> ANALİZİ BAŞLAT (60 m) / GENİŞ BAKIŞ (300 m): uydu fotoğrafında zeminden farklı renkteki yerler boyanır, en belirgin 8 iz numaralanır. Etiketler (Metal, Boşluk, Oda, Tünel, Mezar) rengin ve şeklin tahminidir.<br><b>4.</b> SU / NEM: mavi-yeşil ve koyu görünen yerler. GRADYOMETRE: renk değişiminin keskin olduğu çizgiler (yol, duvar, hendek izi).<br><b>5.</b> YÜZEYSEL TARAMA: basılan köşeden zikzak ızgara planı; GPS ile sıradaki noktaya yönlendirir, ✓ Ölçtüm ile ilerlersiniz. CSV indirilebilir.<br><b>6.</b> 📥 Ölçüm koy: GR-4 / Proton / PORTAL taramanızın CSV dosyasını (x,y,değer ya da satır=hat) aynı tarama alanına bindirir; cihaz ölçümünü uydu resmiyle üst üste görürsünüz.<br><b>Önemli:</b> Uydu fotoğrafı yalnız yüzeyi gösterir; yer altı ve derinlik buradan ölçülmez. Kazmadan önce aynı yeri cihazla ölçün.</div>`)]];
+  ["📖", "Kullanım kılavuzu", () => pen("Kullanım kılavuzu", `<div class="kutu not"><b>1.</b> Yer arayın ya da koordinat girip GİT’e basın; 📍 ile kendi konumunuza gidin.<br><b>2.</b> Haritada bir yere <b>uzun basın</b>: menü açılır.<br><b>3.</b> ANALİZİ BAŞLAT (60 m) / GENİŞ BAKIŞ (300 m): uydu fotoğrafında zeminden farklı renkteki yerler boyanır, en belirgin 8 iz numaralanır.<br><b>4.</b> SU / NEM: mavi-yeşil ve koyu görünen yerler. GRADYOMETRE: renk değişiminin keskin olduğu çizgiler (yol, duvar, hendek izi).<br><b>5.</b> YÜZEYSEL TARAMA: basılan köşeden zikzak ızgara planı; GPS ile sıradaki noktaya yönlendirir, ✓ Ölçtüm ile ilerlersiniz. CSV indirilebilir.<br><b>6.</b> 📥 Ölçüm koy: GR-4 / Proton / PORTAL taramanızın CSV dosyasını (x,y,değer ya da satır=hat) aynı tarama alanına bindirir; cihaz ölçümünü uydu resmiyle üst üste görürsünüz.</div>`)]];
 $("cekmece").innerHTML = `<div style="padding:14px 16px;background:#3f6212;font-weight:800">MENÜ</div>` + MENU.map((m, i) => `<div class="oge" data-i="${i}"><span>${m[0]}</span>${m[1]}</div>`).join("");
 $("cekmece").querySelectorAll(".oge").forEach(o => o.onclick = () => { $("cekmece").classList.remove("ac"); MENU[+o.dataset.i][2](); });
 $("menuB").onclick = () => $("cekmece").classList.toggle("ac");
@@ -226,6 +226,12 @@ async function cevrimdisi() { penKapat(); const r = $("harita").getBoundingClien
   for (let i = 0; i < L.length; i += 8) { await Promise.all(L.slice(i, i + 8).map(async u => { try { const res = await fetch(u, {mode: "cors"}); if (c && res.ok) await c.put(u, res.clone()); } catch (e) {} n++; })); $("ilerleY").textContent = `Çevrimdışı harita ${n}/${L.length}`; $("ilerleI").style.width = n / L.length * 100 + "%"; }
   $("ilerle").style.display = "none"; bilgi(`${L.length} karo kaydedildi (bu alan, şu yakınlıktan 3 kat yakına kadar).`); }
 $("izBtn").textContent = "İzler: " + (AY.iz ? "açık" : "kapalı"); $("saydBtn").textContent = "Şeffaflık %" + AY.sayd; $("stilBtn").textContent = "Stil: " + AY.stil;
+// Sürüm 2: RADAR+ / PORTAL+ / KÜRE+ “🛰 Uydu” düğmesinden gelince: ?lat=&lon=&ad= → oraya git, hedef yap
+(() => { const q = new URLSearchParams(location.search), la = parseFloat(q.get("lat")), lo = parseFloat(q.get("lon"));
+  if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return;
+  H.lat = la; H.lon = lo; H.z = Math.max(H.z, 19); AY.lat = la; AY.lon = lo; AY.z = H.z; kayAy();
+  HEDEF = {lat: la, lon: lo}; UY.kaydet("uaHedef", HEDEF); const ad = q.get("ad");
+  bilgi(`<b>${ad ? ad.replace(/</g, "&lt;") + " · " : ""}${la.toFixed(6)}, ${lo.toFixed(6)}</b><br>Uzun bas → YÜZEYSEL TARAMA / ANALİZ`, 10); })();
 navYaz(); H.yenile();
 </script>
 </body>

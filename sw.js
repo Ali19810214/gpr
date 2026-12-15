@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s158 (15.12.2026): 🛰 Uyduda planla (RADAR+ 10, PORTAL+ 3, KÜRE+ 4.0 → UYDU ANALİZ GİBİ 2 ?lat=&lon=); uydu sayfalarında açıklama yazıları kaldırıldı.
 // s157 (15.12.2026): ORBİTRA GİBİ + UYDU ANALİZ GİBİ uydu sayfaları (uydu_ortak.js), yüzeysel tarama planı, ölçüm bindirme.
 // s156 (15.12.2026): ANALİZ STÜDYOSU+ (yeni) + TORK/G-PORTAL/TEPE GÖZ GİBİ sayfaları; KÜRE+ 3.9, RADAR+ 9, PORTAL+ 2 orijinal formüller.
 // s155 (14.12.2026): KÜRE+ 3.8 — termal orijinal gibi (sapma, ±10, 16×2), büyük uyarı bandı yok.

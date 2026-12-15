@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0f17">
-<title>ORBİTRA GİBİ · Sürüm 1</title>
+<title>ORBİTRA GİBİ · Sürüm 2</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="simge-192.png">
 <script>
@@ -54,7 +54,7 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
 </style>
 </head>
 <body>
-<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 1</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 2</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
   <!-- HARİTA -->
   <div class="sayfa ac" id="sHarita">
@@ -80,7 +80,7 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
       <div class="grup"><button class="d m" id="yeniden">↻ Yeniden analiz</button><button class="d" id="resimInd">⇩ Sonuç resmi indir</button><button class="d" id="alanKay">💾 Alanı kaydet</button></div>
     </div>
     <div class="kutu not" id="analizOzet">Henüz analiz yok. Harita’da alanı çizip ▶’e basın.</div>
-    <div class="kutu not"><b>Bu analiz ne yapar?</b> Çizilen alanın uydu fotoğrafında her pikselin, alanın baskın zemin renginden ne kadar farklı olduğunu (renk sapması, ΔE) hesaplar. Isı haritası 0–100 alandaki en yüksek sapmaya göredir. Adaylar, “Hassasiyet” eşiğini geçen renk lekeleridir; türleri (Metal, Boşluk, Oda, Tünel, Mezar) lekenin rengi ve şekline göre <b>tahmindir</b>. Uydu fotoğrafı yer altını göstermez, derinlik ölçmez. Kazmadan önce aynı yeri GR-4 / Proton / GPR ile ölçün.</div>
+    
   </div></div>
   <!-- 3D -->
   <div class="sayfa" id="s3d"><canvas class="tam" id="c3"></canvas>
@@ -89,7 +89,7 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
   <!-- YERALTI -->
   <div class="sayfa" id="sYer"><canvas class="tam" id="cY"></canvas>
     <div class="yuz" style="left:10px;top:10px;right:10px;flex-wrap:wrap"><span class="cip">X-Ray</span><span class="cip">Saydamlık <input type="range" id="ySay" min="0" max="100" value="55" style="width:90px;vertical-align:middle"></span></div>
-    <div class="yuz not" style="left:10px;bottom:10px;right:10px;background:rgba(10,15,25,.85);padding:8px;border-radius:10px">Kutular renk lekelerinin yeri ve boyutudur, yer altındaki şekil değildir; kutu yüksekliği sapma gücünü gösterir, derinlik değildir.</div></div>
+</div>
   <!-- ADAYLAR -->
   <div class="sayfa" id="sAday"><div class="pan"><h2>Adaylar</h2><div class="liste" id="adayL"><div class="not">Analiz yok.</div></div></div></div>
   <!-- KAYITLAR -->
@@ -152,7 +152,7 @@ function ozet() { if (!SON) return; const say = {}; SON.ad.forEach(t => say[t.tu
   $("analizOzet").innerHTML = `<b>Son analiz</b> · ${new Date(SON.zaman).toLocaleString("tr-TR")}<br>Alan ≈ ${Math.round(SON.alanM2).toLocaleString("tr-TR")} m² · çözünürlük ${SON.R.mpp.toFixed(2)} m/piksel (yakınlık ${SON.R.z})<br>Baskın zemin rengi (Lab) ${SON.An.m0.map(v => v.toFixed(0)).join(" / ")} · en yüksek sapma ΔE ${SON.An.mx.toFixed(1)}<br>Adaylar: ${SON.ad.length ? Object.entries(say).map(([k, v]) => `${k} ${v}`).join(" · ") : "eşiği geçen leke yok"}`; }
 // ---------- aday kartı ----------
 function kartAc(i) { SECILI = i; const t = SON.ad[i], K = $("kart");
-  K.innerHTML = `<h3><span style="color:${UY.TUR_RENK[t.tur]}">●</span> #${i + 1} · ${t.tur} <small style="color:#93a4c0;font-weight:400">(renk tahmini)</small></h3>
+  K.innerHTML = `<h3><span style="color:${UY.TUR_RENK[t.tur]}">●</span> #${i + 1} · ${t.tur}</h3>
   <div class="sat"><span>Sapma (ΔE)</span><b>${t.sap}</b></div><div class="sat"><span>Güç</span><b>${t.guc}/100</b></div>
   <div class="sat"><span>Boyut</span><b>≈ ${t.w.toFixed(1)} × ${t.h.toFixed(1)} m</b></div><div class="sat"><span>Alan</span><b>≈ ${t.alan.toFixed(1)} m²</b></div>
   <div class="sat"><span>Zemine göre</span><b>${t.acik > 3 ? "açık renk" : t.acik < -3 ? "koyu renk" : "benzer parlaklık"}</b></div>
@@ -164,7 +164,7 @@ function kartAc(i) { SECILI = i; const t = SON.ad[i], K = $("kart");
   $("kKap").onclick = () => { K.style.display = "none"; SECILI = null; H.yenile(); }; H.yenile(); }
 function listeYaz() { const f = $("filtre").value; if (!SON || !SON.ad.length) { $("adayL").innerHTML = `<div class="not">${SON ? "Eşiği geçen renk lekesi yok." : "Analiz yok."}</div>`; return; }
   $("adayL").innerHTML = ""; SON.ad.forEach((t, i) => { if (f && t.tur !== f) return; const e = document.createElement("div"); e.className = "e";
-    e.innerHTML = `<div class="no" style="background:${UY.TUR_RENK[t.tur]}">${i + 1}</div><div style="flex:1"><b>${t.tur}</b> <small class="not">renk tahmini</small><br><span class="not">Sapma ${t.sap} · güç ${t.guc}/100 · ≈ ${t.w.toFixed(1)}×${t.h.toFixed(1)} m</span></div><span>›</span>`;
+    e.innerHTML = `<div class="no" style="background:${UY.TUR_RENK[t.tur]}">${i + 1}</div><div style="flex:1"><b>${t.tur}</b><br><span class="not">Sapma ${t.sap} · güç ${t.guc}/100 · ≈ ${t.w.toFixed(1)}×${t.h.toFixed(1)} m</span></div><span>›</span>`;
     e.onclick = () => { sekme("sHarita"); H.lat = t.lat; H.lon = t.lon; H.z = Math.max(H.z, 19); kartAc(i); }; $("adayL").appendChild(e); }); }
 // ---------- 3D ----------
 let R3 = {a: -0.6, e: 0.85, z: 1}, G3 = "spektrum";
