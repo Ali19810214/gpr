@@ -140,7 +140,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 75</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 76</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır · Sürüm 67 (07.12.2026)</div>
   </div>
 </header>
@@ -152,7 +152,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 #gpKart .gpk-ust h2{flex:1;margin:0}
 #gpKart button.gpk-ac{width:100%;margin-top:8px;border:0;border-radius:10px;padding:14px;font-size:17px;font-weight:700;background:#1f6feb;color:#fff}
 #gpTam{position:fixed;inset:0;z-index:60;display:none;background:#0d1520;color:#e6eef6;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
-#gpTam.acik{display:grid;grid-template-columns:58px 1fr 30%;grid-template-rows:32px 1fr 70px;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+#gpTam.acik{display:grid;grid-template-columns:58px 1fr 30%;grid-template-rows:32px 1fr 92px;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 #gpTam .gp-ust{grid-column:2/3;position:relative;font-size:12px;color:#b9c7d6}
 #gpTam .gp-ust span{position:absolute;top:8px;transform:translateX(-50%);white-space:nowrap}
 #gpTam .gp-ust b{position:absolute;top:4px;left:50%;transform:translateX(-50%);font-size:14px;color:#fff;background:#0d1520;padding:0 6px}
@@ -169,7 +169,8 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 #gpTam .gp-orta .gp-yuz button{width:54px;height:54px;border-radius:50%;border:2px solid #5fd3e6;background:rgba(20,32,46,.85);color:#5fd3e6;font-size:22px}
 #gpTam .gp-sag{grid-column:3/4;grid-row:2/3;background:#111b27;border-radius:12px;position:relative;overflow:hidden;border:1px solid #2a3a4d}
 #gpTam .gp-sag canvas{position:absolute;inset:0;width:100%;height:100%}
-#gpTam .gp-alt{grid-column:1/3;grid-row:3/4;display:flex;gap:8px;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#gpTam .gp-alt{grid-column:1/3;grid-row:3/4;display:flex;gap:18px;align-items:flex-start;padding:2px 6px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+#gpTam .gp-alt>button{position:relative;margin-bottom:22px}#gpTam .gp-alt>button[data-ad]::after{content:attr(data-ad);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:4px;font:700 12px system-ui;color:#e2e8f0;white-space:nowrap;text-shadow:0 1px 3px #000}
 #gpTam .gp-alt::-webkit-scrollbar{display:none}
 #gpTam .gp-yuv{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:4px solid #2b7f8f;background:#eef3f7;color:#1f6f86;font-size:21px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0}
 #gpTam .gp-yuv.yesil{border-color:#2fbf71;color:#2fbf71}#gpTam .gp-yuv.mor{border-color:#6e6bd6;color:#7c6be0}#gpTam .gp-yuv.kahve{border-color:#a8864f;color:#b38a43}#gpTam .gp-yuv.mavi{border-color:#4f86d6;color:#2b5fb0;font-size:19px}
@@ -215,14 +216,17 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
     <div class="gp-yuz"><button id="gp_paylas" title="Kaydet / paylaş">⇪</button><button id="gp_analiz" title="Analiz et">📊</button></div></div>
   <div class="gp-sag"><canvas id="gp_egri"></canvas></div>
   <div class="gp-alt">
-    <button class="gp-yuv" id="gp_dosya" title="Kayıtlı SGY aç">📁</button>
-    <button class="gp-yuv yesil" id="gp_oynat" title="Canlı izle / oynat">▶</button>
-    <button class="gp-kayit" id="gp_kayit">● KAYIT</button>
-    <button class="gp-yuv" id="gp_yenile" title="Arka planı sıfırla / ekranı temizle">⟳</button>
-    <button class="gp-yuv mavi" id="gp_pencere" title="Zaman penceresi (ns): 150 → 75 → çift ekran 150/75 (büyütme) → 150⇄75 (sırayla gerçek)">150</button>
-    <button class="gp-yuv" id="gp_filtre" title="Filtreler">☰</button>
-    <button class="gp-yuv mor" id="gp_palet" title="Renk">🎨</button>
-    <button class="gp-yuv kahve" id="gp_zemin" title="Zemin / toprak">⛰</button>
+    <button class="gp-yuv" id="gp_dosya" data-ad="Kayıtlar" title="Kayıtlı SGY aç">📁</button>
+    <button class="gp-yuv" id="gp_bagB" data-ad="Bağlan" title="Cihaza bağlan: bilgisayarda COM port, telefonda USB" style="border-color:#0369a1">🔌</button>
+    <button class="gp-yuv yesil" id="gp_oynat" data-ad="Başlat" title="Canlı izle / oynat">▶</button>
+    <button class="gp-yuv" id="gp_dur" data-ad="Durdur" title="Durdur" style="border-color:#ef4444;color:#ef4444">⏹</button>
+    <button class="gp-kayit" id="gp_kayit" data-ad="Kayıt">● KAYIT</button>
+    <button class="gp-yuv" id="gp_yenile" data-ad="Reset" title="Arka planı sıfırla / ekranı temizle">⟳</button>
+    <button class="gp-yuv mavi" id="gp_pencere" data-ad="ns" title="Zaman penceresi (ns): 150 → 75 → çift ekran 150/75 (büyütme) → 150⇄75 (sırayla gerçek)">150</button>
+    <button class="gp-yuv" id="gp_filtre" data-ad="Filtre" title="Filtreler">☰</button>
+    <button class="gp-yuv mor" id="gp_palet" data-ad="Palet" title="Renk">🎨</button>
+    <button class="gp-yuv kahve" id="gp_zemin" data-ad="Zemin" title="Zemin / toprak">⛰</button>
+    <button class="gp-yuv" id="gp_radar" data-ad="RADAR+" title="Bütün düğmeli RADAR+ programını aç" style="border-color:#21a35a">📡</button>
   </div>
   <div class="gp-ayarlar">
     <div class="gp-dg"><button id="gp_kazEksi">−</button><div>Kazanç<b id="gp_kazV">×1,0</b></div><button class="arti" id="gp_kazArti">+</button></div>
@@ -327,6 +331,7 @@ function sifirBul(izler) { // ilk güçlü dalga (doğrudan dalga) -> zaman sıf
 
 // ---------------- çizim
 const cv = $("gp_cv"), ctx = cv.getContext("2d");
+let gpDolu = 0, gpDolu2 = 0; // s166: canlı ekranda kaç sütun dolu (soldan sağa)
 let goruntu = null, goruntu2 = null, kolonlar = [], kolonSay = 600; // ekran tamponu (kayan); goruntu2 = alt ekran (gerçek 75 ns)
 /* s85: telefon dikeyken ekran CSS ile yan çevrilir → ölçüler döndürülmemiş kutudan, dokunuşlar döndürülerek hesaplanır */
 function gpDonuk() { return $("gpTam").classList.contains("acik") && matchMedia("(orientation: portrait)").matches; }
@@ -345,7 +350,7 @@ function yenidenCiz() { // tüm görüntüyü ham izlerden yeniden işle
   G = egriKatsayi(); const izler = D.mod === "canli" ? D.ham.slice(-kolonSay) : (D.aktif ? D.aktif.izler : []);
   const W = D.mod === "canli" ? kolonSay : Math.max(1, izler.length);
   goruntu = new ImageData(W, NS); arkaHazirla(D.mod === "canli" ? izler.slice(0, 200) : izler);
-  const bas = W - izler.length;
+  const bas = 0; gpDolu = izler.length; // s166: ekran soldan sağa dolar (önce sağdan başlıyordu, ters görünüyordu); dolunca kayar
   for (let k = 0; k < izler.length; k++) { let y = isle(izler[k], true); if (A.fYumus && k > 0) { const p = isle(izler[k - 1], false); y = y.map((v, i) => (v + p[i]) / 2); } kolonYaz(goruntu, D.mod === "canli" ? bas + k : k, y); }
   altHazirla(); ekranaBas();
 }
@@ -354,17 +359,18 @@ function altHazirla() { // alt ekran: sırayla çekilen gerçek 75 ns izlerinden
   const kay = altKaynak(); if (!kay) { goruntu2 = null; return; }
   const canli = D.mod === "canli", izler = canli ? kay.slice(-kolonSay) : kay, W = canli ? kolonSay : Math.max(1, izler.length);
   K75.G = egriKatsayi(D.t075, 75); K75.arka = ortArka(canli ? izler.slice(0, 200) : izler); goruntu2 = new ImageData(W, NS);
-  const bas = canli ? W - izler.length : 0; for (let k = 0; k < izler.length; k++) kolonYaz(goruntu2, bas + k, isle(izler[k], true, K75));
+  const bas = 0; gpDolu2 = izler.length; for (let k = 0; k < izler.length; k++) kolonYaz(goruntu2, bas + k, isle(izler[k], true, K75));
 }
 function iziEkle75(ham) {
   if (!goruntu2 || goruntu2.width !== kolonSay) { altHazirla(); ekranaBas(); return; }
-  goruntu2.data.copyWithin(0, 4); kolonYaz(goruntu2, goruntu2.width - 1, isle(ham, true, K75));
+  if (gpDolu2 < goruntu2.width) kolonYaz(goruntu2, gpDolu2++, isle(ham, true, K75)); else { goruntu2.data.copyWithin(0, 4); kolonYaz(goruntu2, goruntu2.width - 1, isle(ham, true, K75)); }
   if (!iziEkle.r) { iziEkle.r = 1; requestAnimationFrame(() => { iziEkle.r = 0; ekranaBas(); eksenler(); egriCiz(); }); }
 }
 function iziEkle(ham) {
   if (!goruntu || goruntu.width !== kolonSay) { yenidenCiz(); return; }
-  const W = goruntu.width, d = goruntu.data; d.copyWithin(0, 4); // bir sütun sola kaydır (satır sonları da kaydırılır, son sütun yeniden yazılır)
-  kolonYaz(goruntu, W - 1, isle(ham, true));
+  const W = goruntu.width, d = goruntu.data;
+  if (gpDolu < W) kolonYaz(goruntu, gpDolu++, isle(ham, true)); // s166: önce soldan sağa doldur
+  else { d.copyWithin(0, 4); kolonYaz(goruntu, W - 1, isle(ham, true)); } // dolunca bir sütun sola kaydır
   if (!iziEkle.r) { iziEkle.r = 1; requestAnimationFrame(() => { iziEkle.r = 0; ekranaBas(); eksenler(); egriCiz(); }); }
 }
 const tampon = document.createElement("canvas"), tampon2 = document.createElement("canvas");
@@ -715,6 +721,10 @@ tekrarla("gp_kazEksi", () => kazDeg(-0.1)); tekrarla("gp_kazArti", () => kazDeg(
 $("gp_baglan").onclick = () => (D.bagli ? kes() : baglan());
 $("gp_dosya").onclick = () => $("gp_dosyaInp").click();
 $("gp_oynat").onclick = oynat;
+// s166: alttaki 🔌 Bağlan · COM, ⏹ Durdur, 📡 RADAR+ düğmeleri
+$("gp_bagB").onclick = () => $("gp_baglan").click();
+$("gp_dur").onclick = async () => { if (D.oynatT) { clearInterval(D.oynatT); D.oynatT = null; } if (D.kayit) $("gp_kayit").click(); await akisDurdur(); $("gp_oynat").textContent = "▶"; mesaj("Durduruldu."); };
+$("gp_radar").onclick = () => { location.href = "tork_birlesik.html"; };
 $("gp_kayit").onclick = () => (D.kayit ? kayitBitir() : kayitBasla());
 $("gp_yenile").onclick = () => { D.arka = null; if (D.mod === "canli") { D.ham = D.ham.slice(-1); } D.t0 = sifirBul(D.mod === "dosya" && D.aktif ? D.aktif.izler : D.ham); yenidenCiz(); eksenler(); mesaj("Ekran ve arka plan sıfırlandı"); };
 $("gp_pencere").onclick = () => { const i = PEN_DURUM.findIndex(x => x.c === A.cift && (x.c || x.p === +A.pencere)); ciftAyarla(PEN_DURUM[(i + 1) % PEN_DURUM.length]); };
