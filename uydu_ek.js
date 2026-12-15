@@ -68,7 +68,7 @@ GOV.insertAdjacentHTML("beforeend", `<div id="ekB"><div class="ekY" id="ekAraB" 
 <div id="ekYer"></div><div id="ekAP" style="position:absolute;top:0;bottom:0;width:4px;background:#22d3ee;z-index:6;display:none;box-shadow:0 0 6px #000"><i style="position:absolute;top:32%;left:-18px;width:40px;height:40px;border-radius:50%;background:#22d3ee;color:#000;display:flex;align-items:center;justify-content:center;font:900 16px system-ui;font-style:normal;touch-action:none;cursor:ew-resize">⇔</i><span style="position:absolute;top:8px;right:8px;white-space:nowrap;background:rgba(0,0,0,.75);color:#22d3ee;font:700 11px system-ui;padding:2px 6px;border-radius:6px">analiz</span><span style="position:absolute;top:8px;left:8px;white-space:nowrap;background:rgba(0,0,0,.75);color:#fff;font:700 11px system-ui;padding:2px 6px;border-radius:6px">yer</span></div><div id="ekPerde"><i>⇔</i><span id="ekPerdeY"></span></div>
 <div id="ekYil"><div class="ekYilU"><b id="ekYilAd">—</b><span id="ekYilK" style="flex:1;color:#c7d2b5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></span><button id="ekYilOyn">▶</button><button id="ekYilMod">Perde</button><button id="ekYilAyr">⚙</button><button id="ekYilX">✕</button></div>
 <div class="ekYilU"><button id="ekYilG">◀</button><input type="range" id="ekYilS" min="0" max="0" value="0"><button id="ekYilI">▶▶</button></div><div class="ekYilU" id="ekYilSay" style="display:none">Saydamlık <input type="range" id="ekYilSS" min="5" max="100" value="100"></div></div>
-<div id="ekBildir"></div><div id="ekKart"></div><div id="ekPan"></div>`);
+<div id="ekFxP" style="position:absolute;top:0;bottom:0;width:4px;background:#e879f9;z-index:6;display:none;box-shadow:0 0 6px #000"><i style="position:absolute;top:22%;left:-20px;width:44px;height:44px;border-radius:50%;background:#e879f9;color:#000;display:flex;align-items:center;justify-content:center;font:900 17px system-ui;font-style:normal;touch-action:none;cursor:ew-resize;box-shadow:0 0 8px #000">⇔</i><span style="position:absolute;top:8px;right:8px;white-space:nowrap;background:rgba(0,0,0,.78);color:#f5d0fe;font:700 11px system-ui;padding:2px 6px;border-radius:6px" id="ekFxPa">filtre</span><span style="position:absolute;top:8px;left:8px;white-space:nowrap;background:rgba(0,0,0,.78);color:#fff;font:700 11px system-ui;padding:2px 6px;border-radius:6px">normal</span></div><div id="ekBildir"></div><div id="ekKart"></div><div id="ekPan"></div>`);
 document.body.insertAdjacentHTML("beforeend", `<div id="ekPus"><div class="ust" id="ekPusAd">Hedef</div><div class="ok"><i id="ekPusOk"></i><b id="ekPusM">—</b></div><div class="alt" id="ekPusY">Telefonu düz tut</div><div><button id="ekPusIzin">🧭 Pusulayı aç</button><button id="ekPusSes">🔔 Ses: açık</button><button id="ekPusX" style="background:#7f1d1d">✕ Kapat</button></div></div>`);
 // düğme sütununun yeri: sayfanın kendi düğmelerinin altına
 (() => { const b = $e("ekB"); if (SAYFA === "orb") { b.style.top = "286px"; $e("ekYer").style.top = "56px"; $e("ekYil").style.bottom = "56px"; } else { b.style.top = "84px";
@@ -124,8 +124,8 @@ H.ciz.unshift((g, K) => {
   const yilS = YIL.aktif ? YIL.L[YIL.i] : null, fx = AYR.fx || "";
   if (yilS && YIL.mod === "perde") { const kx = YIL.perde * H.cv.width; karolariCiz(g, K, yilS, fx, 1, kx);
     if (fx) { g.save(); g.beginPath(); g.rect(kx, 0, H.cv.width, H.cv.height); g.clip(); karolariCiz(g, K, ESRI, fx, 1); g.restore(); } }   // perdenin solu: eski yıl, sağı: bugün
-  else if (yilS) karolariCiz(g, K, yilS, fx, YIL.mod === "sayd" ? AYR.katSay / 100 : 1);
-  else if (fx) karolariCiz(g, K, ESRI, fx, 1);
+  else if (yilS) karolariCiz(g, K, yilS, fx, YIL.mod === "sayd" ? AYR.katSay / 100 : 1, fx && FXP.on ? FXP.x * H.cv.width : null);
+  else if (fx) karolariCiz(g, K, ESRI, fx, FXP.alfa, FXP.on ? FXP.x * H.cv.width : null);
   if (DEM.aktif) karolariCiz(g, K, DEM.src(), "", AYR.demSay / 100);
   for (const o of HAR.L) if (o.gor && o.cv) harCiz(g, K, o);
   if (HAR.ref && HAR.ref.o && !HAR.ref.o.gor) harCiz(g, K, HAR.ref.o);
@@ -359,10 +359,21 @@ FX.uygula = (fx, im) => { const c = document.createElement("canvas"); c.width = 
     else if (fx === "ters") { R = 255 - r; G = 255 - gg; B = 255 - b; }
     d[o] = R; d[o + 1] = G; d[o + 2] = B; }
   g.putImageData(I, 0, 0); return c; };
+// s163: filtre perdesi — kaydırınca solda filtre, sağda haritanın normal hali; saydamlık
+const FXP = {on: false, x: 0.5, alfa: 1};
+function fxpYerles() { const p = $e("ekFxP"); p.style.display = FXP.on && AYR.fx ? "block" : "none"; p.style.left = FXP.x * 100 + "%"; const a = (FX.ADLAR.find(f => f[0] === AYR.fx) || [0, ""])[1]; $e("ekFxPa").textContent = a; }
+(() => { const p = $e("ekFxP"), tut = p.querySelector("i"); let s = false;
+  tut.addEventListener("pointerdown", e => { s = true; tut.setPointerCapture(e.pointerId); e.stopPropagation(); e.preventDefault(); });
+  tut.addEventListener("pointermove", e => { if (!s) return; const r = GOV.getBoundingClientRect(); FXP.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); fxpYerles(); H.yenile(); e.stopPropagation(); });
+  const bit = () => s = false; tut.addEventListener("pointerup", bit); tut.addEventListener("pointercancel", bit); })();
+EK.FXP = FXP;
 function filtrePan() { panAc("🎨 Görüntü filtreleri", `<div class="ekKutu"><div class="ekSat">${FX.ADLAR.map(([k, a]) => `<button data-fx="${k}" class="${AYR.fx === k ? "ac" : ""}">${a}</button>`).join("")}</div>
-  <div class="ekSat"><button id="ekFxAyar">↻ Ekrana göre yeniden ayarla</button></div>
+  <div class="ekSat"><button id="ekFxPB" class="${FXP.on ? "ac" : ""}">⇔ Perde (kaydır: normal harita görünsün)</button><button id="ekFxAyar">↻ Ekrana göre yeniden ayarla</button></div>
+  <div class="ekSat">Saydamlık <input type="range" id="ekFxS" min="0" max="100" value="${Math.round(FXP.alfa * 100)}"><b id="ekFxSY" style="min-width:40px">${Math.round(FXP.alfa * 100)}%</b></div>
   <div class="ekNot">Filtre o an görünen uydu görüntüsüne (ya da 🕰 seçili yıla) uygulanır. Renk ayrıştırma (DStretch) ve histogram eşitleme toprak lekelerini, eski duvar / yol / mezar izlerini belirginleştirir. Yeşillik indeksi: bitki büyümesindeki farklar (altında taş / boşluk olan yerde bitki farklı büyür).</div></div>`, () => {
-  PAN.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => { AYR.fx = b.dataset.fx; kayA(); FX.stat = FX.istatistik(); for (const k of [...KC.keys()]) if (!k.includes("||")) KC.delete(k); filtrePan(); H.yenile(); });
+  $e("ekFxPB").onclick = () => { FXP.on = !FXP.on; if (FXP.on && (FXP.x < 0.05 || FXP.x > 0.95)) FXP.x = 0.5; fxpYerles(); filtrePan(); H.yenile(); };
+  $e("ekFxS").oninput = e => { FXP.alfa = e.target.value / 100; $e("ekFxSY").textContent = e.target.value + "%"; H.yenile(); };
+  PAN.querySelectorAll("[data-fx]").forEach(b => b.onclick = () => { AYR.fx = b.dataset.fx; kayA(); if (AYR.fx && !FXP.on) { FXP.on = true; FXP.x = 0.5; } fxpYerles(); FX.stat = FX.istatistik(); for (const k of [...KC.keys()]) if (!k.includes("||")) KC.delete(k); filtrePan(); H.yenile(); });
   $e("ekFxAyar").onclick = () => { FX.stat = FX.istatistik(); for (const k of [...KC.keys()]) if (!k.includes("||")) KC.delete(k); H.yenile(); }; }); }
 setTimeout(() => { if (AYR.fx) FX.stat = FX.istatistik(); }, 2500);
 
