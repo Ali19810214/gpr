@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.3</title>
+<title>UYDU İZ v1.4</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -52,7 +52,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.3</div>
+<div id="ver">UYDU İZ v1.4</div>
 <div id="sheet">
  <div id="tabs">
   <button data-t="kar" class="on">1 Karşılaştır</button>
@@ -151,7 +151,7 @@ const FnLayer=L.TileLayer.extend({initialize(fn,o){this._fn=fn;L.TileLayer.proto
  createTile(c,done){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),fn=this._fn,lay=this;
   const dene=dz=>{const z=c.z-dz,k=2**dz,x=Math.floor(c.x/k),y=Math.floor(c.y/k),sub=256/k,im=new Image();
    im.onload=()=>{g.imageSmoothingEnabled=dz<3;g.drawImage(im,(c.x%k)*sub,(c.y%k)*sub,sub,sub,0,0,256,256);if(dz)cv.dataset.alt=z;done(null,cv)};
-   im.onerror=()=>{if(dz<6&&z>3)dene(dz+1);else{lay.fire('tileerror',{tile:cv,coords:c});done(null,cv)}};im.src=fn(z,x,y)};
+   im.onerror=()=>{if(dz<6&&z>3)dene(dz+1);else{lay.fire('tileerror',{tile:cv,coords:c});done(null,cv)}};if(lay.options.cors!==false)im.crossOrigin='anonymous';im.src=fn(z,x,y)};
   dene(0);return cv}});
 async function loadAllRels(){
  try{
@@ -194,7 +194,7 @@ async function localRels(){
  fillSel(list);msg(`Bu yerde ${list.length} farklı görüntü tarihi var. En eski: ${list[list.length-1].date}`);
 }
 let corHata=0;
-function mkLayer(n,o){const l=new FnLayer(tplOf(n),Object.assign({maxZoom:21,maxNativeZoom:maxOf(n)},o));
+function mkLayer(n,o){const l=new FnLayer(tplOf(n),Object.assign({maxZoom:21,maxNativeZoom:maxOf(n),cors:!(EX[n]&&EX[n].cor)},o));
  if(EX[n]&&EX[n].cor){corHata=0;l.on('tileerror',()=>{if(++corHata===4)msg('CORONA sunucusu (Arkansas Üniversitesi CORONA Atlas) şu an cevap vermiyor. Biraz sonra tekrar seç; ham dosya linki aşağıda.')});l.on('tileload',()=>{corHata=-99})}
  return l}
 function setLayers(){
