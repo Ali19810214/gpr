@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 4</title>
+<title>MAGPRO GİBİ · Sürüm 6</title>
 <link rel="icon" href="simge-192.png">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
@@ -62,11 +62,14 @@ canvas{display:block;max-width:100%}
 #modK h3{margin:0 0 10px;color:#00e5ff}
 pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:0}
 .kl h4{color:#00e5ff;margin:14px 0 4px}.kl p,.kl li{color:#cbd5e1;line-height:1.5}
+#isiKutu{position:sticky;top:-10px;z-index:5;box-shadow:0 6px 14px rgba(0,0,0,.55)}
+@media(min-width:1000px){#isiKutu{position:static;box-shadow:none}}
+#filKutu .sat{margin:3px 0}
 @media print{body *{visibility:hidden}#rapor,#rapor *{visibility:visible}#rapor{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 4</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 6</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -121,16 +124,9 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
   <div class="not" id="anAd" style="margin-top:6px">Veri yok — ÇEKİM yapın, ARŞİV'den açın ya da CSV açın.</div></div>
  <div class="grid2">
   <div>
-   <div class="kutu"><canvas id="isi" style="width:100%;touch-action:none"></canvas>
+   <div class="kutu" id="isiKutu"><canvas id="isi" style="width:100%;touch-action:none"></canvas>
     <div class="sat"><button class="d" id="olcB">📏 2D MESAFE ÖLÇ</button><span class="not" id="olcY"></span></div></div>
-  </div>
-  <div>
-   <div class="kutu"><h3 id="xkB">CANLI X-KESİTİ</h3><canvas id="xk" style="width:100%;height:150px"></canvas>
-    <h3 id="ykB" style="margin-top:8px">CANLI Y-KESİTİ</h3><canvas id="yk" style="width:100%;height:150px"></canvas>
-    <h3 style="margin-top:8px">HAM SİNYAL AKIŞI (RAW PULSE)</h3><canvas id="hk" style="width:100%;height:110px"></canvas></div>
-  </div>
- </div>
- <div class="kutu"><h3>VERİ &amp; FİLTRE</h3>
+   <div class="kutu" id="filKutu"><h3>VERİ &amp; FİLTRE</h3>
   <div class="sat"><select id="fSec">
    <option value="ham">1. Ham / Filtresiz Veri (Orijinal)</option>
    <option value="medyan">2. Mineral ve Gürültü Süzgeci (Median)</option>
@@ -144,6 +140,13 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
   <div class="sat">Renk aralığı (Span) <input type="range" id="anSpan" min="5" max="100" value="100"><b id="anSpanY">%100</b></div>
   <div class="sat">Zemin eşik barajı (Deadband µT) <input type="range" id="anDb" min="0" max="200" value="10"><b id="anDbY">0.10</b></div>
   <div class="sat">Hedef eşiği (σ) <input type="range" id="anEs" min="10" max="40" value="20"><b id="anEsY">2.0</b></div>
+ </div>
+  </div>
+  <div>
+   <div class="kutu"><h3 id="xkB">CANLI X-KESİTİ</h3><canvas id="xk" style="width:100%;height:150px"></canvas>
+    <h3 id="ykB" style="margin-top:8px">CANLI Y-KESİTİ</h3><canvas id="yk" style="width:100%;height:150px"></canvas>
+    <h3 style="margin-top:8px">HAM SİNYAL AKIŞI (RAW PULSE)</h3><canvas id="hk" style="width:100%;height:110px"></canvas></div>
+  </div>
  </div>
  <div class="kutu"><h3>HEDEFLER</h3><div id="hedefler" class="not">—</div>
   <div class="sat"><button class="d y" id="aiB">🧠 SAHA ANALİZ RAPORU</button><button class="d" id="pdfB">📄 Rapor (PDF)</button><button class="d" id="pngB">⇩ PNG</button><button class="d" id="csvB">⇩ CSV (Surfer/Voxler)</button><button class="d" id="grdB">⇩ Surfer .grd</button><button class="d" id="arsB">📁 Arşive kaydet</button></div></div>

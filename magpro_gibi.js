@@ -4,7 +4,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "4";
+const SURUM = "6";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -14,8 +14,10 @@ const DPR = () => Math.min(2, devicePixelRatio || 1);
 function tuval(c, h) { const r = c.getBoundingClientRect(), K = DPR(), W = Math.max(10, Math.round(r.width * K)), Hh = Math.round((h || r.height) * K); if (c.width !== W || c.height !== Hh) { c.width = W; c.height = Hh; } return [c.getContext("2d"), W, Hh, K]; }
 function modal(bas, html) { $("modK").innerHTML = `<h3>${bas}</h3>${html}<div class="sat" style="margin-top:10px"><button class="d y" id="modKap">KAPAT</button></div>`; $("mod").style.display = "flex"; $("modKap").onclick = () => $("mod").style.display = "none"; }
 $("mod").onclick = e => { if (e.target.id === "mod") $("mod").style.display = "none"; };
-function indir(ad, veri, tip) { const b = veri instanceof Blob ? veri : new Blob([veri], {type: tip || "text/plain"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
-async function paylas(ad, veri, tip) { try { const f = new File([veri], ad, {type: tip}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: ad}); return; } } catch (e) { if (e.name === "AbortError") return; } indir(ad, veri, tip); }
+function indir(ad, veri, tip) { if (window.Android && Android.saveFile && typeof veri === "string") { Android.saveFile(ad, veri); return; }
+  if (window.Android && Android.saveBase64 && veri instanceof Blob) { const r = new FileReader(); r.onload = () => Android.saveBase64(ad, String(r.result).split(",")[1], veri.type || "application/octet-stream"); r.readAsDataURL(veri); return; }
+  const b = veri instanceof Blob ? veri : new Blob([veri], {type: tip || "text/plain"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+async function paylas(ad, veri, tip) { if (window.Android) { indir(ad, veri, tip); return; } try { const f = new File([veri], ad, {type: tip}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: ad}); return; } } catch (e) { if (e.name === "AbortError") return; } indir(ad, veri, tip); }
 
 // ---------------- ayarlar ----------------
 const AY = Object.assign({auto: true, gain: 50, mul: 13, smart: false, yuk: 30, adim: 50, db: 10, span: 75, yog: 100, pal: "classic", duz: false, ses: false, esik: 30, uyku: true, otoKay: true}, oku("ayar", {}));
@@ -53,10 +55,12 @@ function ornekGeldi(x, y, z) {
   const f15 = (k / 4.5) * (b - S.taban), es = AY.esik / 15;
   if (AY.ses && Math.abs(f15) > es && performance.now() - (S.bipT || 0) > kis(600 / (Math.abs(f15) * 1.5 + 1), 40, 600)) { S.bipT = performance.now(); bip(f15 > 0 ? 1400 : 380); }
 }
-function sensorBaslat() {
+// s172: MAGPRO APK (Android kabuğu) manyetometreyi doğrudan buraya verir: MAGPRO_SENS(x, y, z) µT
+window.MAGPRO_SENS = (x, y, z) => { if (!S.var) { S.var = true; $("sensDur").textContent = "✓ Telefonun manyetometresi (MAGPRO uygulaması)"; } ornekGeldi(x, y, z); };
+function sensorBaslat() { if (window.Android && Android.magVar) { $("sensDur").textContent = Android.magVar() ? "Manyetometre bağlanıyor…" : "⚠ Bu telefonda manyetometre bulunamadı"; return; }
   if ("Magnetometer" in window) {
-    try { const m = new Magnetometer({frequency: 30}); m.addEventListener("reading", () => { S.var = true; ornekGeldi(m.x, m.y, m.z); }); m.addEventListener("error", e => { $("sensDur").textContent = "⚠ Manyetometre: " + (e.error && e.error.name === "NotAllowedError" ? "izin verilmedi" : (e.error && e.error.message) || "hata"); }); m.start(); $("sensDur").textContent = "Manyetometre bağlanıyor…"; setTimeout(() => { if (!S.var) $("sensDur").textContent = "⚠ Manyetometre veri vermiyor (Chrome: chrome://flags → Generic Sensor Extra Classes → Enabled)"; else $("sensDur").textContent = "✓ Dahili manyetometre (30 Hz)"; }, 2500); return; } catch (e) { $("sensDur").textContent = "⚠ " + e.message; }
-  } else $("sensDur").textContent = "⚠ Bu tarayıcıda manyetometre yok (Android Chrome: chrome://flags → Generic Sensor Extra Classes → Enabled). CSV açarak analiz yapılabilir.";
+    try { const m = new Magnetometer({frequency: 30}); m.addEventListener("reading", () => { S.var = true; ornekGeldi(m.x, m.y, m.z); }); m.addEventListener("error", e => { $("sensDur").textContent = "⚠ Manyetometre: " + (e.error && e.error.name === "NotAllowedError" ? "izin verilmedi" : (e.error && e.error.message) || "hata"); }); m.start(); $("sensDur").textContent = "Manyetometre bağlanıyor…"; setTimeout(() => { if (!S.var) $("sensDur").textContent = "⚠ Manyetometre veri vermiyor — telefonda MAGPRO uygulamasını (APK) kullanın"; else $("sensDur").textContent = "✓ Dahili manyetometre (30 Hz)"; }, 2500); return; } catch (e) { $("sensDur").textContent = "⚠ " + e.message; }
+  } else $("sensDur").textContent = "⚠ Bu tarayıcıda manyetometre yok — telefonda MAGPRO uygulamasını (APK) kullanın. CSV açarak analiz yapılabilir.";
 }
 $("tare").onclick = () => { S.tareL = []; bildir(AY.smart ? "Akıllı sıfırlama: 5 örnek" : "Kalibrasyon başladı... Cihazı 2 saniye sabit tutun"); if (!S.var) bildir("Manyetometre yok — sıfırlanacak veri gelmiyor"); };
 $("yKunye").onclick = () => modal("📟 DONANIM KÜNYESİ", `<pre class="r">Sensör      : ${S.var ? "Dahili manyetometre (Generic Sensor API)" : "bulunamadı / izin yok"}
@@ -216,7 +220,7 @@ function anCiz() {
   if (AKTIF !== "s_an") return; const c = $("isi");
   if (!G) { const [x, W, Hh] = tuval(c, 200); x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); ["xk", "yk", "hk"].forEach(i => { const [q, w, h] = tuval($(i)); q.fillStyle = "#050b16"; q.fillRect(0, 0, w, h); }); $("hedefler").textContent = "—"; return; }
   const g = G, P = islem(g); AN.P = P; AN.H = hedefBul(P); const Wm = g.dx * (g.nx - 1) || g.dx, Hm = g.dy * (g.ny - 1) || g.dy;
-  const r = c.getBoundingClientRect(), K = DPR(), ml = 46 * K, mb = 34 * K, mt = 10 * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, 0.75 * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
+  const r = c.getBoundingClientRect(), K = DPR(), ml = 46 * K, mb = 34 * K, mt = 10 * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, (innerWidth < 1000 ? 0.36 : 0.75) * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
   Object.assign(ANCIZ, {ml, mt, plotW, plotH, Wm, Hm});
   const F = P.v.filter(Number.isFinite), m0 = medyan(F), mx = Math.max(...F.map(q => Math.abs(q - m0)), 1e-9), span = Math.max(1e-6, mx * AN.span / AN.gain), pal = PAL[$("pSec").value] || PAL.classic, yog = AY.yog / 100;
   x.fillStyle = "#0a1424"; x.fillRect(0, 0, W, Hh);
@@ -235,8 +239,8 @@ function anCiz() {
     const t = `${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m` + (Number.isFinite(h.derin) ? ` (~${h.derin.toFixed(1)}m)` : ""); x.font = `700 ${11 * K}px system-ui`; const tw = x.measureText(t).width + 8 * K; x.fillStyle = "rgba(0,0,0,.75)"; x.fillRect(a, b - 17 * K, tw, 16 * K); x.fillStyle = h.tur === "bos" ? "#a7f3d0" : "#fecaca"; x.fillText(t, a + 4 * K, b - 5 * K); }
   x.restore();
   // eksenler + renk çubuğu
-  x.fillStyle = "#67e8f9"; x.font = `${10 * K}px system-ui`; x.textAlign = "center"; const adim = Wm > 20 ? 5 : Wm > 8 ? 2 : 1; for (let X = 0; X <= Wm + 1e-6; X += adim) x.fillText(X.toFixed(0), tx(X), mt + plotH + 13 * K); x.fillText("X (GENİŞLİK) ↔ [Metre]", ml + plotW / 2, mt + plotH + 28 * K);
-  x.textAlign = "right"; const ad2 = Hm > 20 ? 5 : Hm > 8 ? 2 : 1; for (let Y = 0; Y <= Hm + 1e-6; Y += ad2) x.fillText(Y.toFixed(0), ml - 5 * K, ty(Y) + 4 * K); x.save(); x.translate(12 * K, mt + plotH / 2); x.rotate(-Math.PI / 2); x.textAlign = "center"; x.fillText("Y (BOYLAM) ↔ [Metre]", 0, 0); x.restore();
+  x.fillStyle = "#67e8f9"; x.font = `${10 * K}px system-ui`; x.textAlign = "center"; const tik = (L, px) => { const ham = L * 45 * K / Math.max(1, px); for (const a of [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500]) if (a >= ham) return a; return 1000; }, adim = tik(Wm, plotW); for (let X = 0; X <= Wm + 1e-6; X += adim) x.fillText(X.toFixed(adim < 1 ? 1 : 0), tx(X), mt + plotH + 13 * K); x.fillText("X (GENİŞLİK) ↔ [Metre]", ml + plotW / 2, mt + plotH + 28 * K);
+  x.textAlign = "right"; const ad2 = tik(Hm, plotH * 1.6); for (let Y = 0; Y <= Hm + 1e-6; Y += ad2) x.fillText(Y.toFixed(ad2 < 1 ? 1 : 0), ml - 5 * K, ty(Y) + 4 * K); x.save(); x.translate(12 * K, mt + plotH / 2); x.rotate(-Math.PI / 2); x.textAlign = "center"; x.fillText("Y (BOYLAM) ↔ [Metre]", 0, 0); x.restore();
   const cbx = ml + plotW + 12 * K; for (let i = 0; i < plotH; i++) { const [rr, gg, bb] = pal(1 - i / plotH); x.fillStyle = `rgb(${rr},${gg},${bb})`; x.fillRect(cbx, mt + i, 12 * K, 1); }
   x.fillStyle = "#cbd5e1"; x.textAlign = "left"; x.font = `${9 * K}px system-ui`; [[0, m0 + span], [0.5, m0], [1, m0 - span]].forEach(([t, v]) => x.fillText(fmt(v), cbx + 15 * K, mt + kis(t * plotH, 8 * K, plotH - 2 * K) + 3 * K));
   // imleç + ölçü
@@ -298,7 +302,7 @@ Saha Tavsiyesi: ${tav}
 Hedef listesi:
 ${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ~${h.derin.toFixed(1)} m`).join("\n") || "- yok"}`; }
 $("aiB").onclick = () => { const r = sahaRaporu(); if (!r) { bildir("Veri yok"); return; } modal("🧠 SAHA ANALİZ RAPORU", `<pre class="r">${r.replace(/</g, "&lt;")}</pre><div class="sat"><button class="d" id="rPay">📤 RAPORU PAYLAŞ</button></div>`); $("rPay").onclick = () => paylas(G.ad + "_rapor.txt", r, "text/plain"); };
-$("pdfB").onclick = () => { if (!G) return; const r = sahaRaporu(), img = $("isi").toDataURL("image/png"); $("rapor").innerHTML = `<div style="font-family:system-ui;padding:16px"><h2 style="margin:0">MAGPRO GİBİ — ANALİZ RAPORU</h2><div>Dosya: ${G.ad} · Tarih: ${new Date().toLocaleString("tr-TR")}</div><div>İstasyon Sayısı: ${G.v.filter(Number.isFinite).length} Nokta · Adım Aralığı: ${G.dx.toFixed(2)} Metre</div><h3>MANYETİK ISI HARİTASI (${AN.f === "ham" ? "HAM" : "FİLTRELİ"})</h3><img src="${img}" style="width:100%;max-width:760px;background:#0a1424"><h3>ANALİZ ÖZETİ</h3><pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">${r.replace(/</g, "&lt;")}</pre></div>`; setTimeout(() => print(), 300); };
+$("pdfB").onclick = () => { if (!G) return; const r = sahaRaporu(), img = $("isi").toDataURL("image/png"); $("rapor").innerHTML = `<div style="font-family:system-ui;padding:16px"><h2 style="margin:0">MAGPRO GİBİ — ANALİZ RAPORU</h2><div>Dosya: ${G.ad} · Tarih: ${new Date().toLocaleString("tr-TR")}</div><div>İstasyon Sayısı: ${G.v.filter(Number.isFinite).length} Nokta · Adım Aralığı: ${G.dx.toFixed(2)} Metre</div><h3>MANYETİK ISI HARİTASI (${AN.f === "ham" ? "HAM" : "FİLTRELİ"})</h3><img src="${img}" style="width:100%;max-width:760px;background:#0a1424"><h3>ANALİZ ÖZETİ</h3><pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">${r.replace(/</g, "&lt;")}</pre></div>`; setTimeout(() => { if (window.Android && Android.yazdir) Android.yazdir(); else print(); }, 300); };
 $("pngB").onclick = () => G && $("isi").toBlob(b => indir(G.ad + ".png", b, "image/png"));
 function csvMetni(g) { const s = [`# MAGPRO GIBI CSV · ${g.ad} · STEP_SIZE_CM: ${Math.round(g.dx * 100)}x${Math.round(g.dy * 100)} · SENSOR_HEIGHT_CM: ${g.yuk || 0}` + (g.lat ? ` · LAT0: ${g.lat} · LON0: ${g.lon}` : ""), "X_m,Y_m,Deger_uT,Ham_delta_uT"];
   for (let y = 0; y < g.ny; y++) for (let x = 0; x < g.nx; x++) { const i = gIdx(g, x, y); if (Number.isFinite(g.v[i])) s.push(`${(x * g.dx).toFixed(3)},${(y * g.dy).toFixed(3)},${g.v[i].toFixed(3)},${Number.isFinite(g.r[i]) ? g.r[i].toFixed(4) : ""}`); }
