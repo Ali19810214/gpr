@@ -398,6 +398,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
 
+## s181 (16.12.2026 ~02:30) — RADAR+ 12 + GPR VİZYON 3.52: radar akış yönü (site Sürüm 181)
+- Kullanıcı: "GPR programı tersinden akıyordu". Orijinal Tork Gpr Pro 4.1 eski PC'de açılıp SGY yüklenerek bakıldı: iz 0 solda, 1 px/iz sabit ölçek, sağ taraf boş — veri soldan sağa yazılıyor.
+- Bizde: RADAR+ canlıda w = iz sayısı (her yeni izde sıkıştırma), 50 izden azken sağa yaslı (ofs = w − N); GPR VİZYON canlıda "son 10 m" dolana kadar bütün hat ekrana sığdırılıyordu → görüntü geriye akıyor gibiydi.
+- Düzeltme: tork_birlesik.html canliEkran(): canlıda w = A.gorunen, ofs 0. GPR_VIZYON.html clCiz: olc = ek/sp (ekran dolana kadar), pwD = pw·gor/olc, X ve esle.gor olc ile, metre cetveli 0…ek m sabit; clCiz2 (alt ekran) aynı (olcA/pwA, boş kısım arka plan rengi). "Hepsi (sığdır)" ve elle yakınlaştırma eskisi gibi.
+- Test: Playwright, 400 iz → X(0)=50, X(399)=415 px (1306 px'lik 10 m ekranda), 1800 iz → son iz sağda; JS hata 0.
+
 ## s180 (16.12.2026 ~01:40) — MAGPRO GİBİ 14 + APK 6: QR ile telefona gönder (site Sürüm 180)
 - Kullanıcı bilgisayarda koordinat girip ÇEKİME BAŞLA dedi (sensör yok); QR önerildi, "ekle".
 - planYaz / planAl / planGel: ?p=mod_enlem_boylam_yön_ayarlar. QR = qrcode.js (qrcode-generator 1.4.4, MIT). Telefon Chrome'da intent://plan (scheme magpro) → APK 6: manifest intent-filter magpro://plan, singleTask, onNewIntent → UCEK.planAl. Kaynak: eski PC LOCALAPPDATA\ProtonAR_build\MagPro; derleme Downloads\MAGPRO_ANDROID\MAGPRO_DERLE.pyw.
