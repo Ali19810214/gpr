@@ -398,6 +398,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
 
+## s182 (16.12.2026 ~02:00) — ANALİZ STÜDYOSU+ 5 (site Sürüm 182)
+- Kullanıcı (telefon ekran resmi, 7D Derinlik Sineması, 6 SGY y1…y6_150ns_konumsuz): "hani büyüyecekti, ortadaki hâlâ küçük kalıyor".
+- Sebep: sinemaCiz kesit resmini g.setTransform ile çiziyordu → ciz()'deki ZM yakınlaştırma (translate/scale) siliniyordu; kutu/hedefler büyüyor, kesit ilk boyda kalıyordu. Düzeltme: g.transform (çarpar).
+- Test: 6 sahte SGY, 412 px telefon, ＋ ×3 → eski kesit 432→429 px, yeni 432→824 px (ekranı doldurdu); JS hata 0.
+
 ## s181 (16.12.2026 ~02:30) — RADAR+ 12 + GPR VİZYON 3.52: radar akış yönü (site Sürüm 181)
 - Kullanıcı: "GPR programı tersinden akıyordu". Orijinal Tork Gpr Pro 4.1 eski PC'de açılıp SGY yüklenerek bakıldı: iz 0 solda, 1 px/iz sabit ölçek, sağ taraf boş — veri soldan sağa yazılıyor.
 - Bizde: RADAR+ canlıda w = iz sayısı (her yeni izde sıkıştırma), 50 izden azken sağa yaslı (ofs = w − N); GPR VİZYON canlıda "son 10 m" dolana kadar bütün hat ekrana sığdırılıyordu → görüntü geriye akıyor gibiydi.
