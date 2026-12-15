@@ -4,7 +4,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "1";
+const SURUM = "2";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
@@ -393,7 +393,7 @@ function demAc() { if (DH) { DH.yenile(); return; } DH = new UY.Harita($("demHar
   panelYaz(); }
 const demLL = (gx, gy) => [PARSEL.k - (PARSEL.k - PARSEL.g) * gy / DEMV.ny, PARSEL.b + (PARSEL.d - PARSEL.b) * gx / DEMV.nx];
 $("dCiz").onclick = () => { DH.kareMod = !DH.kareMod; $("dCiz").classList.toggle("ac", DH.kareMod); if (DH.kareMod) bildir("Haritada parmakla dikdörtgen çizin"); };
-$("dMikro").onclick = () => { const m = 12.5, dla = m / 110540, dlo = m / (111320 * Math.cos(DH.lat * Math.PI / 180)); PARSEL = {k: DH.lat + dla, g: DH.lat - dla, b: DH.lon - dlo, d: DH.lon + dlo}; DH.z = Math.max(DH.z, 19); DH.yenile(); panelYaz(); bildir("25 m × 25 m parsel ortada"); };
+$("dMikro").onclick = () => { const m = 12.5, dla = m / 110540, dlo = m / (111320 * Math.cos(DH.lat * Math.PI / 180)); PARSEL = {k: DH.lat + dla, g: DH.lat - dla, b: DH.lon - dlo, d: DH.lon + dlo}; DH.z = Math.max(DH.z, 18); DH.yenile(); panelYaz(); bildir("25 m × 25 m parsel ortada"); };
 $("dGps").onclick = () => { gpsPin = gpsPin === "sec" ? null : "sec"; abMod = null; $("dGps").classList.toggle("ac", gpsPin === "sec"); if (gpsPin) bildir("Haritada bir noktaya dokunun"); };
 $("dAB").onclick = () => { abMod = abMod === "ab" ? null : "ab"; abP = []; $("dAB").classList.toggle("ac", abMod === "ab"); $("dKes").classList.remove("ac"); DH.yenile(); if (abMod) bildir("A ve B noktalarına dokunun"); };
 $("dKes").onclick = () => { abMod = abMod === "kes" ? null : "kes"; abP = []; $("dKes").classList.toggle("ac", abMod === "kes"); $("dAB").classList.remove("ac"); DH.yenile(); if (abMod) bildir("Kesit için A ve B noktalarına dokunun"); };
@@ -460,11 +460,11 @@ async function demUcKur() { if (!DEMV) return; try { await threeYukle(); } catch
 function demUcDoku() { if (!DUC.mat || !DEMV) return; const V = DEMV, c = document.createElement("canvas"); c.width = 512; c.height = Math.round(512 * V.Hm / V.Wm) || 512; const g = c.getContext("2d"), hib = +$("dHib").value / 100;
   if (V.foto) { g.drawImage(V.foto, 0, 0, c.width, c.height); g.globalAlpha = 1 - hib; } g.imageSmoothingEnabled = true; g.drawImage(DEMD.c, 0, 0, c.width, c.height); g.globalAlpha = 1;
   DUC.mat.map.dispose(); DUC.mat.map = new THREE.CanvasTexture(c); DUC.mat.map.colorSpace = THREE.SRGBColorSpace; DUC.mat.needsUpdate = true; DUC.D && DUC.D.ciz(); }
-function demUcYuk() { if (!DUC.geo || !DEMV) return; const V = DEMV, p = DUC.geo.attributes.position, z = +$("dZ").value / 10, h = V.ham; for (let k = 0; k < p.count; k++) p.setY(k, (h[k] - V.min) * DUC.s * z); p.needsUpdate = true; DUC.geo.computeVertexNormals(); DUC.D.ciz(); }
+function demUcYuk() { if (!DUC.geo || !DEMV) return; const V = DEMV, p = DUC.geo.attributes.position, z = +$("dZ").value / 10, h = V.duz || (V.duz = demDuz(V)); let m = 1e-6; for (let k = 0; k < h.length; k++) m = Math.max(m, Math.abs(h[k])); const k0 = 0.12 * z / 6.4 / m; DUC.hk = k0; for (let k = 0; k < p.count; k++) p.setY(k, h[k] * k0); p.needsUpdate = true; DUC.geo.computeVertexNormals(); DUC.D.ciz(); }
 $("dKam").onclick = () => { if (DUC.D) { Object.assign(DUC.D, {th: -0.7, ph: 0.75, uz: 1.9}); DUC.D.ciz(); } };
 $("d3Gps").onclick = () => { if (!DUC.D || !DEMV) { bildir("Önce 3D ANALİZ ET"); return; } bildir("3D yüzeye dokunun"); DUC.D.basla = e => { const r = DUC.D.r.domElement.getBoundingClientRect(), ry = new THREE.Raycaster(); ry.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), DUC.D.cam); const hit = ry.intersectObject(DUC.D.sc.children.find(o => o.isMesh)); if (!hit.length) return; const P = hit[0].point, gx = (P.x / DUC.s + DEMV.Wm / 2) / DEMV.dx, gy = (P.z / DUC.s + DEMV.Hm / 2) / DEMV.dy, ll = demLL(gx, gy);
-  if (DUC.olc) { DUC.olc.push(P.clone()); if (DUC.olc.length === 2) { const [a, b] = DUC.olc, z = +$("dZ").value / 10, d = Math.hypot((a.x - b.x) / DUC.s, (a.z - b.z) / DUC.s), dh = (a.y - b.y) / DUC.s / z; bildir(`3D mesafe: ${d.toFixed(2)} m · Δh ${dh.toFixed(2)} m`, 5); DUC.olc = null; DUC.D.basla = null; } return; }
-  bildir(`🎯 ${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} · rakım ${(P.y / DUC.s / (+$("dZ").value / 10) + DEMV.min).toFixed(1)} m`, 6); $("dLat").value = ll[0].toFixed(6); $("dLon").value = ll[1].toFixed(6); gpsPin = ll; DH.yenile(); DUC.D.basla = null; }; };
+  if (DUC.olc) { DUC.olc.push(P.clone()); if (DUC.olc.length === 2) { const [a, b] = DUC.olc, z = +$("dZ").value / 10, d = Math.hypot((a.x - b.x) / DUC.s, (a.z - b.z) / DUC.s), dh = (a.y - b.y) / DUC.hk; bildir(`3D mesafe: ${d.toFixed(2)} m · Δh ${dh.toFixed(2)} m`, 5); DUC.olc = null; DUC.D.basla = null; } return; }
+  bildir(`🎯 ${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} · yerel kot ${fmt(P.y / DUC.hk, 2)} m`, 6); $("dLat").value = ll[0].toFixed(6); $("dLon").value = ll[1].toFixed(6); gpsPin = ll; DH.yenile(); DUC.D.basla = null; }; };
 $("d3Ol").onclick = () => { if (!DUC.D) { bildir("Önce 3D ANALİZ ET"); return; } DUC.olc = []; $("d3Gps").onclick(); bildir("3D yüzeyde iki noktaya dokunun"); };
 $("dAc").onclick = () => { if (!DEMV) { bildir("Önce 3D ANALİZ ET"); return; } const V = DEMV, g = gYeni(V.nx, V.ny, V.dx, V.dy, "DEM_Surfer_" + ((PARSEL.k + PARSEL.g) / 2).toFixed(4) + "_" + ((PARSEL.b + PARSEL.d) / 2).toFixed(4) + "_" + tarihAd(), "DEM (" + $("dFil").selectedOptions[0].text + ")");
   for (let y = 0; y < V.ny; y++) for (let x = 0; x < V.nx; x++) g.v[gIdx(g, x, V.ny - 1 - y)] = V.v[y * V.nx + x]; g.yuk = 0; g.dem = true; g.lat = (PARSEL.k + PARSEL.g) / 2; g.lon = (PARSEL.b + PARSEL.d) / 2; arsEkle(g); anAc(g); };
