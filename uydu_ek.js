@@ -282,7 +282,8 @@ EK.alanResmi = async (A, z, ilerle, src) => { src = src || ESRI; z = Math.min(z 
   if ((x1 - x0) * (y1 - y0) > 1400 * 1400 && z > 10) return EK.alanResmi(A, z - 1, ilerle, src);
   const W = Math.max(8, Math.round(x1 - x0)), Hh = Math.max(8, Math.round(y1 - y0)), c = document.createElement("canvas"); c.width = W; c.height = Hh; const g = c.getContext("2d"); const L = [];
   for (let ty = Math.floor(y0 / 256); ty <= Math.floor(y1 / 256); ty++) for (let tx = Math.floor(x0 / 256); tx <= Math.floor(x1 / 256); tx++) L.push([tx, ty]); let n = 0;
-  await Promise.all(L.map(([tx, ty]) => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, tx * 256 - x0, ty * 256 - y0); ilerle && ilerle(++n / L.length); ok(); }; i.onerror = () => { ilerle && ilerle(++n / L.length); ok(); }; i.src = src.url(z, tx, ty); })));
+  let eksik = 0; await Promise.all(L.map(([tx, ty]) => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, tx * 256 - x0, ty * 256 - y0); ilerle && ilerle(++n / L.length); ok(); }; i.onerror = () => { eksik++; ilerle && ilerle(++n / L.length); ok(); }; i.src = src.url(z, tx, ty) + (src.id === "esri" ? "?blankTile=false" : ""); })));
+  if (eksik && z > 12) return EK.alanResmi(A, z - 1, ilerle, src);
   return {d: g.getImageData(0, 0, W, Hh).data, W, H: Hh, z, mpp: UY.mpp((A.k + A.g) / 2, z), A, resim: c}; };
 (() => { const asil = UY.alanResmi; UY.alanResmi = (A, z, f) => { const s = EK.analizKaynak(); return s ? EK.alanResmi(A, z, f, s) : asil(A, z, f); }; })();
 

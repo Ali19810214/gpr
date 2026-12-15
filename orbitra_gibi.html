@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0f17">
-<title>ORBİTRA GİBİ · Sürüm 3</title>
+<title>ORBİTRA GİBİ · Sürüm 4</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="simge-192.png">
 <script>
@@ -54,7 +54,7 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
 </style>
 </head>
 <body>
-<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 3</span><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><div class="logo"></div><b>ORBİTRA</b><small style="color:#64748b">gibi</small><span class="surumNo">Sürüm 4</span><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
   <!-- HARİTA -->
   <div class="sayfa ac" id="sHarita">
@@ -79,7 +79,7 @@ canvas.tam{width:100%;height:100%;display:block;touch-action:none}
       <div class="satr"><span style="width:110px">Saydamlık</span><input type="range" id="sayd" min="10" max="100" value="70"><b id="saydY"></b></div>
       <div class="grup"><button class="d m" id="yeniden">↻ Yeniden analiz</button><button class="d" id="resimInd">⇩ Sonuç resmi indir</button><button class="d" id="alanKay">💾 Alanı kaydet</button></div>
     </div>
-    <div class="kutu not" id="analizOzet">Henüz analiz yok. Harita’da alanı çizip ▶’e basın.</div>
+    <div class="kutu not" id="analizOzet">Henüz analiz yok. Harita’da ✎ ile köşelere dokunun ya da ▭ ile kare çizin, ▶’e basın. Alan çizmeden ▶ / Yeniden analiz: ekranın ortasındaki 120 × 120 m analiz edilir.</div>
     
   </div></div>
   <!-- 3D -->
@@ -127,7 +127,7 @@ $("bCiz").onclick = () => { CIZ = !CIZ; H.kareMod = false; $("bKare").classList.
 $("bKare").onclick = () => { H.kareMod = !H.kareMod; CIZ = false; $("bCiz").classList.remove("ac"); $("bKare").classList.toggle("ac", H.kareMod); durum(); };
 $("bGeri").onclick = () => { POLI.pop(); durum(); };
 $("bSil").onclick = () => { POLI = []; SON = null; CIZ = false; SECILI = null; $("bCiz").classList.remove("ac"); $("kart").style.display = "none"; $("skala").style.display = $("skalaY").style.display = "none"; listeYaz(); durum(); };
-$("bBitir").onclick = () => { if (POLI.length < 3) { $("durumY").textContent = "En az 3 köşe gerekli"; return; } CIZ = false; $("bCiz").classList.remove("ac"); durum(); analizEt(); };
+$("bBitir").onclick = () => { if (POLI.length < 3) { if (CIZ && POLI.length) { $("durumY").textContent = "En az 3 köşe gerekli"; return; } ortaAlan(); } CIZ = false; $("bCiz").classList.remove("ac"); durum(); analizEt(); };
 $("filtre").onchange = () => { durum(); listeYaz(); ciz3(); };
 // ---------- analiz ----------
 async function analizEt() {
@@ -143,7 +143,7 @@ async function analizEt() {
     An.ad.forEach(t => { [t.lat, t.lon] = ll(t.tx, t.ty); });
     SON = {A, R, An, ad: An.ad, poli: POLI.slice(), ovl: UY.boya(R, An, AY.gos, UY[AY.pal]), zaman: Date.now(), alanM2: genis * boy};
     $("skala").style.display = "block"; $("skalaY").style.display = "flex"; skala(); SECILI = null; listeYaz(); ozet(); durum(); ciz3(); cizY();
-  } catch (e) { $("durumY").textContent = "Hata: " + e.message; }
+  } catch (e) { $("durumY").textContent = "Hata: " + e.message; $("ilerle").style.display = "none"; try { alert("Analiz yapılamadı: " + e.message); } catch (x) {} }
   $("ilerle").style.display = "none";
 }
 function skala() { const F = UY[AY.pal]; $("skala").style.background = `linear-gradient(to top,${[0, .2, .4, .6, .8, 1].map(t => `rgb(${F(t)})`).join(",")})`; }
@@ -225,7 +225,9 @@ function ayarYaz() { for (const [id, k] of [["gGos", "gos"], ["gPal", "pal"]]) $
 for (const [id, k] of [["gGos", "gos"], ["gPal", "pal"]]) $(id).querySelectorAll("button").forEach(b => b.onclick = () => { AY[k] = b.dataset.v; kayAy(); ayarYaz(); yenidenBoya(); });
 $("bitki").onchange = e => { AY.bitki = e.target.checked; kayAy(); };
 for (const k of ["temizle", "esik", "sayd"]) $(k).oninput = e => { AY[k] = +e.target.value; $(k + "Y").textContent = AY[k]; kayAy(); if (k === "sayd") H.yenile(); };
-$("yeniden").onclick = () => { if (POLI.length >= 3) { sekme("sHarita"); analizEt(); } };
+// Sürüm 4: alan çizilmemişse ekranın ortasındaki 120 × 120 m alan analiz edilir
+function ortaAlan() { const m = 60, dl = m / 111320, dn = m / (111320 * Math.cos(H.lat * Math.PI / 180)); POLI = [[H.lat + dl, H.lon - dn], [H.lat + dl, H.lon + dn], [H.lat - dl, H.lon + dn], [H.lat - dl, H.lon - dn]]; }
+$("yeniden").onclick = () => { if (POLI.length < 3) ortaAlan(); CIZ = false; $("bCiz").classList.remove("ac"); sekme("sHarita"); durum(); analizEt(); };
 // ---------- konum / ara ----------
 $("bKonum").onclick = () => { if (GPS == null) GPS = UY.gps(p => { const ilk = !BEN; BEN = p; if (ilk) { H.lat = p.lat; H.lon = p.lon; H.z = Math.max(H.z, 18); } H.yenile(); }); if (BEN) { H.lat = BEN.lat; H.lon = BEN.lon; H.yenile(); } };
 $("bAra").onclick = async () => { const q = prompt("Yer adı ya da koordinat (enlem, boylam)"); if (!q) return; const m = q.match(/(-?\d+[.,]\d+)\s*[, ]\s*(-?\d+[.,]\d+)/);
@@ -237,5 +239,12 @@ addEventListener("resize", () => { ciz3(); cizY(); });
 ayarYaz(); kayitYaz(); durum();
 </script>
 <script src="uydu_ek.js"></script>
+<script>/* s160: yeni sürüm inince sayfa kendisi yenilenir (önce eski sürümde kalıyordu); uydu_ortak.js + uydu_ek.js de tazelenir */
+(function(){if(!("serviceWorker"in navigator))return;var sayfa=location.pathname.split("/").pop(),ok=false;
+async function tazele(){try{const c=await caches.open("gpr-otomatik");for(const f of["uydu_ortak.js","uydu_ek.js"]){const u=new URL(f,location.href);const r=await fetch(u.href+"?_="+Date.now(),{cache:"no-store"});if(r.ok)await c.put(u.origin+u.pathname,r);}}catch(e){}}
+navigator.serviceWorker.addEventListener("message",async function(e){var d=e.data;if(ok||!d||d.tip!=="yeniHazir"||(d.sayfa&&d.sayfa!==sayfa))return;ok=true;
+var b=document.createElement("div");b.style.cssText="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;border-radius:10px;padding:9px 14px;font:700 14px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.5)";b.textContent="🆕 Yeni"+(d.surum?" Sürüm "+d.surum:"")+" indi, açılıyor…";document.body.appendChild(b);
+await tazele();setTimeout(function(){location.reload()},800);});})();
+</script>
 </body>
 </html>

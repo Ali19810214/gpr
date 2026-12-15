@@ -57,8 +57,12 @@ UY.alanResmi = async (A, z, ilerle) => {
   while ((x1 - x0) * (y1 - y0) > 1400 * 1400 && z > 12) return UY.alanResmi(A, z - 1, ilerle);
   const W = Math.max(8, Math.round(x1 - x0)), Hh = Math.max(8, Math.round(y1 - y0)), c = document.createElement("canvas"); c.width = W; c.height = Hh; const g = c.getContext("2d");
   const L = []; for (let ty = Math.floor(y0 / 256); ty <= Math.floor(y1 / 256); ty++) for (let tx = Math.floor(x0 / 256); tx <= Math.floor(x1 / 256); tx++) L.push([tx, ty]);
-  let n = 0; await Promise.all(L.map(([tx, ty]) => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, tx * 256 - x0, ty * 256 - y0); ilerle && ilerle(++n / L.length); ok(); }; i.onerror = () => { ilerle && ilerle(++n / L.length); ok(); }; i.src = UY.KARO(z, tx, ty); })));
+  // s160: o yakınlıkta uydu fotoğrafı olmayan yerde (köyler) Esri gri "Map data not yet available" karosu verir — analiz boş çıkar.
+  // ?blankTile=false ile eksik karo hata verir; tek karo bile eksikse bütün alan bir alt yakınlıktan alınır (en az 14).
+  let n = 0, eksik = 0; await Promise.all(L.map(([tx, ty]) => new Promise(ok => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, tx * 256 - x0, ty * 256 - y0); ilerle && ilerle(++n / L.length); ok(); }; i.onerror = () => { eksik++; ilerle && ilerle(++n / L.length); ok(); }; i.src = UY.KARO(z, tx, ty) + "?blankTile=false"; })));
+  if (eksik && z > 14) return UY.alanResmi(A, z - 1, ilerle);
   let d; try { d = g.getImageData(0, 0, W, Hh).data; } catch (e) { throw new Error("Uydu resmi okunamadı (internet / izin)"); }
+  if (eksik === L.length) throw new Error("Bu yerin uydu fotoğrafı alınamadı (internet?)");
   return {d, W, H: Hh, z, mpp: UY.mpp((A.k + A.g) / 2, z), A, resim: c};
 };
 // sRGB → Lab

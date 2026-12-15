@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s160 (15.12.2026): ORBİTRA GİBİ 4 + UYDU ANALİZ GİBİ 4 — köyde eksik uydu karosu → alt yakınlık, alansız analiz = ekran ortası, yeni sürümde sayfa kendisi yenilenir.
 // s159 (15.12.2026): uydu_ek.js — ORBİTRA GİBİ 3 + UYDU ANALİZ GİBİ 3: eski yıllar 1975→bugün (perde/oynat), yer adları, koordinat ara + işaret, kabartma, eski harita bindir, filtreler, çizgi+daire bul, ölçü, KML/GPX, çekimlerim, sesli yön, hedefe yürü, rapor.
 // s158 (15.12.2026): 🛰 Uyduda planla (RADAR+ 10, PORTAL+ 3, KÜRE+ 4.0 → UYDU ANALİZ GİBİ 2 ?lat=&lon=); uydu sayfalarında açıklama yazıları kaldırıldı.
 // s157 (15.12.2026): ORBİTRA GİBİ + UYDU ANALİZ GİBİ uydu sayfaları (uydu_ortak.js), yüzeysel tarama planı, ölçüm bindirme.
