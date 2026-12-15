@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 171**
+Son güncelleme: 15.12.2026 — site **Sürüm 172**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s172 (15.12.2026 ~22:00) — MAGPRO GİBİ 6 + MAGPRO APK (site Sürüm 172)
+- Kullanıcı: telefonunda Chrome 158'de chrome://flags'ta 'Generic Sensor Extra Classes' YOK (sensor araması boş) → tarayıcıda manyetometre okunamıyor. Çözüm: MAGPRO APK (uz.xoliyor.magpro, sürüm 5): WebView, SensorManager TYPE_MAGNETIC_FIELD → evaluateJavascript MAGPRO_SENS(x,y,z) ~33 Hz; siteyi açar (internet yoksa assets kopyası); Android.saveFile/saveBase64 (SAF kaydet), Android.yazdir (PrintManager), konum izni (GPS logger/DEM). Derleme: eski PC LOCALAPPDATA\ProtonAR_build (jdk17, sdk 35, gradle 8.10.2, AGP 8.7.3 önbellekte, --offline) → ProtonAR_build\MagPro; masaüstünde MAGPRO_APK_DERLE.pyw (çıktı Downloads\MAGPRO_GIBI_5.apk, günlük Downloads\MAGPRO_derleme_SONUC.txt; Türkçe Windows'ta gradle 'BU?LD' yazar → 'SUCCESSFUL' ile bak). Computer use: Explorer/Terminal yalnız tıklama; IDLE açılmadı; masaüstü .pyw çift tıkla çalıştı.
+- Kullanıcı (ANALİZ ekran resimleri): filtre kaydırıcılarını haritanın yanına getir ki değişimi göreyim. magpro_gibi.html: #filKutu ısı haritası kutusunun hemen altına; #isiKutu telefonda position:sticky (top:-10px), ≥1000 px normal; harita yüksekliği telefonda 0.36·ekran. magpro_gibi.js: eksen adımı tik(L, px) ≈ 45 px'te bir (0.5/1/2/5/10/20/25/50…), ondalık 0.5'te. Sürüm 6.
 
 ## s171 (15.12.2026 ~21:30) — ANALİZ STÜDYOSU+ 4 (site Sürüm 171)
 - Kullanıcı (telefon ekran resmi, 5 Shahrisabz SGY): "hiçbir şey gözükmüyor" — uzun dosya adları başlığı büyütüp sahneyi ~350 px'e indiriyordu, üstüne düğmeler ve hedef listesi biniyordu.
