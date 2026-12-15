@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s181 (16.12.2026): RADAR+ 12 — canlı radar orijinal Tork gibi soldan sağa akar (ters akış düzeldi).
 // s180 (16.12.2026): MAGPRO GİBİ 14 + MAGPRO.apk 6 — çekim alanını QR ile telefona gönder (magpro://plan).
 // s179 (16.12.2026): MAGPRO GİBİ 13 — ⇅ iki yön çekim (aynı hat gidiş + dönüş, ortalama).
 // s178 (16.12.2026): MAGPRO GİBİ 12 — bakış yönü seçimi (başlangıç: kuzey arkada), haritada canlı 3D sütunlar, 3D sekmesinde yönler.
