@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.6 · Sürüm 1.7</title>
+<title>UYDU İZ v1.6 · Sürüm 1.8</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -58,7 +58,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.7</div>
+<div id="ver">UYDU İZ v1.8</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -145,7 +145,7 @@ const R=20037508.342789244,mb=(z,x,y)=>{const t=2*R/2**z;return[-R+x*t,R-(y+1)*t
 const qk=(z,x,y)=>{let q='';for(let i=z;i>0;i--){let d=0;const m=1<<(i-1);if(x&m)d++;if(y&m)d+=2;q+=d}return q};
 const inPoly=(lat,lon,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>lat)!==(yj>lat))&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)c=!c}return c};
 const EX={
- bing:{ad:'Bing (güncel, Esri’den farklı tarih)',mx:19,f:(z,x,y)=>`https://ecn.t${(x+y)%4}.tiles.virtualearth.net/tiles/a${qk(z,x,y)}.jpeg?g=14000`},
+ bing:{ad:'Bing (güncel, Esri’den farklı tarih)',mx:19,f:(z,x,y)=>`https://ecn.t${(x+y)%4}.tiles.virtualearth.net/tiles/a${qk(z,x,y)}.jpeg?g=14000&n=z`},
  gls1975:{ad:'Landsat 1975 (60 m)',mx:13},gls1990:{ad:'Landsat 1990 (30 m)',mx:14},gls2000:{ad:'Landsat 2000 (30 m)',mx:14},gls2005:{ad:'Landsat 2005 (30 m)',mx:14},gls2010:{ad:'Landsat 2010 (30 m)',mx:14}};
 ['1975','1990','2000','2005','2010'].forEach(y=>EX['gls'+y].f=(z,x,yy)=>`${GLSB}/exportImage?bbox=${mb(z,x,yy).join(',')}&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image&mosaicRule=${encodeURIComponent(JSON.stringify({mosaicMethod:'esriMosaicAttribute',sortField:'Best',sortValue:'0',ascending:true,where:`dataset_id='GLS-${y}'`}))}&renderingRule=${encodeURIComponent(JSON.stringify({rasterFunction:'Natural Color'}))}`);
 [2016,2018,2019,2020,2021,2022,2023,2024].forEach(y=>EX['eox'+y]={ad:'Sentinel-2 '+y+' (10 m)',mx:16,f:(z,x,yy)=>`https://tiles.maps.eox.at/wmts/1.0.0/${y===2016?'s2cloudless':'s2cloudless-'+y}_3857/default/g/${z}/${yy}/${x}.jpg`});
@@ -539,7 +539,8 @@ window.IZK={map,
  git:(la,lo,z)=>map.setView([la,lo],z||map.getZoom()),
  sigdir:(k,b,g,d)=>{map.invalidateSize();map.fitBounds([[g,b],[k,d]],{padding:[0,0],animate:false})},
  merkez:()=>{const c=map.getCenter();return{lat:c.lat,lon:c.lng,z:map.getZoom()}},
- tarihBul:localRels,
+ tarihBul:localRels,tpl:tplOf,mx:maxOf,liste:()=>$('#relA').innerHTML, // s189: ana haritada eski fotoğraflar
+
  tarihler:()=>({A:$('#relA').value,B:$('#relB').value,yerel:wbList.slice(),tum:rels.length}),
  tarihSec:(a,b)=>{$('#relA').value=a;$('#relB').value=b;setLayers()},
  ayar:o=>{for(const k in o){const e=$('#'+k);if(e){e.value=o[k];e.dispatchEvent(new Event('input'))}}},

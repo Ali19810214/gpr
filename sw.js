@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s189 (16.12.2026): ARAZİ TARAMA 4 — eski fotoğraflar, manuel tarama, 1×1 m, mağara / tünel izi; UYDU İZ 1.8 (IZK.tpl / liste).
 // s188 (16.12.2026): ARAZİ TARAMA 3 — bilgisayarda hat hat tarama (4 okuma) + Surfer / Voxler paketi; MAGPRO GİBİ 16 (birim), UYDU İZ 1.7 (IZK.fark).
 // s187 (16.12.2026): ARAZİ TARAMA 2 — MagPro gibi arazi çekimi (4 mod, plan haritada, canlı ısı haritası, 8. yöntem MANY); MAGPRO GİBİ 15 (tam ekranda Sıfırla, gürültü, kumanda tuşları).
 // s186 (16.12.2026): ARAZİ TARAMA 1 — arazi_tarama.html (UYDU İZ + ORBİTRA + UYDU ANALİZ birleşik, TAM TARAMA 7 yöntem); UYDU İZ 1.6 (renk eşitleme, köprü IZK); leaflet.js / leaflet.css / geotiff.js siteye kondu.
