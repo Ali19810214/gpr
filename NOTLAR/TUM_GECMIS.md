@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 16.12.2026 — site **Sürüm 191**
+Son güncelleme: 16.12.2026 — site **Sürüm 192**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s192 (17.12.2026 ~02:00) — bütün programlar denendi + ARAZİ TARAMA 7 (site Sürüm 192)
+- Kullanıcı 01:03: "programlarımızı tek tek hepsini incele, eksiği tamamla, hatayı düzelt". 01:05: "haritalar çok sıkı, küçük kalıyor" (telefon ekranı); "gizli iz çok yavaş, harita açmıyor, nereyi yaptığını göstermiyor". 01:09: "tarama bitince gereksizleri sileyim, sil düğmesi koy".
+- Deneme robotu (Playwright): 21 sayfa, 412 ve 1366 px, bütün düğme / kaydırıcı / seçim; gerçek SGY ve GR4 CSV ile. Bulunan: tepegoz_gibi zemin (IZ null), ortak.html dağılan yazı, 4D Proton AR düğmesi sekmeyi örtüyor, çift sürüm rozeti, RADAR+ penceresi kayıt açılınca kalıyor, harita resim hatası.
+- GİZLİ İZ 2 (yilUst): yerTarih() arşiv tarihlerini zincirle bulur (190 soru → ~20), yilFoto() doğrudan N×N çizer, 5 indirme birden, UYDU İZ çerçevesi açılmaz; canlı katman yilOv, sonuç yilHarita / yilKart; yilSil + geri al. Kayıt GIZ ile haritada gizli tutulur.
+- Telefon düzeni: üst çubuk 2 sıra (⋯ ile kalanı), panelBoy(az / orta / cok), yanT tutamağı, ⛶ tamH. kumeSil / silGeriAl / tarKayit.
+- yeni.js: sayfada kendini yenileme yoksa "Yeni sürüm" düğmesi. "Orijinal programı aç" şeridi kaldırıldı (kullanıcı istemiyordu).
+- Windows paketi PROTON 1.1.38 + GPR VIZYON 3.16: sözdizimi ve tanımsız ad yok, GPR_VIZYON.html 180 düğme hatasız. Cihazla (COM) denenmedi.
 
 ## s191 (17.12.2026 ~00:10) — ARAZİ TARAMA 6: GİZLİ İZ (site Sürüm 191)
 - Kullanıcı isteği (kalıcı): koordinat attığında koordinatları tek tek yazma; YALNIZ işaretli resim at (yer numarası, boyu "10×5 m", sarı kare = nereyi ölçeceği) + kısa söz: nereyi çekmesi gerektiği.
