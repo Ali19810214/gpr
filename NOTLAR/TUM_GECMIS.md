@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 16.12.2026 — site **Sürüm 192**
+Son güncelleme: 16.12.2026 — site **Sürüm 193**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s193 (17.12.2026 ~02:30) — BAŞLAT hep görünür (site Sürüm 193)
+- Kullanıcı 02:05 (ekran resmi): "başlat tuşu nerede" — ARAZİ ÇEKİMİ sekmesinde düğme listenin en altındaydı, adı da ÇEKİMİ AÇ idi. DERS: her ekranda ana düğme ilk bakışta görünmeli; telefon resmine (412×700) bakmadan bitti deme.
+- ARAZİ TARAMA 8: #bsl çubuğu (telefonda haritanın altında, bilgisayarda panelin üstünde) ▶ BAŞLAT · 10×10 m / DURAKLAT / Bitir; çekim sekmesinde üstteki TAM TARAMA sırası gizlenir; Chrome'da sensör yoksa "uydu fotoğrafından tara" düğmesi.
+- basla.js: asıl düğme ekran dışındaysa altta aynısı (MAGPRO, GR-4, GPR OTOMATİK).
 
 ## s192 (17.12.2026 ~02:00) — bütün programlar denendi + ARAZİ TARAMA 7 (site Sürüm 192)
 - Kullanıcı 01:03: "programlarımızı tek tek hepsini incele, eksiği tamamla, hatayı düzelt". 01:05: "haritalar çok sıkı, küçük kalıyor" (telefon ekranı); "gizli iz çok yavaş, harita açmıyor, nereyi yaptığını göstermiyor". 01:09: "tarama bitince gereksizleri sileyim, sil düğmesi koy".
