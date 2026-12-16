@@ -222,7 +222,8 @@ function alanKay() { LS.set("alan", ALAN); $("aW").value = ALAN.w; $("aH").value
 
 // ---------------- sonuç haritası ----------------
 const har = L.map("sonHar", {zoomControl: true, maxZoom: 23, attributionControl: false}).setView([ALAN.lat, ALAN.lon], 18);
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 23, maxNativeZoom: 19}).addTo(har);
+// o yakınlıkta fotoğraf yoksa (gri "Map data not yet available") alt yakınlıktaki gerçek fotoğraf büyütülür
+new (L.GridLayer.extend({createTile(c, bitti) { const t = document.createElement("canvas"); t.width = t.height = 256; const g = t.getContext("2d"), dene = d => { const i = new Image(), s = 256 / 2 ** d, z = c.z - d; i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, (c.x % 2 ** d) * s, (c.y % 2 ** d) * s, s, s, 0, 0, 256, 256); bitti(null, t); }; i.onerror = () => d < 9 && z > 2 ? dene(d + 1) : bitti(null, t); i.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${c.y >> d}/${c.x >> d}?blankTile=false`; }; dene(Math.max(0, c.z - 19)); return t; }}))({maxZoom: 23}).addTo(har);
 const yerAd = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom: 23, maxNativeZoom: 19, opacity: .8}).addTo(har);
 const hamK = L.layerGroup(), kumK = L.layerGroup().addTo(har);
 let alanR = null, merkezM = null;
