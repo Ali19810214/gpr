@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s191 (17.12.2026): ARAZİ TARAMA 6 — 📚 GİZLİ İZ (yıllar üst üste, işaretli resim); menüde ve MAGPRO’da düğmesi.
 // s190 (16.12.2026): ARAZİ TARAMA 5 — 🔍 Karşılaştır (otomatik oturtma + fark listesi), ✥ elle kaydırma.
 // s189 (16.12.2026): ARAZİ TARAMA 4 — eski fotoğraflar, manuel tarama, 1×1 m, mağara / tünel izi; UYDU İZ 1.8 (IZK.tpl / liste).
 // s188 (16.12.2026): ARAZİ TARAMA 3 — bilgisayarda hat hat tarama (4 okuma) + Surfer / Voxler paketi; MAGPRO GİBİ 16 (birim), UYDU İZ 1.7 (IZK.fark).
