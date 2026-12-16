@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 7</title>
+<title>ARAZİ TARAMA · Sürüm 8</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -101,6 +101,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 .cBg{display:block;text-align:center;background:var(--ac);color:#1a1405;font-weight:800;text-decoration:none;border-radius:10px;padding:14px;margin-top:8px}
 .silB{flex:0 0 38px;height:38px;padding:0;align-self:center;font-size:17px}.silS{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.silS button{padding:6px 9px;font-size:12.5px}
 #yanT,#ustDaha,#tamH{display:none}
+.bslS{display:flex;gap:8px}.bslS button{padding:14px 12px;font-size:17px;font-weight:900}.bslS .a{flex:1}#pcG{width:100%;height:56px;border-radius:8px;display:block;background:#07100a;margin-top:6px}#pcD{font-size:13px;font-weight:700;margin-top:5px}#pcD:empty,#bsl:not(.cal) #pcG{display:none}#bslY{margin-bottom:8px}
 #sonucV{flex-wrap:nowrap}.yilResimK{image-rendering:auto}
 #yilCb,#yilKart,#yilSor{position:absolute;left:10px;z-index:850;background:rgba(10,15,11,.94);border:1px solid var(--ac);border-radius:12px;padding:8px 10px;right:10px;max-width:640px}
 #yilCb{bottom:14px;display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;font-weight:700}#yilCb i{grid-column:1/3;height:6px;background:#0d140f;border-radius:4px;overflow:hidden}#yilCb i b{display:block;height:100%;background:var(--ac);transition:width .25s;width:0}
@@ -122,6 +123,9 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
  #ust .grp:nth-of-type(2){flex:1 1 100%}#ustDaha{display:block}#basla,#ustYil{flex:1;padding:9px 4px}#durB{padding:9px 8px}
  body:not(.ustAcik) #logo,body:not(.ustAcik) #ust .grp:nth-of-type(3),body:not(.ustAcik) #kayB,body:not(.ustAcik) #klasB,body:not(.ustAcik) #ust a,#ust .bos{display:none}#logo{flex:1 1 100%}
  #yanT{display:flex;position:sticky;top:0;z-index:6;height:18px;flex:0 0 18px;align-items:center;justify-content:center;background:var(--pn);touch-action:none;cursor:ns-resize}#yanT i{width:52px;height:5px;border-radius:4px;background:#5b7561}#yanS{top:18px!important}#yanS button{padding:7px 4px}
+ #bsl{flex:none;padding:8px 10px;background:var(--pn);border-top:1px solid var(--ln)}#cQr{display:none}#pcG{height:40px}
+ .cekSek #basla,.cekSek #ustYil,.cekSek #durB{display:none}.cekSek #ust .grp:nth-of-type(2){flex:1 1 0}.ustAcik.cekSek #ust .grp:nth-of-type(2){flex:1 1 100%}
+ .yilSec #bsl,.yilCal #bsl{display:none}
  #tamH{display:block;position:absolute;right:10px;top:10px;z-index:860;width:42px;height:42px;padding:0;font-size:20px;background:rgba(18,26,20,.94)}
  .tamHar #ust,.tamHar #ray,.tamHar #yan{display:none!important}
  .yilCal #ray,.yilSec #ray,.yilCal #ust,.yilSec #ust{display:none}
@@ -137,7 +141,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 7</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 8</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -164,6 +168,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
    <div id="yilCb" style="display:none"><span id="yilCy"></span><button id="yilCx">⏹</button><i><b id="yilCd"></b></i></div>
    <div id="yilKart" style="display:none"></div>
    <div id="yilSor" style="display:none"><b>📚 Gizli iz</b> <small>Haritayı kaydırıp yeri ortadaki artıya getirin</small><div><input id="yilSk" inputmode="text" aria-label="Koordinat"><button id="yilSg" title="Bulunduğum yer">📍</button></div><div><button id="yilSb" class="a">▶ BURAYI TARA</button><button id="yilSx">Vazgeç</button></div></div></div>
+   <div id="bsl" style="display:none"><div data-g="pc"><div class="bslS"><button class="a" id="pcB">▶ BAŞLAT</button><button id="pcS" style="display:none">⏹ Bitir</button></div><canvas id="pcG"></canvas><div id="pcD"></div></div><div class="bslS" data-g="tel"><button class="a" id="cAc">▶ BAŞLAT</button><button id="cQr">📱 QR</button></div></div>
    <div id="yan">
     <div id="yanT" title="Yukarı aşağı çekin"><i></i></div>
     <div id="yanS"><button data-y="uy" class="on">🛰 Uydu taraması</button><button data-y="cek">🧲 Arazi çekimi</button></div>
@@ -193,6 +198,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 8 (17.12.2026):</b> Arazi çekiminde büyük <b>▶ BAŞLAT</b> düğmesi haritanın hemen altında, hep görünür.</li>
   <li><b>Sürüm 7 (17.12.2026):</b> 📚 Gizli iz çok daha hızlı; tararken harita açık, fotoğraflar yıl yıl haritada görünür, bulunan yerler boylarıyla haritanın üstüne çizilir. Telefonda harita büyüdü: üstteki düğmeler iki sıra, liste yukarı aşağı çekilir, ⛶ haritayı tam ekran yapar. 🗑 Gereksiz yerler tek tek, bir yöntemliler ya da hepsi silinir; ↩ geri alınır.</li>
   <li><b>Sürüm 6 (17.12.2026):</b> 📚 <b>Gizli iz</b>: o yerin bütün yıllardaki fotoğraflarını üst üste oturtur, hep aynı yerde çıkan kuru / koyu / gür yerleri süzer; nereyi ölçeceğinizi boylarıyla çizilmiş resim olarak verir. Telefonda da çalışır.</li>
   <li><b>Sürüm 5 (16.12.2026):</b> 🔍 <b>Karşılaştır</b>: eski ve yeni fotoğrafı kendisi üst üste oturtur, ekrandaki alanda açılan, koyulaşan ve yerinde duran yerleri bulup listeler, yüzde kaçının değiştiğini yazar. ✥ ile eski fotoğraf elle kaydırılır.</li>
@@ -222,7 +228,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <script>
 "use strict";
 {
-const SURUM = 7;
+const SURUM = 8;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const LS = {get(k, d) { try { const v = JSON.parse(localStorage.getItem("arazi_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -432,7 +438,7 @@ function silGeriAl() { if (!silGeri) return; HAM = silGeri.ham; SILN.clear(); si
 async function islem(no, a) { const k = KUME.find(x => x.no === no); if (!k) return;
   try {
     if (a === "yak") har.setView([k.lat, k.lon], 20);
-    else if (a === "cek") { cpMerkez(k.lat, k.lon); yanSec("cek"); cpSigdir(); msj(`Çekim alanı #${no} üstünde — ayarlayıp 🧲 ÇEKİMİ AÇ`); }
+    else if (a === "cek") { cpMerkez(k.lat, k.lon); yanSec("cek"); cpSigdir(); msj(`Çekim alanı #${no} üstünde — ayarlayıp ▶ BAŞLAT`); }
     else if (a === "iz" || a === "orb") { if (!YANYANA) await goster(a); else { SON_PROG = a; await goster(GORUNUM); } await progGit(a, k.lat, k.lon, 19); sonYer[a] = {lat: k.lat, lon: k.lon}; }
     else if (a === "hedef") { if (!YANYANA) await goster("ua"); else { SON_PROG = "ua"; await goster(GORUNUM); } const w = await hazir("ua"); await progGit("ua", k.lat, k.lon, 19); sonYer.ua = {lat: k.lat, lon: k.lon}; w.EK.hedefYap(k.lat, k.lon, "AT" + k.no); msj("🎯 UYDU ANALİZ’de hedef: AT" + k.no); }
     else if (a === "gpr") { const w = await hazir("iz"); w.IZK.nokEkle(k.lat, k.lon, `ARAZİ TARAMA #${k.no} (${k.n} yöntem: ${k.ms.map(m => YON[m].kisa).join("+")})`); msj("UYDU İZ → 6 Noktalar’a eklendi (GPR alanı orada çizili)"); }
@@ -610,7 +616,8 @@ async function pcOku(tur, p, k) { if (tur === "bosluk") return boslukOku(p, k); 
 // hücrenin içindeki piksellerin ortalaması
 function hucreOrt(LL, p, z, x0, y0, W, H, mpp, f) { const yr = Math.max(0, p.dx / mpp / 2 - .5); return LL.map(q => { const X = UY.lon2x(q[1], z) - x0 - .5, Y = UY.lat2y(q[0], z) - y0 - .5; let s = 0, n = 0; for (let y = Math.round(Y - yr); y <= Math.round(Y + yr); y++) for (let x = Math.round(X - yr); x <= Math.round(X + yr); x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const a = f(y * W + x); if (Number.isFinite(a)) { s += a; n++; } } return n ? s / n : NaN; }); }
 function pcDurum(t) { $("pcD").textContent = t; }
-function pcDug() { $("pcB").textContent = !PC ? "▶ TARAMAYA BAŞLA" : PC.man ? "● NOKTA AL" : PC.dur ? "▶ DEVAM ET" : "⏸ DURAKLAT"; $("pcS").style.display = PC ? "" : "none"; $("pcS").textContent = PC && PC.man ? "💾 Bitir" : "⏹ Bitir"; hk.style.touchAction = PC && PC.man ? "none" : ""; }
+let bslAd = "▶ BAŞLAT";
+function pcDug() { $("bsl").classList.toggle("cal", !!PC); $("pcB").textContent = !PC ? bslAd : PC.man ? "● NOKTA AL" : PC.dur ? "▶ DEVAM ET" : "⏸ DURAKLAT"; $("pcS").style.display = PC ? "" : "none"; $("pcS").textContent = PC && PC.man ? "💾 Bitir" : "⏹ Bitir"; hk.style.touchAction = PC && PC.man ? "none" : ""; }
 // manuel: haritada hücreye dokun / sürükle
 const hk = har.getContainer(); let manS = null; const manAl = e => { const l = har.mouseEventToLatLng(e), [X, Y] = llYer(PC.k, l.lat, l.lng), x = Math.round(X / PC.p.dx), y = Math.round(Y / PC.p.dy); return x < 0 || y < 0 || x >= PC.p.nx || y >= PC.p.ny ? null : [x, y]; };
 hk.addEventListener("pointerdown", e => { if (!PC || !PC.man || e.target.closest(".leaflet-control,#perT")) return; const c = manAl(e); if (!c) return; e.preventDefault(); e.stopPropagation(); manS = c; har.dragging.disable(); PC.hucre.push(c[1] * PC.p.nx + c[0]); }, true);
@@ -789,7 +796,7 @@ const olculdu = (k, pc) => kayitGor().some(r => (pc || !r.g.pc) && kayitIcinde(r
 
 // ---------------- panel ----------------
 const alan2 = (id, ad, k, o) => `<label>${ad}<input type="number" id="${id}" data-c="${k}" ${o || ""}></label>`;
-$("yCek").innerHTML = `<div class="kut"><div class="cYer"><button data-yer="pc">🖥 Bilgisayarda tara</button><button data-yer="tel">📱 Telefonla ölç</button></div>
+$("yCek").innerHTML = `<div class="kut"><div class="cYer"><button data-yer="pc">🖥 Bilgisayarda tara</button><button data-yer="tel">📱 Telefonla ölç</button></div><div id="bslY"></div>
  <div class="cSt" data-g="pc"><span>Ne okunsun?</span><select id="pcK" style="flex:1;min-width:0"><option value="hep">★ Hepsi (arka arkaya)</option>${Object.keys(KAY).map(q => `<option value="${q}">${KAY[q].ad}</option>`).join("")}</select></div>
  <div class="cSt" data-g="pc"><span>Fotoğraf</span><select id="pcF" style="flex:1;min-width:0"><option value="net">★ En net güncel (kendisi seçer)</option><option value="harita">🕰 Haritada seçtiğim eski fotoğraf</option></select></div>
  <div class="cSt" id="cHaz">${[[1, 10], [2, 10], [5, 25], [20, 50], [40, 50], [100, 50], [200, 100]].map(q => `<button data-h="${q}">${q[0]}×${q[0]} m</button>`).join("")}</div>
@@ -801,18 +808,19 @@ $("yCek").innerHTML = `<div class="kut"><div class="cYer"><button data-yer="pc">
  <div class="cSt" data-g="saha logger"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cSes">🔊 Yürüme temposu</label><input type="number" data-c="hiz" step="0.1" style="width:62px"><span>m/s</span></div>
  <div id="cOz"></div>
  <div data-g="pc"><div class="cMod" style="margin-top:6px"><button data-pk="o">▶ Otomatik</button><button data-pk="m">✋ Manuel (kendim)</button></div><div class="cSt" id="pcHs"><span>Tarama hızı</span><input type="range" id="pcH" min="10" max="100" style="flex:1"><label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="pcSes">🔊 Ses</label></div>
- <div class="cSt"><button class="a" id="pcB" style="flex:1;padding:12px">▶ TARAMAYA BAŞLA</button><button id="pcS" style="padding:12px;display:none">⏹ Bitir</button></div><canvas id="pcG" style="width:100%;height:64px;border-radius:8px;display:block;background:#07100a"></canvas><div id="pcD" style="font-size:13px;font-weight:700;margin-top:6px"></div></div>
- <div class="cSt" data-g="tel"><button class="a" id="cAc" style="flex:1;padding:11px">🧲 ÇEKİMİ AÇ</button><button id="cQr" style="padding:11px">📱 Telefona (QR)</button></div><div id="cCan"></div></div>
+ </div><div id="cCan"></div></div>
  <div class="kut"><div class="cSt"><h3 style="flex:1">Çekimler</h3><button id="cHepSil" title="Bütün çekimleri sil">🗑 Hepsi</button><button id="cCsv">📥 CSV aç</button></div>
  <div class="cSt"><select id="cPal" style="flex:1;min-width:0">${Object.keys(PALET).map(p => `<option value="${p}">${PALET[p][0]}</option>`).join("")}</select><span>Saydam</span><input type="range" id="cSay" min="15" max="100" style="width:80px"></div>
  <div class="cSt"><span>Hedef eşiği</span><input type="range" id="cEs" min="10" max="40" style="flex:1"><b id="cEsY"></b></div>
  <div class="cSt cTm"><label><input type="checkbox" data-t="kiv">Kıvılcım sil</label><label><input type="checkbox" data-t="hat">Hat dengele</label><label><input type="checkbox" data-t="zig">Zigzag düzelt</label><label><input type="checkbox" data-t="kay">Kayma düzelt</label></div></div>
  <div id="cLis"></div>`;
-const yc = $("yCek");
-function cpForm() { yc.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === CP.mod)); yc.querySelectorAll("[data-g]").forEach(e => { const q = e.dataset.g.split(" "); e.style.display = q.includes(CP.mod) || q.includes(CP.yer) || (q.includes("telgrid") && CP.mod === "grid" && !pcMi()) ? "" : "none"; }); yc.querySelectorAll("[data-yer]").forEach(b => b.classList.toggle("on", b.dataset.yer === CP.yer)); yc.querySelector("[data-tel]").hidden = pcMi(); $("cAc").textContent = "🧲 ÇEKİMİ AÇ"; $("cSnL").style.display = !pcMi() && CP.mod === "grid" && CP.kip === "o" ? "" : "none"; $("cW").parentNode.style.display = CP.mod === "logger" ? "none" : "";
+const yc = $("yCek"), bsl = $("bsl");
+// s193: BAŞLAT telefonda haritanın hemen altında hep görünür, bilgisayarda panelin en üstünde durur
+{ const mq = matchMedia("(max-width:900px)"), koy = () => { if (mq.matches) $("sonucV").insertBefore(bsl, $("yan")); else $("bslY").appendChild(bsl); }; mq.addEventListener("change", koy); koy(); }
+function cpForm() { yc.querySelectorAll("[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === CP.mod)); [...yc.querySelectorAll("[data-g]"), ...document.querySelectorAll("#bsl [data-g]")].forEach(e => { const q = e.dataset.g.split(" "); e.style.display = q.includes(CP.mod) || q.includes(CP.yer) || (q.includes("telgrid") && CP.mod === "grid" && !pcMi()) ? "" : "none"; }); yc.querySelectorAll("[data-yer]").forEach(b => b.classList.toggle("on", b.dataset.yer === CP.yer)); yc.querySelector("[data-tel]").hidden = pcMi();  $("cSnL").style.display = !pcMi() && CP.mod === "grid" && CP.kip === "o" ? "" : "none"; $("cW").parentNode.style.display = CP.mod === "logger" ? "none" : "";
   yc.querySelectorAll("[data-c]").forEach(e => { if (e !== document.activeElement || e.tagName === "SELECT") e.value = typeof CP[e.dataset.c] === "number" ? +CP[e.dataset.c].toFixed(2) : CP[e.dataset.c]; }); const sb = [0, 90, 180, 270].includes(CP.aci), el = $("cBak").lastElementChild; el.hidden = sb; $("cBak").value = sb ? CP.aci : "elle"; $("cAci").value = CP.aci; $("cAciY").textContent = yonAd(CP.aci); $("cSes").checked = CP.ses;
   const p = cpPlan(), W = p.hucre ? p.nx * p.dx : (p.nx - 1) * p.dx, Lm = p.hucre ? p.ny * p.dy : (p.ny - 1) * p.dy, yol = (CP.mod === "grid" || CP.mod === "saha") ? CP.yol : "z", yur = p.nx * Lm * (yol === "c" ? 2 : 1) + (yol === "p" ? (p.nx - 1) * Lm : 0) + (p.nx - 1) * p.dx;
-  $("cOz").innerHTML = `<b>${p.nx}</b> hat · ${p.acik ? `hat arası ${Math.round(p.dx * 100)} cm` : `<b>${W.toFixed(1)} × ${Lm.toFixed(1)} m</b> · hat arası ${Math.round(p.dx * 100)} cm${CP.mod === "gps" ? "" : ` · <b>${p.nx * p.ny}</b> nokta`}`} ${pcMi() ? "" : ` · yürüyüş ≈ ${Math.round(yur)} m`}`; }
+  $("cOz").innerHTML = `<b>${p.nx}</b> hat · ${p.acik ? `hat arası ${Math.round(p.dx * 100)} cm` : `<b>${W.toFixed(1)} × ${Lm.toFixed(1)} m</b> · hat arası ${Math.round(p.dx * 100)} cm${CP.mod === "gps" ? "" : ` · <b>${p.nx * p.ny}</b> nokta`}`} ${pcMi() ? "" : ` · yürüyüş ≈ ${Math.round(yur)} m`}`; const by = p.acik ? "" : ` · ${+W.toFixed(1)}×${+Lm.toFixed(1)} m`; bslAd = "▶ BAŞLAT" + by; $("cAc").textContent = bslAd; pcDug(); }
 function cpDegis(k, v) { CP[k] = typeof CP[k] === "number" ? (v === "" ? NaN : +v) : v; cpDuzelt(); cpKay(); }
 yc.querySelectorAll("[data-yer]").forEach(b => b.onclick = () => { if (CP.yer === b.dataset.yer || PC || magAktif()) return; const al = () => ({W: CP.W, L: CP.L, ad: CP.ad, mod: CP.mod, yol: CP.yol}); const es = CP["b" + b.dataset.yer] || (b.dataset.yer === "pc" ? {W: 40, L: 40, ad: 50, mod: "grid"} : {W: 10, L: 10, ad: 50, mod: "grid"}); CP["b" + CP.yer] = al(); CP.yer = b.dataset.yer; Object.assign(CP, es); cpDuzelt(); cpKay(); cpSigdir(); });
 $("pcK").value = PCX.kay; $("pcK").onchange = e => { PCX.kay = e.target.value; LS.set("pcKay", PCX.kay); }; $("pcH").value = PCX.hiz; $("pcH").oninput = e => { PCX.hiz = +e.target.value; LS.set("pcHiz", PCX.hiz); }; $("pcSes").checked = CP.ses; $("pcSes").onchange = e => { CP.ses = e.target.checked; sesAc(); LS.set("cekim", CP); };
@@ -847,7 +855,7 @@ function magOku() { try { const w = pW("mag"), f = F.mag; if (!w || !w.UCEK || !
 const telTar = !window.Android && /Android/i.test(navigator.userAgent), bilgis = !window.Android && !/Android|iPhone|iPad/i.test(navigator.userAgent);
 const planLink = () => new URL("magpro_gibi.html", location.href).href.split("?")[0] + "?p=" + cpYaz();
 async function cekimAc() { cpDuzelt(); cpKay(); try { const acik = magAktif(); await goster("mag"); if (acik) return; const w = await magPlan(true); if (telTar) { for (let i = 0; i < 15 && !w.eval("S.var"); i++) await bekle(100); if (!w.eval("S.var")) uygAc(); } else if (bilgis && !w.eval("S.var")) qrAc(); } catch (e) { msj("⚠ " + e.message); } }
-function uygAc() { const apk = encodeURIComponent(new URL("MAGPRO.apk", location.href).href); $("penQi").innerHTML = `<h2>🧲 Ölçüm MAGPRO uygulamasında yapılır</h2><p style="color:var(--mut)">Chrome bu telefonun manyetik sensörünü vermiyor. Alan uygulamada hazır açılır; ölçtükten sonra uygulamanın içinde ⌂ Menü → ARAZİ TARAMA’da sonucu görürsünüz.</p><a class="cBg" href="intent://plan?p=${cpYaz()}#Intent;scheme=magpro;package=uz.xoliyor.magpro;S.browser_fallback_url=${apk};end">▶ UYGULAMADA AÇ</a><a class="cBg" style="background:#18231b;color:#e9f1e7" href="MAGPRO.apk" download>📥 Uygulamayı indir</a>`; $("penQ").style.display = "flex"; }
+function uygAc() { const apk = encodeURIComponent(new URL("MAGPRO.apk", location.href).href); $("penQi").innerHTML = `<h2>🧲 Ölçüm MAGPRO uygulamasında yapılır</h2><p style="color:var(--mut)">Chrome bu telefonun manyetik sensörünü vermiyor. Alan uygulamada hazır açılır; ölçtükten sonra uygulamanın içinde ⌂ Menü → ARAZİ TARAMA’da sonucu görürsünüz.</p><a class="cBg" href="intent://plan?p=${cpYaz()}#Intent;scheme=magpro;package=uz.xoliyor.magpro;S.browser_fallback_url=${apk};end">▶ UYGULAMADA AÇ</a><a class="cBg" style="background:#18231b;color:#e9f1e7" href="MAGPRO.apk" download>📥 Uygulamayı indir</a><button id="uygPc" class="cBg" style="width:100%;background:#18231b;color:#e9f1e7">🛰 Ölçmeden, uydu fotoğrafından tara</button>`; $("penQ").style.display = "flex"; $("uygPc").onclick = async () => { $("penQ").style.display = "none"; await goster("sonuc"); yc.querySelector('[data-yer="pc"]').click(); pcTara(); }; }
 function qrAc() { const l = planLink(), q = qrcode(0, "M"); q.addData(l); q.make(); const n = q.getModuleCount(), s = n + 8; let y = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) y += `M${c + 4} ${r + 4}h1v1h-1z`;
   $("penQi").innerHTML = `<h2>📱 Telefonla okutun</h2><svg viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" style="display:block;width:min(100%,50vh);margin:0 auto;background:#fff;border-radius:10px"><path d="${y}" fill="#000"/></svg><p style="text-align:center">Telefon kamerası → <b>MAGPRO UYGULAMASINDA AÇ</b>. Çekim bitince uygulamada ARŞİV → Paylaş (CSV), burada 📥 CSV aç.</p><button id="qrLk">🔗 Linki kopyala</button> <button id="qrCs">📥 Telefon çekimini aç (CSV)</button>`; $("penQ").style.display = "flex";
   $("qrLk").onclick = async () => { try { await navigator.clipboard.writeText(l); msj("Link kopyalandı"); } catch (e) { prompt("Link:", l); } }; $("qrCs").onclick = () => { $("penQ").style.display = "none"; $("cCsv").click(); }; }
@@ -871,7 +879,7 @@ $("cPal").value = CG.pal; $("cSay").value = CG.say; $("cEs").value = CG.es; $("c
 $("cPal").onchange = e => { CG.pal = e.target.value; cgKay(); KAYIT.forEach(r => r.img = null); isiK.ciz(); }; $("cSay").oninput = e => { CG.say = +e.target.value; cgKay(); isiK.ciz(); };
 $("cEs").oninput = e => { $("cEsY").textContent = (e.target.value / 10).toFixed(1) + "σ"; }; $("cEs").onchange = e => { CG.es = +e.target.value; cgKay(); kayitYaz(); hedefYenile(); };
 yc.querySelectorAll("[data-t]").forEach(c => { c.checked = CG[c.dataset.t]; c.onchange = () => { CG[c.dataset.t] = c.checked; cgKay(); kayitYenile(); }; });
-function yanSec(y) { YANS = y; $("yUy").style.display = y === "uy" ? "" : "none"; yc.style.display = y === "cek" ? "" : "none"; document.querySelectorAll("#yanS button").forEach(b => b.classList.toggle("on", b.dataset.y === y)); if (y !== "cek" && cizM) cizAc(false); cpForm(); cpCiz(); hedefYenile(); }
+function yanSec(y) { YANS = y; $("yUy").style.display = y === "uy" ? "" : "none"; yc.style.display = y === "cek" ? "" : "none"; bsl.style.display = y === "cek" ? "" : "none"; document.body.classList.toggle("cekSek", y === "cek"); document.querySelectorAll("#yanS button").forEach(b => b.classList.toggle("on", b.dataset.y === y)); if (y !== "cek" && cizM) cizAc(false); cpForm(); cpCiz(); hedefYenile(); }
 document.querySelectorAll("#yanS button").forEach(b => b.onclick = () => yanSec(b.dataset.y));
 
 // ================= SURFER / VOXLER PAKETİ (s188) =================

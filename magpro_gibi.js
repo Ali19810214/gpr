@@ -5,7 +5,7 @@
    DEM: Terrarium yükseklik karoları (AWS, z15), fotoğraf: Esri (UY.alanResmi). */
 "use strict";
 const $ = id => document.getElementById(id);
-const SURUM = "17";
+const SURUM = "18";
 const kay = (k, v) => { try { localStorage.setItem("magpro_" + k, JSON.stringify(v)); } catch (e) {} };
 const oku = (k, v) => { try { const s = localStorage.getItem("magpro_" + k); return s ? JSON.parse(s) : v; } catch (e) { return v; } };
 const bildir = (t, sn) => { const b = $("bildir"); b.textContent = t; b.style.display = "block"; clearTimeout(bildir.t); bildir.t = setTimeout(() => b.style.display = "none", (sn || 2.5) * 1000); };
