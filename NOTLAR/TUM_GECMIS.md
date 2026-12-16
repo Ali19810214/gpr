@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 16.12.2026 — site **Sürüm 188**
+Son güncelleme: 16.12.2026 — site **Sürüm 189**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,13 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s189 (16.12.2026 ~23:05) — ARAZİ TARAMA 4: eski fotoğraflar, manuel, 1×1 m, mağara / tünel izi (site Sürüm 189)
+- Kullanıcı 22:50: ev / test arazisi 38.849894, 66.583368 (buraya metal gömdü), "burada dene". 22:51: "yaklaştırınca fotoğraf kayboluyor; CORONA ve eski fotoğrafların hepsini ekle; yenilik araştır; yer altında mağara, kapalı tünel bulsun". 22:53: "1 metrekare yeri de tarasın, manuel kendim elle yapayım".
+- FotoKat (eksik karo → alt yakınlık), netBul (Esri z19 yoksa Bing z19; evde Esri z17 = 0,93 m, Bing z19 = 0,23 m). 🕰 listesi UYDU İZ'in kaynakları (IZK.tpl / mx / liste). CORONA sunucusu 16.12 22:53'te çalışıyordu ve pikseli okunuyor (CORS açık). mozaik(n, A, z) her kaynaktan tarama resmi.
+- pcTara: PCX.kip o / m (manuel: boşluk, ● NOKTA AL, haritada dokun / sürükle). Alan < 20 m: çevre = 14 m'lik kare ortancası. DEM düzlemi en az 60 m çevreden.
+- boslukOku: yönlü çizgi süzgeci (18 yön), eşit aralıklı yuvarlak dizisi (kariz kuyuları, en az 5), kapalı çukur (doldurma farkı, 300 m çevre). Kayıtta g.izler. TAM TARAMA adımı "bos". Uydu yer altını GÖRMEZ; bunlar yüzey izleridir, doğrulama GPR ile.
+- Test: yapay arazide 70 m çizgi, 9 kuyu (9 m ara), 1 m çukur bulundu; JS hata 0.
 
 ## s188 (16.12.2026 ~22:40) — ARAZİ TARAMA 3: bilgisayarda hat hat tarama + Surfer / Voxler paketi (site Sürüm 188)
 - Kullanıcı 22:26: "ben bunu bilgisayar için yaptırdım, bilgisayarda tarama yapayım dedim öyle arazide" → 🖥 Bilgisayarda tara (başlangıç ayarı), telefonla manyetik ölçüm 📱 düğmesinde ayrı kaldı. 22:30: "uydu çekimlerini Voxler'de Surfer'de işleyeceğim, csv dat grd yap; içine hazır, işlenecek halini ekle".
