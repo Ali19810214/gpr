@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s185 (16.12.2026): UYDU İZ 1.5 — alt menüyü gizle / küçült tuşu + tutamağı kaydırma.
 // s184 (16.12.2026): UYDU İZ 1.0 — uydu_iz.html (açılıp kapatılmış yer bulma).
 // s183 (16.12.2026): ORBİTRA 11 / UYDU ANALİZ 12 — uydu_arazi.js (su yolları, tepe/çukur, iz kaydı, GPS kamera).
 // s182 (16.12.2026): ANALİZ STÜDYOSU+ 5 — Derinlik Sineması kesiti yakınlaştırmayla büyür.

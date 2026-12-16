@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.4</title>
+<title>UYDU İZ v1.5</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -24,6 +24,12 @@ button.a{background:var(--acc);color:#111;font-weight:700}
 #swipe b{position:absolute;top:45%;left:-16px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center}
 #sheet{position:absolute;z-index:1001;left:0;right:0;bottom:0;max-height:58%;background:var(--pan);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -4px 20px #0008}
 #sheet.min #body{display:none}
+#sheet.off #tabs,#sheet.off #body{display:none}
+#grip{display:flex;align-items:center;gap:8px;padding:6px 10px 0;touch-action:none;user-select:none}
+#grip i{flex:1;display:flex;justify-content:center}
+#grip i:before{content:"";width:48px;height:5px;border-radius:3px;background:#5d7468}
+#grip button{flex:none;padding:7px 14px;font-weight:700;background:var(--acc);color:#111}
+#sheet.off #grip{padding:6px 10px}
 #tabs{display:flex;overflow-x:auto;gap:4px;padding:8px}
 #tabs button{flex:none}
 #tabs button.on{background:var(--acc);color:#111}
@@ -52,8 +58,9 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.4</div>
+<div id="ver">UYDU İZ v1.5</div>
 <div id="sheet">
+ <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
   <button data-t="kar" class="on">1 Karşılaştır</button>
   <button data-t="iz">2 Kazı/Dolgu Bul</button>
@@ -61,7 +68,6 @@ a{color:var(--acc)}
   <button data-t="sen">4 Sentinel Bitki</button>
   <button data-t="dem">5 Höyük/Yükselti</button>
   <button data-t="nok">6 Noktalar</button>
-  <button id="mini">▾</button>
  </div>
  <div id="body">
   <div id="msg"></div>
@@ -492,8 +498,21 @@ $('#exC').onclick=()=>dl(`UYDU_IZ_${ds()}.csv`,'no,enlem,boylam,not,gpr_hat,gpr_
 // ---------- sekmeler, arama, GPS ----------
 document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#tabs [data-t]').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.p!==b.dataset.t);$('#sheet').classList.remove('min')});
-$('#mini').onclick=()=>{$('#sheet').classList.toggle('min');$('#mini').textContent=$('#sheet').classList.contains('min')?'▴':'▾'};
+ document.querySelectorAll('section').forEach(s=>s.hidden=s.dataset.p!==b.dataset.t);menu('ac')});
+// v1.5: alt menüyü gizle / aç / küçült (tuşla veya tutamağı aşağı-yukarı kaydırarak)
+function menu(d){const sh=$('#sheet');sh.classList.remove('off','min');if(d==='off')sh.classList.add('off');if(d==='min')sh.classList.add('min');
+ $('#gizle').textContent=d==='off'?'▴ Menüyü aç':'▾ Menüyü gizle';$('#kucult').hidden=d==='off';
+ $('#kucult').textContent=d==='min'?'▣ Büyüt':'▬ Küçült';try{localStorage.uyduIzMenu=d}catch(e){}
+ setTimeout(()=>map.invalidateSize(),50)}
+const menuDurum=()=>$('#sheet').classList.contains('off')?'off':$('#sheet').classList.contains('min')?'min':'ac';
+$('#gizle').onclick=()=>menu(menuDurum()==='off'?'ac':'off');
+$('#kucult').onclick=()=>menu(menuDurum()==='min'?'ac':'min');
+{let y0=null;const g=$('#grip');
+ g.addEventListener('pointerdown',e=>{if(e.target.tagName!=='BUTTON')y0=e.clientY});
+ g.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;const d=menuDurum();
+  if(dy>30)menu(d==='ac'?'min':'off');else if(dy<-30)menu(d==='off'?'min':'ac');else menu(d==='off'?'ac':'off')});
+ g.addEventListener('pointercancel',()=>y0=null)}
+try{const d=localStorage.uyduIzMenu;if(d==='off'||d==='min')menu(d)}catch(e){}
 function parseQ(q){q=q.trim().replace(/[NnEe]/g,'');const d=q.match(/-?\d+(?:[.,]\d+)?/g);if(!d)return null;
  const nums=d.map(x=>+x.replace(',','.'));
  if(/[°'"]/.test(q)&&nums.length>=6)return[nums[0]+nums[1]/60+nums[2]/3600,nums[3]+nums[4]/60+nums[5]/3600];
