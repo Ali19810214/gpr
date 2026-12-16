@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 15.12.2026 — site **Sürüm 180**
+Son güncelleme: 16.12.2026 — site **Sürüm 188**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,42 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s188 (16.12.2026 ~22:40) — ARAZİ TARAMA 3: bilgisayarda hat hat tarama + Surfer / Voxler paketi (site Sürüm 188)
+- Kullanıcı 22:26: "ben bunu bilgisayar için yaptırdım, bilgisayarda tarama yapayım dedim öyle arazide" → 🖥 Bilgisayarda tara (başlangıç ayarı), telefonla manyetik ölçüm 📱 düğmesinde ayrı kaldı. 22:30: "uydu çekimlerini Voxler'de Surfer'de işleyeceğim, csv dat grd yap; içine hazır, işlenecek halini ekle".
+- pcTara(): KAY = renk (çevresine göre ΔE, açık + / koyu −), tarih (IZK.fark, σ), bitki (ExG farkı %), dem (Terrarium, düzlem çıkarılmış, m). Değer her hücrenin gerçek piksellerinin ortalaması; görüntü önce iner, sonra hat hat okunur. En çok 200×200 nokta. Kayıt arazi_pcCek (20), g.pc = true, g.yer = birim / adlar, DEM'de g.dem. Manyetik değer ya da derinlik YAZILMAZ. Hedefler listeye kendi yöntemiyle girer (renk, bitki → RENK; tarih → KAZI; DEM → T/Ç), yöntem sayısı şişmez.
+- svPaket(): zip (kendi yazarı): _HAM.grd, _ISLENMIS.grd (5×5 yumuşatma, 3 kat sık), .dat, VOXLER.dat (X Y Z rakım + her okuma bir sütun), TUMU.csv, IZLER.csv, ALAN.bln, RENK.clr, SURFER_AC.vbs, VOXLER_AC.vbs, OKU.txt; UTM WGS84 (pyproj ile karşılaştırıldı). VBS'ler gerçek Surfer / Voxler'de henüz denenmedi.
+- MAGPRO GİBİ 16: g.yer olan kayıtlarda birim, ad ve rapor kendi türüne göre. UYDU İZ 1.7: IZK.fark(a, b, z).
+- Test: yapay uydu + iki tarih + DEM: kazılan yer (+8, +6 m), yeşil leke (−9, −7 m) ve çukur (+30, +20 m) yerinde bulundu; PC + telefon ekranı JS hata 0.
+- Bilgisayar bağlandı (desktop-pt9uq38). GitHub'a YÜKLENDİ 16.12.2026 ~22:50 (yerleşik tarayıcı): zip depoya kondu, sayfada raw.githubusercontent.com'dan alınıp JS ile açıldı (DecompressionStream), DataTransfer ile dosyalar yüklendi. Kullanıcı bir dosya bıraktırılacaksa yalnız zip yeter.
+
+## s187 (16.12.2026 ~22:30) — ARAZİ TARAMA 2: MagPro gibi arazi çekimi + MAGPRO GİBİ 15 (site Sürüm 187)
+- Kullanıcı (sesli, 22:11, s186 zip'ini gönderdi): "şunu devam et, MagPro programında olduğu gibi arazi çekim şeyleri var ya, bunları bunun içine ekle". 22:15-22:21: "bilgisayar açık, bağlan"; "limit bitmeden beni uyar, zip yapıp direkt gönder, yeni sohbette faydalanalım"; "başka sitelerden de araştır, yenilik varsa ekle"; "hızlı, eksiksiz".
+- arazi_tarama.html: sağ panelde iki sekme (🛰 Uydu taraması / 🧲 Arazi çekimi), sol şeritte 🧲 ARAZİ ÇEKİM = magpro_gibi.html çerçevesi (F.mag). Kod bloğu "ARAZİ ÇEKİMİ (s187)".
+  * CP planı (localStorage arazi_cekim): mod, orta lat/lon, aci (ileri yön, kuzeyden saat yönü), W, L, ad (cm), N, yol z/p/c, kip, sn, hz, kil, ses, hiz. cpYaz/cpOku = MAGPRO planı (?p= biçimi) ↔; magPlan() UCEK.planAl ile gönderir, magOku() MAGPRO'da değiştirileni geri alır.
+  * Plan çizimi, ✥ köşe tutamağı, ▭ parmakla çiz, 📍 Benim yerim (başlangıç köşesi = GPS), ◎, ⏭ Sıradaki yer (listede ölçülmemiş ilk yer); yer kartında 🧲 Çekim ve "🧲 ölçüldü".
+  * Kayıtlar ortak: magpro_arsiv (DEM olanlar hariç). IsiKat = çevrilmiş ızgarayı Leaflet üstüne çizen canvas. Çekim sürerken 0,7 sn'de bir canlı boyama. Haritaya dokun → hücre değeri.
+  * Hedefler MAGPRO'nun islem + hedefBul'u ile (BULUCU, G/AN geri konur), arazi_cekHedef'te saklanır; YON.mag (MANY, 4 m). Aynı çekimin iki ayrı hedefi (>1 m) birleştirilmez. güç = sinyal/gürültüden.
+  * Temizleme (başlangıçta KAPALI, yazıyla gösterilir): kıvılcım (komşusuz tek hücre), hat dengeleme (zero-mean traverse), zigzag kaydırma (destagger, ≥%20 iyileşirse), kayma (drift). Geoplot / MagMap'teki adımlar.
+  * 🔊 yürüme temposu: adım başına kısa, hat sonunda uzun ses.
+  * APK: MAGPRO_SENS en üst sayfaya gelir → çerçeveye aktarılır; indir() Android.saveFile kullanır. Uygulamada ⌂ Menü → ARAZİ TARAMA ile açılır. Telefon Chrome'unda intent://plan ile uygulamaya geçer. Bilgisayarda QR + CSV.
+  * Dışa aktar: CSV/KML/GPX/JSON'da manyetik hedefler, KML'de çekim alanları, JSON'da çekim verisi.
+- MAGPRO GİBİ 15: tam ekranda ⚖ Sıfırla, sıfırlamada "Zemin µT · gürültü ±µT", UCEK.tus (boşluk / Enter / ses tuşu = örnek al ya da sonraki hat, S Q T R).
+- Test (Playwright, sahte karo + sahte sensör): 1600×900 ve 412×900 (Android köprüsü taklidi): 4 mod plan gidiş-dönüş, 10×10 grid → ODA-1 + METAL-1 doğru yerde, CSV kaydet-sil-aç, ölçekli saha canlı, KML, 3D, TAM TARAMA birleşmesi; JS hata 0. Gerçek telefonda denenmedi.
+- GitHub'a YÜKLENMEDİ: GitHub hesabı bu sohbete bağlı değil, bilgisayar da bağlanmadı.
+- KURAL (kullanıcı): her sohbette iş bitince devam zip'ini hemen gönder.
+
+## s186 (16.12.2026 ~20:15) — ARAZİ TARAMA 1: yeni birleşik program arazi_tarama.html (site Sürüm 186) + UYDU İZ 1.6
+- Kullanıcı (sesli, 20:13): "uydu resmi üzerinden çekim yapacak bir program, bilgisayar için" → 20:15: "ikisinden birleşik, hepsi içinde full, arazi tarama programı" (UYDU İZ + ORBİTRA/UYDU ANALİZ gibi programlar birleşik).
+- arazi_tarama.html (rozet "Sürüm 1", simge arazi-192/512/180.png, arazi.webmanifest, index menüsünde ORBİTRA'nın üstünde). Bilgisayar düzeni: üst çubuk (koordinat/yer ara, 📍, Alan en×boy m, ⛶ Ekran, ▶ TAM TARAMA, ⏹ Dur, 💾 Arşive kaydet, 📁 klasör), sol şerit (🎯 Birleşik sonuç, UYDU İZ, ORBİTRA, UYDU ANALİZ, ◧ Yan yana, 🕘 Geçmiş, ⇩ Dışa aktar). Telefonda şerit alta iner.
+- Programlar AYNI SİTEDEN iframe ile açılır (dokunulmadan, bütün özellikleri durur); yer ortak: bir programda gezilen yer ötekine taşınır (yerOku / yerTasi). Sonuç haritası Leaflet + Esri; sağ tık / uzun bas = alan merkezi, merkez sürüklenir.
+- TAM TARAMA adımları (her biri seçilebilir, sonuç + mesaj adımın yanında): kazi (UYDU İZ 2, tarihleri kendisi seçer: bu yerdeki en yeni Esri tarihi B, aynı mevsimden en eski A; kapalıysa kullanıcının A/B'si), tek (UYDU İZ 3), orb (ORBİTRA analizEt, ALAN = seçilen ölçü), sen (UYDU İZ 4, en az 450 m görünür), tp ve su (uydu_arazi.js EK.arazi.tpYap/suYap, en az 1000 m görünür), dem (UYDU İZ 5). Noktalar alanın içinde (+ yöntemin çözünürlüğü kadar pay) tutulur.
+- Birleştirme: hassas yöntemden başlar, nokta "Birleştir" mesafesi (2–30 m, başlangıç 8) ya da yöntemin çözünürlüğü (KAZI/LEKE/RENK 4 m, BİTKİ 15, T/Ç 15, SU 20, YÜKS 30) içindeyse aynı yer; sıra = yöntem sayısı, sonra güç (yöntem başına en yüksek puanların ortalaması). Uydurma yok: her yer yalnız programların kendi bulduğu noktalardan.
+- Yer işlemleri: ↗, 🛰 UYDU İZ, 🌈 ORBİTRA, 🎯 Hedef (UYDU ANALİZ EK.hedefYap), ➕ GPR alanı (UYDU İZ noktalarına, GPR dikdörtgeni orada), 🗺 yol, ⧉, ✕ (sorar).
+- Geçmiş: localStorage arazi_gecmis (25 tarama), aynı yerin 300 m yakınında önceki tarama varsa "🕘 Bu yerde daha önce N tarama var — Aç". Arşiv: showDirectoryPicker ile bir kez klasör (Belgeler\GPR OTOMATIK\ARSIV seçilmeli), IndexedDB'de durur; her tarama sonunda izin varsa kendiliğinden ARAZI_TARAMA_<tarih>_<enlem>_<boylam> klasörüne _yerler.csv, _ham.csv, .kml, .gpx, .json yazar; yoksa indirir.
+- UYDU İZ 1.6: window.IZK köprüsü (git, sigdir, tarihBul, tarihSec, ayar, kazi/tek/sentinel/dem, sonuc, mesaj, nokEkle); kazı/dolgu öncesi renkEsitle (kanal kanal %5/%50/%95 yüzdelik eşitleme). Başlıkta "Sürüm 1.6" (denetim rozeti bulsun diye). leaflet.js/leaflet.css/geotiff.js depoya kondu (CDN yerine; internetsiz açılır).
+- Test: sahte sunucular (Esri/Wayback karo, tilemap, Terrarium, STAC boş, DEM 404) ile 1600×900 ve 412×900: 7 adım (5 ✓, Sentinel/DEM sahte sunucuda veri yok → ⚠ yazısı), kazılan yer (7×5 m) ve yeşil leke bulundu, 🎯 hedef, ➕ GPR alanı, KML/JSON indir, geçmişten aç, yan yana; JS hata 0.
+- GitHub'a YÜKLENMEDİ: Claude GitHub uygulamasının Ali19810214/gpr'ye yazma izni yok (add_repo push reddedildi), bilgisayar da bağlı değildi.
 
 ## s184 (16.12.2026 ~03:30) — UYDU İZ 1.0: yeni program uydu_iz.html (site Sürüm 184)
 - Kullanıcı (03:11) bir drone + yapay zekâ mantar bulma videosu gösterdi: "uydudan açılıp kapatılmış, kazılmış, gömülmüş yerleri bulsak". 03:17: "Açılıp kapatılmış yerlerin farkına varacak bir uygulama yap".
