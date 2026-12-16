@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.6 · Sürüm 1.8</title>
+<title>UYDU İZ · Sürüm 1.9</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -58,7 +58,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.8</div>
+<div id="ver">UYDU İZ v1.9</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -189,12 +189,12 @@ async function localRels(){
  const z=Math.min(17,map.getZoom()), c=map.getCenter();
  const t=ll2t(c.lat,c.lng,z), x=Math.floor(t.x), y=Math.floor(t.y);
  msg('Bu yerdeki değişen tarihler aranıyor…');
- const eff=new Set(); let i=0, ok=0;
- const work=async()=>{while(i<rels.length){const r=rels[i++];
+ const eff=new Set(); let ok=0, say=0; const yer=new Map(rels.map((r,i)=>[r.n,i])), pr=12, ad=Math.ceil(rels.length/pr);
+ const zincir=async(a,b)=>{while(a<b){const r=rels[a];let s=a;
   try{const j=await (await fetch(`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tilemap/${r.n}/${z}/${y}/${x}`)).json();ok++;
-   if(j.select&&j.select.length)eff.add(j.select[0]);else if(j.data&&j.data[0]===1)eff.add(r.n);}catch(e){}
-  msg(`Aranıyor… ${i}/${rels.length}`)}};
- await Promise.all(Array.from({length:8},work));
+   if(j.select&&j.select.length&&yer.has(j.select[0])){s=Math.max(a,yer.get(j.select[0]));eff.add(j.select[0])}else if(j.data&&j.data[0]===1)eff.add(r.n);}catch(e){}
+  say+=s-a+1;msg(`Aranıyor… ${Math.min(say,rels.length)}/${rels.length}`);a=s+1}};
+ await Promise.all(Array.from({length:pr},(_,i)=>zincir(i*ad,Math.min(rels.length,(i+1)*ad))));
  const list=rels.filter(r=>eff.has(r.n));
  if(!ok||!list.length){msg('Yerel tarih bulunamadı, tüm liste duruyor.');return}
  fillSel(list);msg(`Bu yerde ${list.length} farklı görüntü tarihi var. En eski: ${list[list.length-1].date}`);
@@ -557,5 +557,6 @@ window.IZK={map,
 drawNok();fillSel([]);loadAllRels();
 }
 </script>
+<script src="yeni.js" defer></script>
 </body>
 </html>

@@ -71,7 +71,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 54</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 55</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -512,7 +512,7 @@ async function kaydet(k){const kopya={};for(const a in k)if(a[0]!=="_")kopya[a]=
 $("bResim").onclick=()=>$("dosyaResim").click();
 $("dosyaResim").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(f);});
-  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=url;});if(!im){alert("Bu dosya resim olarak açılamadı. JPG ya da PNG seçin.");return;}
   const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   const en=5,boy=+(en*c.height/c.width).toFixed(2);
   const k={id:"resim:"+Date.now(),ad:f.name.replace(/\.[^.]+$/,""),tarih:f.lastModified||Date.now(),cihaz:"Resim",tur:"resim",resim:c.toDataURL("image/jpeg",0.88),x0:0,y0:0,x1:en,y1:boy,konum:null,aci:0,ayna:false,hedefler:[],yorum:"",_g:{}};
@@ -650,7 +650,7 @@ window.__harita={SAHA,sahaOku,sahaSigdir,get KAY(){return KAY},CH,yerelGeo,eksen
   var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
   var p=document.createElement('div');p.id='surumRozet';p.textContent='Sürüm '+v;p.title='Ne değişti?';
   p.style.cssText='position:fixed;right:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:2147483150;background:#1f9d55;color:#fff;font:800 12px system-ui;padding:4px 9px;border-radius:999px;opacity:.9;box-shadow:0 1px 6px rgba(0,0,0,.5);cursor:pointer';
-  p.onclick=function(){location.href='index.html#degisiklikler'};document.body.appendChild(p);var hdr=document.querySelector('body>header');if(hdr)hdr.style.paddingRight='112px';setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
+  p.onclick=function(){location.href='index.html#degisiklikler'};var bRoz=!!e;if(bRoz){e.style.cursor='pointer';e.title='Ne değişti?';e.onclick=p.onclick}else document.body.appendChild(p);var hdr=document.querySelector('body>header');if(hdr&&!bRoz)hdr.style.paddingRight='112px';setInterval(function(){var g=document.getElementById('gpTam');p.style.display=g&&g.classList.contains('acik')?'none':''},700);
   var gt=document.querySelector('#gpTam .gp-sagust');if(gt){var q=document.createElement('i');q.textContent='S'+v;q.title='GPR OTOMATİK Sürüm '+v;q.style.cssText='font-style:normal;font-weight:800;color:#4ade80;margin-right:6px';gt.insertBefore(q,gt.firstChild)}
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147483200;background:#065f46;color:#fff;font:800 15px system-ui;padding:10px 16px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.6);text-align:center';

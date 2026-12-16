@@ -34,7 +34,7 @@ input[type=range]{width:120px}
 <div id="ana">
  <div id="sol">
   <canvas id="cv"></canvas>
-  <div id="bos">Proton ve GPR çekimlerinin KML dosyalarını aç.<br><br>📁 <b>Klasör Aç</b> ile çekim klasörünü seç (alt klasörler de taranır)<br>ya da dosyaları buraya sürükle.<br><br><span style="font-size:13px">Proton Çekim: her çekim klasöründeki <b>6_GOOGLE_EARTH.kml</b><br>GPR VİZYON: Çekimler\…\Harita içindeki <b>IZ_….kml</b></span></div>
+  <div id="bos"><div>Proton ve GPR çekimlerinin KML dosyalarını aç.<br><br>📁 <b>Klasör Aç</b> ile çekim klasörünü seç (alt klasörler de taranır)<br>ya da dosyaları buraya sürükle.<br><br><span style="font-size:13px">Proton Çekim: her çekim klasöründeki <b>6_GOOGLE_EARTH.kml</b><br>GPR VİZYON: Çekimler\…\Harita içindeki <b>IZ_….kml</b></span></div></div>
   <div id="lej" style="display:none">
    <div><span class="i" style="background:#ef4444"></span>Proton METAL</div>
    <div><span class="i" style="background:#fb923c;transform:rotate(45deg)"></span>Proton küre</div>
@@ -46,7 +46,7 @@ input[type=range]{width:120px}
   </div>
   <div id="zum"><button class="b" id="zp">＋</button><button class="b" id="zm">－</button><button class="b" id="zf" title="Hepsini sığdır">⤢</button></div>
   <div id="olcek"></div>
-  <div id="surum" title="Sürüm geçmişi">ORTAK HARİTA 1.0 · Sürüm 89</div>
+  <div id="surum" title="Sürüm geçmişi">ORTAK HARİTA 1.1</div>
  </div>
  <div id="sag">
   <h1><a href="index.html" style="color:#8fa6b4;text-decoration:none">◀</a> 🗺 ORTAK HARİTA <span class="mu">Proton + GPR</span></h1>
@@ -67,7 +67,7 @@ input[type=range]{width:120px}
 </div>
 <script>
 "use strict";
-const SURUM = "1.0";
+const SURUM = "1.1";
 const GECMIS = "ORTAK HARİTA sürümleri\n\n1.0 (07.12.2026): İLK SÜRÜM. Proton Çekim (6_GOOGLE_EARTH.kml) ve GPR VİZYON (IZ_….kml) dosyalarını aynı haritada gösterir. İki cihazın da gördüğü yerleri (seçilen mesafeden yakın) sarı halka ile işaretler ve listeler. Klasör açınca alt klasörler de taranır. Sonuç KML (Google Earth) ve CSV olarak kaydedilir. İnternet gerekmez.";
 const $ = id => document.getElementById(id);
 const cv = $("cv"), g = cv.getContext("2d");
@@ -226,5 +226,6 @@ boyut();
 window.OH = {kmlOku, yenile, V, AY};   // test icin
 if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
 </script>
+<script src="yeni.js" defer></script>
 </body>
 </html>

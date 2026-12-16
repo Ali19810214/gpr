@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 3.3</title>
+<title>PROTON TELEFON · Sürüm 3.4</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -102,7 +102,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.3</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.4</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -264,7 +264,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 
 <script>
 "use strict";
-const SURUM = "3.3";
+const SURUM = "3.4";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -2005,8 +2005,6 @@ function asistanKontrol(){if(asistanHazir())return true;
  if(confirm("TARAMA ASİSTANI: kalibrasyon ve çekim öncesi kontrol (5 m kuralı, kot farkı, zemin) yapılmadı.\n\nTamam = Asistanı aç\nİptal = yine de taramaya başla"))
  {asistanAc();return false}return true;}
 </script>
-<script id="orijinalAcJs">/* Orijinal programı aç: telefonda yüklü orijinal uygulamayı açar (yoksa Play Store) */
-(function(){try{if(document.getElementById("orijinalAc"))return;var a=document.createElement("a");a.id="orijinalAc";a.textContent="📲 Orijinal programı aç (Tepegöz)";a.href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=tr.assuva.tepegoz.tepegozmag;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dtr.assuva.tepegoz.tepegozmag;end";a.style.cssText="display:block;margin:6px 10px;padding:8px 12px;border-radius:10px;background:#1e293b;border:1px solid #334155;color:#e2e8f0;font:700 14px system-ui;text-align:center;text-decoration:none";var h=document.querySelector("header");if(h&&h.parentNode)h.parentNode.insertBefore(a,h.nextSibling);else document.body.insertBefore(a,document.body.firstChild);}catch(e){}})();
-</script>
+<script src="yeni.js" defer></script>
 </body>
 </html>

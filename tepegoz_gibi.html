@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090c12">
-<title>TEPE GÖZ GİBİ · Sürüm 1</title>
+<title>TEPE GÖZ GİBİ · Sürüm 2</title>
 <link rel="manifest" href="kure.webmanifest">
 <link rel="icon" href="kure-192.png">
 <script>
@@ -32,7 +32,7 @@ label.btn{background:#2d73f0;border-color:#2d73f0}
 </head>
 <body>
 <div id="sol">
-  <b>TEPE GÖZ GİBİ</b> <span class="surumNo">Sürüm 1</span> <a href="index.html" style="color:#7fb2ff;float:right">⌂</a>
+  <b>TEPE GÖZ GİBİ</b> <span class="surumNo">Sürüm 2</span> <a href="index.html" style="color:#7fb2ff;float:right">⌂</a>
   <label class="btn">📂 Kayıt aç (CSV / .dat)<input type="file" id="dosya" accept=".csv,.txt,.dat" style="display:none"></label>
   <div class="not">KÜRE+ / PROTON_CEKIM <b>veri_tum_olcumler.csv</b> ya da <b>proton_kure.dat</b> (X Y Z Data).</div>
   <h3>İNTERPOLASYON</h3>
@@ -121,9 +121,10 @@ $("zemin").value = 2;
 const tb = (b, L, mx) => `<div class="not" style="margin-top:4px"><b>${b}</b> (0–${mx})</div>` + L.map(t => `<div class="tb"><i style="background:rgb(${t[3]})"></i><span>${t[0]}</span><span>${t[1]} – ${t[2]}</span></div>`).join("");
 $("tablo").innerHTML = tb("V-1 Serileri — Manyetik Sensör", TAB_MAN, 40000) + tb("64 Px — Termal Değerleri", TAB_TER, 900) + `<div class="not">Orijinalde tablo yalnız başvuru içindir; ölçüme kendisi metal adı vermez.</div>`;
 for (const [id, f] of [["esik", v => "%" + Math.round(v * 100)], ["guc", v => v], ["yum", v => v + "°"]]) { const u = () => $(id + "Y").textContent = f(+$(id).value); u(); $(id).oninput = () => { u(); hesapla(); }; }
-$("zemin").onchange = () => { tespit(); };
+$("zemin").onchange = () => { if (K && IZ) tespit(); };
 $("dosya").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { K = {P: oku(await f.text()), ad: f.name}; IM = null; hesapla(); $("bilgi").textContent = `${f.name}: ${K.P.length} ölçüm, ${K.H.size} hücre · zemin (ortalama) ${K.T.g.toFixed(1)}`; } catch (x) { $("bilgi").textContent = "Açılamadı: " + x.message; } e.target.value = ""; };
 addEventListener("resize", ciz); ciz();
 </script>
+<script src="yeni.js" defer></script>
 </body>
 </html>

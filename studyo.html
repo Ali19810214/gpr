@@ -383,5 +383,6 @@ if (/aktar=1/.test(location.search)) (async () => { try { const db = await new P
   if (L && L.length) await yukle(L.map(x => new File([x.veri], x.ad))); } catch (e) { $("bilgi").textContent = "Aktarılan kayıt açılamadı: " + (e.message || e); } })();
 addEventListener("resize", ciz); $("esikY").textContent = (+$("esik").value).toFixed(2); ciz();
 </script>
+<script src="yeni.js" defer></script>
 </body>
 </html>
