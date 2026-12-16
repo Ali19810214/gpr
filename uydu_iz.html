@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ v1.5</title>
+<title>UYDU İZ v1.6 · Sürüm 1.7</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
 <meta name="apple-mobile-web-app-title" content="UYDU İZ">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--bg:#0e1512;--pan:#16211c;--ink:#e8efe9;--dim:#9db3a6;--acc:#ffb020;--red:#ff4d3d;--grn:#3ddc84;--blu:#4aa3ff}
 *{box-sizing:border-box;min-width:0}
@@ -58,7 +58,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.5</div>
+<div id="ver">UYDU İZ v1.7</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -116,8 +116,8 @@ a{color:var(--acc)}
   </section>
  </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+<script src="leaflet.js"></script>
+<script src="geotiff.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -258,6 +258,14 @@ function boxBlur(src,W,H,r){ // ayrık kutu bulanıklığı, 2 tur ≈ gauss
    for(let y=0;y<H;y++){a[y*W+x]=s/(2*r+1);s+=b[Math.min(H-1,y+r+1)*W+x]-b[Math.max(0,y-r)*W+x]}}
  }return a;
 }
+function renkEsitle(A,B){ // v1.6: B'nin renk dengesini A'ya eşitle (kanal kanal, yüzdelik dilimlerle — küçük değişen yerler hesabı bozmaz) — farklı uydu/ışık/beyaz dengesi iz sanılmasın
+ const n=A.W*A.H,ok=i=>A.d[i*4]+A.d[i*4+1]+A.d[i*4+2]>15&&B.d[i*4]+B.d[i*4+1]+B.d[i*4+2]>15;
+ const yd=(h,k,q)=>{let s=0;for(let v=0;v<256;v++){s+=h[v];if(s>=k*q)return v}return 255};
+ for(let c=0;c<3;c++){const ha=new Float64Array(256),hb=new Float64Array(256);let k=0;
+  for(let i=0;i<n;i+=2){if(!ok(i))continue;ha[A.d[i*4+c]]++;hb[B.d[i*4+c]]++;k++}
+  if(k<100)return;const a5=yd(ha,k,.05),a50=yd(ha,k,.5),a95=yd(ha,k,.95),b5=yd(hb,k,.05),b50=yd(hb,k,.5),b95=yd(hb,k,.95),g=Math.max(.5,Math.min(2,(a95-a5+1)/(b95-b5+1)));
+  for(let i=0;i<n;i++){const s=B.d[i*4]+B.d[i*4+1]+B.d[i*4+2];if(s>15)B.d[i*4+c]=(B.d[i*4+c]-b50)*g+a50}}
+}
 function feats(m){ // parlaklık ve yeşillik (ExG), z-normalize
  const n=m.W*m.H,L=new Float32Array(n),G=new Float32Array(n),V=new Uint8Array(n);
  for(let i=0;i<n;i++){const r=m.d[i*4],g=m.d[i*4+1],b=m.d[i*4+2],s=r+g+b;
@@ -319,6 +327,7 @@ $('#runIz').onclick=async()=>{
   const z0=z;z=z2;
   {const tot=(mA.W/256)*(mA.H/256);if(mA.bad>tot*0.5||mB.bad>tot*0.5)throw new Error((mA.bad>tot*0.5?dateOf(a):dateOf(b))+' bu yerde yüklenemedi'+((EX[a]&&EX[a].cor)||(EX[b]&&EX[b].cor)?' (CORONA sunucusu kapalı olabilir ya da piksel izni vermiyor; kaydırmalı karşılaştırla gözle bak).':'.'))}
   msg('Karşılaştırılıyor…');await new Promise(r=>setTimeout(r,30));
+  renkEsitle(mA,mB);
   const W=mA.W,H=mA.H,n=W*H,fA=feats(mA),fB=feats(mB);
   const [dx,dy]=bestShift(fA.L,fB.L,W,H);
   let dL=new Float32Array(n),dG=new Float32Array(n);const V=new Uint8Array(n);
@@ -525,6 +534,25 @@ $('#gps').onclick=()=>{if(!navigator.geolocation){msg('GPS yok.');return}
   if(!me){me=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#4aa3ff',fillOpacity:1}).addTo(map);map.setView(ll,18)}else me.setLatLng(ll);
   msg(`Konum: ${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} (±${Math.round(p.coords.accuracy)} m)`)},e=>msg('GPS izni yok: '+e.message),{enableHighAccuracy:true})};
 
+// v1.6: ARAZİ TARAMA köprüsü — birleşik program (arazi_tarama.html) bu sayfayı içine alıp aynı yerde tarar, sonuçları toplar.
+window.IZK={map,
+ git:(la,lo,z)=>map.setView([la,lo],z||map.getZoom()),
+ sigdir:(k,b,g,d)=>{map.invalidateSize();map.fitBounds([[g,b],[k,d]],{padding:[0,0],animate:false})},
+ merkez:()=>{const c=map.getCenter();return{lat:c.lat,lon:c.lng,z:map.getZoom()}},
+ tarihBul:localRels,
+ tarihler:()=>({A:$('#relA').value,B:$('#relB').value,yerel:wbList.slice(),tum:rels.length}),
+ tarihSec:(a,b)=>{$('#relA').value=a;$('#relB').value=b;setLayers()},
+ ayar:o=>{for(const k in o){const e=$('#'+k);if(e){e.value=o[k];e.dispatchEvent(new Event('input'))}}},
+ kazi:()=>$('#runIz').onclick(),tek:()=>$('#runTek').onclick(),sentinel:()=>$('#runSen').onclick(),dem:()=>$('#runDem').onclick(),
+ sonucSil:()=>{window.__cur=null},sonuc:()=>window.__cur?window.__cur.slice():null,mesaj:()=>$('#msg').textContent,
+ nokEkle:(la,lo,n)=>addNok(la,lo,n),noktalar:()=>noks.slice(),dateOf,
+ // s188: iki tarihin işaretli fark haritası (ARAZİ TARAMA'da hat hat tarama için) — 2. sekmedeki hesabın aynısı
+ fark:async(a,b,z)=>{let mA,mB;for(;;){[mA,mB]=await Promise.all([mosaic(tplOf(a),z,8),mosaic(tplOf(b),z,8)]);const t=mA.W*mA.H/65536;if(mA.bad+mB.bad<=t*.1||z<=12)break;z--}
+  const t=mA.W*mA.H/65536;if(mA.bad>t*.5||mB.bad>t*.5)throw new Error('bu yerde iki tarihin fotoğrafı yüklenemedi');renkEsitle(mA,mB);const W=mA.W,H=mA.H,n=W*H,A=feats(mA),B=feats(mB),[dx,dy]=bestShift(A.L,B.L,W,H);let l=new Float32Array(n),g=new Float32Array(n);const V=new Uint8Array(n);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(A.V[i]&&B.V[j]){V[i]=1;l[i]=B.L[j]-A.L[i];g[i]=B.G[j]-A.G[i]}}
+  l=boxBlur(l,W,H,2);g=boxBlur(g,W,H,2);const bl=boxBlur(l,W,H,40),bg=boxBlur(g,W,H,40);let sl=0,sg=0,c=0;for(let i=0;i<n;i++)if(V[i]){l[i]-=bl[i];g[i]-=bg[i];sl+=l[i]*l[i];sg+=g[i]*g[i];c++}
+  sl=Math.sqrt(sl/c)||1;sg=Math.sqrt(sg/c)||1;const M=new Float32Array(n);for(let i=0;i<n;i++)M[i]=Math.hypot(l[i]/sl,g[i]/sg)*(l[i]>=0?1:-1);return{M,V,W,H,x0:mA.x0,y0:mA.y0,z}},
+ sekme:t=>{const b=document.querySelector('#tabs [data-t="'+t+'"]');if(b)b.click()}};
 drawNok();fillSel([]);loadAllRels();
 }
 </script>
