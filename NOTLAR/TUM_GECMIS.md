@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 16.12.2026 — site **Sürüm 189**
+Son güncelleme: 16.12.2026 — site **Sürüm 190**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s190 (16.12.2026 ~23:40) — ARAZİ TARAMA 5: Karşılaştır (site Sürüm 190)
+- Kullanıcı 23:14: "iki haritayı sürükleyip yan yana dururken karşılaştır deyince otomatik karşılaştırsın"; evinin yerinde 1964'te ne vardı: CORONA 1964-10-08'de boş tarla.
+- karsilastir(): ekran alanı (en çok 600 m), kenar haritalarıyla ±170 m kayma araması, sonra ortanca/MAD farkı; kayıt KARSILASTIRMA_*. Kayma arazi_kaydir içinde (m doğu, kuzey). Yapay testte (-14,9) m kayma, 4 bina, 1 alan, yol bulundu.
+- 38.849055, 66.584626: yuvarlak yükselti (1964 CORONA'da da var). Uydudan oda / tünel kanıtı YOK. Kavanoz yeri 38.849871, 66.583390 (90 cm): uyduda iz yok.
 
 ## s189 (16.12.2026 ~23:05) — ARAZİ TARAMA 4: eski fotoğraflar, manuel, 1×1 m, mağara / tünel izi (site Sürüm 189)
 - Kullanıcı 22:50: ev / test arazisi 38.849894, 66.583368 (buraya metal gömdü), "burada dene". 22:51: "yaklaştırınca fotoğraf kayboluyor; CORONA ve eski fotoğrafların hepsini ekle; yenilik araştır; yer altında mağara, kapalı tünel bulsun". 22:53: "1 metrekare yeri de tarasın, manuel kendim elle yapayım".
