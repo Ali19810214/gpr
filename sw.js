@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s198 (17.12.2026): GR-4 DEDEKTÖR 77 — ÖTSÜN / ÖTMESİN iki ayrı kutu.
 // s197 (17.12.2026): GR-4 DEDEKTÖR 76 — 🥇 ALTIN MODU (altin.js).
 // s196 (17.12.2026): ARAZİ TARAMA 11 — duvar izi eşiği gerçek arazide ayarlandı.
 // s195 (17.12.2026): ARAZİ TARAMA 10 — duvar / oda izi, yıllar birleşik renk (duvar.js); UYDU İZ 2.0 Sentinel ve Copernicus onarımı.
