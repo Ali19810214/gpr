@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ · Sürüm 2.1</title>
+<title>UYDU İZ · Sürüm 2.2</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -62,7 +62,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v2.1</div>
+<div id="ver">UYDU İZ v2.2</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -304,7 +304,8 @@ function overlay(rgba,m){
 $('#op').oninput=()=>{ovl.eachLayer(l=>l.setOpacity&&l.setOpacity(+$('#op').value));$('#kbS').value=$('#op').value};
 $('#thr').oninput=()=>$('#thrV').textContent=$('#thr').value;
 $('#thr2').oninput=()=>$('#thr2V').textContent=$('#thr2').value;
-$('#clr').onclick=()=>{ovl.clearLayers();cand.clearLayers();['#listIz','#listTek','#listSen','#listDem'].forEach(s=>$(s).innerHTML='');window.__cur=null;kbG();msg('Temizlendi, yeniden tarayabilirsin.')};
+let temNo=0; // s206: tarama sürerken Temizle'ye basılırsa geç gelen sonuç çizilmez
+$('#clr').onclick=()=>{temNo++;ovl.clearLayers();cand.clearLayers();['#listIz','#listTek','#listSen','#listDem'].forEach(s=>$(s).innerHTML='');window.__cur=null;kbG();msg('Temizlendi, yeniden tarayabilirsin.')};
 // s204: renkli katmanın perdesi, kaydırıcısı, temizle düğmesi haritanın üstünde
 let kbOn=false,kbX=.5;
 function kbClip(){const p=map.getPane('ovP'),h=$('#swipe2'),ac=kbOn&&ovl.getLayers().length;h.style.display=ac?'block':'none';if(!ac){p.style.clip='';return}const s=map.getSize(),a=map.containerPointToLayerPoint([0,0]),b=map.containerPointToLayerPoint([s.x*kbX,s.y]);p.style.clip=`rect(${a.y}px,${b.x}px,${b.y}px,${a.x}px)`;h.style.left=kbX*100+'%'}
@@ -325,7 +326,7 @@ function showCands(list,el,title){
 window.__add=k=>{const c=window.__cur[k];addNok(c.lat,c.lon,c.name+' (%'+c.score+')')};
 
 // ---------- 2: kazı / dolgu bul (A↔B fark) ----------
-$('#runIz').onclick=async()=>{
+$('#runIz').onclick=async()=>{const tn=temNo;
  const a=$('#relA').value,b=$('#relB').value;
  if(a===b){msg('A ve B farklı tarih olmalı. Önce 1. sekmede tarih seç.');return}
  let z=Math.min(+$('#zSel').value,19);
@@ -367,7 +368,7 @@ $('#runIz').onclick=async()=>{
   }
   // katmanı boya
   for(let i=0;i<n;i++){if(!mask[i])continue;const c=dG[i]/sdG>0.5?[61,220,132]:dL[i]>0?[255,77,61]:[74,163,255];rgba.set([c[0],c[1],c[2],200],i*4)}
-  overlay(rgba,mA);if(map.getZoom()>z)map.setZoom(z);
+  if(tn!==temNo)return;overlay(rgba,mA);if(map.getZoom()>z)map.setZoom(z);
   const mo=d=>{const m=d.match(/\d{4}-(\d\d)/);return m?+m[1]:/Landsat/.test(d)?7:new Date().getMonth()+1},dm=Math.abs(mo(dateOf(a))-mo(dateOf(b))),sez=Math.min(dm,12-dm)>2?' Not: iki tarih farklı mevsimde; tarla, kar ve bitki farkı da iz olarak çıkar. Aynı mevsimden iki tarih seçersen sonuç daha temiz olur.':'';
   list.sort((p,q)=>q.score-p.score);
   showCands(list.slice(0,60),$('#listIz'),`${dateOf(a)} → ${dateOf(b)}`);
@@ -376,7 +377,7 @@ $('#runIz').onclick=async()=>{
 };
 
 // ---------- 3: tek görüntü iz ----------
-$('#runTek').onclick=async()=>{
+$('#runTek').onclick=async()=>{const tn=temNo;
  const a=$('#relA').value;let z=Math.min(19,map.getZoom()+1);
  if(map.getZoom()<15){msg('Biraz yakınlaş (en az 15. seviye).');return}
  msg('Görüntü indiriliyor…');
@@ -393,7 +394,7 @@ $('#runTek').onclick=async()=>{
    const t=mg>0.8?'bit':ml>0?'ac':'koy',name=t==='bit'?'Yeşil leke (bitki izi)':t==='ac'?'Açık renk leke (toprak izi)':'Koyu leke (nem/gölge izi)';
    const sc=Math.max(5,Math.min(99,Math.round(25+12*(mm-T)+(fill>0.55?10:0)+(el<2.5?10:-10))));
    const ll=t2ll(m.x0+k.cx/256,m.y0+k.cy/256,z);list.push({lat:ll[0],lon:ll[1],area:area.toFixed(1),score:sc,t,name,note:el>=4?'uzun şekil':''})}
-  overlay(rgba,m);if(map.getZoom()>z)map.setZoom(z);list.sort((p,q)=>q.score-p.score);
+  if(tn!==temNo)return;overlay(rgba,m);if(map.getZoom()>z)map.setZoom(z);list.sort((p,q)=>q.score-p.score);
   showCands(list.slice(0,60),$('#listTek'),'Tek görüntü ('+dateOf(a)+')');
   msg(`Bitti. ${list.length} leke. Gölge, ağaç, araba ve çatılar da çıkabilir; 1. sekmede başka tarihlerle karşılaştırarak ele.`);
  }catch(e){msg('Hata: '+e.message)}
@@ -409,7 +410,7 @@ function ll2utm(lat,lon,zone){
  let Nn=k0*(M+N*Math.tan(phi)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));if(lat<0)Nn+=1e7;
  return[E,Nn];
 }
-$('#runSen').onclick=async()=>{
+$('#runSen').onclick=async()=>{const tn=temNo;
  if(typeof GeoTIFF==='undefined'){msg('GeoTIFF kütüphanesi yüklenemedi (internet?).');return}
  const b=map.getBounds(),w=b.getWest(),e=b.getEast(),s=b.getSouth(),nn=b.getNorth();
  const kmx=(e-w)*111*Math.cos(s*Math.PI/180),kmy=(nn-s)*111;
@@ -451,11 +452,11 @@ $('#runSen').onclick=async()=>{
     used++;seen.add(it.properties.datetime.slice(0,10));dates.push(it.properties.datetime.slice(0,10));
    }catch(er){console.log(er)}
   }
-  if(used<2){msg('Yeterli temiz görüntü okunamadı ('+used+').');return}
+  if(tn!==temNo)return;if(used<2){msg('Yeterli temiz görüntü okunamadı ('+used+').');return}
   const Z=new Float32Array(n),mask=new Uint8Array(n),rgba=new Uint8ClampedArray(n*4);
   for(let k=0;k<n;k++){Z[k]=cnt[k]?sumZ[k]/cnt[k]:0;const v=Z[k];if(Math.abs(v)>1.3){mask[k]=1;const c=v>0?[61,220,132]:[255,176,32];rgba.set([...c,Math.min(230,90+Math.abs(v)*50)],k*4)}}
   const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;cv.getContext('2d').putImageData(new ImageData(rgba,GW,GH),0,0);
-  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[nn,w],[s,e]],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
+  if(tn!==temNo)return;ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[nn,w],[s,e]],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
   const pa=(kmx*1000/GW)*(kmy*1000/GH),comps=components(mask,GW,GH,{init:()=>({z:0}),add:(o,p)=>{o.z+=Z[p]}}),list=[];
   for(const k of comps){const area=k.n*pa;if(area<150)continue;const mz=k.acc.z/k.n,el=Math.max(k.bw,k.bh)/Math.max(1,Math.min(k.bw,k.bh));
    list.push({lat:nn-(k.cy+.5)/GH*(nn-s),lon:w+(k.cx+.5)/GW*(e-w),area:Math.round(area),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(mz)*25))),t:mz>0?'bit':'tepe',name:mz>0?'Hep daha yeşil (dolgu/hendek/nem?)':'Hep daha sarı (taş/duvar/sert zemin?)',note:el>=4?'uzun şekil':''})}
@@ -466,7 +467,7 @@ $('#runSen').onclick=async()=>{
 };
 
 // ---------- 5: Copernicus DEM yerel kabartma ----------
-$('#runDem').onclick=async()=>{
+$('#runDem').onclick=async()=>{const tn=temNo;
  if(typeof GeoTIFF==='undefined'){msg('GeoTIFF kütüphanesi yüklenemedi.');return}
  const c=map.getCenter(),la=Math.floor(c.lat),lo=Math.floor(c.lng);
  const ns=(la>=0?'N':'S')+String(Math.abs(la)).padStart(2,'0'),ew=(lo>=0?'E':'W')+String(Math.abs(lo)).padStart(3,'0');
@@ -481,7 +482,7 @@ $('#runDem').onclick=async()=>{
   for(let i=0;i<n;i++){rel[i]=f[i]-bl[i];const v=rel[i];if(Math.abs(v)>1.5){mask[i]=1}const t=Math.max(-1,Math.min(1,v/4));rgba.set(t>0?[255,176,32,Math.round(t*220)]:[180,107,255,Math.round(-t*220)],i*4)}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(rgba,W,H),0,0);
   const N0=o[1]+y0*rs[1],W0=o[0]+x0*rs[0];
-  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[N0,W0],[N0+H*rs[1],W0+W*rs[0]]],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
+  if(tn!==temNo)return;ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[N0,W0],[N0+H*rs[1],W0+W*rs[0]]],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
   const comps=components(mask,W,H,{init:()=>({h:0,mx:0}),add:(o2,p)=>{o2.h+=rel[p];if(Math.abs(rel[p])>Math.abs(o2.mx))o2.mx=rel[p]}}),list=[];
   const pa=Math.abs(rs[0]*rs[1])*111320*111320*Math.cos(c.lat*Math.PI/180);
   for(const k of comps){const mh=k.acc.h/k.n;if(k.n*pa>60000||Math.abs(k.acc.mx)>25)continue; /* dağ, sırt, vadi: höyük değil */list.push({lat:N0+(k.cy+.5)*rs[1],lon:W0+(k.cx+.5)*rs[0],area:Math.round(k.n*pa),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(k.acc.mx)*12))),t:mh>0?'tepe':'cuk',name:mh>0?`Tepecik/höyük +${k.acc.mx.toFixed(1)} m`:`Çukurluk ${k.acc.mx.toFixed(1)} m`,note:''})}
