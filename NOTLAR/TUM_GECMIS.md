@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 16.12.2026 — site **Sürüm 193**
+Son güncelleme: 17.12.2026 — site **Sürüm 194**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,13 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s194 (17.12.2026 ~07:00) — sayfa içinde manyetik ölçüm + 1×1 m düzeltmeleri (site Sürüm 194)
+- Kullanıcı 06:43 (ekran resmi, "Manyetik sensör okunamıyor"): "başka programa geçmeden kendisi çekim yapacak sandım, o zaman buna ne gerek var"; "1 metre 1 metre çekimlerde mantıksız şeyler veriyor".
+- Pencere: 🧲 BU SAYFADA ÖLÇ = UCEK.ayarAnlat (chrome://flags/#enable-generic-sensor-extra-classes; link açılmaz, kopyala-yapıştır), 🛰 uydudan hemen tara = AT.uydudanTara. Chrome bayraksız Magnetometer vermez. Kullanıcının telefonunda henüz denenmedi.
+- MAGPRO 19: otomatik kazanç 5,5 → 1:1 gerçek µT (önce 2,29 kat büyük yazıyordu; eski kayıtlar eski ölçekte); ızgara hücresi = 0,4 sn ortalaması; eşikte sıçrama yok; eksik hatta 0 yazılmaz; g.gur = sıfırlama gürültüsü, hedef ≥ max(0,5; 2,5·gur) µT; artı + eksi kutup tek METAL (h.es); 1 m'den küçük eksi = EKSİ-, oda değil; kenarda kesik izde derinlik yok (h.kenar, NaN).
+- ARAZİ TARAMA 9: küçük alanda iz ≥ 4 gerçek piksel ve çevre oynamasının 3,5 katı (g.mpp, g.gur); yükseklik < 30 m, iki tarih < 8 m alanda okunmaz (kucukNe).
+- Test (yapay): boş zemin 10×10, 300 tarama: sahte hedef eski %45, yeni %0; demir dipolü METAL-1 bulundu.
 
 ## s193 (17.12.2026 ~02:30) — BAŞLAT hep görünür (site Sürüm 193)
 - Kullanıcı 02:05 (ekran resmi): "başlat tuşu nerede" — ARAZİ ÇEKİMİ sekmesinde düğme listenin en altındaydı, adı da ÇEKİMİ AÇ idi. DERS: her ekranda ana düğme ilk bakışta görünmeli; telefon resmine (412×700) bakmadan bitti deme.
