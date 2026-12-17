@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 197**
+Son güncelleme: 17.12.2026 — site **Sürüm 198**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -640,3 +640,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - UA MENU'ye 3 kısayol (sondan önce; MENU[1]/[2] indeksleri korunur). Frekans menüsündeki benim açıklama yazım kaldırıldı ("orijinal ekranına göre eklenecek").
 - 12:47 kullanıcı ORBİTRA analiz resmini gönderdi: "kaydırınca yer görünsün" → ⇔ ANALİZ PERDESİ (uydu_ek.js): sayfanın kendi H.ciz çizimleri perdenin solunda kırpılır, sağında çıplak uydu görüntüsü; iki sayfada. Örnek koordinat 38.935274, 66.844210 (kullanıcının verdiği) ile denendi.
 - Yerel Playwright testi (araclar yok; /home/claude/t/ek_test.py, sahte karolar): iki sayfada bütün paneller, yıl kaydırıcısı (16 dönem), DEM rakım/profil, DStretch, çizgi/daire, ölçü, KML 26 / GPX, PDF, DMS arama, işaret, 3 noktayla oturtma, pusula — JS hata 0.
+
+## s198 (17.12.2026 ~08:20) — GR-4 DEDEKTÖR 77: iki ayrı kutu (site Sürüm 198)
+İstek: "ötmesin kutucuğunu ayrı, ötsün kutucuğunu ayrı yap".
+- `altin.js`: ÖTSÜN yeşil kutu (#altOt), ÖTMESİN kırmızı kutu (#altSus); ötmesin satırlarına da aç/kapat eklendi (kapalı metal karara girmez).
+- Eski koordinatların hepsi yeni usullerle yeniden tarandı (duvar, birleşik renk, gizli iz, 1964, yıllar). En dikkat çeken: 3B yeri (38.8569129, 66.5656870): 2018–2024'te aynı yerde duran duvar gibi izler, 9×5 m halka iz. 1. tepede 1,5 m koyu delik gibi nokta (38.849115, 66.584521 çevresi).
+- Denenmedi: gerçek GR-4 ve gerçek altın.
