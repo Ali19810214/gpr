@@ -732,3 +732,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Compass sayılarını Surfer göstermiyor; onlar yayımlanmış şablon olarak kaldı. Threshold Averaging eşiği Surfer'da elle yazılır, burada kendisi seçer. General User-defined konmadı.
 - Surfer'da Rows/Cols yalnız tek sayı olur (5 ten sonra 7). 6, 8, 10 yok.
 - SURFER OTO 8: "Boy boy" bölümü (7 süzgeç x 6 boy), her (m×n) kartta kendi Rows/Cols ve "Boy boy göster".
+
+## s215 (17.12.2026)
+- Kullanıcı: Surfer'daki Gridding yöntemleri ve Grids menüsü de eklensin; süzgecin içindeki rakamları değiştirince nasıl olduğu görünsün.
+- SURFER OTO 9: rakam tablosu (General User-defined, her 3x3 süzgeçten açılır), orta rakamın 8 hali; 12 gridding (Cokriging hariç, ikinci ölçüm ister), nokta aralığı Rows x Cols; Spline Smooth, Math, Residuals, Assign NoData, Isopach, Slice. Natural Neighbor ayrık Sibson, Triangulation oynatılmış kafeste dörtgen köşegeni seçerek. Surfer çıktısıyla sayı sayı karşılaştırılmadı.
+- Mosaic, Extract, Convert, Project, Transform, Coordinate System dosya işidir, resim vermez; konmadı.
+- SIRADAKİ İŞ (kullanıcı istedi, 17.12.2026): GPR çekimleri (GPR / GR-4 / Proton kayıtları) alındıktan sonra aynı SURFER OTO süzgeçleri, gridding yöntemleri ve rakam tablosu ile işlensin. "Cihazımın dosyası" bölümündeki ızgara G, suz() galerisine ham olarak verilecek; kayıtlardan tek dokunuşla açılacak.
