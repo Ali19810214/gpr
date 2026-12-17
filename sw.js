@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s215 (17.12.2026): SURFER OTO 9 — rakam tablosu, gridding yöntemleri, Grids menüsü.
 // s214 (17.12.2026): SURFER OTO 8 — süzgeç boyları ayrı ayrı, sayılar gerçek Surfer ile aynı.
 // s213 (17.12.2026): SURFER OTO 7 — 200–500 m alan, elle boy.
 // s212 (17.12.2026): SURFER OTO 6 — surfer_suzgec.js, Surfer'ın 75 süzgeci tek tek ve üst üste.
