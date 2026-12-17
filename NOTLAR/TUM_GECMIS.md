@@ -711,3 +711,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: "Videodaki yöntem her yerde aynı şeyi veriyor, 4 resim var ama listede 2 tane." 30 m'lik yükseklik verisiyle yapılan deneme kaldırıldı.
 - SURFER OTO 4 "Videodaki görünüm": iki videonun süzgeç sırası (Median Difference 3-5-7-9, Lower Quartile, Maximum, Reverse renk, şeffaf zeminli üst üste katman) Bing z19 fotoğrafına uygulanır. 10 resim, hepsi listede ve "Haritada göster" düğmesinde. Boş arazide sahte renk çıkmasın diye taban 9 gri basamak.
 - Videoların sesi yazıya çevrildi (whisper turbo).
+
+## s211 (17.12.2026)
+- SURFER OTO 5 "Videodaki görünüm": renkler 1. videonun renk penceresinden piksel piksel okundu (v1..v6). Zincir aynı: First Derivative 90, Laplacian, Median Difference 9x7, Gaussian, Laplacian, Range 7x7, Lower Quartile / Maximum 7x7.
+- 90 geçiş denendi: fotoğrafa %1 parazit eklenince leke yerleri değişiyor (benzerlik 0,29-0,62), başka yılla 0. 3 geçişte parazitle 0,99-1,00, başka yılla 0,55-0,80. Onun için 3 geçiş.
+- 2. video: 3-5-7-9 pencere, parça rengi izin büyüklüğüne göre; gri kontur, kırmızı-yeşil halka, koyu/açık zeminli kareler. 15 resim + 3B kule, ilk resim HEPSİ BİRLEŞİK.
+- Şekle dokun: gercekMi() ile iç-dış farkı en az 11 gri basamak ya da sınır çizgisi 6 basamak değilse çizmez. Kullanıcı düz otta çıkan Ş2 12x8 m şeklini anlamamıştı.
