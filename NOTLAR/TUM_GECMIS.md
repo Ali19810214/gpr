@@ -722,3 +722,13 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: "güzel üstüne oturuyor; Surfer'daki bütün filtreleri kullan, bu filtrede böyle, şu filtrede böyle çıksın."
 - surfer_suzgec.js (SZG): Grid Filter ağacının tamamı (Low-pass, High-pass, Order 1/2, Shift, Gradient Directional, Embossing, Order ve Moment Statistics, Median Difference, Threshold Averaging, Compass) + Grid Calculus 11 işlem = 75 süzgeç. 3x3 sayılar yayımlanmış bilinen şablonlardır (Crane 1997); Surfer programında tek tek karşılaştırılmadı. Integrated Volume, Correlogram, Periodogram yer resmi vermediği için konmadı.
 - SURFER OTO 6, "Surfer süzgeçleri" düğmesi: galeri, renk, ışık, ters, eş eğri, Rows/Cols/Passes/Açı, zincir (Üstüne ekle), 1. ve 2. videonun hazır zinciri.
+
+## s213 (17.12.2026)
+- SURFER OTO 7: boy listesine 200, 300, 400, 500 m ve "Elle yaz" (10-500 m) eklendi, son boy hatırlanır. Büyük alanda fotoğraf 1300, ızgara 400 noktaya kadar sıklaşır; çizgiler iki büyük yol olarak çizilir (5600 çizgi denendi). ARAZİ TARAMA sınırı 220 m, değişmedi.
+
+## s214 (17.12.2026)
+- Kullanıcı: bilgisayarımdaki Surfer'a gir, süzgeçlere bak; Median Difference 5x5 duruyor, 9x7 gibi değişik boylar da olsun; Order Statistics süzgeçleri ayrı ayrı seçilsin.
+- Surfer'ın Grid Filter penceresi açıldı, bütün süzgeçler tek tek okundu, hiçbir dosya değişmedi. Düzeltilenler: Low-pass 1/2/3 (orta 2/4/12), High-pass 3 (orta 20), Horizontal/Vertical ve Roberts Row/Column yer değişti, Prewitt/Sobel/FreiChen işareti, Laplacian 4 ve Laplacian Difference eklendi; Surfer'da olmayan Laplacian 5x5, LoG 5x5, Diagonal çıkarıldı. Distance Weighting = 1-max(i/(a+1), j/(b+1)), Inverse Distance = 1/uzaklık (orta 2), Gaussian Low-pass = exp(-4(x²+y²)). Toplam 74.
+- Compass sayılarını Surfer göstermiyor; onlar yayımlanmış şablon olarak kaldı. Threshold Averaging eşiği Surfer'da elle yazılır, burada kendisi seçer. General User-defined konmadı.
+- Surfer'da Rows/Cols yalnız tek sayı olur (5 ten sonra 7). 6, 8, 10 yok.
+- SURFER OTO 8: "Boy boy" bölümü (7 süzgeç x 6 boy), her (m×n) kartta kendi Rows/Cols ve "Boy boy göster".
