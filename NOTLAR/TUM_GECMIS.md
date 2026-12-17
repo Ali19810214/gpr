@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 195**
+Son güncelleme: 17.12.2026 — site **Sürüm 197**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -397,6 +397,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı 12:10: "bilgisayarda uydu programını bulamıyorum, simge yok" → masaüstüne ORBITRA GIBI.url ve UYDU ANALIZ GIBI.url (canlı siteyi açar; simgeler GPR CLAUDE YANGI INTERNETSIZ SIMGE\SIMGELER\*.ico; .url cp1251).
 - Kullanıcı 12:10: "aynısını yap, altın bulur bulmaz beni ilgilendirmez, anlatma, hiçbir şeyi söküp bırakma" → ORBİTRA GİBİ 2 / UYDU ANALİZ GİBİ 2: benim eklediğim açıklama/uyarı yazıları kaldırıldı ("Bu analiz ne yapar?" kutusu, X-Ray altı not, "renk tahmini" etiketleri, analiz sonrası uyarı satırı, kılavuzdaki uyarılar). Aday kartındaki Derinlik satırı ve orijinaldeki frekans listesi/kredi ekranları için orijinalin ekranı gerekiyor (kullanıcıdan istendi).
 - Uyduda planla: uydu_analiz_gibi ?lat=&lon=&ad= → oraya git + hedef. RADAR+ 10: kayıt satırında 🛰 Uydu (GPS'in ortası), Kayıtlar penceresinde 🛰 Uyduda planla (D.sonKonum). PORTAL+ 3: u3 araç satırında 🛰 Uydu, Dosyalar ⋮ menüsünde 🛰, Menü'de 🛰 Uyduda planla (f.konum / T3.konum). KÜRE+ 4.0: ☰ menüde 🛰 Uyduda planla (KAYIT_GPS ya da GPS). gpr.html / gr4.html / proton.html'e dokunulmadı.
+
+## s197 (17.12.2026 ~08:10) — GR-4 DEDEKTÖR 76: 🥇 ALTIN MODU (site Sürüm 197)
+- Kullanıcı 07:51: "kuyumcu arkadaşa gideceğim, GR-4'ün programına 14 / 16 / 18 / 22 ayar altınları öğreteceğim, onun dışında başka şeye ötmesin".
+- altin.js (ayrı dosya, dedektor.html'e bağlı; window.__altin): ÖTSÜN + ÖTMESİN listesi, parça başına 10 geçiş, ID = 100·Δferro/Δgüç eğimi (boştaki değer çıkarılır), karar = altına uzaklık + iki listenin yoğunluk oranı (SIKI 0,9 / NORMAL 0,7), emin değilse susar, ayar ayrılamıyorsa "14 / 18 ayar?". localStorage gr4Altin, JSON yedek.
+- HEDEF ÖĞRET'in payı ID'nin %30'uydu, "yalnız altın" için çok genişti; o bölüm değişmedi.
+- Sınır: GR-4 bobini tek ölçü verir; folyo / alüminyum altınla çakışabilir. Tablo bunu gösterir. Gerçek cihaz ve gerçek altınla henüz denenmedi.
+
+## s196 (17.12.2026 ~07:40) — ARAZİ TARAMA 11: duvar izi eşiği gerçek arazide 1,3'e indirildi
 
 ## s195 (17.12.2026 ~07:50) — ARAZİ TARAMA 10: duvar / oda izi + birleşik renk (site Sürüm 195)
 - Kullanıcı 07:29: "başka sitelerden araştır, yeni tarama usulleri bul, bizim programlara ekle". 07:32: "bir defa deneyip olmadı deme, araştır". DERS: kaynak açılmazsa sebebini bul, başka kaynak dene.
