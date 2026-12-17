@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s196 (17.12.2026): ARAZİ TARAMA 11 — duvar izi eşiği gerçek arazide ayarlandı.
 // s195 (17.12.2026): ARAZİ TARAMA 10 — duvar / oda izi, yıllar birleşik renk (duvar.js); UYDU İZ 2.0 Sentinel ve Copernicus onarımı.
 // s194 (17.12.2026): ARAZİ TARAMA 9 + MAGPRO 19 — sayfa içinde manyetik ölçüm (Chrome ayarı), 1×1 m düzeltmeleri.
 // s193 (17.12.2026): BAŞLAT düğmesi hep görünür (basla.js; ARAZİ TARAMA 8, MAGPRO 18, GR-4 80, GPR 78).
