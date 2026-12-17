@@ -695,3 +695,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Video 2: Surfer 3DEPElevation, Türkiye'de yükseklik sütunu hep 0; projeksiyon koordinatının sayısı Z diye çizilmiş.
 - KANIT: aynı adımlar boş, düz yokuşta da "oda / tünel" çizer; nokta yeri değişince odalar da yer değiştirir. Bu yöntemle yer gösterilmez.
 - Program: 🛰 Koordinattan (bütün yılların gerçek fotoğrafı, iki yarı karşılaştırması + rastgele kaydırma), 📂 Kendi ölçümüm (CSV / DAT, Kriging), 🧪 Videodaki yöntem (boş yokuş denemesiyle yan yana). GRD (DSAA), DAT, PNG çıktısı.
+
+## s208 (17.12.2026)
+- SURFER OTO 2: "Videodaki yöntem" ikinci denemesinde yuvarlama basamağı da kayar, yazı sonuca göre değişir.
+
+## s209 (17.12.2026)
+- Kullanıcı: ODA kutuları hayali, çizgiler duvara oturmuyor. Haklı çıktı. Sebep: eski çizgi bütün yılların ortalamasından çıkıyordu, yılların fotoğrafları birbirine göre yer yer 1–4 m ve her köşede farklı kayık.
+- Yeni dosya duvariz.js (DIZ): çizgi yalnız en net fotoğraftan (Bing z19, 23 cm); yönlü sırt süzgeci, eşik, inceltme, kol budama, noktaları duvar ortasına oturtma. Öbür yıllar parça parça oturtulup yalnız doğrular (parca).
+- Ölçüm (38.861, 66.567): çizgi ile duvarın en açık yeri arası ortalama 18 cm, %90'ı 46 cm altında.
+- Kapalı şekil: yalnız çizgilerin gerçekten çevirdiği yer. duvar.js içindeki dikdörtgen arama silindi.
+- Şekle dokun: dokunulan noktadan kutupsal en iyi yol; gölün yanındaki yuvarlakta denendi. Otomatik yuvarlak arama yine güvenilmez çıktı, konmadı.
+- topla(): her yıl artık parça parça oturtuluyor (tuz, birleşik renk, SURFER OTO da yararlanır). Enlem katsayısı 110540 yerine Mercator ile aynı.
