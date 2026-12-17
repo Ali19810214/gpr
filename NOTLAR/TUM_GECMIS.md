@@ -688,3 +688,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 📷 GUN.cekim: Wayback tarihi YAYIN tarihidir; gerçek gün Esri künyesinden (metadataLayerUrl, katman 4–7, SRC_DATE). Örnek: 2023-06-13 sürümü 01.04.2021'de, 2026-11-18 sürümü 14.04.2025'te çekilmiş. O günün nemi ERA5'ten.
 - UYDU İZ 2.2: tarama sürerken Temizle'ye basılırsa geç gelen sonuç çizilmez (temNo).
 - EKLENMEDİ: ⭕ yuvarlak / tümsek (kurgan) bulucu. Çember + gölge süzgeci yazıldı; yapay arazide çalıştı, ama gerçek kurganda (Küçük Salbık, 53.902867, 90.763041, ~70 m) tümseği bulamadı, çevresine yanlış daireler koydu. Yeniden denenecekse önce bu yerde sınansın. spacefromspace KH-9: ilk sayfada Özbekistan yok.
+
+## s207 (17.12.2026 ~14:00) — 🗺 SURFER OTO 1: yeni program surfer_oto.html + surfer.js (site Sürüm 207)
+- Kullanıcı 13:09, iki video (33045, 33047): "Surfer'da tek tek işliyor; biz koordinatı girelim, böyle resimler hazır çıksın".
+- Video 1: Google Earth'te 2278 nokta, GPS Visualizer ile yükseklik (SRTM 30–90 m, 0,1 m yuvarlı), Kriging 100×64, türev 90°, Laplace, Median Difference 9×7 × 90 geçiş, Range / Maximum / Lower Quartile 7×7, özel renkler. Değer 8,9e31'e çıkıyor.
+- Video 2: Surfer 3DEPElevation, Türkiye'de yükseklik sütunu hep 0; projeksiyon koordinatının sayısı Z diye çizilmiş.
+- KANIT: aynı adımlar boş, düz yokuşta da "oda / tünel" çizer; nokta yeri değişince odalar da yer değiştirir. Bu yöntemle yer gösterilmez.
+- Program: 🛰 Koordinattan (bütün yılların gerçek fotoğrafı, iki yarı karşılaştırması + rastgele kaydırma), 📂 Kendi ölçümüm (CSV / DAT, Kriging), 🧪 Videodaki yöntem (boş yokuş denemesiyle yan yana). GRD (DSAA), DAT, PNG çıktısı.
