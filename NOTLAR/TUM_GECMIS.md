@@ -717,3 +717,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 90 geçiş denendi: fotoğrafa %1 parazit eklenince leke yerleri değişiyor (benzerlik 0,29-0,62), başka yılla 0. 3 geçişte parazitle 0,99-1,00, başka yılla 0,55-0,80. Onun için 3 geçiş.
 - 2. video: 3-5-7-9 pencere, parça rengi izin büyüklüğüne göre; gri kontur, kırmızı-yeşil halka, koyu/açık zeminli kareler. 15 resim + 3B kule, ilk resim HEPSİ BİRLEŞİK.
 - Şekle dokun: gercekMi() ile iç-dış farkı en az 11 gri basamak ya da sınır çizgisi 6 basamak değilse çizmez. Kullanıcı düz otta çıkan Ş2 12x8 m şeklini anlamamıştı.
+
+## s212 (17.12.2026)
+- Kullanıcı: "güzel üstüne oturuyor; Surfer'daki bütün filtreleri kullan, bu filtrede böyle, şu filtrede böyle çıksın."
+- surfer_suzgec.js (SZG): Grid Filter ağacının tamamı (Low-pass, High-pass, Order 1/2, Shift, Gradient Directional, Embossing, Order ve Moment Statistics, Median Difference, Threshold Averaging, Compass) + Grid Calculus 11 işlem = 75 süzgeç. 3x3 sayılar yayımlanmış bilinen şablonlardır (Crane 1997); Surfer programında tek tek karşılaştırılmadı. Integrated Volume, Correlogram, Periodogram yer resmi vermediği için konmadı.
+- SURFER OTO 6, "Surfer süzgeçleri" düğmesi: galeri, renk, ışık, ters, eş eğri, Rows/Cols/Passes/Açı, zincir (Üstüne ekle), 1. ve 2. videonun hazır zinciri.
