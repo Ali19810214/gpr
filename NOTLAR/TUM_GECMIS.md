@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 203**
+Son güncelleme: 17.12.2026 — site **Sürüm 204**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -675,3 +675,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s203 (17.12.2026 ~10:32) — ARAZİ TARAMA 15: 🏛 Bilinen yerler düzeltildi (site Sürüm 203)
 - Sebep: Overpass sunucuları dolu ya da bozuktu (502, zaman aşımı, veritabanı hatası). İkinci kaynak eklendi: Wikidata (tuz.js vikiYer). İkisi birlikte sorulur, biri cevap verirse liste açılır, kaynak listenin altında yazar.
 - Altın modu sohbetinden yüklendi. İki sohbet aynı depoya yazıyor: yüklemeden önce mutlaka origin/main son sürümünü al.
+
+## s204 (17.12.2026 ~11:15) — ARAZİ TARAMA 16 + UYDU İZ 2.1: 🧹 Temizle, her katmanda perde (site Sürüm 204)
+- Kullanıcı 11:01 (bilgisayar fotoğrafı): renkli çekim karesini kapatamıyor, baştan başlayamıyor, kaydırıcı yok; UYDU İZ'in yükselti renginde de yok.
+- temizleHep() (#temB, kırmızı): bütün katmanlar, işaretler, yan yana, UYDU İZ ve ORBİTRA katmanı kapanır; kayıt SİLİNMEZ (GIZ), ↩ Geri al. #cbKart: çekim karesi için renk kaydırıcısı, ⇔ perde (isiP bölmesi), Haritadan kaldır, Tamamen sil.
+- UYDU İZ 2.1: #kb çubuğu (renk, perde, Temizle), ovP bölmesi. Höyük listesinde 60.000 m²'den büyük ya da 25 m'den yüksek yer (dağ, sırt) çıkmaz.
+- KURAL: haritaya renk / katman koyan her şeyin yanında kapat + kaydırıcı + perde olmalı.
