@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s194 (17.12.2026): ARAZİ TARAMA 9 + MAGPRO 19 — sayfa içinde manyetik ölçüm (Chrome ayarı), 1×1 m düzeltmeleri.
 // s193 (17.12.2026): BAŞLAT düğmesi hep görünür (basla.js; ARAZİ TARAMA 8, MAGPRO 18, GR-4 80, GPR 78).
 // s192 (17.12.2026): bütün programlar denendi; ARAZİ TARAMA 7 (hızlı gizli iz, telefon düzeni, silme), yeni.js (yeni sürüm haberi).
 // s191 (17.12.2026): ARAZİ TARAMA 6 — 📚 GİZLİ İZ (yıllar üst üste, işaretli resim); menüde ve MAGPRO’da düğmesi.

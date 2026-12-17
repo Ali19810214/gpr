@@ -32,7 +32,7 @@ function ayarEt() { $("yGainY").textContent = "%" + $("yGain").value; $("yMulY")
 $("yKay").onclick = () => { Object.assign(AY, {auto: $("yAuto").checked, gain: +$("yGain").value, mul: +$("yMul").value, smart: $("ySmart").checked, yuk: +$("yYuk").value, adim: +$("yAdim").value, db: +$("yDb").value, span: +$("ySpan").value, yog: +$("yYog").value, pal: $("yPal").value, duz: $("yDuz").checked, ses: $("ySes").checked, esik: +$("yEsik").value, uyku: $("yUyku").checked, otoKay: $("yOtoKay").checked}); kay("ayar", AY);
   $("anDb").value = AY.db; $("pSec").value = AY.pal; anDurum(); bildir("Ayarlar kaydedildi"); };
 $("sesB").onclick = () => { AY.ses = !AY.ses; $("ySes").checked = AY.ses; kay("ayar", AY); ayarEt(); sesHazir(); };
-const kazanc = () => AY.auto ? 5.5 : (AY.gain / 100) * AY.mul * 0.7;
+const kazanc = () => AY.auto ? 2.4 : (AY.gain / 100) * AY.mul * 0.7;   // s194: otomatikte 1:1 gerçek µT (önce ×2,3 büyük yazıyordu)
 
 // ---------------- sekmeler ----------------
 let AKTIF = "s_cek";
@@ -41,19 +41,19 @@ document.querySelectorAll("#sekme button").forEach(b => b.onclick = () => { docu
 function sekmeGit(id) { document.querySelector(`#sekme button[data-s="${id}"]`).click(); }
 
 // ---------------- sensör ----------------
-const S = {var: false, ham: NaN, taban: NaN, ema: NaN, deg: 0, dHam: 0, tareL: null, akis: [], son: 0};
+const S = {L: [], var: false, ham: NaN, taban: NaN, ema: NaN, deg: 0, dHam: 0, tareL: null, akis: [], son: 0};
 let sesCtx = null; const sesHazir = () => { if (AY.ses && !sesCtx) try { sesCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} };
 function bip(f) { if (!sesCtx) return; const o = sesCtx.createOscillator(), g = sesCtx.createGain(); o.frequency.value = f; g.gain.value = 0.15; o.connect(g); g.connect(sesCtx.destination); o.start(); o.stop(sesCtx.currentTime + 0.075); }
 function ornekGeldi(x, y, z) {
-  const b = Math.sqrt(x * x + y * y + z * z); S.ham = b; S.xy = [x, y]; S.son = performance.now();
+  const b = Math.sqrt(x * x + y * y + z * z); S.ham = b; S.xy = [x, y]; S.son = performance.now(); S.L.push([S.son, b]); while (S.L.length && S.son - S.L[0][0] > 400) S.L.shift();
   if (S.tareL) { S.tareL.push(b); const hedef = AY.smart ? 5 : 100; if (AY.smart) $("canliA").textContent = `Referans Alınıyor: ${S.tareL.length} / 5 - Cihazı sabit tutun`;
-    if (S.tareL.length >= hedef) { const o = S.tareL.reduce((a, c) => a + c, 0) / S.tareL.length; S.taban = o; S.ema = o; S.tareL2 = S.tareL; S.tareL = null; const gr = Math.sqrt(S.tareL2.reduce((a, c) => a + (c - o) * (c - o), 0) / S.tareL2.length); bildir(`⚖ Zemin: ${o.toFixed(2)} µT · gürültü ±${gr.toFixed(2)} µT ✓`, 4); $("canliA").textContent = durumYazi(); } }
+    if (S.tareL.length >= hedef) { const o = S.tareL.reduce((a, c) => a + c, 0) / S.tareL.length; S.taban = o; S.ema = o; S.tareL2 = S.tareL; S.tareL = null; const gr = Math.sqrt(S.tareL2.reduce((a, c) => a + (c - o) * (c - o), 0) / S.tareL2.length); S.gur = gr; bildir(`⚖ Zemin: ${o.toFixed(2)} µT · gürültü ±${gr.toFixed(2)} µT ✓`, 4); $("canliA").textContent = durumYazi(); } }
   if (!Number.isFinite(S.taban)) { S.taban = b; S.ema = b; }
   const a = Math.abs(b - S.ema) > 0.18 ? 0.85 : 0.35; S.ema += (b - S.ema) * a;
   const k = kazanc(), d = (k / 2.4) * (S.ema - S.taban), db = AY.db / 100; S.dHam = S.ema - S.taban;
-  S.deg = kis(d > db ? d - db : d < -db ? d + db : d * 0.25, -150, 150);
+  S.deg = kis(Math.abs(d) > db ? d - 0.75 * db * Math.sign(d) : d * 0.25, -150, 150);   // eşikte sıçrama yok
   S.akis.push(S.deg); if (S.akis.length > 400) S.akis.shift();
-  const f15 = (k / 4.5) * (b - S.taban), es = AY.esik / 15;
+  const f15 = ((AY.auto ? 5.5 : k) / 4.5) * (b - S.taban), es = AY.esik / 15;
   if (AY.ses && Math.abs(f15) > es && performance.now() - (S.bipT || 0) > kis(600 / (Math.abs(f15) * 1.5 + 1), 40, 600)) { S.bipT = performance.now(); bip(f15 > 0 ? 1400 : 380); }
 }
 // s172: MAGPRO APK (Android kabuğu) manyetometreyi doğrudan buraya verir: MAGPRO_SENS(x, y, z) µT
@@ -129,10 +129,12 @@ function hucreSira(G, k) { if (cift(G)) { const j = k % (2 * G.ny); return [Math
 const siraK = (g, i) => { const x = i % g.nx, y = (i / g.nx) | 0; return x * g.ny + (g.yol === "z" && x % 2 ? g.ny - 1 - y : y); };
 function sonrakiK(g) { if (cift(g)) return C.kc < 2 * g.nx * g.ny ? C.kc : -1; if (C.sec != null) return C.sec; const n = g.nx * g.ny, alin = new Set(g.sira); if (alin.size >= n) return -1; const son = C.sonI != null ? C.sonI : g.sira.length ? g.sira[g.sira.length - 1] : -1, k0 = son < 0 ? 0 : siraK(g, son) + 1;
   for (let q = 0; q < n; q++) { const k = (k0 + q) % n; if (!alin.has(gIdx(g, ...hucreSira(g, k)))) return k; } return -1; }
+// s194: ızgarada hücre değeri = son 0,4 sn'nin ortalaması − taban, eşiksiz (tek okuma gürültüyü hücreye yazıyordu)
+function ortDeger() { const L = S.L.filter(q => performance.now() - q[0] <= 400); if (!L.length) return [S.deg, S.dHam]; const r = L.reduce((a, q) => a + q[1], 0) / L.length - S.taban; return [kis(r * kazanc() / 2.4, -150, 150), r]; }
 function ornekAl() { if (!C.aktif || C.mod !== "grid" || !G) return; const k = sonrakiK(G); if (k < 0) { bildir("Tarama Tamamlandı, Lütfen Kaydedin veya Sıfırlayın."); return; }
-  if (cift(G)) { const ny = G.ny, [x, y] = hucreSira(G, k), i = gIdx(G, x, y), don = Math.floor(k / ny) % 2 === 1; ciftKoy(G, i, don, S.deg, S.dHam); if (!G.sira.includes(i)) G.sira.push(i); C.kc = k + 1;
+  if (cift(G)) { const ny = G.ny, [x, y] = hucreSira(G, k), i = gIdx(G, x, y), don = Math.floor(k / ny) % 2 === 1; ciftKoy(G, i, don, ...ortDeger()); if (!G.sira.includes(i)) G.sira.push(i); C.kc = k + 1;
     if (C.kc >= 2 * G.nx * ny) { C.hat = G.nx - 1; clearInterval(C.oto); bildir("Tüm hatlar tamamlandı. Kayıt hazırlanıyor…"); setTimeout(cekKaydet, 600); } else { C.hat = Math.floor(C.kc / (2 * ny)); if (C.kc % ny === 0) bildir(don ? `Yeni Hat: ${C.hat + 1}` : `↩ HAT ${C.hat + 1} dönüş`, 1.5); } sayacYaz(); canliHarCiz(); return; }
-  const [x, y] = hucreSira(G, k), i = gIdx(G, x, y), yeni = !G.sira.includes(i); C.geri.push([{i, v: G.v[i], r: G.r[i], yeni}]); G.v[i] = S.deg; G.r[i] = S.dHam; if (yeni) G.sira.push(i); C.sonI = i; C.sec = null;
+  const [x, y] = hucreSira(G, k), i = gIdx(G, x, y), yeni = !G.sira.includes(i); C.geri.push([{i, v: G.v[i], r: G.r[i], yeni}]); [G.v[i], G.r[i]] = ortDeger(); if (yeni) G.sira.push(i); C.sonI = i; C.sec = null;
   const s = sonrakiK(G); if (s >= 0) { const h = Math.floor(s / G.ny); if (h !== x) bildir(`Yeni Hat: ${h + 1}`, 1.5); C.hat = h; }
   else { C.hat = G.nx - 1; clearInterval(C.oto); bildir("Tüm hatlar tamamlandı. Kayıt hazırlanıyor…"); setTimeout(cekKaydet, 600); }
   sayacYaz(); canliHarCiz(); }
@@ -159,8 +161,8 @@ function hatlardanG(canli) {
     const g = gYeni(N, ny, N > 1 ? W / (N - 1) : W, L / (ny - 1), "Saha_" + tarihAd(), "telefon-saha");
     if (yol === "c") { g.yol = "c"; hatlar.slice(0, 2 * N).forEach((h, q) => { const x = q >> 1, don = q % 2 === 1, s = yeniden(h, ny), sr = yeniden(hatlarR[q], ny); if (don) { s.reverse(); sr.reverse(); } for (let y = 0; y < ny; y++) { const i = gIdx(g, x, y); ciftKoy(g, i, don, s[y], sr[y]); if (!don) g.sira.push(i); } }); if (!canli) ciftBitir(g); }
     else for (let x = 0; x < N; x++) { const h = hatlar[x], hr = hatlarR[x]; if (!h) continue; let s = yeniden(h, ny), sr = yeniden(hr, ny); if (yol === "z" && x % 2) { s.reverse(); sr.reverse(); } for (let y = 0; y < ny; y++) { g.v[gIdx(g, x, y)] = s[y]; g.r[gIdx(g, x, y)] = sr[y]; g.sira.push(gIdx(g, x, y)); } }
-    // eksik hatlar nötr zeminle (0) dengelenir
-    if (!canli) for (let i = 0; i < g.v.length; i++) if (!Number.isFinite(g.v[i])) { g.v[i] = 0; g.r[i] = 0; }
+    // eksik hatlar boş kalır (s194: önce 0 yazılıyordu, sahte iz yapıyordu)
+    
     return g; }
   // logger: her hat en uzun hattın örnek sayısına; adım aralığı ayardan
   const ny = Math.max(...hatlar.map(h => h.length)), a = AY.adim / 100, g = gYeni(hatlar.length, ny, a, a, "Logger_" + tarihAd(), "telefon-logger");
@@ -176,7 +178,7 @@ function gpsdenG() { const P = C.gps; if (P.length < 4) return null; const la0 =
 function cekKaydet() {
   if (!C.aktif && !G) { bildir("Kaydedilecek veri bulunamadı!"); return; }
   let g = C.mod === "grid" ? G : C.mod === "gps" ? gpsdenG() : hatlardanG(); cekBitir();
-  if (g && C.mod !== "gps" && C.konum) g.konum = C.konum; ciftBitir(g);
+  if (g && C.mod !== "gps" && C.konum) g.konum = C.konum; ciftBitir(g); if (g) g.gur = S.gur;
   if (!g || !g.v.some(Number.isFinite)) { bildir("Kaydedilecek veri yok!"); return; }
   const plan = hedefHat(), alinan = C.mod === "grid" ? Math.ceil(g.sira.length / g.ny) : C.mod === "gps" ? new Set(C.gps.map(p => p.hat)).size : C.hatlar.length + (C.hatV.length > 1 ? 1 : 0);
   const ad = prompt(`Planlanan: ${plan} Hat | Alınan: ${alinan} Hat\nProje Adı:`, g.ad); if (ad === null) { bildir("Kaydetme iptal — veri ANALİZ ekranında"); } else g.ad = ad.trim() || g.ad;
@@ -228,19 +230,23 @@ function deger(P, x, y) { const g = G, fx = kis(x / g.dx, 0, g.nx - 1), fy = kis
   const x0 = Math.min(g.nx - 2, Math.floor(fx)), y0 = Math.min(g.ny - 2, Math.floor(fy)); if (g.nx < 2 || g.ny < 2) return P.v[0]; const ax = fx - x0, ay = fy - y0, v = (xx, yy) => P.v[yy * g.nx + xx];
   return v(x0, y0) * (1 - ax) * (1 - ay) + v(x0 + 1, y0) * ax * (1 - ay) + v(x0, y0 + 1) * (1 - ax) * ay + v(x0 + 1, y0 + 1) * ax * ay; }
 // hedef bulma: median ± es·σ(MAD) eşik, bağlı bölgeler; derinlik yarı-genişlik
-function hedefBul(P, minAbs) { const g = G, v = P.v, n = v.length, m = medyan(v), mad = medyan(v.map(q => Math.abs(q - m))) * 1.4826 || 1e-6, es = Math.max(AN.es * mad * (g.pc ? 1.75 : 1), minAbs == null ? (g.dem ? 0.05 : AN.db) : minAbs, 1e-9), H = [];
+function hedefBul(P, minAbs) { const g = G, mt = !g.pc && !g.dem && !g.yer, tel = mt && /^telefon/.test(g.kaynak || ""), v = P.v, n = v.length, m = medyan(v), mad = medyan(v.map(q => Math.abs(q - m))) * 1.4826 || 1e-6, es = Math.max(AN.es * mad * (g.pc ? 1.75 : 1), minAbs == null ? (g.dem ? 0.05 : AN.db) : minAbs, tel && AN.f !== "tilt" ? Math.max(0.5, 2.5 * (g.gur || 0)) : 0, g.pc ? 3.5 * (g.gur || 0) : 0, 1e-9), enAz = g.pc ? Math.max(4, g.mpp ? Math.ceil(4 * g.mpp * g.mpp / (g.dx * g.dy)) : 4) : 2, H = [];
   for (const isaret of [-1, 1]) { const gor = new Uint8Array(n); for (let i = 0; i < n; i++) { if (gor[i] || isaret * (v[i] - m) < es) continue; const st = [i], hc = []; gor[i] = 1; while (st.length) { const j = st.pop(); hc.push(j); const x = j % g.nx, y = (j / g.nx) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= g.nx || yy >= g.ny) continue; const k = yy * g.nx + xx; if (!gor[k] && isaret * (v[k] - m) >= es) { gor[k] = 1; st.push(k); } } }
-      if (hc.length < (g.pc ? 4 : 2) && g.nx * g.ny > 20) continue; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, pk = hc[0]; for (const j of hc) { const x = j % g.nx, y = (j / g.nx) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); if (isaret * v[j] > isaret * v[pk]) pk = j; }
+      if (hc.length < enAz && (g.pc || g.nx * g.ny > 20)) continue; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, pk = hc[0]; for (const j of hc) { const x = j % g.nx, y = (j / g.nx) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); if (isaret * v[j] > isaret * v[pk]) pk = j; }
       const px = pk % g.nx, py = (pk / g.nx) | 0, tep = v[pk] - m, yari = (a, b, d) => { let s = 0; for (const yon of [-1, 1]) { let k = 1; while (true) { const q = a(k * yon); if (q === undefined || isaret * (q - m) < isaret * tep / 2) break; k++; } s += (k - 0.5) * d; } return s / 2; };
       const hx = yari(k => { const x = px + k; return x >= 0 && x < g.nx ? v[py * g.nx + x] : undefined; }, 0, g.dx), hy = yari(k => { const y = py + k; return y >= 0 && y < g.ny ? v[y * g.nx + px] : undefined; }, 0, g.dy), x12 = Math.min(hx, hy), z = Math.max(0, x12 - (g.yuk || 0) / 100);
-      H.push({tur: isaret < 0 ? "bos" : "met", x0, x1, y0, y1, w: (x1 - x0 + 1) * g.dx, h: (y1 - y0 + 1) * g.dy, px, py, tepe: v[pk], derin: z, derinA: [z * 0.8, z * 1.3], alan: hc.length}); } }
-  H.sort((a, b) => Math.abs(b.tepe - m) - Math.abs(a.tepe - m)); if (g.pc) H.length = Math.min(H.length, 20); let no = {bos: 0, met: 0}; H.forEach(h => { if (g.yer) h.derin = NaN; h.ad = (g.yer ? g.yer[h.tur] : g.dem ? (h.tur === "bos" ? "ÇÖKÜNTÜ-" : "KABARIKLIK-") : (h.tur === "bos" ? "ODA-" : "METAL-")) + (++no[h.tur]); }); return H; }
+      const kenar = mt && (px === 0 || py === 0 || px === g.nx - 1 || py === g.ny - 1); H.push({kenar, tur: isaret < 0 ? "bos" : "met", x0, x1, y0, y1, w: (x1 - x0 + 1) * g.dx, h: (y1 - y0 + 1) * g.dy, px, py, tepe: v[pk], derin: kenar ? NaN : z, derinA: kenar ? [NaN, NaN] : [z * 0.8, z * 1.3], alan: hc.length}); } }
+  H.sort((a, b) => Math.abs(b.tepe - m) - Math.abs(a.tepe - m)); if (g.pc) H.length = Math.min(H.length, 20); 
+  // s194: demirin artı ve eksi kutbu yan yana çıkar → tek hedef (önce eksi kutba "ODA" deniyordu)
+  if (mt && AN.k !== "G") for (let i = 0; i < H.length; i++) { const h = H[i]; for (let j = i + 1; j < H.length; j++) { const e = H[j]; if (e.tur === h.tur || h.es) continue; const u = Math.hypot((h.px - e.px) * g.dx, (h.py - e.py) * g.dy); if (u <= Math.max(0.8, 1.5 * Math.max(h.w, h.h, e.w, e.h)) && u <= 4 && Math.abs(e.tepe - m) > 0.08 * Math.abs(h.tepe - m)) { h.es = {px: e.px, py: e.py, tepe: e.tepe, tur: e.tur}; h.tur = "met"; H.splice(j--, 1); } } }
+  let no = {bos: 0, met: 0, eksi: 0}; H.forEach(h => { if (g.yer) h.derin = NaN; const kucuk = mt && h.tur === "bos" && Math.max(h.w, h.h) < 1; if (kucuk) { h.eksi = true; h.ad = "EKSİ-" + (++no.eksi); return; } h.ad = (g.yer ? g.yer[h.tur] : g.dem ? (h.tur === "bos" ? "ÇÖKÜNTÜ-" : "KABARIKLIK-") : (h.tur === "bos" ? "ODA-" : "METAL-")) + (++no[h.tur]); }); return H; }
 function anDurum() { AN.f = $("fSec").value; AN.db = +$("anDb").value / 100; AN.gain = +$("anGain").value / 100; AN.span = +$("anSpan").value / 100; AN.es = +$("anEs").value / 10;
   $("anGainY").textContent = AN.gain.toFixed(2) + "×"; $("anSpanY").textContent = "%" + Math.round(AN.span * 100); $("anDbY").textContent = AN.db.toFixed(2); $("anEsY").textContent = AN.es.toFixed(1);
   $("kV").classList.toggle("ac", AN.k === "V"); $("kG").classList.toggle("ac", AN.k === "G"); $("kYum").classList.toggle("ac", AN.yum); $("kDuz").classList.toggle("ac", !AN.yum); $("kVeri").classList.toggle("ac", AN.veri); $("kZig").classList.toggle("ac", AN.zig); anCiz(); }
 ["fSec", "pSec"].forEach(i => $(i).onchange = anDurum); ["anGain", "anSpan", "anDb", "anEs"].forEach(i => $(i).oninput = anDurum);
 $("kV").onclick = () => { AN.k = "V"; anDurum(); }; $("kG").onclick = () => { AN.k = "G"; anDurum(); }; $("kYum").onclick = () => { AN.yum = true; anDurum(); }; $("kDuz").onclick = () => { AN.yum = false; anDurum(); }; $("kVeri").onclick = () => { AN.veri = !AN.veri; anDurum(); }; $("kZig").onclick = () => { AN.zig = !AN.zig; anDurum(); bildir("Yön / Zigzag Çizgi Düzeltme: " + (AN.zig ? "AKTİF" : "KAPALI")); };
 $("olcB").onclick = () => { AN.olcMod = !AN.olcMod; AN.olc = AN.olcMod ? [] : null; $("olcB").classList.toggle("ac", AN.olcMod); $("olcY").textContent = AN.olcMod ? "İki noktaya dokunun" : ""; anCiz(); };
+const enAzRenk = g => /^telefon/.test(g.kaynak || "") && AN.k === "V" && AN.f !== "tilt" ? 1 : 1e-9;   // s194: 1 µT altı oynama kırmızı / mavi boyanmaz
 const ANCIZ = {ml: 0, mt: 0, W: 0, Hh: 0, sx: 1, sy: 1};
 function anCiz() {
   if (AKTIF !== "s_an") return; const c = $("isi");
@@ -248,7 +254,7 @@ function anCiz() {
   const g = G, P = islem(g); AN.P = P; AN.H = hedefBul(P); const Wm = g.dx * (g.nx - 1) || g.dx, Hm = g.dy * (g.ny - 1) || g.dy;
   const r = c.getBoundingClientRect(), K = DPR(), ml = 46 * K, mb = 34 * K, mt = 10 * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, (innerWidth < 1000 ? 0.36 : 0.62) * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
   Object.assign(ANCIZ, {ml, mt, plotW, plotH, Wm, Hm});
-  const F = P.v.filter(Number.isFinite), m0 = medyan(F), mx = Math.max(...F.map(q => Math.abs(q - m0)), 1e-9), span = Math.max(1e-6, mx * AN.span / AN.gain), pal = PAL[$("pSec").value] || PAL.classic, yog = AY.yog / 100;
+  const F = P.v.filter(Number.isFinite), m0 = medyan(F), mx = Math.max(...F.map(q => Math.abs(q - m0)), enAzRenk(g)), span = Math.max(1e-6, mx * AN.span / AN.gain), pal = PAL[$("pSec").value] || PAL.classic, yog = AY.yog / 100;
   x.fillStyle = "#0a1424"; x.fillRect(0, 0, W, Hh);
   const iw = Math.max(2, Math.round(plotW / (AN.yum ? 3 : 1))), ih = Math.max(2, Math.round(plotH / (AN.yum ? 3 : 1))), ic = document.createElement("canvas"); ic.width = iw; ic.height = ih; const ig = ic.getContext("2d"), I = ig.createImageData(iw, ih);
   for (let py = 0; py < ih; py++) for (let px = 0; px < iw; px++) { const X = px / (iw - 1) * Wm, Y = (1 - py / (ih - 1)) * Hm; let d = deger(P, X, Y) - m0; if (Math.abs(d) < AN.db) d *= 0.25; const t = 0.5 + 0.5 * kis(d / span, -1, 1), [rr, gg, bb] = pal(t), o = 4 * (py * iw + px);
@@ -277,9 +283,10 @@ function anCiz() {
   $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (konumOf(g) && window.UCEK ? ` · Y yönü ${UCEK.yonAd(konumOf(g).aci)}` : "") + (Number.isFinite(g.fark) ? ` · çift yön (gidiş-dönüş farkı ${fmt(g.fark)} µT)` : "") + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
   hedefYaz(); kesitCiz(); hamCiz(); if (window.UCEK) UCEK.analiz(); }
 function hedefYaz() { const d = $("hedefler"); if (!AN.H.length) { d.innerHTML = "Eşiği aşan anomali yok — Zemin homojen ve dengeli."; return; }
-  d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.yer ? G.yer[h.tur + "A"] : G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.yer ? "" : G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · tahmini derinlik ${h.derinA[0].toFixed(1)}–${h.derinA[1].toFixed(1)} m`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
+  d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.yer ? G.yer[h.tur + "A"] : G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.es ? "artı ve eksi kutup yan yana (demir işareti)" : h.eksi ? "küçük eksi bölge (oda değil; demirin öbür kutbu ya da toprak olabilir)" : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.yer ? "" : G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · ${derYaz(h)}`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
   d.querySelectorAll(".hedef").forEach(e => e.onclick = () => { const h = AN.H[+e.dataset.i]; AN.cur = [h.px * G.dx, h.py * G.dy]; anCiz(); bilgiYaz(); }); }
-const dYaz = h => G && G.yer ? "" : ` ~${h.derin.toFixed(1)} m`;   // s188: bilgisayar taraması (renk / tarih / bitki) derinlik vermez
+const derYaz = h => h.kenar ? "alanın kenarında kesik, derinlik hesaplanmaz: alanı o yana kaydırıp yeniden çekin" : h.derinA[1] < 0.1 ? "yüzeye yakın" : `tahmini derinlik ${h.derinA[0].toFixed(2)}–${h.derinA[1].toFixed(2)} m`;
+const dYaz = h => G && G.yer || !Number.isFinite(h.derin) ? "" : ` ~${h.derin.toFixed(1)} m`;   // s188: bilgisayar taraması (renk / tarih / bitki) derinlik vermez
 const birim = () => G && G.yer ? " " + G.yer.birim : G && G.dem ? " m" : AN.f === "tilt" ? "°" : " µT";
 function bilgiYaz() { if (!AN.cur || !AN.P) return; const [X, Y] = AN.cur, v = deger(AN.P, X, Y); let dz = "—"; const h = AN.H.find(h => X >= (h.x0 - 0.5) * G.dx && X <= (h.x1 + 0.5) * G.dx && Y >= (h.y0 - 0.5) * G.dy && Y <= (h.y1 + 0.5) * G.dy); if (h && Number.isFinite(h.derin)) dz = "~" + h.derin.toFixed(2) + "m";
   $("anBilgi").innerHTML = `X: ${X.toFixed(2)}m | Y: ${Y.toFixed(2)}m | DEĞER: ${fmt(v, 2)}${birim()} | DERİNLİK: ${dz}<br><em id="anMod">${$("anMod") ? $("anMod").textContent : ""}</em>`; }
@@ -301,10 +308,11 @@ function sahaRaporu() { if (!G || !AN.P) return null;
   if (G.yer) return `BİLGİSAYAR TARAMA RAPORU — ${G.ad}\nTarih: ${new Date().toLocaleString("tr-TR")}\nIzgara: ${G.nx}x${G.ny} · ${(G.dx * (G.nx - 1)).toFixed(1)} m × ${(G.dy * (G.ny - 1)).toFixed(1)} m\nKaynak: ${G.kaynak}\n\nİzler:\n${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, ${G.yer[h.tur + "A"]}, tepe ${fmt(h.tepe, 2)}${birim()}` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- belirgin iz yok"}`;
   if (G.dem) return `DEM ÖN KEŞİF RAPORU — ${G.ad}\nTarih: ${new Date().toLocaleString("tr-TR")}\nIzgara: ${G.nx}x${G.ny} · ${(G.dx * (G.nx - 1)).toFixed(1)} m × ${(G.dy * (G.ny - 1)).toFixed(1)} m · Kaynak: ${G.kaynak}\nMerkez: ${G.lat ? G.lat.toFixed(6) + ", " + G.lon.toFixed(6) : "—"}\n\nYüzey anomalileri (çevresine göre, metre):\n${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, derinlik ~${h.derin.toFixed(1)} m, tepe ${fmt(h.tepe, 2)} m` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- belirgin çöküntü / kabarıklık yok"}\n\nSaha Tavsiyesi: İşaretli yerleri sahada manyetometre / GPR ile tarayın.`; const v = AN.P.v, m = medyan(v), d = v.map(q => q - m), mx = Math.max(...d.map(Math.abs)), neg = d.filter(q => q <= -0.3), pos = d.filter(q => q >= 0.3), sN = -neg.reduce((a, q) => a + q, 0), sP = pos.reduce((a, q) => a + q, 0), mad = medyan(d.map(Math.abs)) * 1.4826;
   const gur = kis(Math.round(mad / Math.max(0.1, mx) * 100), 0, 100), mineral = pos.length + neg.length > 0.42 * v.length && mad > 0.5 * mx, homojen = mx < 0.3 || !AN.H.length;
-  let tur, tav, guv; const b = AN.H.find(h => h.tur === "bos"), t = AN.H.find(h => h.tur === "met"), dipol = b && t && Math.hypot(b.px - t.px, b.py - t.py) <= 4;
+  let tur, tav, guv; const b = AN.H.find(h => h.tur === "bos" && !h.eksi), t = AN.H.find(h => h.tur === "met"), dipol = AN.H[0] && AN.H[0].es, eksi = AN.H[0] && AN.H[0].eksi;
   if (mineral) { tur = "Yüksek Zemin Paraziti / Belirgin Hedef Yok"; tav = "Aşırı mineral zemin. Eşik ayarını yükseltip eşit adımlarla tekrar tarayın."; guv = 50; }
   else if (homojen) { tur = "Nötr / Düz Zemin"; tav = "Zemin homojen ve dengeli. Belirgin bir anomali saptanmadı."; guv = 75; }
   else if (dipol) { tur = "Ferromanyetik Kütle / Metal Dipolü"; tav = "Yüksek dipol yoğunluğu. Çapraz geçişle lokal teyit taraması önerilir."; guv = 90; }
+  else if (eksi) { tur = "Küçük eksi bölge"; tav = "Oda / boşluk demek için küçük. Alanı büyütüp (en az 3×3 m) çift yönlü yeniden çekin."; guv = 50; }
   else if (b && t) { tur = "Karmaşık Anomali (Boşluk + Metal)"; tav = "Karmaşık sinyal. Oda/boşluk içi metal kütlesini derinlik katmanlarıyla ayrıştırın."; guv = 76; }
   else if (b) { tur = "Yapısal Boşluk / Mahzen (düşük manyetik)"; tav = "Belirgin negatif hacim. 3D İzoyüzey ekranında sınırları inceleyin."; guv = 85; }
   else { tur = "Ferromanyetik Kütle / Metal"; tav = "Yüksek dipol yoğunluğu. Çapraz geçişle lokal teyit taraması önerilir."; guv = 85; }
@@ -318,7 +326,7 @@ Güven Skoru: %${guv}
 Zemin Mineral Paraziti: ${gur > 60 ? "Yüksek" : gur > 30 ? "Orta" : "Düşük"} (%${gur})
 Maksimum Manyetik Pik: ${fmt(mx * Math.sign(d.reduce((a, q) => Math.abs(q) > Math.abs(a) ? q : a, 0)), 2)} µT
 ${h ? `Hedef Merkez Konumu: X: ${(h.px * G.dx).toFixed(2)} m | Y: ${(h.py * G.dy).toFixed(2)} m
-Tahmini Merkez Derinlik: ${h.derinA[0].toFixed(2)} m – ${h.derinA[1].toFixed(2)} m (yarı-genişlik, sensör ${G.yuk || 0} cm)
+Derinlik: ${derYaz(h)} (yarı-genişlik, sensör ${G.yuk || 0} cm)
 Hedef Ölçüsü: ${h.w.toFixed(2)} m x ${h.h.toFixed(2)} m` : ""}
 Tahmini Kütle Boyutu: ${boy}
 Morfolojik Uzanım: ${uz}
@@ -327,7 +335,7 @@ Negatif hücre: ${neg.length} (toplam ${sN.toFixed(1)}) · Pozitif hücre: ${pos
 Saha Tavsiyesi: ${tav}
 
 Hedef listesi:
-${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ~${h.derin.toFixed(1)} m` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- yok"}`; }
+${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ${derYaz(h)}` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- yok"}`; }
 $("aiB").onclick = () => { const r = sahaRaporu(); if (!r) { bildir("Veri yok"); return; } modal("🧠 SAHA ANALİZ RAPORU", `<pre class="r">${r.replace(/</g, "&lt;")}</pre><div class="sat"><button class="d" id="rPay">📤 RAPORU PAYLAŞ</button></div>`); $("rPay").onclick = () => paylas(G.ad + "_rapor.txt", r, "text/plain"); };
 $("pdfB").onclick = () => { if (!G) return; const r = sahaRaporu(), img = $("isi").toDataURL("image/png"); $("rapor").innerHTML = `<div style="font-family:system-ui;padding:16px"><h2 style="margin:0">MAGPRO GİBİ — ANALİZ RAPORU</h2><div>Dosya: ${G.ad} · Tarih: ${new Date().toLocaleString("tr-TR")}</div><div>İstasyon Sayısı: ${G.v.filter(Number.isFinite).length} Nokta · Adım Aralığı: ${G.dx.toFixed(2)} Metre</div><h3>${G.yer ? "UYDU" : G.dem ? "YÜKSEKLİK" : "MANYETİK"} ISI HARİTASI (${AN.f === "ham" ? "HAM" : "FİLTRELİ"})</h3><img src="${img}" style="width:100%;max-width:760px;background:#0a1424"><h3>ANALİZ ÖZETİ</h3><pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">${r.replace(/</g, "&lt;")}</pre></div>`; setTimeout(() => { if (window.Android && Android.yazdir) Android.yazdir(); else print(); }, 300); };
 $("pngB").onclick = () => G && $("isi").toBlob(b => indir(G.ad + ".png", b, "image/png"));
