@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s208 (17.12.2026): SURFER OTO 2 — ikinci denemede yuvarlama basamağı da kayar.
 // s207 (17.12.2026): yeni program surfer_oto.html + surfer.js (Surfer adımları tek düğmede).
 // s206 (17.12.2026): ARAZİ TARAMA 17 — 📷 gerçek çekim günü, 📅 ölçüm günü; UYDU İZ 2.2 — tarama sürerken Temizle düzeltildi.
 // s204 (17.12.2026): ARAZİ TARAMA 16 — 🧹 Temizle, çekim karesine perde / kaydırıcı / gizle; UYDU İZ 2.1 — perde, kaydırıcı, temizle.
