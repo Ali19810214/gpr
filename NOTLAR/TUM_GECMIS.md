@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 202**
+Son güncelleme: 17.12.2026 — site **Sürüm 203**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -671,3 +671,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - sw.js: ?v= numaralı betik eski kopyadan verilmez (s201'de sayfa yeni, tuz.js eski kalmıştı). Yeni betik değişince sayfadaki ?v= artırılmalı.
 - s201 sitede denendi: 🌡 ısı haritası çalıştı (23,6–28,3 °C), tuz izi 15 → 8 yer (yol elendi), 🏛 bilinen yerler Overpass'tan cevap ALAMADI (3 deneme), doğrulanmadı.
 - s202 kullanıcının onayıyla 10:20'de yüklendi.
+
+## s203 (17.12.2026 ~10:32) — ARAZİ TARAMA 15: 🏛 Bilinen yerler düzeltildi (site Sürüm 203)
+- Sebep: Overpass sunucuları dolu ya da bozuktu (502, zaman aşımı, veritabanı hatası). İkinci kaynak eklendi: Wikidata (tuz.js vikiYer). İkisi birlikte sorulur, biri cevap verirse liste açılır, kaynak listenin altında yazar.
+- Altın modu sohbetinden yüklendi. İki sohbet aynı depoya yazıyor: yüklemeden önce mutlaka origin/main son sürümünü al.
