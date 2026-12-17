@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 12</title>
+<title>ARAZİ TARAMA · Sürüm 13</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 12</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 13</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -175,7 +175,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
     <div id="yanS"><button data-y="uy" class="on">🛰 Uydu taraması</button><button data-y="cek">🧲 Arazi çekimi</button></div>
     <div id="yUy">
     <div class="kut">
-     <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button id="yilB" class="a" style="flex:1;padding:11px">📚 Gizli iz: yılları üst üste koy</button><button id="yilA" title="Son resmi aç" style="padding:11px">🖼</button></div><div style="display:flex;gap:6px;margin-bottom:8px"><button id="dvB" class="a" style="flex:1;padding:11px">🧱 Duvar / oda izi</button><button id="pcaB" class="a" style="flex:1;padding:11px">🌈 Birleşik renk</button></div><div style="display:flex;gap:6px;margin-bottom:8px"><button id="tuzB" class="a" style="flex:1;padding:11px">🧂 Tuz / beyaz iz</button><button id="bilB" class="a" style="flex:1;padding:11px">🏛 Bilinen yerler</button></div><div id="yilD" style="font-size:12px;color:var(--mut);margin-bottom:6px"></div>
+     <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button id="yilB" class="a" style="flex:1;padding:11px">📚 Gizli iz: yılları üst üste koy</button><button id="yilA" title="Son resmi aç" style="padding:11px">🖼</button></div><div style="display:flex;gap:6px;margin-bottom:8px"><button id="dvB" class="a" style="flex:1;padding:11px">🧱 Duvar / oda izi</button><button id="pcaB" class="a" style="flex:1;padding:11px">🌈 Birleşik renk</button></div><div style="display:flex;gap:6px;margin-bottom:8px"><button id="tuzB" class="a" style="flex:1;padding:11px">🧂 Tuz / beyaz iz</button><button id="bilB" class="a" style="flex:1;padding:11px">🏛 Bilinen yerler</button></div><button id="isiB" class="a" style="width:100%;padding:11px;margin-bottom:8px">🌡 Isı haritası (termal uydu)</button><div id="yilD" style="font-size:12px;color:var(--mut);margin-bottom:6px"></div>
      <h3>Tarama adımları</h3>
      <div id="adimL"></div>
      <div id="ilerle"><span></span></div>
@@ -199,6 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 13 (17.12.2026):</b> 🌡 <b>Isı haritası</b> düğmesi: termal uydunun yüzey sıcaklığı, °C. 🧂 Tuz izi gerçek arazide ayarlandı: yalnız düz ve ince beyaz çizgiler, kıvrık toprak lekeleri elenir.</li>
   <li><b>Sürüm 12 (17.12.2026):</b> 🧂 <b>Tuz / beyaz iz</b>: kurak toprakta gömülü kerpiç duvarın üstünde kalan beyaz tuz çizgilerini yılların fotoğrafından arar, hangi tarihte göründüğünü yazar. 🏛 <b>Bilinen tarihi yerler</b>: çevredeki kayıtlı höyük, kale, kariz, mağara ve tepa / qal’a adlı yerler, uzaklığı ve yönüyle. ⇔ <b>Sonuç artık haritanın üstünde</b>: Duvar izi, Birleşik renk ve Tuz izi bitince haritada açılır; perdeyi kaydırınca ya da renk kaydırıcısını azaltınca alttaki gerçek yer görünür, numaraya dokununca oraya gider.</li>
   <li><b>Sürüm 11 (17.12.2026):</b> 🧱 Duvar / oda izi gerçek arazide ayarlandı, daha çok duvarı yakalar; ekran arkadayken de yavaşlamaz.</li>
   <li><b>Sürüm 10 (17.12.2026):</b> 🧱 <b>Duvar / oda izi</b>: bütün yılların fotoğrafında aynı yerde çıkan düz çizgileri, köşeleri ve köşeli odaları bulur, boyunu yazar. 🌈 <b>Birleşik renk</b>: bütün yıllar tek renkli resimde. Sentinel ve Copernicus adımları onarıldı.</li>
@@ -235,7 +236,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <script>
 "use strict";
 {
-const SURUM = 12;
+const SURUM = 13;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const LS = {get(k, d) { try { const v = JSON.parse(localStorage.getItem("arazi_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -412,6 +413,8 @@ async function bilAc(km) { if (bilCal) return; bilCal = true; msj("🏛 Bilinen 
   const uz = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km"; $("penQi").innerHTML = `<h2>🏛 Bilinen yerler · ${km} km</h2><p><b>${R.filter(q => q.kesin).length}</b> kayıtlı yer 🟠 · <b>${R.filter(q => !q.kesin).length}</b> adı benzeyen ⚪</p><div class="cSt">${[10, 25, 50].map(k => `<button data-km="${k}" ${k === km ? 'class="a"' : ""}>${k} km</button>`).join("")}<button id="bilSl">Haritadan sil</button></div>` + (R.map((q, i) => `<div class="gs"><div><b>${q.kesin ? "🟠" : "⚪"} ${esc(q.ad)}</b><br><small>${q.tur} · ${uz(q.m)} ${q.yon}</small></div><button data-bl="${i}">↗</button></div>`).join("") || "<p>Bu çevrede kayıt yok.</p>") + `<p><small>Kaynak: © OpenStreetMap katkıcıları. Kayıt eksik olabilir. Kayıtlı tarihi yerler koruma altındadır: buralarda izinsiz kazı yapılmaz. Listeyi biçim karşılaştırmak için kullanın.</small></p>`;
   $("penQ").style.display = "flex"; $("msj").style.display = "none"; $("penQi").querySelectorAll("[data-km]").forEach(b => b.onclick = () => bilAc(+b.dataset.km)); $("bilSl").onclick = () => { bilK.clearLayers(); $("penQ").style.display = "none"; }; $("penQi").querySelectorAll("[data-bl]").forEach(b => b.onclick = () => { const q = R[+b.dataset.bl]; $("penQ").style.display = "none"; har.setView([q.lat, q.lon], 17); }); } catch (e) { msj("⚠ " + e.message, 7000); } finally { bilCal = false; } }
 $("bilB").onclick = () => bilAc(25);
+// s201: termal uydu (Landsat 8-9, Band 10): ORBİTRA'nın ısı katmanı açılır
+$("isiB").onclick = async () => { try { msj("🌡 Isı haritası açılıyor…", 30000); const la = ALAN.lat, lo = ALAN.lon; await goster("orb"); const w = await hazir("orb"); await progGit("orb", la, lo, 15); sonYer.orb = {lat: la, lon: lo}; await bekle(800); await w.EK.spektral.yukleGoster("isi"); msj("🌡 Kırmızı = sıcak, mavi = serin. Bir ölçüm noktası yaklaşık 100 m’dir: tek mezar ya da metal görünmez, büyük alan farkı görünür.", 14000); } catch (e) { msj("⚠ " + e.message, 7000); } };
 ADIM.unshift({id: "tuz", f: async () => { const D = await dvYap("tuz"), O = D.O.filter(q => !q.hep); return {not: D.T.L.length + " fotoğraf", L: O.map(q => ({lat: q.lat, lon: q.lon, sc: Math.round(kis(20 + q.g * 8 + (q.cizgi ? 15 : 0), 20, 85)), ad: TUZ.tuzAd(q), ek: TUZ.tuzEk(q)}))}; }});
 ADIM.unshift({id: "duvar", f: async () => { const D = await dvYap("duvar"); dvSon = D; dvCiz(D); return {not: D.T.L.length + " yıl", L: D.O.map(q => ({lat: q.lat, lon: q.lon, sc: Math.round(kis(45 + q.gk * 14 + q.top * 15, 20, q.duran ? 60 : 97)), ad: q.ad, ek: dvOda(q)})).concat(D.H.filter(h => !h.duran && h.guc > 1.4 && h.boy >= 8).slice(0, 8).map(h => ({lat: (h.hat[0][0] + h.hat[1][0]) / 2, lon: (h.hat[0][1] + h.hat[1][1]) / 2, sc: Math.round(kis(25 + h.boy * .8 + h.guc * 8, 20, 70)), ad: "Duvar çizgisi", ek: `${h.boy.toFixed(0)} m, yön ${Math.round(h.yon)}° · ${D.T.L.length} yılda aynı yerde`})))}; }}, {id: "pca", f: async () => { const D = await dvYap("renk"); return {not: D.T.L.length + " yıl", L: D.O.map(q => ({lat: q.lat, lon: q.lon, sc: Math.round(kis(25 + q.g * 5, 20, 90)), ad: "Yıllarca ayrılan renk", ek: `${mt(q.w)}×${mt(q.h)} m`}))}; }});
 const DUR = {}; let CAL = false, HAM = [], KUME = [], ADURUM = {}, TARAMA = null;

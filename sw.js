@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s201 (17.12.2026): ARAZİ TARAMA 13 — 🌡 ısı haritası düğmesi, tuz izi gerçek arazide ayarlandı.
 // s200 (17.12.2026): ARAZİ TARAMA 12 — 🧂 tuz / beyaz iz, 🏛 bilinen tarihi yerler (tuz.js).
 // s199 (17.12.2026): GR-4 DEDEKTÖR 78 — kırmızılar dışında hepsine öt.
 // s198 (17.12.2026): GR-4 DEDEKTÖR 77 — ÖTSÜN / ÖTMESİN iki ayrı kutu.
