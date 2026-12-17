@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 18</title>
+<title>ARAZİ TARAMA · Sürüm 19</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 18</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 19</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -199,6 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 19 (17.12.2026):</b> 🛠 UYDU ANALİZ burada açıkken haritayı her çizişte verdiği hata giderildi. Haritasına uzun basıp “🧲 Burada manyetik çekim” deyince çekim alanı o yere konur.</li>
   <li><b>Sürüm 18 (17.12.2026):</b> 🧱 <b>Duvar çizgisi</b>: uydurma ODA kutuları kaldırıldı. Çizgi artık en net fotoğraftaki duvarın tam ortasından, kıvrımıyla gider. Yalnız her yanı gerçekten çevrili yere boy yazılır. Yılların fotoğrafları parça parça oturtulur, tuz izi ve birleşik renk de daha net.</li>
   <li><b>Sürüm 17 (17.12.2026):</b> 📷 <b>Gerçek çekim günü</b>: eski fotoğrafların yayın değil gerçek çekildiği gün, uydusu, netliği ve o gün toprağın kuru mu ıslak mı olduğu. 📅 <b>Ölçüm günü</b>: önümüzdeki 10 günde GPR ve Proton için en uygun gün, yılın en kuru ayları, topraktaki kil ve yerin manyetik alanı.</li>
   <li><b>Sürüm 16 (17.12.2026):</b> 🧹 <b>Temizle</b>: haritanın üstünde tek düğme; renkli çekimler, işaretler, perdeler ve öbür programlardaki katmanlar kapanır, baştan başlanır. Kayıtlar silinmez, ↩ ile geri gelir. Renkli çekim kareleri için de artık ⇔ perde, renk kaydırıcısı, Gizle ve Sil var. UYDU İZ’in renkli katmanlarına da perde, kaydırıcı ve Temizle geldi.</li>
@@ -243,7 +244,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <script>
 "use strict";
 {
-const SURUM = 18;
+const SURUM = 19;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const LS = {get(k, d) { try { const v = JSON.parse(localStorage.getItem("arazi_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -1028,7 +1029,8 @@ async function svPaket(r0) { msj("📦 Surfer / Voxler paketi hazırlanıyor…"
 // ---------------- canlı: sensör köprüsü, sonuç haritasında canlı boyama, yürüme temposu ----------------
 // MAGPRO uygulaması (APK) sensörü en üst sayfaya verir → çerçeveye aktarılır; QR planı da buraya gelir
 window.MAGPRO_SENS = (x, y, z) => { const w = pW("mag"); if (w && w.MAGPRO_SENS) w.MAGPRO_SENS(x, y, z); };
-window.UCEK = {planAl: p => { if (magAktif()) { msj("Çekim sürüyor"); return true; } CP.yer = "tel"; if (!cpOku(p)) return false; cpMerkez(CP.lat, CP.lon); yanSec("cek"); cekimAc(); return true; }};
+window.UCEK = {planAl: p => { if (magAktif()) { msj("Çekim sürüyor"); return true; } CP.yer = "tel"; if (!cpOku(p)) return false; cpMerkez(CP.lat, CP.lon); yanSec("cek"); cekimAc(); return true; },
+  burada: async (la, lo) => { if (magAktif()) { msj("Çekim sürüyor"); return; } await goster("sonuc"); CP.yer = "tel"; cpMerkez(la, lo); yanSec("cek"); cpSigdir(); msj("🧲 Çekim alanı buraya kondu, BAŞLAT'a bas"); }};
 let sesC = null, vurT = null, onceA = false; const sesAc = () => { if (CP.ses && !sesC) try { sesC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} };
 function vur(f, s) { if (!sesC) return; const o = sesC.createOscillator(), g = sesC.createGain(); o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(sesC.destination); o.start(); o.stop(sesC.currentTime + s); }
 // her adım aralığında kısa ses; hat boyu bitince uzun ses

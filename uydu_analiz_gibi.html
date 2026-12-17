@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 12</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 13</title>
 <link rel="manifest" href="uydu.webmanifest">
 <link rel="icon" href="uydu-192.png">
 <link rel="apple-touch-icon" href="uydu-180.png">
@@ -57,7 +57,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 12</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 13</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -103,7 +103,9 @@ H.ciz.push((g, K) => {
   if (MENUN) { const c = H.px(MENUN[0], MENUN[1]); g.fillStyle = "#facc15"; g.beginPath(); g.arc(c[0], c[1], 6 * K, 0, 7); g.fill(); }
 });
 // ---------- s174: MAGPRO ile birleşik (MAGPRO'nun UYDU sekmesinde açılınca) ----------
-const MAG = (() => { try { return parent !== window && parent.UCEK || null; } catch (e) { return null; } })();
+// s217: ARAZİ TARAMA'nın UCEK'i yalnız plan / burada taşır (katman yok); orada MAG boş kalır, çekim yeri üst sayfaya verilir
+const UST = (() => { try { return parent !== window && parent.UCEK || null; } catch (e) { return null; } })(), MAG = UST && UST.katman ? UST : null;
+if (UST && !MAG) document.querySelector("#ust h1").style.display = "none";
 window.KOPRU = {analizler: () => ANALIZLER, hedef: () => HEDEF, git: (la, lo) => { H.lat = la; H.lon = lo; H.z = Math.max(H.z, 19); H.yenile(); }, yenile: () => H.yenile()};
 if (MAG) { document.querySelector("#ust h1").style.display = "none"; H.ciz.push((g, K) => MAG.katman(g, K, H));
   const tik = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download && parent.Android && /^(blob|data):/.test(this.href)) { const ad = this.download; fetch(this.href).then(r => r.blob()).then(b => MAG.indir(ad, b)); return; } return tik.call(this); }; }   // uygulamada dosya kaydı
@@ -128,7 +130,7 @@ function menuAc(ll) { MENUN = ll; H.yenile(); const m = $("menu");
     ["analiz", "▶ ANALİZİ BAŞLAT (60 m)", 1], ["genis", "▶ GENİŞ BAKIŞ ANALİZİ (300 m)", 1], ["ozel", `📐 ÖZEL ALAN ANALİZİ (${AY.ozW || 100} × ${AY.ozH || 100} m)`, 1], ["yuzey", "▦ YÜZEYSEL TARAMA (ızgara planı)", 1], ["su", "💧 SU / NEM ANALİZİ", 1], ["grad", "〰 GRADYOMETRE ANALİZİ (renk eğimi)", 1], ["kapat", "✕ Kapat"]]
     .map(([k, t, v]) => `<button data-k="${k}" class="${v ? "v" : ""}">${t}</button>`).join("");
   m.style.display = "block"; m.querySelectorAll("button").forEach(b => b.onclick = () => { m.style.display = "none"; const k = b.dataset.k; MENUN = null; H.yenile();
-    if (k === "cekim") { if (MAG) MAG.burada(ll[0], ll[1]); else location.href = `magpro_gibi.html?lat=${ll[0].toFixed(7)}&lon=${ll[1].toFixed(7)}`; }
+    if (k === "cekim") { if (UST && UST.burada) UST.burada(ll[0], ll[1]); else location.href = `magpro_gibi.html?lat=${ll[0].toFixed(7)}&lon=${ll[1].toFixed(7)}`; }
     if (k === "hedef") { HEDEF = {lat: ll[0], lon: ll[1]}; UY.kaydet("uaHedef", HEDEF); navYaz(); }
     if (k === "paylas") { const t = `${ll[0].toFixed(6)}, ${ll[1].toFixed(6)} https://maps.google.com/?q=${ll[0]},${ll[1]}`; navigator.share ? navigator.share({text: t}).catch(() => {}) : navigator.clipboard && navigator.clipboard.writeText(t).then(() => bilgi("Panoya kopyalandı")); }
     if (k === "kaydet" || k === "arac") { const ad = prompt("Nokta adı", k === "arac" ? "Araç" : "Nokta " + (NOKTALAR().length + 1)); if (ad) { const L = NOKTALAR(); L.push({ad, lat: ll[0], lon: ll[1], arac: k === "arac", t: Date.now()}); UY.kaydet("uaNokta", L); H.yenile(); } }
