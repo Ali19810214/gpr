@@ -738,3 +738,22 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - SURFER OTO 9: rakam tablosu (General User-defined, her 3x3 süzgeçten açılır), orta rakamın 8 hali; 12 gridding (Cokriging hariç, ikinci ölçüm ister), nokta aralığı Rows x Cols; Spline Smooth, Math, Residuals, Assign NoData, Isopach, Slice. Natural Neighbor ayrık Sibson, Triangulation oynatılmış kafeste dörtgen köşegeni seçerek. Surfer çıktısıyla sayı sayı karşılaştırılmadı.
 - Mosaic, Extract, Convert, Project, Transform, Coordinate System dosya işidir, resim vermez; konmadı.
 - SIRADAKİ İŞ (kullanıcı istedi, 17.12.2026): GPR çekimleri (GPR / GR-4 / Proton kayıtları) alındıktan sonra aynı SURFER OTO süzgeçleri, gridding yöntemleri ve rakam tablosu ile işlensin. "Cihazımın dosyası" bölümündeki ızgara G, suz() galerisine ham olarak verilecek; kayıtlardan tek dokunuşla açılacak.
+
+## s216 (17.12.2026) — SURFER OTO 10, MAGPRO GİBİ 20 — siteye yüklendi 17.12.2026 ~18:05 (site Sürüm 216)
+- Kullanıcı 8 video verdi (33057, 33059–33065): "iyice incele, programımıza yarayanı ekle". Görüntüler incelendi; SES DİNLENEMEDİ (konuşma çevirici bu ortamda indirilemedi). 33062 ve 33064'te ekranda İngilizce altyazı var, okundu.
+- 33057 AKINCI (52 dk): nokta ızgarası → GPS Visualizer → Kriging → Median Difference 7×7, 90 / 27 / 1000 tekrar → FreiChen → Lower Quartile 7×7, kendi renkleri, KMZ ile Google Earth. → "Akıncı zinciri" (3 tekrar), 3 Akıncı rengi, .clr açma, KMZ.
+- 33059 FERGANİ: UTM ↔ WGS84. → koordinat kutusu UTM kabul eder, UTM sütunlu dosya haritaya konur. Krüger serisi, pyproj ile fark 0,06 mm.
+- 33061 / 33062 MAGPRO 3D uydu: parsel, 25 m mikro odak, A–B kesit, hassasiyet, pin, WhatsApp raporu. → hepsi eklendi. ALINMAYAN: uydu fotoğrafından "oda, derinlik, giriş yönü". Videoda aynı yerde hassasiyet ve alan değişince oda sayısı, yeri ve giriş yönü (DOĞU → BATI) değişiyor.
+- 33063 / 33064 MAGPRO bilgi kartı, hedef mantığı, tuzaklar, AI rapor. → Hedef kartı (manyetikte derinlik = yarı genişlik, Breiner: 1,3·x½ – 2·x½), otomatik tuzak denetimi. Gemini anahtarı konmadı.
+- 33065 OSMANLI BAYKUŞU: DAT → Surfer → renk → Google Earth. → Zayıfı gizle kaydırıcısı, KMZ.
+- 33060: elde tutulan "GOLD DETECTOR", ekranı termal kamera görüntüsüne benziyor. Programa yarar bir şey yok.
+- SIRADAKİ İŞ YAPILDI: SGY / DZT / DT1 / RD3 hatları → derinlik dilimi → 74 + süzgeç (gpr_oku.js = gpr.html'deki okuyucunun kopyası; gpr.html'e dokunulmadı). saha.js bütün yeni hesaplar.
+- Deneme: yapay 8 hat GPR (cisim x 1,75 y 2,20, 0,9 m) → 1,53 / 2,22, 0,8–1,1 m dilimi. Yapay manyetik (1,2 m) → 0,8–1,2 m. Telefon boyu 412 px, JS hata 0. GERÇEK çekimle ve gerçek uydu resmiyle HENÜZ DENENMEDİ. MAGPRO'nun derinliği x½ alır (küçük cisimde yarıya yakın az gösterir); rapora not eklendi, hesap değişmedi.
+- Önceden kalan denetim hatası: gr4.html (80) ve tork_birlesik.html (13) DEG satırı eksik.
+
+### s216 ek (17.12.2026 ~18:00)
+- Kullanıcı: "almadım deme, hepsini al; bunların hepsi uydu programı". kesif.js + 🏛 3D keşif modu: MagPro'nun bilgi paneli, 6 süzgeç adı, hassasiyet, Z, hibrit, oda kutuları, giriş (izin en çok uzadığı yan), 3D'den nokta seçme, CSV, MAGPRO arşivine gönderme; Baykuş'un altılı sayfası ve izleği. Derinlik fotoğraftan UYDURULMAZ: GPS'li manyetik ölçüm açılınca aynı yerdeki odaya yazılır (LS olcH). Her oda 4–5 değişik ayar / ikinci fotoğrafla yeniden aranır, "x/5 yerinde" yazar.
+- KANIT (33061 ve 33062, MagPro'nun kendi videoları): aynı yer, merkezler 4 m arayla. 39.318343, 27.565159 (14,4×18,1 m): "~3.0 m, giriş KUZEY", aynı ekranda A–B kesiti "~5.6 m". 39.318357, 27.565118 (25×25 m): "~1.6 m, giriş BATI".
+- 🤖 AI yorumu: Gemini (gemini-flash-latest), anahtarı kullanıcı kendi girer, cihazda durur. Gerçek anahtarla DENENMEDİ.
+- Yapay deneme: 4×4 m oda, kuzeyde giriş → bulundu, KUZEY, 4/4. Odasız 4 arazide yanlış oda yok. Gerçek uydu resminde denenmedi.
+- 33060 cihazı "GOLD DETECTOR FM 3D": ekran termal kamera görüntüsü gibi; GOLD / TURQUOISE yalnız yazı. Kullanıcı "biz de yapabilir miyiz" dedi → ESP32 + MLX90640 termal kamera önerildi, parça listesi resmi verildi. Altın bulmaz; sığ duvar / boşluk için gün batımı sonrası.
