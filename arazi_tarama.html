@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 14</title>
+<title>ARAZİ TARAMA · Sürüm 15</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 14</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 15</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -199,6 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 15 (17.12.2026):</b> 🏛 Bilinen yerler düzeltildi: harita sunucusu doluysa ikinci kaynaktan (Wikidata) açılır.</li>
   <li><b>Sürüm 14 (17.12.2026):</b> 🎨 <b>Renk merceği</b>: Thermal Scanner uygulamasındaki gibi parmakla sağa-sola ve yukarı-aşağı kaydırınca uydu fotoğrafının ton farkları renk renk açılır, perdeyle gerçek fotoğraf yanında durur. Sıcaklık değildir; gerçek °C için 🌡 Isı haritası. ✨ <b>Netleştir</b>: bulanık uydu fotoğrafını netleştirir, gücü kaydırıcıdan. 🔎 <b>Büyüteç</b>: haritada gezdirilen büyüteç, 3 / 6 / 12 kat. Yer için daha ayrıntılı fotoğraf varsa kendisi bulur.</li>
   <li><b>Sürüm 13 (17.12.2026):</b> 🌡 <b>Isı haritası</b> düğmesi: termal uydunun yüzey sıcaklığı, °C. 🧂 Tuz izi gerçek arazide ayarlandı: yalnız düz ve ince beyaz çizgiler, kıvrık toprak lekeleri elenir.</li>
   <li><b>Sürüm 12 (17.12.2026):</b> 🧂 <b>Tuz / beyaz iz</b>: kurak toprakta gömülü kerpiç duvarın üstünde kalan beyaz tuz çizgilerini yılların fotoğrafından arar, hangi tarihte göründüğünü yazar. 🏛 <b>Bilinen tarihi yerler</b>: çevredeki kayıtlı höyük, kale, kariz, mağara ve tepa / qal’a adlı yerler, uzaklığı ve yönüyle. ⇔ <b>Sonuç artık haritanın üstünde</b>: Duvar izi, Birleşik renk ve Tuz izi bitince haritada açılır; perdeyi kaydırınca ya da renk kaydırıcısını azaltınca alttaki gerçek yer görünür, numaraya dokununca oraya gider.</li>
@@ -233,12 +234,12 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <script src="uydu_ortak.js"></script>
 <script src="qrcode.js"></script>
 <script src="duvar.js?v=202"></script>
-<script src="tuz.js?v=202"></script>
+<script src="tuz.js?v=203"></script>
 <script src="net.js?v=202"></script>
 <script>
 "use strict";
 {
-const SURUM = 14;
+const SURUM = 15;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const LS = {get(k, d) { try { const v = JSON.parse(localStorage.getItem("arazi_" + k)); return v == null ? d : v; } catch (e) { return d; } },
@@ -411,8 +412,8 @@ async function dvTara(tur) { if (dvCal || CAL || PC || yilCal) { msj("Önce öb�
 $("dvB").onclick = () => dvTara("duvar"); $("pcaB").onclick = () => dvTara("renk"); $("tuzB").onclick = () => dvTara("tuz");
 // s200: bilinen tarihi yerler (OpenStreetMap)
 const bilK = L.layerGroup().addTo(har); let bilCal = false;
-async function bilAc(km) { if (bilCal) return; bilCal = true; msj("🏛 Bilinen yerler aranıyor…", 60000); try { if (GORUNUM !== "sonuc") await goster("sonuc"); const A = {lat: ALAN.lat, lon: ALAN.lon}, R = (await TUZ.bilinen(A.lat, A.lon, km)).slice(0, 150); bilK.clearLayers(); for (const q of R) L.circleMarker([q.lat, q.lon], {radius: q.kesin ? 8 : 5, color: "#000", weight: 1.5, fillColor: q.kesin ? "#ffb020" : "#fff", fillOpacity: .95}).bindTooltip(`${esc(q.ad)} · ${q.tur}`).addTo(bilK);
-  const uz = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km"; $("penQi").innerHTML = `<h2>🏛 Bilinen yerler · ${km} km</h2><p><b>${R.filter(q => q.kesin).length}</b> kayıtlı yer 🟠 · <b>${R.filter(q => !q.kesin).length}</b> adı benzeyen ⚪</p><div class="cSt">${[10, 25, 50].map(k => `<button data-km="${k}" ${k === km ? 'class="a"' : ""}>${k} km</button>`).join("")}<button id="bilSl">Haritadan sil</button></div>` + (R.map((q, i) => `<div class="gs"><div><b>${q.kesin ? "🟠" : "⚪"} ${esc(q.ad)}</b><br><small>${q.tur} · ${uz(q.m)} ${q.yon}</small></div><button data-bl="${i}">↗</button></div>`).join("") || "<p>Bu çevrede kayıt yok.</p>") + `<p><small>Kaynak: © OpenStreetMap katkıcıları. Kayıt eksik olabilir. Kayıtlı tarihi yerler koruma altındadır: buralarda izinsiz kazı yapılmaz. Listeyi biçim karşılaştırmak için kullanın.</small></p>`;
+async function bilAc(km) { if (bilCal) return; bilCal = true; msj("🏛 Bilinen yerler aranıyor…", 60000); try { if (GORUNUM !== "sonuc") await goster("sonuc"); const A = {lat: ALAN.lat, lon: ALAN.lon}, R0 = await TUZ.bilinen(A.lat, A.lon, km), R = R0.slice(0, 150); bilK.clearLayers(); for (const q of R) L.circleMarker([q.lat, q.lon], {radius: q.kesin ? 8 : 5, color: "#000", weight: 1.5, fillColor: q.kesin ? "#ffb020" : "#fff", fillOpacity: .95}).bindTooltip(`${esc(q.ad)} · ${q.tur}`).addTo(bilK);
+  const uz = m => m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km"; $("penQi").innerHTML = `<h2>🏛 Bilinen yerler · ${km} km</h2><p><b>${R.filter(q => q.kesin).length}</b> kayıtlı yer 🟠 · <b>${R.filter(q => !q.kesin).length}</b> adı benzeyen ⚪</p><div class="cSt">${[10, 25, 50].map(k => `<button data-km="${k}" ${k === km ? 'class="a"' : ""}>${k} km</button>`).join("")}<button id="bilSl">Haritadan sil</button></div>` + (R.map((q, i) => `<div class="gs"><div><b>${q.kesin ? "🟠" : "⚪"} ${esc(q.ad)}</b><br><small>${q.tur} · ${uz(q.m)} ${q.yon}</small></div><button data-bl="${i}">↗</button></div>`).join("") || "<p>Bu çevrede kayıt yok.</p>") + `<p><small>Kaynak: ${R0.kaynak}. © OpenStreetMap katkıcıları. Kayıt eksik olabilir. Kayıtlı tarihi yerler koruma altındadır: buralarda izinsiz kazı yapılmaz. Listeyi biçim karşılaştırmak için kullanın.</small></p>`;
   $("penQ").style.display = "flex"; $("msj").style.display = "none"; $("penQi").querySelectorAll("[data-km]").forEach(b => b.onclick = () => bilAc(+b.dataset.km)); $("bilSl").onclick = () => { bilK.clearLayers(); $("penQ").style.display = "none"; }; $("penQi").querySelectorAll("[data-bl]").forEach(b => b.onclick = () => { const q = R[+b.dataset.bl]; $("penQ").style.display = "none"; har.setView([q.lat, q.lon], 17); }); } catch (e) { msj("⚠ " + e.message, 7000); } finally { bilCal = false; } }
 $("bilB").onclick = () => bilAc(25);
 // s202: renk merceği — fotoğrafın parlaklığı palete çevrilir (ton dilimleme). Ölçüm ya da sıcaklık değildir.

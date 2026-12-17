@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s203 (17.12.2026): ARAZİ TARAMA 15 — bilinen yerler ikinci kaynak (Wikidata).
 // s202 (17.12.2026): ARAZİ TARAMA 14 — 🎨 renk merceği, ✨ netleştir, 🔎 büyüteç (net.js); sürüm numaralı betik (?v=) eski kopyadan verilmez.
 // s201 (17.12.2026): ARAZİ TARAMA 13 — 🌡 ısı haritası düğmesi, tuz izi gerçek arazide ayarlandı.
 // s200 (17.12.2026): ARAZİ TARAMA 12 — 🧂 tuz / beyaz iz, 🏛 bilinen tarihi yerler (tuz.js).
