@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s211 (17.12.2026): SURFER OTO 5 — iki videonun süzgeç sırası ve renkleri, hepsi birleşik; şekle dokun zayıf şekli çizmez.
 // s210 (17.12.2026): SURFER OTO 4 — videolardaki görünüm gerçek fotoğraftan, 10 resim haritada.
 // s209 (17.12.2026): duvariz.js — duvarın tam üstünden giden çizgi, şekle dokun; SURFER OTO 3, ARAZİ TARAMA 18.
 // s208 (17.12.2026): SURFER OTO 2 — ikinci denemede yuvarlama basamağı da kayar.
