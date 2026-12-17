@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ · Sürüm 2.0</title>
+<title>UYDU İZ · Sürüm 2.1</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -22,6 +22,8 @@ button.a{background:var(--acc);color:#111;font-weight:700}
 #ver{position:absolute;z-index:1000;top:60px;left:10px;background:#000a;padding:3px 8px;border-radius:8px;font-size:12px;color:var(--acc)}
 #swipe{position:absolute;z-index:999;top:0;bottom:0;width:4px;background:var(--acc);display:none;cursor:ew-resize}
 #swipe b{position:absolute;top:45%;left:-16px;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center}
+#kb{position:absolute;z-index:1000;left:10px;right:60px;top:90px;max-width:460px;display:none;gap:6px;align-items:center;background:#000b;border:1px solid var(--acc);border-radius:12px;padding:6px 8px}#kb input{flex:1;min-width:60px;height:28px}#kb button{padding:7px 9px;font-size:14px}#kb button.on{background:var(--acc);color:#111}#kbT{background:#b91c1c;color:#fff;font-weight:700}
+#swipe2{position:absolute;z-index:999;top:0;bottom:0;width:34px;margin-left:-17px;display:none;cursor:ew-resize;touch-action:none}#swipe2:before{content:"";position:absolute;left:15px;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 4px #000}#swipe2 b{position:absolute;top:30%;left:-2px;width:38px;height:38px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center}
 #sheet{position:absolute;z-index:1001;left:0;right:0;bottom:0;max-height:58%;background:var(--pan);border-radius:16px 16px 0 0;display:flex;flex-direction:column;box-shadow:0 -4px 20px #0008}
 #sheet.min #body{display:none}
 #sheet.off #tabs,#sheet.off #body{display:none}
@@ -53,12 +55,14 @@ a{color:var(--acc)}
 <body>
 <div id="map"></div>
 <div id="swipe"><b>⇆</b></div>
+<div id="swipe2"><b>⇔</b></div>
+<div id="kb"><span>Renk</span><input id="kbS" type="range" min="0" max="1" step="0.05" title="Sola: gerçek fotoğraf"><button id="kbP">⇔ Perde</button><button id="kbT">🧹 Temizle</button></div>
 <div id="top">
  <input id="q" placeholder="Koordinat: 41.3111, 69.2797">
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v1.9</div>
+<div id="ver">UYDU İZ v2.1</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -131,7 +135,7 @@ const WB='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery
 const st=LS.get('view',{c:[41.3111,69.2797],z:15});
 const map=L.map('map',{zoomControl:false,maxZoom:21}).setView(st.c,st.z);
 L.control.zoom({position:'topright'}).addTo(map);
-map.createPane('paneB');map.getPane('paneB').style.zIndex=250;
+map.createPane('ovP');map.getPane('ovP').style.zIndex=405;map.createPane('paneB');map.getPane('paneB').style.zIndex=250;
 let layA=L.layerGroup().addTo(map);
 let layB=null;
 const ovl=L.layerGroup().addTo(map), cand=L.layerGroup().addTo(map), nokL=L.layerGroup().addTo(map);
@@ -295,12 +299,19 @@ function overlay(rgba,m){
  const cv=document.createElement('canvas');cv.width=m.W;cv.height=m.H;
  cv.getContext('2d').putImageData(new ImageData(rgba,m.W,m.H),0,0);
  const nw=t2ll(m.x0,m.y0,m.z),se=t2ll(m.x0+m.W/256,m.y0+m.H/256,m.z);
- ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[nw,se],{opacity:+$('#op').value}).addTo(ovl);
+ ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[nw,se],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
 }
-$('#op').oninput=()=>ovl.eachLayer(l=>l.setOpacity&&l.setOpacity(+$('#op').value));
+$('#op').oninput=()=>{ovl.eachLayer(l=>l.setOpacity&&l.setOpacity(+$('#op').value));$('#kbS').value=$('#op').value};
 $('#thr').oninput=()=>$('#thrV').textContent=$('#thr').value;
 $('#thr2').oninput=()=>$('#thr2V').textContent=$('#thr2').value;
-$('#clr').onclick=()=>{ovl.clearLayers();cand.clearLayers();['#listIz','#listTek','#listSen','#listDem'].forEach(s=>$(s).innerHTML='')};
+$('#clr').onclick=()=>{ovl.clearLayers();cand.clearLayers();['#listIz','#listTek','#listSen','#listDem'].forEach(s=>$(s).innerHTML='');window.__cur=null;kbG();msg('Temizlendi, yeniden tarayabilirsin.')};
+// s204: renkli katmanın perdesi, kaydırıcısı, temizle düğmesi haritanın üstünde
+let kbOn=false,kbX=.5;
+function kbClip(){const p=map.getPane('ovP'),h=$('#swipe2'),ac=kbOn&&ovl.getLayers().length;h.style.display=ac?'block':'none';if(!ac){p.style.clip='';return}const s=map.getSize(),a=map.containerPointToLayerPoint([0,0]),b=map.containerPointToLayerPoint([s.x*kbX,s.y]);p.style.clip=`rect(${a.y}px,${b.x}px,${b.y}px,${a.x}px)`;h.style.left=kbX*100+'%'}
+function kbG(){const v=ovl.getLayers().length||cand.getLayers().length;$('#kb').style.display=v?'flex':'none';if(!v)kbOn=false;$('#kbP').classList.toggle('on',kbOn);$('#kbS').value=$('#op').value;kbClip()}
+let kbZ=0;const kbY=()=>{clearTimeout(kbZ);kbZ=setTimeout(kbG,30)};for(const g of [ovl,cand])for(const f of ['addLayer','removeLayer','clearLayers']){const e=g[f];g[f]=function(...q){const r=e.apply(this,q);kbY();return r}}
+$('#kbS').oninput=e=>{$('#op').value=e.target.value;$('#op').oninput()};$('#kbP').onclick=()=>{kbOn=!kbOn;kbX=.5;kbG()};$('#kbT').onclick=()=>{if(swOn)$('#swBtn').click();$('#clr').onclick()};
+map.on('move zoomend resize',kbClip);{const h=$('#swipe2');h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.onpointermove=q=>{const r=$('#map').getBoundingClientRect();kbX=Math.min(.97,Math.max(.03,(q.clientX-r.left)/r.width));kbClip()}};h.onpointerup=h.onpointercancel=()=>h.onpointermove=null;for(const x of [h,$('#kb')])L.DomEvent.disableClickPropagation(x)}
 
 const COL={ac:'#ff4d3d',bit:'#3ddc84',koy:'#4aa3ff',tepe:'#ffb020',cuk:'#b46bff'};
 function showCands(list,el,title){
@@ -444,7 +455,7 @@ $('#runSen').onclick=async()=>{
   const Z=new Float32Array(n),mask=new Uint8Array(n),rgba=new Uint8ClampedArray(n*4);
   for(let k=0;k<n;k++){Z[k]=cnt[k]?sumZ[k]/cnt[k]:0;const v=Z[k];if(Math.abs(v)>1.3){mask[k]=1;const c=v>0?[61,220,132]:[255,176,32];rgba.set([...c,Math.min(230,90+Math.abs(v)*50)],k*4)}}
   const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;cv.getContext('2d').putImageData(new ImageData(rgba,GW,GH),0,0);
-  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[nn,w],[s,e]],{opacity:+$('#op').value}).addTo(ovl);
+  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[nn,w],[s,e]],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
   const pa=(kmx*1000/GW)*(kmy*1000/GH),comps=components(mask,GW,GH,{init:()=>({z:0}),add:(o,p)=>{o.z+=Z[p]}}),list=[];
   for(const k of comps){const area=k.n*pa;if(area<150)continue;const mz=k.acc.z/k.n,el=Math.max(k.bw,k.bh)/Math.max(1,Math.min(k.bw,k.bh));
    list.push({lat:nn-(k.cy+.5)/GH*(nn-s),lon:w+(k.cx+.5)/GW*(e-w),area:Math.round(area),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(mz)*25))),t:mz>0?'bit':'tepe',name:mz>0?'Hep daha yeşil (dolgu/hendek/nem?)':'Hep daha sarı (taş/duvar/sert zemin?)',note:el>=4?'uzun şekil':''})}
@@ -470,13 +481,13 @@ $('#runDem').onclick=async()=>{
   for(let i=0;i<n;i++){rel[i]=f[i]-bl[i];const v=rel[i];if(Math.abs(v)>1.5){mask[i]=1}const t=Math.max(-1,Math.min(1,v/4));rgba.set(t>0?[255,176,32,Math.round(t*220)]:[180,107,255,Math.round(-t*220)],i*4)}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;cv.getContext('2d').putImageData(new ImageData(rgba,W,H),0,0);
   const N0=o[1]+y0*rs[1],W0=o[0]+x0*rs[0];
-  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[N0,W0],[N0+H*rs[1],W0+W*rs[0]]],{opacity:+$('#op').value}).addTo(ovl);
+  ovl.clearLayers();L.imageOverlay(cv.toDataURL(),[[N0,W0],[N0+H*rs[1],W0+W*rs[0]]],{opacity:+$('#op').value,pane:'ovP'}).addTo(ovl);
   const comps=components(mask,W,H,{init:()=>({h:0,mx:0}),add:(o2,p)=>{o2.h+=rel[p];if(Math.abs(rel[p])>Math.abs(o2.mx))o2.mx=rel[p]}}),list=[];
   const pa=Math.abs(rs[0]*rs[1])*111320*111320*Math.cos(c.lat*Math.PI/180);
-  for(const k of comps){const mh=k.acc.h/k.n;list.push({lat:N0+(k.cy+.5)*rs[1],lon:W0+(k.cx+.5)*rs[0],area:Math.round(k.n*pa),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(k.acc.mx)*12))),t:mh>0?'tepe':'cuk',name:mh>0?`Tepecik/höyük +${k.acc.mx.toFixed(1)} m`:`Çukurluk ${k.acc.mx.toFixed(1)} m`,note:''})}
+  for(const k of comps){const mh=k.acc.h/k.n;if(k.n*pa>60000||Math.abs(k.acc.mx)>25)continue; /* dağ, sırt, vadi: höyük değil */list.push({lat:N0+(k.cy+.5)*rs[1],lon:W0+(k.cx+.5)*rs[0],area:Math.round(k.n*pa),score:Math.max(5,Math.min(99,Math.round(20+Math.abs(k.acc.mx)*12))),t:mh>0?'tepe':'cuk',name:mh>0?`Tepecik/höyük +${k.acc.mx.toFixed(1)} m`:`Çukurluk ${k.acc.mx.toFixed(1)} m`,note:''})}
   list.sort((p,q)=>q.score-p.score);
   showCands(list.slice(0,40),$('#listDem'),'Yükselti farkı');
-  msg('Turuncu: çevresinden yüksek, mor: çevresinden alçak. Binalar ve ağaçlar da yüksek çıkar.');
+  msg('Turuncu: çevresinden yüksek, mor: çevresinden alçak. Dağ ve sırtlar listeye girmez; binalar ve ağaçlar yüksek çıkabilir.');
  }catch(er){msg('Yükselti verisi okunamadı: '+er.message)}
 };
 
@@ -546,7 +557,7 @@ window.IZK={map,
  tarihSec:(a,b)=>{$('#relA').value=a;$('#relB').value=b;setLayers()},
  ayar:o=>{for(const k in o){const e=$('#'+k);if(e){e.value=o[k];e.dispatchEvent(new Event('input'))}}},
  kazi:()=>$('#runIz').onclick(),tek:()=>$('#runTek').onclick(),sentinel:()=>$('#runSen').onclick(),dem:()=>$('#runDem').onclick(),
- sonucSil:()=>{window.__cur=null},sonuc:()=>window.__cur?window.__cur.slice():null,mesaj:()=>$('#msg').textContent,
+ temizle:()=>$('#kbT').onclick(),sonucSil:()=>{window.__cur=null},sonuc:()=>window.__cur?window.__cur.slice():null,mesaj:()=>$('#msg').textContent,
  nokEkle:(la,lo,n)=>addNok(la,lo,n),noktalar:()=>noks.slice(),dateOf,
  // s188: iki tarihin işaretli fark haritası (ARAZİ TARAMA'da hat hat tarama için) — 2. sekmedeki hesabın aynısı
  fark:async(a,b,z)=>{let mA,mB;for(;;){[mA,mB]=await Promise.all([mosaic(tplOf(a),z,8),mosaic(tplOf(b),z,8)]);const t=mA.W*mA.H/65536;if(mA.bad+mB.bad<=t*.1||z<=12)break;z--}

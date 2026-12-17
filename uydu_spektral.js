@@ -337,5 +337,5 @@ function kendiPan() { panAc("📥 Kendi analizimi / ölçümümü koy", `<div cl
   <button id="kpRes">🖼 Resim / analiz ekran görüntüsü / GeoTIFF / KMZ bindir (3 noktayla oturt)</button>
   <button id="kpCek">📍 Telefonda kayıtlı çekimlerim (GPR, RADAR+, PORTAL+, Proton)</button>${typeof olcumSec === "function" ? `<button id="kpOl">▦ Yüzeysel tarama alanına ölçüm koy</button>` : ""}</div></div>`, () => {
     $s("kpCsv").onclick = () => { spektralPan(); setTimeout(csvAc, 50); }; $s("kpRes").onclick = () => EK.harPan(); $s("kpCek").onclick = () => EK.cekimPan(); const o = $s("kpOl"); if (o) o.onclick = () => { EK.panKapat(); olcumSec(); }; }); }
-EK.spektral = {SP, KAT, katmanYukle, yukleGoster, goster, islemUygula, konturlar, csvAc, ucBoyut, spektralPan, get KATMAN() { return KATMAN; }, get GOSTER() { return GOSTER; }, birlesik, kendiPan};
+EK.spektral = {sil: () => { birak(); KATMAN = null; TEPE = []; goster(); }, SP, KAT, katmanYukle, yukleGoster, goster, islemUygula, konturlar, csvAc, ucBoyut, spektralPan, get KATMAN() { return KATMAN; }, get GOSTER() { return GOSTER; }, birlesik, kendiPan};
 })();
