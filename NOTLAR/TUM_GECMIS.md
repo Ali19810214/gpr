@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 198**
+Son güncelleme: 17.12.2026 — site **Sürüm 199**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -646,3 +646,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - `altin.js`: ÖTSÜN yeşil kutu (#altOt), ÖTMESİN kırmızı kutu (#altSus); ötmesin satırlarına da aç/kapat eklendi (kapalı metal karara girmez).
 - Eski koordinatların hepsi yeni usullerle yeniden tarandı (duvar, birleşik renk, gizli iz, 1964, yıllar). En dikkat çeken: 3B yeri (38.8569129, 66.5656870): 2018–2024'te aynı yerde duran duvar gibi izler, 9×5 m halka iz. 1. tepede 1,5 m koyu delik gibi nokta (38.849115, 66.584521 çevresi).
 - Denenmedi: gerçek GR-4 ve gerçek altın.
+
+## s199 (17.12.2026 ~08:45) — GR-4 DEDEKTÖR 78: altın öğretmeden arama (site Sürüm 199)
+İstek: "yalnız ötmeyenleri öğretsem (demir, bakır, pirinç) sadece altına öter mi?" Cevap: öğretilmeyen her metale öter.
+- `altin.js`: 🔔 KIRMIZILAR DIŞINDA HEPSİNE ÖT (#altDis, kararDis). Altınla aynı ölçüyü veren metal öğretilirse altına da susar. Gerçek cihazla denenmedi.
+- Vanquish 540 (araştırma): USB/veri çıkışı yok, yalnız Bluetooth ses + 3,5 mm. Plan: ESP32 Bluetooth kulaklık (A2DP alıcı) → USB. Bobinin içinde kart ve tanıtma çipi var; kart bozuk orijinal bobinden alınmalı. Kullanıcı 10 tur telle osiloskop videosu atacak.
