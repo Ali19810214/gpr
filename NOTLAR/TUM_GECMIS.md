@@ -681,3 +681,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - temizleHep() (#temB, kırmızı): bütün katmanlar, işaretler, yan yana, UYDU İZ ve ORBİTRA katmanı kapanır; kayıt SİLİNMEZ (GIZ), ↩ Geri al. #cbKart: çekim karesi için renk kaydırıcısı, ⇔ perde (isiP bölmesi), Haritadan kaldır, Tamamen sil.
 - UYDU İZ 2.1: #kb çubuğu (renk, perde, Temizle), ovP bölmesi. Höyük listesinde 60.000 m²'den büyük ya da 25 m'den yüksek yer (dağ, sırt) çıkmaz.
 - KURAL: haritaya renk / katman koyan her şeyin yanında kapat + kaydırıcı + perde olmalı.
+
+## s206 (17.12.2026 ~13:30) — ARAZİ TARAMA 17 + UYDU İZ 2.2: 📅 Ölçüm günü, 📷 Gerçek çekim günü (site Sürüm 206, 205 atlandı)
+- Kullanıcı 12:24: "iyice araştır, başka yenilik çıkar, sonra 206 yapıp hemen yükle".
+- 📅 gun.js GUN.topla: 10 günlük GPR / Proton uygunluğu. Open-Meteo (yağış, 9–27 cm nem; yerin kendi son 1 yılına göre kuru / orta / ıslak), NOAA SWPC Kp (3 saatlik + 27 günlük), SoilGrids kil / kum (maps.isric.org WMS GetFeatureInfo; rest.isric.org çok yavaş), BGS WMM2025 (nT, Hz, sapma). Köy 38.8499, 66.5834: en kuru Tem–Eyl, Kas–Nis ıslak; kil %35,5; 52.482 nT ≈ 2235 Hz.
+- 📷 GUN.cekim: Wayback tarihi YAYIN tarihidir; gerçek gün Esri künyesinden (metadataLayerUrl, katman 4–7, SRC_DATE). Örnek: 2023-06-13 sürümü 01.04.2021'de, 2026-11-18 sürümü 14.04.2025'te çekilmiş. O günün nemi ERA5'ten.
+- UYDU İZ 2.2: tarama sürerken Temizle'ye basılırsa geç gelen sonuç çizilmez (temNo).
+- EKLENMEDİ: ⭕ yuvarlak / tümsek (kurgan) bulucu. Çember + gölge süzgeci yazıldı; yapay arazide çalıştı, ama gerçek kurganda (Küçük Salbık, 53.902867, 90.763041, ~70 m) tümseği bulamadı, çevresine yanlış daireler koydu. Yeniden denenecekse önce bu yerde sınansın. spacefromspace KH-9: ilk sayfada Özbekistan yok.
