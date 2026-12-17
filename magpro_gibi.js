@@ -89,6 +89,11 @@ function konumOf(g) { if (!g) return null; if (g.konum) return g.konum; if (g.gp
 function yerLL(k, X, Y) { const a = k.aci * Math.PI / 180, e = X * Math.cos(a) + Y * Math.sin(a), n = -X * Math.sin(a) + Y * Math.cos(a); return [k.lat + n / 110540, k.lon + e / (111320 * Math.cos(k.lat * Math.PI / 180))]; }
 function llYer(k, la, lo) { const a = k.aci * Math.PI / 180, e = (lo - k.lon) * 111320 * Math.cos(k.lat * Math.PI / 180), n = (la - k.lat) * 110540; return [e * Math.cos(a) - n * Math.sin(a), e * Math.sin(a) + n * Math.cos(a)]; }
 const hedefLL = h => { const k = konumOf(G); return k ? yerLL(k, h.px * G.dx, h.py * G.dy) : null; };
+// s218: yön adları ve yerde tarif (başlangıç köşesinden kaç metre hangi yöne)
+const YONTAM = ["KUZEY", "KUZEYDOĞU", "DOĞU", "GÜNEYDOĞU", "GÜNEY", "GÜNEYBATI", "BATI", "KUZEYBATI"], yonTam = a => YONTAM[Math.round(((a % 360) + 360) % 360 / 45) % 8];
+const yonVar = g => g && !g.dem && !g.yer && !(g.gps && g.gps.length) && !!konumOf(g);   // yürüyüş yönü olan çekim
+function yerTarif(h) { const k = G && konumOf(G); if (!k || G.dem || G.yer) return ""; const a = k.aci * Math.PI / 180, X = h.px * G.dx, Y = h.py * G.dy, e = X * Math.cos(a) + Y * Math.sin(a), n = -X * Math.sin(a) + Y * Math.cos(a), L = []; if (Math.abs(n) >= 0.05) L.push(`${Math.abs(n).toFixed(1)} m ${n > 0 ? "kuzeye" : "güneye"}`); if (Math.abs(e) >= 0.05) L.push(`${Math.abs(e).toFixed(1)} m ${e > 0 ? "doğuya" : "batıya"}`); return L.length ? (G.gps && G.gps.length ? "güneybatı köşesinden " : "başlangıç köşesinden ") + L.join(", ") : "tam başlangıç köşesinde"; }
+function yonPul(x, K, t, X, Y, don) { x.save(); x.translate(X, Y); if (don) x.rotate(don); x.font = `800 ${12 * K}px system-ui`; const w = x.measureText(t).width + 12 * K; x.fillStyle = /^KUZEY$/.test(t) ? "#dc2626" : "rgba(8,16,32,.88)"; x.fillRect(-w / 2, -9 * K, w, 18 * K); x.strokeStyle = "rgba(255,255,255,.55)"; x.lineWidth = K; x.strokeRect(-w / 2, -9 * K, w, 18 * K); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, 0, K * 0.5); x.restore(); }
 const hedefLLY = h => { const q = hedefLL(h); return q ? q.map(v => v.toFixed(6)).join(", ") : ""; };
 
 // ---------------- çekim ----------------
@@ -106,9 +111,10 @@ function sayacYaz() { const orn = C.mod === "grid" ? (G && C.aktif ? cift(G) ? C
 function zamanYaz() { if (!C.aktif) { $("zaman").textContent = ""; return; } const s = Math.round((performance.now() - C.t0) / 1000), hs = Math.round((performance.now() - C.hatT0) / 1000), kil = +$("lKil").value;
   $("zaman").textContent = `Süre: ${s}s` + (C.mod !== "grid" ? ` · Hat: ${hs}s` + (C.mod === "logger" && kil ? (C.kilit ? ` · Hat Süresi Kilitli: ${kil}s` : "") : "") : ""); }
 setInterval(zamanYaz, 500);
-function cekBaslat() {
+function cekBaslat(tamam) {
   if (C.aktif) { if (C.dur) duraklat(); return; }
   if (!S.var) { if (window.UCEK) UCEK.sensorYok(); else bildir("⚠ Manyetometre veri vermiyor", 3); return; }   // s175: sensör yokken 0 kaydedilmez
+  if (tamam !== true && window.UCEK && UCEK.yonSor(() => cekBaslat(true))) return;   // s218: yön yanlış kaydedilmesin
   C.aktif = true; C.dur = false; C.hat = 0; C.adim = 0; C.hatV = []; C.hatR = []; C.hatlar = []; C.hatlarR = []; C.gps = []; C.t0 = C.hatT0 = performance.now(); C.kilit = 0; C.kc = 0; C.sec = null; C.sonI = null; C.geri = []; C.konum = window.UCEK ? UCEK.konumAl() : null;
   if (C.mod === "grid") { const nx = +$("gX").value, ny = +$("gY").value, a = +$("gAd").value / 100; G = gYeni(nx, ny, a, a, "Grid_" + tarihAd(), "telefon"); G.yol = $("gYol").value; G.konum = C.konum; if ($("gKip").value === "o") otoBasla(); }
   else { G = null; const hz = C.mod === "saha" ? +$("sHz").value : C.mod === "logger" ? +$("lHz").value : +$("pHz").value; C.ornT = setInterval(surekliOrnek, 1000 / kis(hz, 1, 10)); if (C.mod === "gps") gpsIzle(); }
@@ -196,7 +202,8 @@ function canliHarCiz() { if (window.UCEK && UCEK.ciz()) return; const c = $("can
   const r = c.getBoundingClientRect(), h = Math.min(320, r.width * g.ny / g.nx), [x, W, Hh, K] = tuval(c, h), a = g.v, F = a.filter(Number.isFinite), m = Math.max(AY.span / 100, ...F.map(Math.abs)), pal = PAL[AY.pal] || PAL.classic;
   x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); const cw = W / g.nx, ch = Hh / g.ny;
   for (let yy = 0; yy < g.ny; yy++) for (let xx = 0; xx < g.nx; xx++) { const v = a[gIdx(g, xx, yy)]; if (!Number.isFinite(v)) continue; const [rr, gg, bb] = pal(0.5 + 0.5 * v / m); x.fillStyle = `rgb(${rr},${gg},${bb})`; x.fillRect(xx * cw, Hh - (yy + 1) * ch, cw + 0.5, ch + 0.5); }
-  if (C.aktif && C.mod === "grid" && sonrakiK(g) >= 0) { const [xx, yy] = hucreSira(g, Math.max(0, sonrakiK(g))); x.strokeStyle = "#fff"; x.lineWidth = 2.5 * K; x.strokeRect(xx * cw + 1, Hh - (yy + 1) * ch + 1, cw - 2, ch - 2); } }
+  if (C.aktif && C.mod === "grid" && sonrakiK(g) >= 0) { const [xx, yy] = hucreSira(g, Math.max(0, sonrakiK(g))); x.strokeStyle = "#fff"; x.lineWidth = 2.5 * K; x.strokeRect(xx * cw + 1, Hh - (yy + 1) * ch + 1, cw - 2, ch - 2); }
+  const yk = C.aktif ? C.konum : konumOf(g); if (yk && (C.aktif || yonVar(g))) { yonPul(x, K, yonTam(yk.aci), W / 2, 11 * K); yonPul(x, K, yonTam(yk.aci + 180), W / 2, Hh - 11 * K); yonPul(x, K, yonTam(yk.aci + 90), W - 11 * K, Hh / 2, -Math.PI / 2); yonPul(x, K, yonTam(yk.aci - 90), 11 * K, Hh / 2, -Math.PI / 2); } }
 
 // ---------------- paletler ----------------
 const dur = (S) => t => { t = kis(t, 0, 1); const f = t * (S.length - 1), i = Math.min(S.length - 2, Math.floor(f)), r = f - i; return S[i].map((c, k) => Math.round(c + (S[i + 1][k] - c) * r)); };
@@ -252,7 +259,7 @@ function anCiz() {
   if (AKTIF !== "s_an") return; const c = $("isi");
   if (!G) { const [x, W, Hh] = tuval(c, 200); x.fillStyle = "#050b16"; x.fillRect(0, 0, W, Hh); ["xk", "yk", "hk"].forEach(i => { const [q, w, h] = tuval($(i)); q.fillStyle = "#050b16"; q.fillRect(0, 0, w, h); }); $("hedefler").textContent = "—"; return; }
   const g = G, P = islem(g); AN.P = P; AN.H = hedefBul(P); const Wm = g.dx * (g.nx - 1) || g.dx, Hm = g.dy * (g.ny - 1) || g.dy;
-  const r = c.getBoundingClientRect(), K = DPR(), ml = 46 * K, mb = 34 * K, mt = 10 * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, (innerWidth < 1000 ? 0.36 : 0.62) * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
+  const r = c.getBoundingClientRect(), K = DPR(), yonK = konumOf(g), ml = 46 * K, mb = (yonK ? 54 : 34) * K, mt = (yonK ? 26 : 10) * K, mr = 70 * K, Wc = r.width * K, plotW = Wc - ml - mr, plotH = Math.min(plotW * Hm / Wm, (innerWidth < 1000 ? 0.36 : 0.62) * innerHeight * K), [x, W, Hh] = tuval(c, (plotH + mt + mb) / K);
   Object.assign(ANCIZ, {ml, mt, plotW, plotH, Wm, Hm});
   const F = P.v.filter(Number.isFinite), m0 = medyan(F), mx = Math.max(...F.map(q => Math.abs(q - m0)), enAzRenk(g)), span = Math.max(1e-6, mx * AN.span / AN.gain), pal = PAL[$("pSec").value] || PAL.classic, yog = AY.yog / 100;
   x.fillStyle = "#0a1424"; x.fillRect(0, 0, W, Hh);
@@ -273,6 +280,7 @@ function anCiz() {
   // eksenler + renk çubuğu
   x.fillStyle = "#67e8f9"; x.font = `${10 * K}px system-ui`; x.textAlign = "center"; const tik = (L, px) => { const ham = L * 45 * K / Math.max(1, px); for (const a of [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500]) if (a >= ham) return a; return 1000; }, adim = tik(Wm, plotW); for (let X = 0; X <= Wm + 1e-6; X += adim) x.fillText(X.toFixed(adim < 1 ? 1 : 0), tx(X), mt + plotH + 13 * K); x.fillText("X (GENİŞLİK) ↔ [Metre]", ml + plotW / 2, mt + plotH + 28 * K);
   x.textAlign = "right"; const ad2 = tik(Hm, plotH * 1.6); for (let Y = 0; Y <= Hm + 1e-6; Y += ad2) x.fillText(Y.toFixed(ad2 < 1 ? 1 : 0), ml - 5 * K, ty(Y) + 4 * K); x.save(); x.translate(12 * K, mt + plotH / 2); x.rotate(-Math.PI / 2); x.textAlign = "center"; x.fillText("Y (BOYLAM) ↔ [Metre]", 0, 0); x.restore();
+  if (yonK) { const a = yonK.aci; yonPul(x, K, yonTam(a), ml + plotW / 2, 12 * K); yonPul(x, K, yonTam(a + 180), ml + plotW / 2, mt + plotH + 43 * K); yonPul(x, K, yonTam(a - 90), ml + 11 * K, mt + plotH / 2, -Math.PI / 2); yonPul(x, K, yonTam(a + 90), ml + plotW - 11 * K, mt + plotH / 2, -Math.PI / 2); }
   const cbx = ml + plotW + 12 * K; for (let i = 0; i < plotH; i++) { const [rr, gg, bb] = pal(1 - i / plotH); x.fillStyle = `rgb(${rr},${gg},${bb})`; x.fillRect(cbx, mt + i, 12 * K, 1); }
   x.fillStyle = "#cbd5e1"; x.textAlign = "left"; x.font = `${9 * K}px system-ui`; [[0, m0 + span], [0.5, m0], [1, m0 - span]].forEach(([t, v]) => x.fillText(fmt(v), cbx + 15 * K, mt + kis(t * plotH, 8 * K, plotH - 2 * K) + 3 * K));
   // imleç + ölçü
@@ -280,13 +288,13 @@ function anCiz() {
   if (AN.olc && AN.olc.length) { x.strokeStyle = "#ef4444"; x.lineWidth = 3 * K; x.beginPath(); AN.olc.forEach(([X, Y], i) => i ? x.lineTo(tx(X), ty(Y)) : x.moveTo(tx(X), ty(Y))); x.stroke(); AN.olc.forEach(([X, Y]) => { x.fillStyle = "#ef4444"; x.beginPath(); x.arc(tx(X), ty(Y), 4 * K, 0, 7); x.fill(); }); }
   // bilgi
   const pk = F.reduce((a, q) => Math.abs(q - m0) > Math.abs(a - m0) ? q : a, F[0]); $("anMod").textContent = `MOD: ${{ham: "HAM", medyan: "MEDYAN", keskin: "DÜŞEY TÜREV", analitik: "ANALİTİK SİNYAL", kalinti: "KALINTI", tilt: "TILT"}[AN.f]} | ${AN.k === "G" ? "GRAD" : "V (TF)"} | PEAK: ${fmt(pk)}${birim()}`;
-  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (konumOf(g) && window.UCEK ? ` · Y yönü ${UCEK.yonAd(konumOf(g).aci)}` : "") + (Number.isFinite(g.fark) ? ` · çift yön (gidiş-dönüş farkı ${fmt(g.fark)} µT)` : "") + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
+  $("anAd").textContent = `${g.ad} · ${g.nx}×${g.ny} ızgara · ${Wm.toFixed(2)} m × ${Hm.toFixed(2)} m · adım ${(g.dx * 100).toFixed(0)}×${(g.dy * 100).toFixed(0)} cm · ${g.kaynak}` + (konumOf(g) && window.UCEK ? ` · yürüyüş yönü ${yonTam(konumOf(g).aci)} (${Math.round(konumOf(g).aci)}°)` : "") + (Number.isFinite(g.fark) ? ` · çift yön (gidiş-dönüş farkı ${fmt(g.fark)} µT)` : "") + (!g.dem && F.every(q => q === 0) ? " · ⚠ Bu kayıtta ölçüm yok: sensör veri vermemiş, bütün değerler 0" : "");
   hedefYaz(); kesitCiz(); hamCiz(); if (window.UCEK) UCEK.analiz(); }
 function hedefYaz() { const d = $("hedefler"); if (!AN.H.length) { d.innerHTML = "Eşiği aşan anomali yok — Zemin homojen ve dengeli."; return; }
-  d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.yer ? G.yer[h.tur + "A"] : G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.es ? "artı ve eksi kutup yan yana (demir işareti)" : h.eksi ? "küçük eksi bölge (oda değil; demirin öbür kutbu ya da toprak olabilir)" : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.yer ? "" : G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · ${derYaz(h)}`) + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
+  d.innerHTML = AN.H.map((h, i) => `<div class="hedef ${h.tur}" data-i="${i}"><b>${h.ad}</b> · ${G.yer ? G.yer[h.tur + "A"] : G.dem ? (h.tur === "bos" ? "yüzeyde çöküntü (çevresinden alçak)" : "yüzeyde kabarıklık (çevresinden yüksek)") : h.es ? "artı ve eksi kutup yan yana (demir işareti)" : h.eksi ? "küçük eksi bölge (oda değil; demirin öbür kutbu ya da toprak olabilir)" : h.tur === "bos" ? "düşük manyetik (boşluk/yapı)" : "yüksek manyetik (metal/dipol)"} · ${h.w.toFixed(1)} m × ${h.h.toFixed(1)} m · tepe ${fmt(h.tepe, 2)}${birim()} · merkez X ${(h.px * G.dx).toFixed(2)} m / Y ${(h.py * G.dy).toFixed(2)} m` + (G.yer ? "" : G.dem ? ` · derinlik ~${h.derin.toFixed(1)} m` + "" : ` · ${derYaz(h)}`) + (yerTarif(h) ? ` · 🧭 <span style="color:#fde68a">${yerTarif(h)}</span>` : "") + (hedefLLY(h) ? ` · 📍 ${hedefLLY(h)}` : "") + `</div>`).join("");
   d.querySelectorAll(".hedef").forEach(e => e.onclick = () => { const h = AN.H[+e.dataset.i]; AN.cur = [h.px * G.dx, h.py * G.dy]; anCiz(); bilgiYaz(); }); }
 const derYaz = h => h.kenar ? "alanın kenarında kesik, derinlik hesaplanmaz: alanı o yana kaydırıp yeniden çekin" : h.derinA[1] < 0.1 ? "yüzeye yakın" : `tahmini derinlik ${h.derinA[0].toFixed(2)}–${h.derinA[1].toFixed(2)} m`;
-const dYaz = h => G && G.yer || !Number.isFinite(h.derin) ? "" : ` ~${h.derin.toFixed(1)} m`;   // s188: bilgisayar taraması (renk / tarih / bitki) derinlik vermez
+const dYaz = h => G && G.yer || !Number.isFinite(h.derin) || h.derin < 0.05 ? "" : ` ~${h.derin.toFixed(1)} m`;   // s188: bilgisayar taraması (renk / tarih / bitki) derinlik vermez
 const birim = () => G && G.yer ? " " + G.yer.birim : G && G.dem ? " m" : AN.f === "tilt" ? "°" : " µT";
 function bilgiYaz() { if (!AN.cur || !AN.P) return; const [X, Y] = AN.cur, v = deger(AN.P, X, Y); let dz = "—"; const h = AN.H.find(h => X >= (h.x0 - 0.5) * G.dx && X <= (h.x1 + 0.5) * G.dx && Y >= (h.y0 - 0.5) * G.dy && Y <= (h.y1 + 0.5) * G.dy); if (h && Number.isFinite(h.derin)) dz = "~" + h.derin.toFixed(2) + "m";
   $("anBilgi").innerHTML = `X: ${X.toFixed(2)}m | Y: ${Y.toFixed(2)}m | DEĞER: ${fmt(v, 2)}${birim()} | DERİNLİK: ${dz}<br><em id="anMod">${$("anMod") ? $("anMod").textContent : ""}</em>`; }
@@ -318,10 +326,12 @@ function sahaRaporu() { if (!G || !AN.P) return null;
   else if (b && t) { tur = "Karmaşık Anomali (Boşluk + Metal)"; tav = "Karmaşık sinyal. Oda/boşluk içi metal kütlesini derinlik katmanlarıyla ayrıştırın."; guv = 76; }
   else if (b) { tur = "Yapısal Boşluk / Mahzen (düşük manyetik)"; tav = "Belirgin negatif hacim. 3D İzoyüzey ekranında sınırları inceleyin."; guv = 85; }
   else { tur = "Ferromanyetik Kütle / Metal"; tav = "Yüksek dipol yoğunluğu. Çapraz geçişle lokal teyit taraması önerilir."; guv = 85; }
-  const h = AN.H[0], boy = !h ? "—" : h.alan <= 3 ? "Kompakt / Tekil Nesne" : h.alan < 11 ? "Orta Ölçekli Kütle" : "Geniş Yapısal / Katman Anomalisi", uz = !h ? "—" : h.w >= h.h * 1.6 ? "Doğu - Batı Uzanımlı Hat" : h.h >= h.w * 1.6 ? "Kuzey - Güney Uzanımlı Hat" : "Merkezcil / Odaklanmış Nokta";
+  const yk = konumOf(G), uzYon = q => yk ? ["Kuzey - Güney", "Kuzeydoğu - Güneybatı", "Doğu - Batı", "Kuzeybatı - Güneydoğu"][Math.round((((yk.aci + q) % 180) + 180) % 180 / 45) % 4] + " Uzanımlı Hat" : q ? "Yan (X) uzanımlı hat" : "İleri (Y) uzanımlı hat";
+  const h = AN.H[0], boy = !h ? "—" : h.alan <= 3 ? "Kompakt / Tekil Nesne" : h.alan < 11 ? "Orta Ölçekli Kütle" : "Geniş Yapısal / Katman Anomalisi", uz = !h ? "—" : h.w >= h.h * 1.6 ? uzYon(90) : h.h >= h.w * 1.6 ? uzYon(0) : "Merkezcil / Odaklanmış Nokta";
   return `YEREL SAHA ANALİZ RAPORU — ${G.ad}
 Tarih: ${new Date().toLocaleString("tr-TR")}
 ANALİZ: ${G.nx}x${G.ny} GRID | Adım: ${Math.round(G.dx * 100)} cm | Filtre: ${$("fSec").selectedOptions[0].text}
+Yürüyüş yönü: ${yk ? `${yonTam(yk.aci)} (${Math.round(yk.aci)}°)` : "kayıtlı değil"}
 
 Hedef Türü: ${tur}
 Güven Skoru: %${guv}
@@ -340,7 +350,7 @@ Tuzak denetimi:
 ${tuzak().join("\n")}
 
 Hedef listesi:
-${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ${derYaz(h)}` + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- yok"}`; }
+${AN.H.map(h => `- ${h.ad}: ${h.w.toFixed(1)}m x ${h.h.toFixed(1)}m, tepe ${fmt(h.tepe, 2)}, X ${(h.px * G.dx).toFixed(2)} Y ${(h.py * G.dy).toFixed(2)}, ${derYaz(h)}` + (yerTarif(h) ? `, ${yerTarif(h)}` : "") + (hedefLLY(h) ? `, ${hedefLLY(h)}` : "")).join("\n") || "- yok"}`; }
 $("aiB").onclick = () => { const r = sahaRaporu(); if (!r) { bildir("Veri yok"); return; } modal("🧠 SAHA ANALİZ RAPORU", `<pre class="r">${r.replace(/</g, "&lt;")}</pre><div class="sat"><button class="d" id="rPay">📤 RAPORU PAYLAŞ</button><a class="d" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(r.slice(0, 3500))}">💬 WhatsApp</a></div>`); $("rPay").onclick = () => paylas(G.ad + "_rapor.txt", r, "text/plain"); };
 $("pdfB").onclick = () => { if (!G) return; const r = sahaRaporu(), img = $("isi").toDataURL("image/png"); $("rapor").innerHTML = `<div style="font-family:system-ui;padding:16px"><h2 style="margin:0">MAGPRO GİBİ — ANALİZ RAPORU</h2><div>Dosya: ${G.ad} · Tarih: ${new Date().toLocaleString("tr-TR")}</div><div>İstasyon Sayısı: ${G.v.filter(Number.isFinite).length} Nokta · Adım Aralığı: ${G.dx.toFixed(2)} Metre</div><h3>${G.yer ? "UYDU" : G.dem ? "YÜKSEKLİK" : "MANYETİK"} ISI HARİTASI (${AN.f === "ham" ? "HAM" : "FİLTRELİ"})</h3><img src="${img}" style="width:100%;max-width:760px;background:#0a1424"><h3>ANALİZ ÖZETİ</h3><pre style="white-space:pre-wrap;font:12px ui-monospace,monospace">${r.replace(/</g, "&lt;")}</pre></div>`; setTimeout(() => { if (window.Android && Android.yazdir) Android.yazdir(); else print(); }, 300); };
 $("pngB").onclick = () => G && $("isi").toBlob(b => indir(G.ad + ".png", b, "image/png"));

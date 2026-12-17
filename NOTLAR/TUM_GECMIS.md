@@ -758,3 +758,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapay deneme: 4×4 m oda, kuzeyde giriş → bulundu, KUZEY, 4/4. Odasız 4 arazide yanlış oda yok. Gerçek uydu resminde denenmedi.
 - 33060 cihazı "GOLD DETECTOR FM 3D": ekran termal kamera görüntüsü gibi; GOLD / TURQUOISE yalnız yazı. Kullanıcı "biz de yapabilir miyiz" dedi → ESP32 + MLX90640 termal kamera önerildi, parça listesi resmi verildi. Altın bulmaz; sığ duvar / boşluk için gün batımı sonrası.
 - 18:02 sitede gerçek yerde denendi (38.849871, 66.583390, bilgisayar tarayıcısı): 3D keşif, A–B kesit, rakım, rapor, KMZ, 25 m odak çalıştı, JS hata 0. ODA-1 "4/5 sağlam" çıktı ama fotoğrafta evin / çatının olduğu yer: "sağlam" izin yerinde durduğunu söyler, yer altında oda olduğunu değil. 90 cm'deki kavanoz uyduda görünmedi (beklenen). Kalan: gerçek SGY, gerçek AI anahtarı, telefonda deneme.
+
+## s218 (17.12.2026) — MAGPRO GİBİ 21: kuzey / güney
+- Kullanıcı (23:08, ANALİZ ekran resmi): "çekimi alırken güney kuzeyi yok bunların". Sebep: ANALİZ haritası parmakla ~101° çevrilmişti, ▲K düğmesi küçük görünümde gizli; ayrıca yön seçilmezse çekim kendiliğinden 180° (güney) kaydediliyordu.
+- magpro_uydu.js: yonler() = KUZEY/DOĞU/GÜNEY/BATI harita kenarında (H.ust, harita dönünce kayar); yonSor() = çekim başında pusula ile seçili yön 30°+ farklıysa ya da yön hiç seçilmediyse sorar; ANALİZ haritasında BAŞLA oku, altında yön düğmeleri (#anYon), yeni kayıtta kuzey yukarı açılır.
+- magpro_gibi.js: yonTam, yerTarif ("başlangıç köşesinden 0,3 m güneye, 0,9 m batıya"), ısı haritası ve canlı ızgarada yön yazısı, raporda yürüyüş yönü; "Morfolojik Uzanım" artık gerçek yöne göre (önceden hep X = doğu-batı sayıyordu). Haritada "~0.0 m" yazılmaz.
+- Deneme: 360 px telefon boyu, yapay sensör, JS hata 0; METAL-1 koordinatı kullanıcının ekranındakiyle aynı. Gerçek telefon pusulasıyla DENENMEDİ. Pusula manyetik kuzeyi verir.
+- Yükleme artık doğrudan git ile denendi (add_repo push).
