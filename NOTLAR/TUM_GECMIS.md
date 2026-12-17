@@ -706,3 +706,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kapalı şekil: yalnız çizgilerin gerçekten çevirdiği yer. duvar.js içindeki dikdörtgen arama silindi.
 - Şekle dokun: dokunulan noktadan kutupsal en iyi yol; gölün yanındaki yuvarlakta denendi. Otomatik yuvarlak arama yine güvenilmez çıktı, konmadı.
 - topla(): her yıl artık parça parça oturtuluyor (tuz, birleşik renk, SURFER OTO da yararlanır). Enlem katsayısı 110540 yerine Mercator ile aynı.
+
+## s210 (17.12.2026)
+- Kullanıcı: "Videodaki yöntem her yerde aynı şeyi veriyor, 4 resim var ama listede 2 tane." 30 m'lik yükseklik verisiyle yapılan deneme kaldırıldı.
+- SURFER OTO 4 "Videodaki görünüm": iki videonun süzgeç sırası (Median Difference 3-5-7-9, Lower Quartile, Maximum, Reverse renk, şeffaf zeminli üst üste katman) Bing z19 fotoğrafına uygulanır. 10 resim, hepsi listede ve "Haritada göster" düğmesinde. Boş arazide sahte renk çıkmasın diye taban 9 gri basamak.
+- Videoların sesi yazıya çevrildi (whisper turbo).
