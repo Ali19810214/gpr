@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 199**
+Son güncelleme: 17.12.2026 — site **Sürüm 200**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -651,3 +651,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 İstek: "yalnız ötmeyenleri öğretsem (demir, bakır, pirinç) sadece altına öter mi?" Cevap: öğretilmeyen her metale öter.
 - `altin.js`: 🔔 KIRMIZILAR DIŞINDA HEPSİNE ÖT (#altDis, kararDis). Altınla aynı ölçüyü veren metal öğretilirse altına da susar. Gerçek cihazla denenmedi.
 - Vanquish 540 (araştırma): USB/veri çıkışı yok, yalnız Bluetooth ses + 3,5 mm. Plan: ESP32 Bluetooth kulaklık (A2DP alıcı) → USB. Bobinin içinde kart ve tanıtma çipi var; kart bozuk orijinal bobinden alınmalı. Kullanıcı 10 tur telle osiloskop videosu atacak.
+
+## s200 (17.12.2026 ~10:30) — ARAZİ TARAMA 12: 🧂 tuz / beyaz iz + 🏛 bilinen tarihi yerler (site Sürüm 200)
+İstek: "uydudan tarama araçlarında bizim işimize yarayacak başka şeyler de bul".
+- `tuz.js` (duvar.js'ten sonra; DUVAR.ic ile ortak işlevler). 🧂 Tuz izi: her tarihte 8 m çevresinden hem açık hem renksiz yer, en az 2 ayrı fotoğrafta aynı yerde (piksel başına ikinci en güçlü değer, eşik 2,2). Düşünce: Zar Tepe, Surxondaryo, Haziran 2024 (preprints.org 202605.0691): gömülü kerpiç duvar üstünde tuz; Aralık'ta görünmemiş. Her tarihte beyaz = gri (yol, çatı), TAM TARAMA'ya girmez.
+- 🏛 Bilinen yerler: Overpass (OSM) historic / site_type / qanat / cave_entrance + tepa, qal'a, qo'rg'on adlı yerler; 10 / 25 / 50 km.
+- Yapay deneme: 22×14 m beyaz duvar (8 fotoğrafın 3'ünde) 0,5 m şaşmayla bulundu; duvarsız 8 arazinin 6'sında yanlış iz yok, 2'sinde küçük leke. Telefon 412 + bilgisayar 1366 px, JS hata 0. GERÇEK uydu fotoğrafında ve gerçek Overpass'ta HENÜZ DENENMEDİ.
+- Eklenmeyenler: ALOS PALSAR uzun dalga radar (25 m piksel, oda / mezar göremez); AlphaEarth (10 m piksel); spacefromspace KH-9 (ilk sayfada Özbekistan yok, öbür 21 sayfaya bakılmadı); nakarte Sovyet haritaları (tarayıcı denemesine izin verilmedi, çalıştığı doğrulanmadı).
+- 09:50 kullanıcı (Birleşik renk ekran resmi): "haritanın üzerinden açmıyor, kaydırıcısı yok, alttaki yerin tam yeri görünmüyor"; "2×4, 4×6 ne demek?" → dvGoster(): Duvar izi / Birleşik renk / Tuz izi sonucu pencere yerine HARİTADA açılır (dvP bölmesi): ⇔ perde (#perD), renk kaydırıcısı (0–100), numara düğmeleri (dvSec), 📋 Resim + liste. Pencerede boyların anlamı ve resmin kaç metre olduğu yazılı. KURAL: her tarama sonucu haritanın üstünde, perdeyle gösterilmeli. Kullanıcı 09:52: yükleme için sorma, hemen yükle, resimlerini at.
