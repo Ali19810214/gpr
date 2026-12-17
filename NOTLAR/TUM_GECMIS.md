@@ -1,6 +1,6 @@
 # TÜM GEÇMİŞ — Xoliyor'un cihaz programları (Claude için: yeni sohbette ÖNCE bunu oku)
 
-Son güncelleme: 17.12.2026 — site **Sürüm 200**
+Son güncelleme: 17.12.2026 — site **Sürüm 202**
 
 Bu klasör (NOTLAR) GitHub'da kalıcıdır, sohbet değişse de kaybolmaz.
 Yeni sohbette "devam gpr" / "devam proton" denirse: buradaki dosyaları oku, bitmiş işleri tekrar yapma.
@@ -659,3 +659,15 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapay deneme: 22×14 m beyaz duvar (8 fotoğrafın 3'ünde) 0,5 m şaşmayla bulundu; duvarsız 8 arazinin 6'sında yanlış iz yok, 2'sinde küçük leke. Telefon 412 + bilgisayar 1366 px, JS hata 0. GERÇEK uydu fotoğrafında ve gerçek Overpass'ta HENÜZ DENENMEDİ.
 - Eklenmeyenler: ALOS PALSAR uzun dalga radar (25 m piksel, oda / mezar göremez); AlphaEarth (10 m piksel); spacefromspace KH-9 (ilk sayfada Özbekistan yok, öbür 21 sayfaya bakılmadı); nakarte Sovyet haritaları (tarayıcı denemesine izin verilmedi, çalıştığı doğrulanmadı).
 - 09:50 kullanıcı (Birleşik renk ekran resmi): "haritanın üzerinden açmıyor, kaydırıcısı yok, alttaki yerin tam yeri görünmüyor"; "2×4, 4×6 ne demek?" → dvGoster(): Duvar izi / Birleşik renk / Tuz izi sonucu pencere yerine HARİTADA açılır (dvP bölmesi): ⇔ perde (#perD), renk kaydırıcısı (0–100), numara düğmeleri (dvSec), 📋 Resim + liste. Pencerede boyların anlamı ve resmin kaç metre olduğu yazılı. KURAL: her tarama sonucu haritanın üstünde, perdeyle gösterilmeli. Kullanıcı 09:52: yükleme için sorma, hemen yükle, resimlerini at.
+
+## s201 (17.12.2026 ~10:10) — ARAZİ TARAMA 13: 🌡 ısı haritası düğmesi + tuz izi gerçek arazide ayarlandı (site Sürüm 201)
+- s200 sitede gerçek yerde denendi: perde / kaydırıcı ve Birleşik renk çalıştı (38.853490, 66.562372). Tuz izi 15 yanlış yer verdi (çıplak toprak, patika, yol) → yalnız düz ve ince çizgi (≥7 m), alana göre yükselen eşik, en çok 8 yer. Overpass ilk denemede cevap vermedi → sunucu hata metni okunur, 3 deneme.
+- Kullanıcı 09:58: "termal kamera gibi ısı haritası; metal gömülü yerde toprağın sıcaklığı değişir" → 🌡 düğmesi ORBİTRA'nın Landsat Band 10 katmanını açar (EK.spektral.yukleGoster("isi")). Sınır: ölçüm noktası ~100 m, gömülü metal / mezar görünmez.
+
+## s202 (17.12.2026 ~10:15) — ARAZİ TARAMA 14: 🎨 renk merceği (site Sürüm 202)
+- Kullanıcı Thermal Scanner 8.4.7 (com.zirodiv) gönderdi: "bizim uydu resimlerinde kaydırıp ısılarını görebilir miyiz". İnceleme: termal sensör / USB kamera desteği yok, shader yalnız parlaklık → palet + kaydırma; kendi uyarısı: ısı ölçmez, simülatör. Kodu alınmadı.
+- mercek(): aynı düşünce kendi kodumuzla; SVG filtre (#mrF) uydu karolarında, #mrPad ↔ ton, ↕ ton aralığı, 3 palet, perde + saydamlık, eski tarihte de çalışır. Ekranda "sıcaklık değil" yazar; gerçek °C = 🌡 (Landsat).
+- 10:05 kullanıcı: "zoom, gerçek zoom gibi; bulanık resimleri netleştirecek bir şey" → net.js (Richardson–Lucy + Lanczos-3, gürültü korumalı), ✨ Netleştir (kaydırıcı, perde), 🔎 Büyüteç (3 / 6 / 12×, koordinat, ölçek; z22'ye kadar fotoğraf arar). Ölçü: bulanıklaştırılmış gerçek fotoğraf, aslına benzerlik 0,954 → 0,972. Fotoğrafta olmayan ayrıntı uydurulmaz.
+- sw.js: ?v= numaralı betik eski kopyadan verilmez (s201'de sayfa yeni, tuz.js eski kalmıştı). Yeni betik değişince sayfadaki ?v= artırılmalı.
+- s201 sitede denendi: 🌡 ısı haritası çalıştı (23,6–28,3 °C), tuz izi 15 → 8 yer (yol elendi), 🏛 bilinen yerler Overpass'tan cevap ALAMADI (3 deneme), doğrulanmadı.
+- s202 kullanıcının onayıyla 10:20'de yüklendi.
