@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.1</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.2</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -183,7 +183,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.1</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.2</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -355,7 +355,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 <!-- Aç -->
 <div class="pen" id="pAc"><div class="kutu"><button class="kapat">✕</button><h3>Kayıtlar</h3>
   <div id="acListe" class="not">Yükleniyor…</div>
-  <label class="mb" style="justify-content:center"><input type="file" id="acDosya" style="display:none">📄 Dosyadan aç (Tepe Göz .tpgz / kayıt zip / veri_tum_olcumler.csv)</label>
+  <label class="mb" style="justify-content:center"><input type="file" id="acDosya" style="display:none">📄 Dosyadan aç (Tepe Göz .tpgz / kayıt zip / veri_tum_olcumler.csv / proton_kure.dat · X Y Z Data)</label>
   <p class="not">Bilgisayardaki PROTON_CEKIM'in veri_tum_olcumler.csv dosyası da açılır.</p>
 </div></div>
 
@@ -405,7 +405,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.1";
+const SURUM = "4.2";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1355,6 +1355,32 @@ function csvAc(metin, ad) {
   ciz(true); sonucYaz(); uyar(`Açıldı: ${VERI.length} ölçüm · ${SON_AN.length} yer`, 3);
 }
 
+
+// 4.2: Proton / Tepe Göz / Voxler "X Y Z Data" (.dat / .txt / .csv, başlıklı ya da başlıksız, ; tab , boşluk, virgüllü ondalık) → küre.
+// Boş dolgu (aynı değer satırların %10'undan çoğunda) atılır; dolgu tam bir yarım kürede ise o eksen dikey (yoksa proton_kure.dat gibi Y dikey).
+function xyzMi(metin) { const L = metin.replace(/^\uFEFF/, "").split(/\r?\n/).filter(x => x.trim()); if (L.length < 4) return false; const b = L[0].replace(/"/g, "").trim().toLowerCase().split(/[;\t, ]+/);
+  if (b.includes("x") && b.includes("y") && b.includes("z")) return true; return L.slice(0, 5).every(x => x.trim().split(/[;\t ]+|,(?=\s*-?\d)/).filter(Boolean).length === 4 && !/ham_1/.test(x)); }
+function xyzAc(metin, ad) {
+  const sat = metin.replace(/^\uFEFF/, "").split(/\r?\n/).filter(x => x.trim() && !/^\s*(#|\/\/)/.test(x)), ilk = sat.slice(0, 5).join("\n");
+  const ay = /;/.test(ilk) ? /;/ : /\t/.test(ilk) ? /\t/ : /,/.test(ilk) && !/^\s*-?\d+,\d+(\s+-?\d+,\d+)+\s*$/m.test(ilk) ? /,/ : /\s+/;
+  const sy = x => { x = x.trim().replace(/^"|"$/g, ""); if (/^-?\d+,\d+$/.test(x)) x = x.replace(",", "."); return x === "" ? NaN : Number(x); };
+  let bas = sat[0].trim().split(ay).map(x => x.replace(/"/g, "").trim().toLowerCase()), govde = sat.slice(1);
+  if (bas.every(x => isFinite(sy(x)))) { govde = sat; bas = ["x", "y", "z", "data"]; }
+  const ix = bas.indexOf("x"), iy = bas.indexOf("y"), iz = bas.indexOf("z"); let id = bas.findIndex(b => /^(data|deger|değer|value|v|c|sinyal)$/.test(b)); if (id < 0) id = [0, 1, 2, 3].find(k => k !== ix && k !== iy && k !== iz);
+  const R = govde.map(x => x.trim().split(ay).map(sy)).filter(p => [ix, iy, iz, id].every(k => isFinite(p[k]))); if (R.length < 3) { uyar("Dosyada X Y Z Data satırı yok"); return; }
+  const say = new Map(); for (const p of R) say.set(p[id], (say.get(p[id]) || 0) + 1); let dol = null, dn = 0; for (const [v, n] of say) if (n > dn) { dn = n; dol = v; }
+  const dolgu = dn > R.length * 0.1 && dn > 20, Q = dolgu ? R.filter(p => p[id] !== dol) : R; let dik = iy;
+  if (dolgu) { const D = R.filter(p => p[id] === dol); for (const k of [iz, iy, ix]) if ((D.every(p => p[k] >= -1e-6) && Q.every(p => p[k] <= 1e-6)) || (D.every(p => p[k] <= 1e-6) && Q.every(p => p[k] >= -1e-6))) { dik = k; break; } }
+  const yer = [ix, iy, iz].filter(k => k !== dik), vs = Q.map(p => p[id]), orta = med(vs), gur = Math.max(1e-6, mad(vs.map(v => v - orta)));
+  if (CEKIM) cekimDurdur(); VERI = []; HUC = new Map(); GECIS = 0; sonYonDeg = null; sonYonYon = 0; YB_HAZIR = false; KAYIT_GPS = null;
+  Q.forEach((p, i) => { const r = Math.hypot(p[ix], p[iy], p[iz]) || 300, el = Math.asin(Math.max(-1, Math.min(1, p[dik] / r))) * 180 / Math.PI;
+    const yon = dik === iy ? (Math.atan2(p[iz], -p[ix]) * 180 / Math.PI + 360) % 360 : (Math.atan2(p[yer[1]], -p[yer[0]]) * 180 / Math.PI + 360) % 360, d = p[id] - orta, t = {};
+    for (const k of KAN) t[k] = d; const s = {t: i * 0.02, p: Array(15).fill(0), manyetik: true, doymus: [], gyro: 0, yon, egim: el, yana: 0, temiz: t, hamd: {...t}, duz: {...t}, uzaklik: el < -1 ? AY.yuk / Math.tan(rad(-el)) : null};
+    gecisGuncelle(s); VERI.push(s); });
+  for (const k of KAN) { IS.gurultu[k] = gur; IS.gurHam[k] = gur; }
+  hucreleriYenidenKur(); AKTIF_KAYIT = ad; kaydedildi = true; GOR.oto = true; KUREDATA = null;
+  ciz(true); sonucYaz(); uyar(`Açıldı (X Y Z Data): ${VERI.length} ölçüm${dolgu ? ` · ${R.length - Q.length} boş dolgu atıldı` : ""} · dikey eksen ${"XYZ"[[ix, iy, iz].indexOf(dik)]} · ${SON_AN.length} yer`, 4);
+}
 // ================= PUSULA AYARI (4 yön, otomatik) =================
 function pusulaAyari() {
   if (!IS.son || DENEME) { uyar("Önce Proton'a bağlan"); return; }
@@ -1467,8 +1493,8 @@ $("aKalDosya").onchange = async e => { const f = e.target.files[0]; if (!f) retu
   yaz("proton_kal", KAL); ayarYaz(); uyar("Kalibrasyon yüklendi ✓"); } catch (er) { uyar("Okunamadı: " + er.message); } };
 $("aKalIndir").onclick = () => paylas(new Blob([JSON.stringify({katsayi: KAL.katsayi, tarih: KAL.tarih, ayar: {yon_ofset: KAL.yon_ofset, yon_ters: KAL.yon_ters, egim_ters: KAL.egim_ters, egim_ofset: KAL.egim_ofset, pusula_tablo: KAL.pusula_tablo, mag_ofset: KAL.mag_ofset}}, null, 1)], {type: "application/json"}), "kalibrasyon.json");
 $("aKalSifir").onclick = () => { if (confirm("Telefondaki kalibrasyon silinip Alfa'daki 20.11.2026 ayarına dönülsün mü?")) { KAL = JSON.parse(JSON.stringify(VARSAYILAN_KAL)); yaz("proton_kal", KAL); ayarYaz(); } };
-$("acDosya").onchange = async e => { const f = e.target.files[0]; if (!f) return; const b = new Uint8Array(await f.arrayBuffer()), ad = f.name.replace(/\.(zip|tpgz|npy|csv|txt)$/i, "");
-  if (b[0] === 0x93 && b[1] === 78) tpgzAc(b, ad); else if (b[0] === 0x50 && b[1] === 0x4b) await zipAc(b.buffer, ad); else csvAc(new TextDecoder().decode(b), f.name); pKapat("pAc"); e.target.value = ""; };
+$("acDosya").onchange = async e => { const f = e.target.files[0]; if (!f) return; const b = new Uint8Array(await f.arrayBuffer()), ad = f.name.replace(/\.(zip|tpgz|npy|csv|txt|dat)$/i, "");
+  if (b[0] === 0x93 && b[1] === 78) tpgzAc(b, ad); else if (b[0] === 0x50 && b[1] === 0x4b) await zipAc(b.buffer, ad); else { if (/\.elic$/i.test(f.name)) { uyar("Şifreli .elic kaydı açılamaz: Proton programından CSV / .dat (X Y Z Data) dışa aktar", 6); e.target.value = ""; return; } let m; try { m = new TextDecoder("utf-8", {fatal: true}).decode(b); } catch (x) { m = new TextDecoder("windows-1254").decode(b); } if (xyzMi(m)) xyzAc(m, f.name); else csvAc(m, f.name); } pKapat("pAc"); e.target.value = ""; };
 $("kIptal").onclick = () => pKapat("pKaydet"); $("kTamam").onclick = kaydetTamam; $("kKonumAl").onclick = konumAl;
 $("maksK").onclick = () => maksaGit(1); $("maksM").onclick = () => maksaGit(-1);
 function maksaGit(isr) { if (!KUREDATA) kureHesap(); let en = null; for (const [h, v] of KUREDATA.list) if (Math.sign(v) === isr && (!en || Math.abs(v) > Math.abs(en[1]))) en = [h, v]; if (!en) { uyar("Taranmış yer yok"); return; } GOR.oto = false; GOR.merkez = en[0].a; GOR.el = en[0].e; SECIM = {yon: en[0].a, egim: en[0].e}; ciz(true); }
