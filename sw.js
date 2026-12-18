@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s223 (18.12.2026): KÜRE+ 4.3 — interpolasyon + gelişmiş ayarlar küre görüntüsünü değiştirir, Sıfırla çalışır.
 // s222 (18.12.2026): KÜRE+ 4.2 — proton_kure.dat / X Y Z Data açar; TEPE GÖZ GİBİ (tepegoz_gibi.html) silindi.
 // s221 (18.12.2026): ANALİZ STÜDYOSU+ 6 — her dosyayı açar (CSV/TXT/DAT/XYZ/GRD/ASC/SGY/resim), şifreli .elic için açıklama.
 // s220 (18.12.2026): MAGPRO GİBİ 23 — kaydırırken renkli sonuç gizlenir, uydu görünür, çerçeve kalır.

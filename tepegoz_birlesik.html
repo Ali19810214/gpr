@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.2</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.3</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -183,7 +183,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.2</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.3</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -308,7 +308,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <div class="satir"><label>Güç (renk sınırı)</label><button data-a="guc" data-d="-1">−</button><input type="range" id="iGuc" min="4" max="30" step="1"><button data-a="guc" data-d="1">+</button><b id="iGucY"></b></div>
   <div class="satir"><label>Yumuşat (derece)</label><button data-a="yum" data-d="-0.25">−</button><input type="range" id="iYum" min="0" max="4" step="0.25"><button data-a="yum" data-d="0.25">+</button><b id="iYumY"></b></div>
   <button id="iSifirla" class="yesil" style="width:100%;margin-top:8px">Sıfırla</button>
-  <p class="not">Eşik: bunun altındaki zayıf yerler boyanmaz (dışarıda 4, içeride 6 önerilir). Güç: renk kaç katta tam kırmızı/mavi olur. Yumuşat: renk geçişleri. Bu ayarlar sadece görüntüyü değiştirir; ölçülen veri değişmez, olmayan şey eklenmez.</p>
+  <p class="not">Eşik: bunun altındaki zayıf yerler boyanmaz (dışarıda 4, içeride 6 önerilir). Güç: renk gücü (12 = otomatik, en güçlü ölçüm tam kırmızı/mavi; büyütünce renkler sönükleşir, küçültünce zayıf yerler de koyulaşır). Yumuşat: renk geçişleri. Bu ayarlar sadece görüntüyü değiştirir; ölçülen veri değişmez, olmayan şey eklenmez.</p>
 </div></div>
 
 <!-- KÜRE+ 2.2: Arazi filtreleri -->
@@ -363,15 +363,15 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 <div class="pen" id="pAyar"><div class="kutu"><button class="kapat">✕</button><h3>Gelişmiş Ayarlar</h3>
   <div class="satir"><label>Ortam</label><div class="sec" id="aOrtam"><button data-v="Dış">Dış mekân</button><button data-v="İç">İç mekân</button></div></div>
   <div class="satir"><label>Tarama bitince (orijinal gibi)</label><div class="sec" id="aOrj"><button data-v="1">Tam doldur + halkalar</button><button data-v="0">Sadece taranan</button></div></div>
-  <div class="satir"><label>Küre arka planı</label><div class="sec" id="aKam"><button data-v="0">Gökyüzü/toprak</button><button data-v="1">Kamera görüntüsü</button></div></div>
-  <div class="satir"><label>Satır satır tarama rehberi</label><div class="sec" id="aSatir"><button data-v="1">Açık (sesli)</button><button data-v="0">Kapalı</button></div></div>
-  <div class="satir"><label>Tarama genişliği (her satır)</label><div class="sec" id="aGen"><button data-v="60">60°</button><button data-v="90">90°</button><button data-v="120">120°</button></div></div>
+  <div class="satir"><label>Küre arka planı<small style="display:block;opacity:.6;font-weight:400">canlı taramada çalışır</small></label><div class="sec" id="aKam"><button data-v="0">Gökyüzü/toprak</button><button data-v="1">Kamera görüntüsü</button></div></div>
+  <div class="satir"><label>Satır satır tarama rehberi<small style="display:block;opacity:.6;font-weight:400">canlı taramada çalışır</small></label><div class="sec" id="aSatir"><button data-v="1">Açık (sesli)</button><button data-v="0">Kapalı</button></div></div>
+  <div class="satir"><label>Tarama genişliği (her satır)<small style="display:block;opacity:.6;font-weight:400">canlı taramada çalışır</small></label><div class="sec" id="aGen"><button data-v="60">60°</button><button data-v="90">90°</button><button data-v="120">120°</button></div></div>
   <div class="satir"><label>Renk ölçeği</label><div class="sec" id="aRenk"><button data-v="orj">Orijinal gibi (en güçlüye göre)</button><button data-v="olcu">Gürültüye göre (eşik)</button></div></div>
   <div class="satir"><label>Zemin</label><div class="sec" id="aZem" style="flex-wrap:wrap"><button data-v="Hava">Hava (25)</button><button data-v="Mil">Mil (5)</button><button data-v="Kazılıp Kapatılmış Toprak">Kazılıp Kapatılmış Toprak (5)</button><button data-v="Tatlı Su">Tatlı Su (10)</button><button data-v="Tuzlu Su">Tuzlu Su (15)</button><button data-v="Beton">Beton (2)</button><button data-v="Donmuş Toprak">Donmuş Toprak (6,5)</button><button data-v="Kum">Kum (3)</button><button data-v="Kumtaşı">Kumtaşı (5)</button><button data-v="Kalker">Kalker (4,5)</button><button data-v="Şist">Şist (3,5)</button><button data-v="Silis">Silis (2,8)</button><button data-v="Kil">Kil (4)</button><button data-v="Kumlu Toprak">Kumlu Toprak (3)</button><button data-v="Killi Toprak">Killi Toprak (1)</button><button data-v="Kar">Kar (8)</button><button data-v="Kömür">Kömür (2,5)</button><button data-v="Granit">Granit (6)</button><button data-v="Tuz">Tuz (7,5)</button></div></div>
-  <div class="satir"><label>Taramada önü video çek</label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+  <div class="satir"><label>Taramada önü video çek<small style="display:block;opacity:.6;font-weight:400">canlı taramada çalışır</small></label><div class="sec" id="aTVid"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Gündüz / Gece</label><div class="sec" id="aGece"><button data-v="0">Gündüz</button><button data-v="1">Gece</button></div></div>
   <div class="satir"><label>Cihaz yüksekliği (m)</label><input type="number" id="aYuk" step="0.1" min="0.3" max="3"></div>
-  <div class="satir"><label>Sesli komut</label><div class="sec" id="aSes"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+  <div class="satir"><label>Sesli komut<small style="display:block;opacity:.6;font-weight:400">canlı taramada çalışır</small></label><div class="sec" id="aSes"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Gösterim</label><div class="sec" id="aGos"><button data-v="duz">Düzeltilmiş</button><button data-v="ham">Cihaz (ham)</button></div></div>
   <div class="satir"><label>Kaymayı düzelt</label><div class="sec" id="aKayma"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Yöne bağımsız (durunca)</label><div class="sec" id="aYb"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
@@ -405,7 +405,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.2";
+const SURUM = "4.3";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -636,6 +636,7 @@ function filtreHazirla() {
   FC = {huc: HUC, say: HUC_SAY, k: FILT_K, t: Date.now()};
 }
 function hd(h) { if (!FILT_ON) return hucreDeger(h.v); filtreHazirla(); return h.fv === undefined ? hucreDeger(h.v) : h.fv; }
+function yenidenIsle() { if (!VERI.length || CEKIM) return; hucreleriYenidenKur(); KUREDATA = null; ciz(true); sonucYaz(); }   // 4.3: açık kayıtta ayar değişince hemen yeniden çiz
 function hucreleriYenidenKur() { HUC = new Map(); for (const s of VERI) if (s.manyetik) { s.v = deger(s); s.kat = s.v / gMax(); hucreEkle(s); } else if (s.termal) terHucre(s); }
 
 // kutu bulanıklığı (az sarmal, el kenar), ağırlıklı
@@ -721,11 +722,12 @@ function kureResmi() {
   const E = esik(); let lim = AY.guc;
   if (D.list.length) lim = AY.renk === "olcu" ? Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98))
     : Math.max(2, pct(D.list.map(x => Math.abs(x[1])), 99.5));   // 2.6 orijinal gibi: en güçlü ölçüm en uç renk (gürültünün 2 katından az germez)
+  if (D.list.length) lim *= (AY.guc || 12) / 12;   // 4.3: Güç artık görüntüyü değiştirir — 12 = otomatik (orijinal), büyük = renkler sönük, küçük = zayıf yerler de kırmızı/mavi
   const cov = D.cov, Vk = dolu ? doluHesap(D) : D.Vk, olc = 127.5 / lim; D.lim = lim;
   for (let y = 0; y < H; y++) { const sat = (H - 1 - y) * W; for (let x = 0; x < W; x++) {
     const i = y * W + x, o = (sat + x) * 4, cv = cov[i]; let r = A[i * 3], g = A[i * 3 + 1], b = A[i * 3 + 2];
     if (cv < 0.02 && !dolu) { r *= 0.62; g *= 0.62; b *= 0.62; }
-    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; let j = (127.5 + Vk[i] * olc) | 0; j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
+    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; const vv = Math.abs(Vk[i]) < E ? 0 : Vk[i] - Math.sign(Vk[i]) * E * 0.5; let j = (127.5 + vv * olc) | 0;   /* 4.3: Eşik altı boyanmaz (yeşil) */ j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
       r = r * (1 - al) + JET_LUT[j] * al; g = g * (1 - al) + JET_LUT[j + 1] * al; b = b * (1 - al) + JET_LUT[j + 2] * al; }
     d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; } }
   ctx.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H, W, 0, W, H);
@@ -1346,7 +1348,7 @@ function csvAc(metin, ad) {
   VERI.forEach(x => { x.hamd = {}; for (const k of KAN) x.hamd[k] = x.p[k - 1] - IS.ofsetHam[k]; });          // kayıt anındaki gürültü (sinyal / kat)
   for (const k of KAN) { const v = VERI.map(s => s.temiz[k]); IS.gurultu[k] = gKay || Math.max(60, mad(v)); }
   // kayma: dosyadaki 'temiz' değerlerine kaymayı yeniden uygula
-  if (AY.kayma) { let tb = {10: 0, 13: 0, 14: 0, 15: 0}, son = 0;
+  { let tb = {10: 0, 13: 0, 14: 0, 15: 0}, son = 0;   /* 4.3: her zaman hesaplanır → "Kaymayı düzelt" açılıp kapanınca hemen değişir */
     for (let i = 0; i < VERI.length; i++) { const s = VERI[i]; if (s.t - son > 0.5) { son = s.t; const w = []; for (let j = i; j >= 0 && VERI[j].t >= s.t - KAYMA_SN; j--) w.push(VERI[j]);
         if (w.length >= 20) for (const k of KAN) { const gk = 3 * IS.gurultu[k], sk = w.filter(x => Math.abs(x.temiz[k] - tb[k]) < gk).map(x => x.temiz[k]); if (sk.length >= 10) tb[k] = med(sk); } }
       s.duz = {}; for (const k of KAN) s.duz[k] = s.temiz[k] - tb[k]; } }
@@ -1467,22 +1469,22 @@ function intYaz() { $("iEsik").value = esik(); $("iGuc").value = AY.guc; $("iYum
 const intDegis = () => { AY.esik = +$("iEsik").value; AY.guc = +$("iGuc").value; AY.yum = +$("iYum").value; yaz("proton_ayar", AY); intYaz(); KUREDATA = null; ciz(true); sonucYaz(); };
 ["iEsik", "iGuc", "iYum"].forEach(id => $(id).oninput = intDegis);
 document.querySelectorAll("#pInt button[data-a]").forEach(b => b.onclick = () => { const id = {esik: "iEsik", guc: "iGuc", yum: "iYum"}[b.dataset.a]; $(id).value = +$(id).value + +b.dataset.d; intDegis(); });
-$("iSifirla").onclick = () => { AY.esik = AY.ortam === "İç" ? 6 : 4; AY.guc = 12; AY.yum = 1.25; yaz("proton_ayar", AY); intYaz(); ciz(true); sonucYaz(); };
+$("iSifirla").onclick = () => { AY.esik = AY.ortam === "İç" ? 6 : 4; AY.guc = 12; AY.yum = 1.25; yaz("proton_ayar", AY); intYaz(); KUREDATA = null; KR_ON = {}; ciz(true); sonucYaz(); uyar(`İnterpolasyon sıfırlandı: eşik ${esik()} · güç 12 (otomatik) · yumuşat 1.25`, 3); };
 // ayarlar
 function ayarYaz() {
-  secKur("aOrtam", AY.ortam, v => { AY.ortam = v; AY.esik = v === "İç" ? 6 : 4; yaz("proton_ayar", AY); ciz(true); if (v === "İç") uyar("İç mekânda GPS/GNSS çalışmayacaktır (orijinal Tepegöz uyarısı). 5 m mesafe uyarısı iç mekânda kapalı."); });
-  secKur("aOrj", AY.orijinal === 0 ? 0 : 1, v => { AY.orijinal = +v; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aOrtam", AY.ortam, v => { AY.ortam = v; AY.esik = v === "İç" ? 6 : 4; yaz("proton_ayar", AY); intYaz(); KUREDATA = null; ciz(true); sonucYaz(); if (v === "İç") uyar("İç mekânda GPS/GNSS çalışmayacaktır (orijinal Tepegöz uyarısı). 5 m mesafe uyarısı iç mekânda kapalı."); });
+  secKur("aOrj", AY.orijinal === 0 ? 0 : 1, v => { AY.orijinal = +v; yaz("proton_ayar", AY); KUREDATA = null; ciz(true); });
   secKur("aKam", AY.kameraArka ? 1 : 0, v => { AY.kameraArka = +v; yaz("proton_ayar", AY); kameraArkaAyarla(); ciz(true); });
   secKur("aZem", tgZemin(), v => { AY.zemin = v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSatir", String(AY.satir ?? 1), v => { AY.satir = +v; yaz("proton_ayar", AY); });
   secKur("aGen", String(AY.genislik || 90), v => { AY.genislik = +v; yaz("proton_ayar", AY); });
-  secKur("aRenk", AY.renk || "orj", v => { AY.renk = v; yaz("proton_ayar", AY); ciz(true); });
+  secKur("aRenk", AY.renk || "orj", v => { AY.renk = v; yaz("proton_ayar", AY); KUREDATA = null; ciz(true); });
   secKur("aTVid", AY.taramaVideo === 0 ? 0 : 1, v => { AY.taramaVideo = +v; yaz("proton_ayar", AY); });
   secKur("aGece", AY.gece, v => { AY.gece = +v; yaz("proton_ayar", AY); ciz(true); });
   secKur("aSes", AY.ses, v => { AY.ses = +v; yaz("proton_ayar", AY); });
   secKur("aGos", AY.gosterim, v => { AY.gosterim = v; yaz("proton_ayar", AY); hucreleriYenidenKur(); KUREDATA = null; ciz(true); sonucYaz(); });
-  secKur("aKayma", AY.kayma, v => { AY.kayma = +v; yaz("proton_ayar", AY); });
-  secKur("aYb", AY.yb, v => { AY.yb = +v; yaz("proton_ayar", AY); });
+  secKur("aKayma", AY.kayma, v => { AY.kayma = +v; yaz("proton_ayar", AY); yenidenIsle(); });
+  secKur("aYb", AY.yb, v => { AY.yb = +v; yaz("proton_ayar", AY); if (AY.yb && VERI.length) { yonBagimsiz(); if (!YB_HAZIR) uyar("Yöne bağımsız: bu kayıtta ham sensör verisi yok ya da çok kısa, değişiklik olmaz", 4); } yenidenIsle(); });
   const kb = $("aKanal").querySelectorAll("button"); kb.forEach(b => { b.classList.toggle("on", !!AY.aktif[b.dataset.v]); b.onclick = () => { AY.aktif[b.dataset.v] = AY.aktif[b.dataset.v] ? 0 : 1; if (!aktifK().length) AY.aktif[b.dataset.v] = 1; b.classList.toggle("on", !!AY.aktif[b.dataset.v]); yaz("proton_ayar", AY); hucreleriYenidenKur(); ciz(true); }; });
   $("aYuk").value = AY.yuk; $("aYuk").onchange = () => { AY.yuk = kis(+$("aYuk").value || 1.5, 0.3, 3); yaz("proton_ayar", AY); ciz(true); };
   $("aKalBilgi").textContent = `TAM AYAR: ${KAL.tarih || "-"} · pusula ayarı ${KAL.pusula_tablo ? "var" : "yok"} · eğim düzeltme ${(KAL.egim_ofset || 0).toFixed(1)}°`;
@@ -2878,7 +2880,7 @@ function pvIDW(C, guc, yum, taban, sol) {  // orijinal Tepe Göz gibi: tüm kür
 }
 function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurma değil); renk: 0 = yeşil, en büyük + = kırmızı, en büyük − = mavi
   const D = kureResmi(); if (PV.vkKey === KR_ON) return D; PV.vkKey = KR_ON;
-  PV.dolu = !CEKIM && !(typeof OYNAT !== "undefined" && OYNAT.aktif) && VERI.length > 0;   // orijinal: "Durdur ve İşle" → tüm görüntü dolar
+  PV.dolu = doluMu();   /* 4.3: "Tarama bitince: Sadece taranan" seçilince boş yerler doldurulmaz */   // orijinal: "Durdur ve İşle" → tüm görüntü dolar
   const g = gMax(), raw = new Float32Array(W * H), w = new Float32Array(W * H); let hucre = [];
   for (const h of HUC.values()) { const v = hd(h), i = (h.e + 90) * W + h.a; raw[i] = v; w[i] = 1; hucre.push([h.a, h.e, v]); }
   let R;
@@ -2886,16 +2888,19 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
     if (hucre.length > 2500) { const B = new Map(); for (const [a, e, v] of hucre) { const k = ((a / 2) | 0) * 100 + ((e + 90) / 2 | 0); const b = B.get(k); if (b) { b[0] += a; b[1] += e; b[2] += v; b[3]++; } else B.set(k, [a, e, v, 1]); }
       hucre = [...B.values()].map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]); }
     const C = new Float32Array(hucre.length * 4); hucre.forEach(([a, e, v], k) => { const ar = rad(a), er = rad(e); C.set([Math.sin(ar) * Math.cos(er), Math.sin(er), Math.cos(ar) * Math.cos(er), v], k * 4); });
-    R = pvIDW(C, AY.idwGuc || 3, AY.idwYum || 2, med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)); PV.cov = null;
+    R = pvIDW(C, AY.idwGuc || 3, (AY.idwYum || 2) * (AY.yum >= 0 ? AY.yum : 1.25) / 1.25, med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)); PV.cov = null;
   } else {  // tarama sırasında: sadece ölçülen hücreler, az yumuşatma (net)
-    const bv = bulanik(raw, 0.8), bw = bulanik(w, 0.8); R = new Float32Array(W * H); for (let i = 0; i < R.length; i++) R[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0; PV.cov = bulanik(w, 0.9); }
+    const sg = 0.8 * (AY.yum >= 0 ? AY.yum : 1.25) / 1.25, bv = bulanik(raw, sg), bw = bulanik(w, sg); R = new Float32Array(W * H); for (let i = 0; i < R.length; i++) R[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0; PV.cov = bulanik(w, 0.9); }
   let mx = -Infinity, mn = Infinity; const ornek = [];
   for (let i = 0; i < R.length; i++) { if (PV.cov && PV.cov[i] < 0.05) continue; if (R[i] > mx) mx = R[i]; if (R[i] < mn) mn = R[i]; if (!(i % 7)) ornek.push(R[i]); }
   if (!isFinite(mx)) { mx = 1; mn = -1; }
   const TRM = document.body.classList.contains("termalMod"), taban = TRM ? 0 : (ornek.length ? med(ornek) : 0);   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
   PV.raw = R; PV.vmax = mx; PV.vmin = mn; PV.taban = taban;
-  const up = TRM ? 10 : Math.max(mx - taban, 1e-6), dn = TRM ? 10 : Math.max(taban - mn, 1e-6), N = new Float32Array(W * H);   // termal: ±10 (orijinal THERMAL_GAUGE_HALF)
-  for (let i = 0; i < N.length; i++) { const d = R[i] - taban; N[i] = Math.max(-1, Math.min(1, d >= 0 ? d / up : d / dn)); }   // −1…+1
+  // 4.3: İnterpolasyon ayarları bu görüntüyü de değiştirir — Güç 12 = otomatik (orijinal: en uç ölçüm tam renk), büyük = sönük, küçük = koyu;
+  //      Eşik: zemin farkı gürültünün "eşik" katından küçük yerler yeşil kalır (boyanmaz)
+  const gk = TRM ? 1 : (AY.guc || 12) / 12, esk = TRM ? 0 : esik() * g, olcu = !TRM && AY.renk === "olcu";   /* Renk ölçeği: Gürültüye göre → uç renk = Güç × gürültü */
+  const up = TRM ? 10 : olcu ? Math.max(AY.guc * g, 1e-6) : Math.max((mx - taban) * gk, 1e-6), dn = TRM ? 10 : olcu ? Math.max(AY.guc * g, 1e-6) : Math.max((taban - mn) * gk, 1e-6), N = new Float32Array(W * H);   // termal: ±10 (orijinal THERMAL_GAUGE_HALF)
+  for (let i = 0; i < N.length; i++) { let d = R[i] - taban; if (esk > 0) { const ad = Math.abs(d), t = Math.max(0, Math.min(1, (ad - 0.5 * esk) / (0.5 * esk))); d *= t * t * (3 - 2 * t); }   /* yumuşak eşik: keskin kenar yok */ N[i] = Math.max(-1, Math.min(1, d >= 0 ? d / up : d / dn)); }   // −1…+1
   PV.renk = N; PV.vk = Float32Array.from(R, v => v / g); PV.lim = D.lim || AY.guc; return D;
 }
 function pvKamera() {
