@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s220 (18.12.2026): MAGPRO GİBİ 23 — kaydırırken renkli sonuç gizlenir, uydu görünür, çerçeve kalır.
 // s219 (18.12.2026): MAGPRO GİBİ 22 — ✋ Kaydır: çekim alanını / kayıtlı sonucu uydu haritasında parmakla ya da ½ m oklarla taşıma.
 // s218 (17.12.2026): MAGPRO GİBİ 21 — haritalarda ve ızgarada yön yazıları, çekim başında pusula denetimi, kayıtlı çekimin yönünü düzeltme.
 // s217 (17.12.2026): 4D Normal + 4D Pro tek sayfa (4D_PRO.html?mod=normal), menüde uydu programları ARAZİ TARAMA altında; RADAR+ 14, GR-4 81 DEG satırları; ARAZİ TARAMA 19, UYDU ANALİZ 13 MAG.katman hatası.
