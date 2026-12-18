@@ -67,13 +67,14 @@ UY.Harita = function (cv, ayar) {
     if (Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) { hare = true; clearTimeout(ut); }
     if (H.kareMod && H.kareCiz && P.size === 1) { H.kareCiz.b = H.ll(...H.yerel(e.clientX, e.clientY)); H.yenile(); return; }
     if (P.size === 1 && (sagT || H.cevirMod)) { if (hare) H.cevir(H.don + (e.clientX - o[0]) * 0.5, H.egim - (e.clientY - o[1]) * 0.3); H.oynadi && H.oynadi(); }
+    else if (P.size === 1 && H.tasiMod && H.tasi) { if (hare) H.tasi(H.ll(...H.yerel(...o)), H.ll(...H.yerel(e.clientX, e.clientY))); }   // s219: ✋ Kaydır açıkken parmak haritayı değil çizilen alanı taşır
     else if (P.size === 1) { const a = duzlem(...o), b = duzlem(e.clientX, e.clientY), x = UY.lon2x(H.lon, H.z) - (b[0] - a[0]), y = UY.lat2y(H.lat, H.z) - (b[1] - a[1]); H.lon = UY.x2lon(x, H.z); H.lat = UY.y2lat(y, H.z); H.yenile(); H.oynadi && H.oynadi(); }
     else if (P.size === 2 && iki) { const [a, b] = [...P.values()], dis = Math.hypot(a[0] - b[0], a[1] - b[1]), da = a[1] - iki.a[1], db = b[1] - iki.b[1], dA = fark(aci(a, b) - iki.ac);
       if (!iki.tur) { if (Math.abs(dis - d0) > 14 || Math.abs(dA) > 7) iki.tur = "yak"; else if (da * db > 0 && Math.min(Math.abs(da), Math.abs(db)) > 12) { iki.tur = "yat"; iki.y = (a[1] + b[1]) / 2; } else return; }
       if (iki.tur === "yat") H.cevir(H.don, iki.egim - ((a[1] + b[1]) / 2 - iki.y) * 0.3);
       else { H.z = Math.min(H.zEn, Math.max(3, z0 + Math.log2(dis / (d0 || 1)))); if (!iki.dondu && Math.abs(dA) > 9) { iki.dondu = true; iki.ac += dA; } if (iki.dondu) H.cevir(iki.don + fark(aci(a, b) - iki.ac), H.egim); H.yenile(); }
       H.oynadi && H.oynadi(); } });
-  const bit = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); clearTimeout(ut); iki = null;
+  const bit = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); clearTimeout(ut); iki = null; if (H.tasiMod && hare && H.tasiBit && !P.size) H.tasiBit();
     if (H.kareMod && H.kareCiz) { const q = H.kareCiz; H.kareCiz = null; const n = [Math.max(q.a[0], q.b[0]), Math.min(q.a[1], q.b[1]), Math.min(q.a[0], q.b[0]), Math.max(q.a[1], q.b[1])];
       if (UY.mesafe(n[0], n[1], n[2], n[3]) > 3 && H.kareBit) H.kareBit({k: n[0], b: n[1], g: n[2], d: n[3]}); H.yenile(); return; }
     if (!hare && !sagT && top && e.type === "pointerup" && H.dokun) { const q = H.yerel(e.clientX, e.clientY); H.dokun(H.ll(...q), q); } };
