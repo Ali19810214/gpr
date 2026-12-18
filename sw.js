@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s221 (18.12.2026): ANALİZ STÜDYOSU+ 6 — her dosyayı açar (CSV/TXT/DAT/XYZ/GRD/ASC/SGY/resim), şifreli .elic için açıklama.
 // s220 (18.12.2026): MAGPRO GİBİ 23 — kaydırırken renkli sonuç gizlenir, uydu görünür, çerçeve kalır.
 // s219 (18.12.2026): MAGPRO GİBİ 22 — ✋ Kaydır: çekim alanını / kayıtlı sonucu uydu haritasında parmakla ya da ½ m oklarla taşıma.
 // s218 (17.12.2026): MAGPRO GİBİ 21 — haritalarda ve ızgarada yön yazıları, çekim başında pusula denetimi, kayıtlı çekimin yönünü düzeltme.

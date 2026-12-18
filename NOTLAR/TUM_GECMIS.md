@@ -765,3 +765,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - magpro_gibi.js: yonTam, yerTarif ("başlangıç köşesinden 0,3 m güneye, 0,9 m batıya"), ısı haritası ve canlı ızgarada yön yazısı, raporda yürüyüş yönü; "Morfolojik Uzanım" artık gerçek yöne göre (önceden hep X = doğu-batı sayıyordu). Haritada "~0.0 m" yazılmaz.
 - Deneme: 360 px telefon boyu, yapay sensör, JS hata 0; METAL-1 koordinatı kullanıcının ekranındakiyle aynı. Gerçek telefon pusulasıyla DENENMEDİ. Pusula manyetik kuzeyi verir.
 - Yükleme artık doğrudan git ile denendi (add_repo push).
+
+## s221 (18.12.2026) — ANALİZ STÜDYOSU+ 6: her dosyayı açar
+- Kullanıcı (17:51, studyo ekran resmi): "har qanday faylni ochadigan qil — csv, txt, grd", sonra "SGY unutibman".
+- studyo.html: tekDosya() içeriğe bakarak tanır: Surfer GRD (DSAA / DSBB / DSRB), ESRI ASC, CSV/TXT/DAT/XYZ (ayırıcı ve virgüllü ondalık kendiliğinden), x,y,z,değer → noktaHacim (gerçek 3B; %10'dan çok tekrarlanan tek değer = boş dolgu, atılır), x,y,değer → ızgara (düzensizse ters uzaklık), düz matris, profil, resim (parlaklık, ölçüm değil diye yazar). SGY uzantısız da tanınır (dosya boyu iz boyuna tam bölünürse). Şifreli (.elic / entropi > 7.8) ve ZIP/xlsx için açıklama. Dosya seçicide uzantı sınırı kaldırıldı.
+- Proton .dat (X,Y,Z,Data, 16386 nokta, r=300 yarım küre, 8065 nokta -3867.954 dolgu) incelendi: ölçüm yalnız −X tarafında bir parçada; .elic dosyası şifreli (2848 bayt, 16'nın katı, entropi 7.93), açılamaz → Proton programından CSV/TXT dışa aktarılmalı.
+- Deneme (Chrome, 412 px): 16 dosya türü (GR-4 CSV, XYZ, düzensiz ;-virgüllü, DSAA, DSBB, DSRB, ASC, matris, profil, Proton DAT/CSV, PNG, SGY, .dat adlı SGY, 2 hat SGY, .elic, zip) — JS hata 0.

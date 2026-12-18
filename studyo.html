@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>ANALİZ STÜDYOSU+ · Sürüm 5</title>
+<title>ANALİZ STÜDYOSU+ · Sürüm 6</title>
 <link rel="manifest" href="studyo.webmanifest">
 <link rel="icon" href="studyo-192.png">
 <link rel="apple-touch-icon" href="studyo-180.png">
@@ -94,8 +94,8 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 </style>
 </head>
 <body>
-<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 5</span>
-  <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple accept=".csv,.txt,.sgy,.segy,.SGY,.SEGY" style="display:none"></label>
+<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 6</span>
+  <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple style="display:none"></label>
   <select id="toprak" title="GR-4 / G-Portal toprak katsayısı"></select>
   <select id="hiz" title="GPR zemin hızı"></select>
   <span id="ad" style="color:#93a4bd;font-size:12px"></span>
@@ -122,7 +122,7 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
   <div class="sat" style="flex:0 1 auto;min-width:0"><span>Renk</span><select id="palSec"><option value="sinif">Sınıflar (en güçlü = kırmızı)</option><option value="rainbow">Gökkuşağı (Rainbow2)</option><option value="sicak">Sıcak</option><option value="eski">Eski (yeşil / sarı)</option></select></div>
   <div class="sat" id="kesitS"><span>Derinlik</span><input type="range" id="kesit" min="0" max="1" step="0.005" value="0"><button id="oynat">▶</button></div>
 </div>
-<div id="bilgi">GR-4 / G-Portal CSV (x,y,c) ya da Tork GPR SGY (birden çok paralel hat seçilebilir) aç. Her görüntü cihazın kendi verisinden hesaplanır.</div>
+<div id="bilgi">Her dosya açılır: CSV · TXT · DAT · XYZ (x,y,değer ya da x,y,z,değer — Proton/Voxler) · Surfer GRD · ESRI ASC · SGY/SEG-Y (birden çok paralel hat) · resim. Her görüntü cihazın kendi verisinden hesaplanır.</div>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -246,7 +246,7 @@ function terraCiz(g, W, H, k) { const P = kamera(W, H), {gx, gy, gz} = VOL, M = 
   for (let i = 0; i < w; i++) { g.beginPath(); for (let j = 0; j < h; j++) { const q = P(i / Math.max(1, w - 1) * gx, j / Math.max(1, h - 1) * gy, -(M[j][i] - mn) / ar * gz * 0.18); j ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.strokeStyle = "rgba(240,245,255,.3)"; g.stroke(); }
   HED.forEach(t => { const a = P(...vx(t.x, t.y, t.z)), b = P(...vx(t.x, t.y, 0)); g.strokeStyle = "#67e8f9"; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1] - 18 * k); g.stroke();
     g.strokeStyle = "#facc15"; g.beginPath(); g.ellipse(b[0], b[1] - 18 * k, 9 * k, 3.5 * k, 0, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.font = `${10 * k * YZ()}px system-ui`; g.fillText(`${t.ad} ${Math.round(t.cm)} cm`, b[0] + 11 * k, b[1] - 18 * k); }); }
-function ozetCiz(g, W, H, k) { g.fillStyle = "#e6eefc"; g.font = `${14 * k * YZ()}px system-ui`; const s = [`Dosya: ${VOL.ad}`, `Tür: ${VOL.tur === "gr4" ? "GR-4 / G-Portal ızgarası (yüzeyde ölçüldü)" : "Tork GPR SGY (zaman ölçüldü)"}`,
+function ozetCiz(g, W, H, k) { g.fillStyle = "#e6eefc"; g.font = `${14 * k * YZ()}px system-ui`; const s = [`Dosya: ${VOL.ad}`, `Tür: ${VOL.tur === "gr4" ? "2B ızgara (yüzeyde ölçüldü: GR-4 CSV, GRD, XYZ…)" : VOL.tur === "hacim" ? "3B nokta dosyası (x,y,z,değer)" : "GPR SGY (zaman ölçüldü)"}`,
   `Alan: ${Math.round(VOL.gx)} × ${Math.round(VOL.gy)} cm · derinlik ekseni ${Math.round(VOL.gz)} cm`, `Derinlik: ${VOL.zNot}`, `Hedef sayısı (eşik ${$("esik").value}): ${HED.length}`, ...HED.map(t => `${t.ad}: ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm · ${t.n} voksel · güç ${t.pk.toFixed(2)}`)];
   s.forEach((t, i) => g.fillText(t, 20 * k, (90 + i * 24) * k)); $("buyuk").innerHTML = ""; }
 // ================= Sürüm 3: VOXLER GİBİ AĞ =================
@@ -371,9 +371,91 @@ addEventListener("keydown", e => { if (/INPUT|SELECT|TEXTAREA/.test(document.act
   else if (k.startsWith("Arrow")) { const d = 40; if (k === "ArrowLeft") ZM.x += d; if (k === "ArrowRight") ZM.x -= d; if (k === "ArrowUp") ZM.y += d; if (k === "ArrowDown") ZM.y -= d; e.preventDefault(); ciz(); }
   else if (/^[1-5]$/.test(k)) document.querySelectorAll("#sek button")[+k - 1].click(); });
 let SON = null;
-async function yukle(files) { const csv = files.filter(f => /\.(csv|txt)$/i.test(f.name)), sgy = files.filter(f => /\.(sgy|segy)$/i.test(f.name));
-  if (sgy.length) { const H = []; for (const f of sgy.sort((a, b) => a.name.localeCompare(b.name))) H.push(sgyOku(await f.arrayBuffer())); SON = () => sgyHacim(H, sgy.map(f => f.name).join(", ")); }
-  else if (csv.length) { const M = csvIzgara(await csv[0].text()); SON = () => izgaraHacim(M, csv[0].name); } else throw new Error("CSV ya da SGY seç");
+// ================= Sürüm 6: HER DOSYAYI AÇ =================
+// CSV · TXT · DAT · XYZ (x,y,değer ya da x,y,z,değer — Proton/Voxler), Surfer GRD (DSAA / DSBB / DSRB), ESRI ASC, düz sayı tablosu,
+// SGY / SEG-Y (uzantı ne olursa olsun), resim (PNG/JPG…: parlaklık ızgarası). Şifreli dosyada (Proton .elic) ne yapılacağını söyler.
+const BOSD = v => !isFinite(v) || Math.abs(v) >= 1e30;
+function kucult(M, mx) { const h = M.length, w = M[0].length, f = Math.max(1, Math.ceil(Math.max(h, w) / mx)); if (f === 1) return M; const R = [];
+  for (let j = 0; j < h; j += f) { const r = []; for (let i = 0; i < w; i += f) { let s = 0, n = 0; for (let b = j; b < Math.min(h, j + f); b++) for (let a = i; a < Math.min(w, i + f); a++) { const v = M[b][a]; if (v != null) { s += v; n++; } } r.push(n ? s / n : null); } R.push(r); } return R; }
+function haritaHacim(M, ad, gx, gy, not) { M = kucult(M.map(r => r.map(v => BOSD(v) ? null : v)), 70); if (M.length === 1) M = [M[0], M[0].slice()]; if (M[0].length === 1) M = M.map(r => [r[0], r[0]]);
+  if (!M.flat().some(v => v != null)) throw new Error("dosyada sayı yok"); const V = izgaraHacim(M, ad); if (gx > 0 && gy > 0) V.gy = V.gx * gy / gx; /* dosyanın birimi bilinmez: en/boy oranı korunur, ölçek GR-4 gibi */ V.zNot = not || "2B harita: derinlik ölçülmedi (G-Portal formülü, tahmin)"; return V; }
+function grdIkili(buf) { const dv = new DataView(buf), etk = String.fromCharCode(...new Uint8Array(buf, 0, 4));
+  if (etk === "DSBB") { const nx = dv.getInt16(4, true), ny = dv.getInt16(6, true), d = i => dv.getFloat64(8 + i * 8, true), M = [];
+    for (let j = 0; j < ny; j++) { const r = []; for (let i = 0; i < nx; i++) { const v = dv.getFloat32(56 + (j * nx + i) * 4, true); r.push(BOSD(v) ? null : v); } M.push(r); }
+    return {M: M.reverse(), gx: d(1) - d(0), gy: d(3) - d(2)}; }
+  if (etk === "DSRB") { let o = 0, M = null, gx = 0, gy = 0, nr = 0, nc = 0, bos = 1.70141e38;
+    while (o + 8 <= buf.byteLength) { const id = String.fromCharCode(...new Uint8Array(buf, o, 4)), sz = dv.getInt32(o + 4, true); o += 8;
+      if (id === "GRID") { nr = dv.getInt32(o, true); nc = dv.getInt32(o + 4, true); gx = dv.getFloat64(o + 24, true) * (nc - 1); gy = dv.getFloat64(o + 32, true) * (nr - 1); bos = dv.getFloat64(o + 64, true); }
+      else if (id === "DATA" && nr) { M = []; for (let j = 0; j < nr; j++) { const r = []; for (let i = 0; i < nc; i++) { const v = dv.getFloat64(o + (j * nc + i) * 8, true); r.push(BOSD(v) || v === bos ? null : v); } M.push(r); } M.reverse(); break; }
+      o += sz; }
+    if (M) return {M, gx, gy}; }
+  return null; }
+function grdMetin(t) { const T = t.trim().split(/\s+/); if (T[0] !== "DSAA") return null; const nx = +T[1], ny = +T[2], x0 = +T[3], x1 = +T[4], y0 = +T[5], y1 = +T[6]; let p = 9; const M = [];
+  for (let j = 0; j < ny; j++) { const r = []; for (let i = 0; i < nx; i++) { const v = parseFloat(T[p++]); r.push(BOSD(v) ? null : v); } M.push(r); } return {M: M.reverse(), gx: x1 - x0, gy: y1 - y0}; }
+function ascMetin(t) { if (!/^\s*ncols/i.test(t)) return null; const L = t.trim().split(/\r?\n/), h = {}; let i = 0;
+  for (; i < L.length; i++) { const m = L[i].trim().match(/^([a-z_]+)\s+(\S+)/i); if (!m || !/^[a-z]/i.test(m[1]) || /^[-\d.]/.test(m[1])) break; h[m[1].toLowerCase()] = +m[2]; }
+  const nd = h.nodata_value, V = L.slice(i).join(" ").trim().split(/\s+/).map(Number), nc = h.ncols, nr = h.nrows, M = [];
+  for (let j = 0; j < nr; j++) M.push(V.slice(j * nc, (j + 1) * nc).map(v => v === nd || BOSD(v) ? null : v)); return {M, gx: (h.cellsize || 1) * (nc - 1), gy: (h.cellsize || 1) * (nr - 1)}; }
+function sayi(s) { s = s.trim().replace(/^"|"$/g, ""); if (/^-?\d+,\d+$/.test(s)) s = s.replace(",", "."); return s === "" ? NaN : Number(s); }
+function tabloOku(t) { const L = t.replace(/^\uFEFF/, "").split(/\r?\n/).filter(s => s.trim() && !/^\s*(#|\/\/|!)/.test(s)); if (!L.length) throw new Error("dosya boş");
+  const ilk = L.slice(0, 20).join("\n"), ay = /\t/.test(ilk) ? /\t/ : /;/.test(ilk) ? /;/ : /,/.test(ilk) && !/^\s*-?\d+,\d+\s*$/m.test(ilk) ? /,/ : /\s+/;
+  const par = s => s.trim().split(ay).map(sayi); let bas = null; const R = [];
+  for (const s of L) { const r = par(s); if (r.filter(isFinite).length >= Math.max(1, r.length - 0) && r.every(isFinite)) R.push(r); else if (!R.length) bas = s.trim().split(ay).map(x => x.trim().replace(/^"|"$/g, "").toLowerCase()); }
+  if (!R.length) throw new Error("sayı satırı bulunamadı"); const say = {}; R.forEach(r => say[r.length] = (say[r.length] || 0) + 1); const C = +Object.keys(say).sort((a, b) => say[b] - say[a])[0], P = R.filter(r => r.length === C);
+  return {bas, P, C}; }
+function sutun(bas, adlar) { if (!bas) return -1; for (const a of adlar) { const i = bas.findIndex(b => b === a || b.replace(/[^a-zçğıöşü]/g, "") === a); if (i >= 0) return i; } return -1; }
+function xyHarita(P, ix, iy, iv) { const xs = [...new Set(P.map(r => r[ix]))].sort((a, b) => a - b), ys = [...new Set(P.map(r => r[iy]))].sort((a, b) => a - b);
+  if (xs.length * ys.length <= P.length * 1.6 && xs.length * ys.length <= 250000) { const xi = new Map(xs.map((v, i) => [v, i])), yi = new Map(ys.map((v, i) => [v, i])), M = ys.map(() => xs.map(() => null)), N = ys.map(() => xs.map(() => 0));
+    for (const r of P) { const a = xi.get(r[ix]), b = yi.get(r[iy]); M[b][a] = (M[b][a] || 0) + r[iv]; N[b][a]++; } return {M: M.map((r, j) => r.map((v, i) => N[j][i] ? v / N[j][i] : null)), gx: xs[xs.length - 1] - xs[0], gy: ys[ys.length - 1] - ys[0]}; }
+  // düzensiz noktalar → ızgara (Surfer gibi ters uzaklık)
+  const x0 = xs[0], x1 = xs[xs.length - 1], y0 = ys[0], y1 = ys[ys.length - 1], n = Math.max(8, Math.min(70, Math.round(Math.sqrt(P.length) * 1.3))), gw = (x1 - x0) || 1, gh = (y1 - y0) || 1, w = gw >= gh ? n : Math.max(4, Math.round(n * gw / gh)), h = gh > gw ? n : Math.max(4, Math.round(n * gh / gw));
+  const S = Array.from({length: h}, () => new Float64Array(w)), N = Array.from({length: h}, () => new Float64Array(w));
+  for (const r of P) { const i = Math.round((r[ix] - x0) / gw * (w - 1)), j = Math.round((r[iy] - y0) / gh * (h - 1)); S[j][i] += r[iv]; N[j][i]++; }
+  const D = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (N[j][i]) D.push([i, j, S[j][i] / N[j][i]]);
+  const M = []; for (let j = 0; j < h; j++) { const r = []; for (let i = 0; i < w; i++) { if (N[j][i]) { r.push(S[j][i] / N[j][i]); continue; } let s = 0, q = 0, en = 1e9; for (const [a, b, v] of D) { const d2 = (a - i) ** 2 + (b - j) ** 2; en = Math.min(en, d2); const wt = 1 / (d2 * d2); s += v * wt; q += wt; } r.push(en <= 9 ? s / q : null); } M.push(r); }
+  return {M, gx: gw, gy: gh}; }
+// x,y,z,değer → gerçek 3B hacim (Proton / Voxler DAT). Çok tekrarlanan tek değer (boş dolgu) atılır.
+function noktaHacim(P, ix, iy, iz, iv, ad) { const say = new Map(); for (const r of P) say.set(r[iv], (say.get(r[iv]) || 0) + 1); let dol = null, dn = 0; for (const [v, n] of say) if (n > dn) { dn = n; dol = v; }
+  const Q = dn > P.length * 0.1 && dn > 20 ? P.filter(r => r[iv] !== dol) : P; if (Q.length < 4) throw new Error("ölçülen nokta yok");
+  const mm = k => { let a = Infinity, b = -Infinity; for (const r of Q) { a = Math.min(a, r[k]); b = Math.max(b, r[k]); } return [a, b]; }, [x0, x1] = mm(ix), [y0, y1] = mm(iy), [z0, z1] = mm(iz);
+  const vs = Q.map(r => r[iv]).sort((a, b) => a - b), med = vs[vs.length >> 1], dev = Q.map(r => Math.abs(r[iv] - med)).sort((a, b) => a - b), ust = dev[Math.floor(dev.length * 0.99)] || dev[dev.length - 1] || 1;
+  const ux = new Set(Q.map(r => r[ix])).size, uy = new Set(Q.map(r => r[iy])).size, uz = new Set(Q.map(r => r[iz])).size, B = Math.max(10, Math.round(Math.cbrt(Q.length) * 1.4));
+  const nx = Math.max(2, Math.min(48, ux, B)), ny = Math.max(2, Math.min(48, uy, B)), nz = Math.max(2, Math.min(48, uz, B)), V = new Float32Array(nx * ny * nz), SG = new Int8Array(nx * ny * nz), S = new Float64Array(V.length), N = new Uint32Array(V.length);
+  const ii = (v, a, b, n) => Math.min(n - 1, Math.max(0, Math.round((v - a) / ((b - a) || 1) * (n - 1))));
+  for (const r of Q) { const o = (ii(z1 - r[iz], 0, z1 - z0, nz) * ny + ii(r[iy], y0, y1, ny)) * nx + ii(r[ix], x0, x1, nx); S[o] += r[iv]; N[o]++; }
+  for (let o = 0; o < V.length; o++) if (N[o]) { const d = S[o] / N[o] - med; V[o] = Math.min(1, Math.abs(d) / ust); SG[o] = d >= 0 ? 1 : -1; }
+  return {V, SG, nx, ny, nz, gx: (x1 - x0) || 1, gy: (y1 - y0) || 1, gz: (z1 - z0) || 1, tur: "hacim", ad, zNot: `3B nokta dosyası: ${Q.length} ölçülmüş nokta${Q.length < P.length ? ` (${P.length - Q.length} boş dolgu atıldı)` : ""} · Z = dosyadaki değer (birim dosyadaki gibi) · renk = ortancadan (${med.toFixed(2)}) sapma`}; }
+function metinHacim(t, ad) { let g = grdMetin(t); if (g) return () => haritaHacim(g.M, ad, g.gx, g.gy, "Surfer GRD (DSAA) haritası · derinlik ölçülmedi (tahmin)");
+  g = ascMetin(t); if (g) return () => haritaHacim(g.M, ad, g.gx, g.gy, "ESRI ASCII ızgara · derinlik ölçülmedi (tahmin)");
+  const {bas, P, C} = tabloOku(t);
+  let ix = sutun(bas, ["x", "easting", "doğu", "dogu", "lon", "boylam"]), iy = sutun(bas, ["y", "northing", "kuzey", "lat", "enlem"]), iz = sutun(bas, ["z", "derinlik", "depth"]), iv = sutun(bas, ["c", "data", "değer", "deger", "value", "v", "val", "amp", "nt", "sinyal"]);
+  if (C >= 5 && ix < 0 && iy < 0 && P.length >= 2) return () => haritaHacim(P, ad, 0, 0, "Düz sayı tablosu (satır × sütun) · derinlik ölçülmedi (tahmin)");
+  if (C >= 4) { if (ix < 0) ix = 0; if (iy < 0) iy = 1; if (iz < 0 && iv < 0) { iz = 2; iv = 3; } else if (iz < 0) iz = [0, 1, 2, 3].find(k => k !== ix && k !== iy && k !== iv); else if (iv < 0) iv = C - 1;
+    if (new Set(P.map(r => r[iz])).size > 1) return () => noktaHacim(P, ix, iy, iz, iv, ad); const g2 = xyHarita(P, ix, iy, iv); return () => haritaHacim(g2.M, ad, g2.gx, g2.gy); }
+  if (C === 3) { if (ix < 0) ix = 0; if (iy < 0) iy = 1; if (iv < 0) iv = 3 - ix - iy; const g2 = xyHarita(P, ix, iy, iv); return () => haritaHacim(g2.M, ad, g2.gx, g2.gy); }
+  if (P.length >= 2 && C >= 5) return () => haritaHacim(P, ad, 0, 0, "Düz sayı tablosu (satır × sütun) · derinlik ölçülmedi (tahmin)");
+  // 1–2 sütun: tek hat (profil)
+  const v = P.map(r => r[C - 1]); return () => haritaHacim([v], ad, 0, 0, "Tek hat (profil) · derinlik ölçülmedi (tahmin)"); }
+async function resimHacim(f) { const bm = await createImageBitmap(f), w = Math.min(90, bm.width), h = Math.max(2, Math.round(w * bm.height / bm.width)), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.drawImage(bm, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data, M = [];
+  for (let j = 0; j < h; j++) { const r = []; for (let i = 0; i < w; i++) { const o = (j * w + i) * 4; r.push(0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2]); } M.push(r); }
+  return () => haritaHacim(M, f.name, 0, 0, "Resim: parlaklık haritası (ölçüm değil, sadece görüntü)"); }
+function sgyMi(buf) { if (buf.byteLength < 3600 + 240) return false; const dv = new DataView(buf);
+  for (const le of [false, true]) { const ns = dv.getUint16(3220, le), f = dv.getUint16(3224, le), bp = {1: 4, 2: 4, 3: 2, 5: 4, 8: 1}[f]; if (!ns || ns > 32000 || !bp) continue; const bo = 240 + ns * bp; if ((buf.byteLength - 3600) % bo === 0) return true; } return false; }
+function metinMi(u8) { const n = Math.min(u8.length, 4096); let k = 0; for (let i = 0; i < n; i++) { const c = u8[i]; if (c === 9 || c === 10 || c === 13 || (c >= 32 && c < 127) || c >= 0xC2) k++; else if (c === 0) return false; } return n > 0 && k / n > 0.95; }
+function entropi(u8) { const h = new Uint32Array(256), n = Math.min(u8.length, 65536); for (let i = 0; i < n; i++) h[u8[i]]++; let e = 0; for (const c of h) if (c) { const p = c / n; e -= p * Math.log2(p); } return e; }
+async function tekDosya(f) { const ad = f.name, buf = await f.arrayBuffer(), u8 = new Uint8Array(buf), bas = String.fromCharCode(...u8.slice(0, 4));
+  if (/\.(png|jpe?g|bmp|webp|gif)$/i.test(ad) || /^\x89PNG|^\xFF\xD8/.test(bas)) return resimHacim(f);
+  if (bas === "DSBB" || bas === "DSRB") { const g = grdIkili(buf); if (g) return () => haritaHacim(g.M, ad, g.gx, g.gy, "Surfer GRD (ikili) haritası · derinlik ölçülmedi (tahmin)"); }
+  if (/^PK/.test(bas)) throw new Error(`${ad}: bu bir ZIP / Excel (xlsx) dosyası. İçindeki CSV/TXT/GRD/SGY dosyasını çıkarıp onu aç (Excel'de: Farklı kaydet → CSV).`);
+  if (metinMi(u8)) { let t; try { t = new TextDecoder("utf-8", {fatal: true}).decode(u8); } catch (e) { t = new TextDecoder("windows-1254").decode(u8); } return metinHacim(t, ad); }
+  if (/\.elic$/i.test(ad) || entropi(u8) > 7.8) throw new Error(`${ad}: dosya ŞİFRELİ (cihazın kendi programına ait, içi okunamaz). Cihazın programında açıp CSV / TXT / DAT / GRD / SGY olarak dışa aktar, onu aç.`);
+  throw new Error(`${ad}: tanınmayan ikili dosya. CSV / TXT / DAT / XYZ / GRD / ASC / SGY / resim açılabilir.`); }
+async function yukle(files) { const S = [], D = [];
+  for (const f of files) { const buf = await f.arrayBuffer(); if (/\.(sgy|segy)$/i.test(f.name) || sgyMi(buf)) S.push([f, buf]); else D.push(f); }
+  if (S.length) { const H = []; S.sort((a, b) => a[0].name.localeCompare(b[0].name)); for (const [, buf] of S) H.push(sgyOku(buf)); SON = () => sgyHacim(H, S.map(x => x[0].name).join(", ")); }
+  else if (D.length) SON = await tekDosya(D[0]);
+  else throw new Error("dosya seç");
   VOL = SON(); $("ad").textContent = VOL.ad; $("bilgi").textContent = `${VOL.ad} açıldı · ${VOL.nx}×${VOL.ny}×${VOL.nz} voksel · ${VOL.zNot}`; yenidenHesapla(); }
 $("dosya").onchange = async e => { try { await yukle([...e.target.files]); } catch (x) { $("bilgi").textContent = "Açılamadı: " + x.message; } e.target.value = ""; };
 $("toprak").onchange = $("hiz").onchange = () => { if (SON) { VOL = SON(); yenidenHesapla(); } };
