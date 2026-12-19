@@ -103,6 +103,8 @@ small{color:var(--sol)}
 <p>Elevation Galileo / GPS Visualizer'ın verdiği rakam bir uydu yükseklik dosyasından okunur (SRTM 1″ ≈ 30 m, Terrarium ayrıca ≈ 4,8 m'lik karoya ara değerle büyütür). 1 m aralıkla 1000 nokta istense de o alanda gerçekten ölçülmüş yükseklik <b>yalnız birkaç tanedir</b>; geri kalanı ara değerdir. Süzgeçler (Median Difference, FreiChen, Lower Quartile) bu yumuşak yüzeyden kenar ve leke çıkarır. Aynı yerde aynı dosya okunduğu için sonuç hep aynıdır; bu, altın olduğunu göstermez.</p>
 <p>Gerçek iz için: 🛰 UZAKTAN İZ (fotoğraftaki iz), 🧲 MAGPRO GİBİ / Proton (manyetik), GPR çekimi. Çektiğiniz dosyayı Dosya Editörü'nden açın, aynı F1/F2/F3 süzgeçleri o ölçüme uygulanır.</p></div></section>
 
+<div id="yeniBar" style="display:none;position:fixed;left:8px;right:8px;bottom:8px;z-index:3000;background:#0b1622;border:2px solid var(--ak);border-radius:12px;padding:10px;color:#fff;font-weight:700">🆕 AKINCI GİBİ'nin yeni sürümü indi. <button id="yeniB" class="ana">↻ Yenile</button></div>
+<script>try { navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.tip === "yeniHazir" && /akinci_gibi/.test(e.data.sayfa || "")) { document.getElementById("yeniBar").style.display = "block"; document.getElementById("yeniB").onclick = () => location.reload(); } }); } catch (e) {}</script>
 <script src="leaflet.js"></script><script src="surfer.js?v=207"></script><script src="surfer_suzgec.js?v=216"></script><script src="saha.js?v=216"></script>
 <script>
 {
