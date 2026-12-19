@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s246 (19.12.2026): KÜRE+ 4.12 — AR renkleri çevreye göre, AR’da Sıfırla + Kaydet.
 // s245 (19.12.2026): KÜRE+ 4.11 — nişan sabit tutulunca taranmış değeri gösterir.
 // s244 (19.12.2026): KÜRE+ 4.10 — telefon cihazın üstünde: pusula farkı kendiliğinden hizalanır.
 // s243 (19.12.2026): KÜRE+ 4.9 — AR: uzaklık yazısı yok, yalnız ölçülen değer + yön/eğim.
