@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s243 (19.12.2026): KÜRE+ 4.9 — AR: uzaklık yazısı yok, yalnız ölçülen değer + yön/eğim.
 // s242 (19.12.2026): KÜRE+ 4.8 — AR sade + lazer gibi canlı nişan.
 // s241 (19.12.2026): KÜRE+ 4.7 — AR Halka: 3 / hepsi / gizli.
 // s240 (19.12.2026): KÜRE+ 4.6 — AR sade: yumuşak leke, en güçlü 3 halka, renk açıklaması.
