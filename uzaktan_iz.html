@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UZAKTAN İZ · Sürüm 1</title>
+<title>UZAKTAN İZ · Sürüm 2</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="icon" href="arazi-192.png">
 <style>
@@ -20,14 +20,14 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
 .not{background:#2a1d05;border:1px solid #6b4e0e;color:#ffd98a;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;margin-bottom:8px}
 #durum{font-size:13px;color:var(--mut);margin:6px 0;min-height:18px}
 .iz{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--cizgi);border-radius:10px;padding:8px;margin:6px 0;background:var(--kart);cursor:pointer}
-.iz .n{min-width:46px;font-weight:800;color:var(--sari)}.iz small{color:var(--mut)}.iz.tek .n{color:#9ca3af}
+.iz .n{min-width:46px;font-weight:800;color:var(--sari)}.iz small{color:var(--mut)}.iz.tek .n{color:#9ca3af}.iz.leke .n{color:#22d3ee}
 .sat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .leaflet-tooltip.et{background:rgba(0,0,0,.8);color:#fff;border:0;font-weight:700;box-shadow:none}
 #cerT{position:fixed;left:-4000px;top:0;width:1400px;height:900px;border:0}
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 1</span>
+<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 2</span>
  <input id="koor" placeholder="Koordinat: 39.236346, 66.902815 ya da Google Maps linki">
  <input id="gW" class="boy" type="number" value="100" title="Genişlik (m)"> × <input id="gL" class="boy" type="number" value="200" title="Uzunluk (m)"> m
  <button id="git">Git</button><button id="tara" class="ana">▶ TARA</button>
@@ -40,7 +40,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
  <div class="sat"><button id="png" disabled>📷 Resmi indir</button><button id="csv" disabled>⇩ CSV</button><button id="kml" disabled>⇩ KML</button></div>
  <div id="lis"></div>
  <div id="nasil" style="font-size:12px;color:var(--mut);line-height:1.5;margin-top:10px">
-  <b>Nasıl bulunur?</b> Beş okuma yapılır: 🎨 renk farkı, 🕘 kazı/dolgu (iki tarih), 🌱 bitki farkı, ⛰ çukur/tümsek, 🕳 çizgi (mağara/tünel) izi. Her okumada alanın kendi oynamasının 2,5 katını aşan yerler alınır. <b>İZ</b> = en az iki <b>bağımsız</b> kaynağın (fotoğraf · iki tarih · yükseklik) aynı yerde (±1,5 m) birleştiği yer. Renk, bitki ve çizgi aynı fotoğraftan çıktığı için tek kaynak sayılır. <b>TEK</b> = yalnız fotoğrafta, ama en az iki okumada birden güçlü çıkan yer (daha zayıf aday). 35 m'den büyük lekeler tarla / ağaç / ev sınırıdır, iz sayılmaz.</div>
+  <b>Nasıl bulunur?</b> Beş okuma yapılır: 🎨 renk farkı, 🕘 kazı/dolgu (iki tarih), 🌱 bitki farkı, ⛰ çukur/tümsek, 🕳 çizgi (mağara/tünel) izi. Her okumada alanın kendi oynamasının 2,5 katını aşan yerler alınır. <b>İZ</b> = en az iki <b>bağımsız</b> kaynağın (fotoğraf · iki tarih · yükseklik) aynı yerde (±1,5 m) birleştiği yer. Renk, bitki ve çizgi aynı fotoğraftan çıktığı için tek kaynak sayılır. <b>TEK</b> = yalnız fotoğrafta, ama en az iki okumada birden güçlü çıkan yer (daha zayıf aday). 35 m'den büyük lekeler tarla / ağaç / ev sınırıdır, iz sayılmaz. <b>LEKE</b> (mavi) = 8 m'den küçük, çevresinden belirgin koyu ya da açık nokta (çukur, kuyu ağzı, taş, çalı, gölge, hayvan…). Her işarete dokununca ne olabileceği yazar.</div>
 </div></div>
 <iframe id="cerT" title="arazi motoru"></iframe>
 <script src="leaflet.js"></script>
@@ -85,7 +85,7 @@ async function tara() { if (CAL) return; CAL = true; $("tara").disabled = true; 
     const K = JSON.parse(localStorage.getItem("arazi_pcCek") || "[]").filter(g => g.tarih >= t0 && AD[g.ad.split("_")[0]]);
     if (!K.length) throw new Error("hiçbir okuma veri vermedi" + (R.length ? " — " + R.join(" · ") : ""));
     SON = birlestir(K); SON.hata = R; ciz(SON); listele(SON); ["png", "csv", "kml"].forEach(i => $(i).disabled = false);
-    durum(`✓ ${K.length} okuma birleşti: ${SON.iz.filter(q => !q.tek).length} İZ, ${SON.iz.filter(q => q.tek).length} TEK aday` + (SON.genis ? ` · ${SON.genis} geniş leke (tarla/ağaç/ev sınırı) iz sayılmadı` : "") + (R.length ? ` · okunamayan: ${R.join(" · ")}` : ""));
+    durum(`✓ ${K.length} okuma birleşti: ${SON.iz.filter(q => !q.tek && !q.leke).length} İZ, ${SON.iz.filter(q => q.tek).length} TEK, ${SON.iz.filter(q => q.leke).length} LEKE` + (SON.genis ? ` · ${SON.genis} geniş leke (tarla/ağaç/ev sınırı) iz sayılmadı` : "") + (R.length ? ` · okunamayan: ${R.join(" · ")}` : ""));
   } catch (e) { durum("⚠ " + e.message); }
   finally { geriKoy(ESKI); CAL = false; $("tara").disabled = false; } }
 $("tara").onclick = tara;
@@ -95,8 +95,22 @@ const medy = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); r
 const GRUP = {RENK: "foto", BITKI: "foto", BOSLUK: "foto", TARIH: "tarih", DEM: "dem"};
 // İZ = en az iki BAĞIMSIZ kaynağın (fotoğraf · iki tarih · yükseklik) aynı yerde birleştiği yer. Renk, bitki ve çizgi aynı fotoğraftan çıktığı için tek kaynak sayılır.
 // TEK = yalnız fotoğrafta, ama en az iki fotoğraf okumasının birlikte ve güçlü (5×) çıktığı yer. 35 m'den büyük lekeler (tarla / ağaç / ev sınırı) iz sayılmaz.
-function birlestir(K) { const g0 = K[0], nx = g0.nx, ny = g0.ny, dx = g0.dx, dy = g0.dy, k = g0.konum, n = nx * ny, S = new Float32Array(n), grp = Array.from({length: n}, () => new Set()), kim = Array.from({length: n}, () => new Set()), foto = new Uint8Array(n), zmax = new Float32Array(n), r = Math.max(1, Math.round(1.5 / dx));
-  for (const g of K) { if (g.nx !== nx || g.ny !== ny) continue; const v = g.v.map(q => q == null ? NaN : +q), m = medy(v), s = medy(v.map(q => Math.abs(q - m))) * 1.4826 || 1, kod = g.ad.split("_")[0], buy = new Uint8Array(n);
+// her işaretin ne olabileceği: hangi okumada, hangi yönde (koyu / açık, çukur / tümsek…) ve şekline göre. Kesin değildir; yeri sahada ölçülerek anlaşılır.
+function neOlabilir(q, H, ZS, nx, ny) { const o = kod => ZS[kod] ? H.reduce((a, j) => a + (Number.isFinite(ZS[kod][j]) ? ZS[kod][j] : 0), 0) / H.length : 0, R = o("RENK"), B = o("BITKI"), T = o("TARIH"), D = o("DEM"), C = o("BOSLUK"), uzun = Math.max(q.w, q.h) / Math.max(1, Math.min(q.w, q.h)) >= 3, kenar = q.x0 === 0 || q.y0 === 0 || q.x1 === nx - 1 || q.y1 === ny - 1, ozellik = [], tahmin = [];
+  if (Math.abs(R) > 1.5) ozellik.push(R < 0 ? "çevresinden koyu" : "çevresinden açık"); if (Math.abs(B) > 1.5) ozellik.push(B > 0 ? "bitkisi gür" : "bitkisi zayıf"); if (Math.abs(T) > 1.5) ozellik.push(T < 0 ? "eski fotoğrafa göre koyulaşmış" : "eski fotoğrafa göre açılmış"); if (Math.abs(D) > 1.5) ozellik.push(D < 0 ? "çevresinden alçak" : "çevresinden yüksek"); if (Math.abs(C) > 2) ozellik.push("çizgi biçiminde");
+  const kucuk = Math.max(q.w, q.h) <= 8;
+  if (kucuk && R < -1.5) tahmin.push("küçük koyu nokta: çukur, kuyu ağzı, taş, çalı, hayvan ya da gölgesi olabilir");
+  else if (kucuk && R > 1.5) tahmin.push("küçük açık nokta: taş, beyaz toprak / kireç, çöp ya da ot yığını olabilir");
+  if (uzun) tahmin.push("uzun çizgi: yol, ark, hendek, duvar ya da tarla sınırı olabilir");
+  if (D < -1.5) tahmin.push("alçak yer: çökme, eski kuyu ya da kazı olabilir"); if (D > 1.5) tahmin.push("yüksek yer: toprak yığını, yıkıntı ya da höyük olabilir");
+  if (Math.abs(T) > 1.5) tahmin.push(T > 0 ? "iki tarih arasında açılmış: kazı, toprak taşıma, yol ya da yeni yapı olabilir" : "iki tarih arasında koyulaşmış: ekim, sulama, dolgu ya da yeni ağaç olabilir");
+  if (!kucuk && R < -1.5 && B > 1.5) tahmin.push("koyu ve gür: nemli toprak, dolgu ya da gömülü hendek olabilir (ağaç / çalı da olabilir)");
+  if (!kucuk && R > 1.5 && B < -1.5) tahmin.push("açık ve çıplak: sert toprak, taş temel ya da yol izi olabilir (çatı / beton da olabilir)");
+  if (kenar) tahmin.push("alanın kenarında: yandaki ev, ağaç ya da yol olabilir");
+  if (!tahmin.length) tahmin.push("çevresinden farklı yer; fotoğrafa yakından bakın");
+  return (ozellik.length ? ozellik.join(", ") + " → " : "") + tahmin.join("; "); }
+function birlestir(K) { const g0 = K[0], nx = g0.nx, ny = g0.ny, dx = g0.dx, dy = g0.dy, k = g0.konum, n = nx * ny, S = new Float32Array(n), grp = Array.from({length: n}, () => new Set()), kim = Array.from({length: n}, () => new Set()), foto = new Uint8Array(n), zmax = new Float32Array(n), r = Math.max(1, Math.round(1.5 / dx)), ZS = {};
+  for (const g of K) { if (g.nx !== nx || g.ny !== ny) continue; const v = g.v.map(q => q == null ? NaN : +q), m = medy(v), s = medy(v.map(q => Math.abs(q - m))) * 1.4826 || 1, kod = g.ad.split("_")[0], buy = new Uint8Array(n); ZS[kod] = v.map(q => (q - m) / s);
     for (let i = 0; i < n; i++) { const a = Math.abs((v[i] - m) / s); if (!(a > 3)) continue; S[i] += a - 3; if (a > zmax[i]) zmax[i] = a; const x = i % nx, y = (i / nx) | 0; for (let b = -r; b <= r; b++) for (let c = -r; c <= r; c++) { const X = x + c, Y = y + b; if (X >= 0 && Y >= 0 && X < nx && Y < ny) buy[Y * nx + X] = 1; } }
     for (let i = 0; i < n; i++) if (buy[i]) { grp[i].add(GRUP[kod]); kim[i].add(kod); if (GRUP[kod] === "foto") foto[i]++; } }
   const say = Uint8Array.from(grp, q => q.size), iz = [], gor = new Uint8Array(n); let genis = 0;
@@ -105,11 +119,16 @@ function birlestir(K) { const g0 = K[0], nx = g0.nx, ny = g0.ny, dx = g0.dx, dy 
       if (H.length * dx * dy < 2) continue; if (w > 35 || h > 35) { genis++; continue; }
       const mz = Math.max(...H.map(j => zmax[j])); if (tek && mz < 5) continue;
       const sk = H.reduce((a, j) => a + S[j], 0), ks = new Set(); H.forEach(j => kim[j].forEach(q => ks.add(q)));
-      const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy); iz.push({tek, w, h, x0, x1, y0, y1, puan: sk, kat: [...ks], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}); } };
+      const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy), q = {tek, w, h, x0, x1, y0, y1, puan: sk, kat: [...ks], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}; q.ne = neOlabilir(q, H, ZS, nx, ny); iz.push(q); } };
   bol(i => say[i] >= 2, false); bol(i => say[i] === 1 && foto[i] >= 2 && S[i] > 0, true);
-  const IZ = iz.filter(q => !q.tek).sort((a, b) => b.puan - a.puan).slice(0, 15), TK = iz.filter(q => q.tek).sort((a, b) => b.puan - a.puan).slice(0, 10);
-  IZ.forEach((q, i) => q.ad = "İZ-" + (i + 1)); TK.forEach((q, i) => q.ad = "TEK-" + (i + 1));
-  return {nx, ny, dx, dy, k, S, say, genis, iz: IZ.concat(TK), kaynak: K.map(g => g.kaynak).join(" | ")}; }
+  // LEKE: küçük (en çok 8 m), çevresinden belirgin koyu ya da açık noktalar — tek fotoğraf okuması da olsa gösterilir (çukur, kuyu ağzı, taş, gölge, hayvan… fotoğrafa yakından bakılmalı)
+  const LK = []; if (ZS.RENK) { const zr = ZS.RENK, g2 = new Uint8Array(n); for (let i = 0; i < n; i++) { if (g2[i] || gor[i] || !(Math.abs(zr[i]) > 3.5)) continue; const sg = Math.sign(zr[i]), st = [i], H = []; g2[i] = 1; while (st.length) { const j = st.pop(); H.push(j); const x = j % nx; for (const [q, u] of [[j - 1, x > 0], [j + 1, x < nx - 1], [j - nx, j >= nx], [j + nx, j < n - nx]]) if (u && !g2[q] && !gor[q] && zr[q] * sg > 3) { g2[q] = 1; st.push(q); } }
+      const xs = H.map(j => j % nx), ys = H.map(j => (j / nx) | 0), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = (x1 - x0 + 1) * dx, h = (y1 - y0 + 1) * dy, ar = H.length * dx * dy;
+      if (ar < 1 || w > 8 || h > 8 || x0 === 0 || y0 === 0 || x1 === nx - 1 || y1 === ny - 1) continue; const mz = Math.max(...H.map(j => Math.abs(zr[j]))); if (mz < 4.5) continue;
+      const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy), q = {leke: true, w, h, x0, x1, y0, y1, puan: H.reduce((a, j) => a + Math.abs(zr[j]) - 3, 0), kat: ["RENK"], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}; q.ne = neOlabilir(q, H, ZS, nx, ny); LK.push(q); } }
+  const IZ = iz.filter(q => !q.tek).sort((a, b) => b.puan - a.puan).slice(0, 15), TK = iz.filter(q => q.tek).sort((a, b) => b.puan - a.puan).slice(0, 10), LE = LK.sort((a, b) => b.puan - a.puan).slice(0, 15);
+  IZ.forEach((q, i) => q.ad = "İZ-" + (i + 1)); TK.forEach((q, i) => q.ad = "TEK-" + (i + 1)); LE.forEach((q, i) => q.ad = "LEKE-" + (i + 1));
+  return {nx, ny, dx, dy, k, S, say, genis, iz: IZ.concat(TK, LE), kaynak: K.map(g => g.kaynak).join(" | ")}; }
 
 // ---------- çizim ----------
 function rengi(t) { const R = [[255, 230, 0], [255, 120, 0], [230, 20, 20], [255, 0, 200]]; t = Math.max(0, Math.min(1, t)) * (R.length - 1); const i = Math.min(R.length - 2, Math.floor(t)), f = t - i; return R[i].map((c, j) => Math.round(c + (R[i + 1][j] - c) * f)); }
@@ -118,15 +137,15 @@ function kutuLL(B, q) { const k = B.k, a = yerLL(k, (q.x0 - .5) * B.dx, (q.y0 - 
 const boyY = q => `${q.w.toFixed(0)}×${q.h.toFixed(0)} m`;
 function ciz(B) { kat.clearLayers(); const k = B.k, c0 = yerLL(k, -B.dx / 2, -B.dy / 2), c1 = yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy);
   L.imageOverlay(katmanResmi(B).toDataURL(), [c0, c1], {opacity: .75}).addTo(kat);
-  for (const q of B.iz) { const [a, b] = kutuLL(B, q); L.rectangle([a, b], {color: q.tek ? "#d1d5db" : "#d946ef", weight: q.tek ? 2 : 3, fill: false, dashArray: q.tek ? "4 4" : null}).addTo(kat).bindTooltip(`${q.ad} · ${boyY(q)}`, {permanent: !q.tek || B.iz.indexOf(q) < B.iz.filter(z => !z.tek).length + 5, direction: "top", className: "et"}); } }
-function listele(B) { $("lis").innerHTML = B.iz.map((q, i) => `<div class="iz ${q.tek ? "tek" : ""}" data-i="${i}"><div class="n">${q.ad}</div><div><b>${boyY(q)}</b> · güç ${q.puan.toFixed(0)}<br><small>${q.kat.map(c => AD[c]).join(" + ")} · başlangıçtan ${q.X.toFixed(0)} m doğu, ${q.Y.toFixed(0)} m kuzey</small></div></div>`).join("") || "<p>Çevresinden belirgin ayrılan yer çıkmadı.</p>";
+  for (const q of B.iz) { const [a, b] = kutuLL(B, q); L.rectangle([a, b], {color: q.leke ? "#22d3ee" : q.tek ? "#d1d5db" : "#d946ef", weight: q.tek ? 2 : 3, fill: false, dashArray: q.tek ? "4 4" : null}).addTo(kat).bindPopup(`<b>${q.ad}</b> · ${boyY(q)}<br>${q.ne}`).bindTooltip(`${q.ad} · ${boyY(q)}`, {permanent: !q.tek || B.iz.indexOf(q) < B.iz.filter(z => !z.tek).length + 5, direction: "top", className: "et"}); } }
+function listele(B) { $("lis").innerHTML = B.iz.map((q, i) => `<div class="iz ${q.tek ? "tek" : ""} ${q.leke ? "leke" : ""}" data-i="${i}"><div class="n">${q.ad}</div><div><b>${boyY(q)}</b> · güç ${q.puan.toFixed(0)}<br><span style="font-size:13px">${q.ne}</span><br><small>${q.kat.map(c => AD[c]).join(" + ")} · başlangıçtan ${q.X.toFixed(0)} m doğu, ${q.Y.toFixed(0)} m kuzey</small></div></div>`).join("") || "<p>Çevresinden belirgin ayrılan yer çıkmadı.</p>";
   $("lis").querySelectorAll(".iz").forEach(e => e.onclick = () => { const q = B.iz[+e.dataset.i]; har.setView([q.lat, q.lon], 20); }); }
 
 // ---------- dışa aktarma ----------
 const indir = (ad, blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); };
 const dosyaAd = () => `UZAKTAN_IZ_${A.lat.toFixed(5)}_${A.lon.toFixed(5)}`;
-$("csv").onclick = () => { const s = "ad,tur,genislik_m,uzunluk_m,guc,okumalar,lat,lon,dogu_m,kuzey_m\n" + SON.iz.map(q => [q.ad, q.tek ? "TEK" : "IZ", q.w.toFixed(1), q.h.toFixed(1), q.puan.toFixed(1), q.kat.join("+"), q.lat.toFixed(7), q.lon.toFixed(7), q.X.toFixed(1), q.Y.toFixed(1)].join(",")).join("\n"); indir(dosyaAd() + ".csv", new Blob(["\ufeff" + s], {type: "text/csv"})); };
-$("kml").onclick = () => { const p = SON.iz.map(q => { const [a, b] = kutuLL(SON, q); return `<Placemark><name>${q.ad} ${boyY(q)}</name><description>${q.kat.map(c => AD[c]).join(" + ")} (yüzey izi, manyetik değil)</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${a[1]},${a[0]},0 ${b[1]},${a[0]},0 ${b[1]},${b[0]},0 ${a[1]},${b[0]},0 ${a[1]},${a[0]},0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`; }).join(""); indir(dosyaAd() + ".kml", new Blob([`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${dosyaAd()}</name>${p}</Document></kml>`], {type: "application/vnd.google-earth.kml+xml"})); };
+$("csv").onclick = () => { const s = "ad,tur,genislik_m,uzunluk_m,guc,okumalar,lat,lon,dogu_m,kuzey_m,ne_olabilir\n" + SON.iz.map(q => [q.ad, q.leke ? "LEKE" : q.tek ? "TEK" : "IZ", q.w.toFixed(1), q.h.toFixed(1), q.puan.toFixed(1), q.kat.join("+"), q.lat.toFixed(7), q.lon.toFixed(7), q.X.toFixed(1), q.Y.toFixed(1), '"' + q.ne.replace(/"/g, "'") + '"'].join(",")).join("\n"); indir(dosyaAd() + ".csv", new Blob(["\ufeff" + s], {type: "text/csv"})); };
+$("kml").onclick = () => { const p = SON.iz.map(q => { const [a, b] = kutuLL(SON, q); return `<Placemark><name>${q.ad} ${boyY(q)}</name><description>${q.ne} · ${q.kat.map(c => AD[c]).join(" + ")} (yüzey izi, manyetik değil)</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${a[1]},${a[0]},0 ${b[1]},${a[0]},0 ${b[1]},${b[0]},0 ${a[1]},${b[0]},0 ${a[1]},${a[0]},0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`; }).join(""); indir(dosyaAd() + ".kml", new Blob([`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${dosyaAd()}</name>${p}</Document></kml>`], {type: "application/vnd.google-earth.kml+xml"})); };
 async function resimYap() { const B = SON, k = B.k, pad = 15, c0 = yerLL(k, -pad - B.dx, -pad - B.dy), c1 = yerLL(k, B.nx * B.dx + pad, B.ny * B.dy + pad), boy = Math.max(B.nx * B.dx, B.ny * B.dy) + 2 * pad;
   const z = Math.max(15, Math.min(20, Math.floor(Math.log2(1400 * 156543.03 * Math.cos(A.lat * RD) / boy)))), lx = lo => (lo + 180) / 360 * 2 ** z * 256, ly = la => { const r = la * RD; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z * 256; };
   const x0 = Math.floor(lx(c0[1])), x1 = Math.ceil(lx(c1[1])), y0 = Math.floor(ly(c1[0])), y1 = Math.ceil(ly(c0[0])), UST = 70, ALT = 60, c = document.createElement("canvas"); c.width = x1 - x0; c.height = y1 - y0 + UST + ALT; const g = c.getContext("2d"); g.fillStyle = "#0b1410"; g.fillRect(0, 0, c.width, c.height);
@@ -134,10 +153,10 @@ async function resimYap() { const B = SON, k = B.k, pad = 15, c0 = yerLL(k, -pad
   await Promise.all(P); const px = (la, lo) => [lx(lo) - x0, ly(la) - y0 + UST];
   const K = katmanResmi(B), a = px(...yerLL(k, -B.dx / 2, -B.dy / 2)), b = px(...yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy)); g.globalAlpha = .7; g.imageSmoothingEnabled = false; g.drawImage(K, a[0], b[1], b[0] - a[0], a[1] - b[1]); g.globalAlpha = 1;
   g.strokeStyle = "#f5c518"; g.lineWidth = 2; g.setLineDash([8, 6]); g.strokeRect(a[0], b[1], b[0] - a[0], a[1] - b[1]); g.setLineDash([]);
-  g.font = "bold 15px system-ui"; for (const q of B.iz) { const [u, v] = kutuLL(B, q), p0 = px(...u), p1 = px(...v); g.strokeStyle = q.tek ? "#e5e7eb" : "#ff2bd6"; g.lineWidth = q.tek ? 2 : 3.5; g.setLineDash(q.tek ? [5, 4] : []); g.strokeRect(p0[0], p1[1], p1[0] - p0[0], p0[1] - p1[1]); g.setLineDash([]); const t = `${q.ad} ${boyY(q)}`, w = g.measureText(t).width + 10; g.fillStyle = q.tek ? "rgba(60,60,60,.85)" : "rgba(150,0,140,.9)"; const lx2 = Math.max(2, Math.min(p1[0] + 3, c.width - w - 2)), ly2 = Math.max(UST + 22, p1[1] - 1); g.fillRect(lx2, ly2 - 21, w, 21); g.fillStyle = "#fff"; g.fillText(t, lx2 + 5, ly2 - 5); }
+  g.font = "bold 15px system-ui"; for (const q of B.iz) { const [u, v] = kutuLL(B, q), p0 = px(...u), p1 = px(...v); g.strokeStyle = q.leke ? "#22d3ee" : q.tek ? "#e5e7eb" : "#ff2bd6"; g.lineWidth = q.tek ? 2 : 3.5; g.setLineDash(q.tek ? [5, 4] : []); g.strokeRect(p0[0], p1[1], p1[0] - p0[0], p0[1] - p1[1]); g.setLineDash([]); const t = `${q.ad} ${boyY(q)}`, w = g.measureText(t).width + 10; g.fillStyle = q.leke ? "rgba(0,110,130,.9)" : q.tek ? "rgba(60,60,60,.85)" : "rgba(150,0,140,.9)"; const lx2 = Math.max(2, Math.min(p1[0] + 3, c.width - w - 2)), ly2 = Math.max(UST + 22, p1[1] - 1); g.fillRect(lx2, ly2 - 21, w, 21); g.fillStyle = "#fff"; g.fillText(t, lx2 + 5, ly2 - 5); }
   const m = 156543.03 * Math.cos(A.lat * RD) / 2 ** z, ol = [10, 20, 50, 100].find(q => q / m > 90) || 100; g.fillStyle = "#fff"; g.fillRect(14, c.height - ALT - 26, ol / m, 6); g.font = "bold 14px system-ui"; g.fillText(ol + " m", 14, c.height - ALT - 32);
   g.fillStyle = "#c00"; g.fillRect(c.width / 2 - 40, UST + 6, 80, 24); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText("KUZEY ▲", c.width / 2, UST + 23); g.textAlign = "left";
-  g.font = "bold 18px system-ui"; g.fillText(`UZAKTAN İZ · ${A.lat.toFixed(6)}, ${A.lon.toFixed(6)} · ${A.W}×${A.L} m`, 12, 26); g.font = "13px system-ui"; g.fillStyle = "#ffd98a"; g.fillText("Uydu fotoğrafı ve yükseklik izleri — manyetik ölçüm DEĞİL, derinlik yok. Mor = en az 2 okuma birleşti, gri = tek güçlü okuma.", 12, 50);
+  g.font = "bold 18px system-ui"; g.fillText(`UZAKTAN İZ · ${A.lat.toFixed(6)}, ${A.lon.toFixed(6)} · ${A.W}×${A.L} m`, 12, 26); g.font = "13px system-ui"; g.fillStyle = "#ffd98a"; g.fillText("Uydu fotoğrafı ve yükseklik izleri — manyetik ölçüm DEĞİL, derinlik yok. Mor = İZ (2+ kaynak), gri = TEK, mavi = LEKE (küçük nokta).", 12, 50);
   g.fillStyle = "#9bb3a3"; g.fillText(new Date().toLocaleString("tr-TR") + " · uydu: Google", 12, c.height - 20); return c; }
 $("png").onclick = async () => { $("png").disabled = true; try { const c = await resimYap(); c.toBlob(b => indir(dosyaAd() + ".png", b), "image/png"); } catch (e) { durum("⚠ Resim: " + e.message); } $("png").disabled = false; };
 window.UZ = {tara, son: () => SON, resimYap, A};
