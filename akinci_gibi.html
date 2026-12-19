@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AKINCI GİBİ · Sürüm 1.4</title>
+<title>AKINCI GİBİ · Sürüm 1.5</title>
 <link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--bg:#0f1720;--k:#18232f;--k2:#223142;--ink:#e8eef4;--sol:#8da0b3;--ak:#f5c400;--ye:#18c964;--kir:#ff4d4d;--ma:#2f9bff}
@@ -24,6 +24,9 @@ label{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;flex-
 .kart h2{margin:0 0 8px;font-size:17px;color:var(--ak)}
 .sat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
 #harita{height:52vh;min-height:300px;margin:0 10px;border-radius:12px}
+body.panelYok .sk,body.panelYok #sek{display:none!important}
+body.tam #harita{position:fixed;inset:0;height:100vh;margin:0;border-radius:0;z-index:1500}
+#gorBar button{min-height:36px;padding:6px 10px;opacity:.55}#gorBar button.on{opacity:1}
 .log{background:#000;color:#7cff7c;font:12px/1.4 ui-monospace,monospace;height:120px;overflow:auto;padding:6px;border-radius:8px;white-space:pre-wrap}
 .iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(max-width:700px){.iki{grid-template-columns:minmax(0,1fr)}}
@@ -42,8 +45,12 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 small{color:var(--sol)}
 .etk{background:rgba(0,0,0,.75);color:#ffd84f;border:0;font:700 12px system-ui;padding:1px 4px;border-radius:4px;white-space:nowrap}
 </style></head><body>
-<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.4</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
-<div class="uyari">⚠️ <b>Doğrusunu bilin:</b> bu programın (ve AKINCI'nın) renkleri <b>arazinin yüksekliğidir</b>. Yükseklik uydudan ~30 m'de bir ölçülür (SRTM). Altın, metal, boşluk ölçmez. "Aynı yerde hep aynı çıkıyor" çünkü aynı yükseklik dosyası okunuyor. Gerçek hedef için alanı GPR / Proton / manyetikle çekin, o dosyayı buraya açın (📂 Dosya Editörü).</div>
+<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.5</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
+<div class="uyari" id="uyari">⚠️ <b>Doğrusunu bilin:</b> bu programın (ve AKINCI'nın) renkleri <b>arazinin yüksekliğidir</b>. Yükseklik uydudan ~30 m'de bir ölçülür (SRTM). Altın, metal, boşluk ölçmez. "Aynı yerde hep aynı çıkıyor" çünkü aynı yükseklik dosyası okunuyor. Gerçek hedef için alanı GPR / Proton / manyetikle çekin, o dosyayı buraya açın (📂 Dosya Editörü).</div>
+<div class="kart" id="gorBar" style="margin:6px 10px;padding:8px"><div class="sat" style="margin:0"><b style="color:var(--ak)">👁 GÖSTER / GİZLE:</b><button class="on" data-g="uyari">⚠ Uyarı</button><button class="on" data-g="rehber">📖 Rehber</button><button class="on" data-g="panel">🎛 Ayar paneli</button><button class="on" data-g="res">🖼 Resimler</button><button class="on" data-g="lek">🎯 Lekeler</button><button class="on" data-g="iz">✏️ Izgara</button><button class="on" data-g="pin">📍 İşaretler</button><button id="tamEk" class="ana">⛶ YALNIZ HARİTA</button></div>
+<div class="sat"><label>🗺 Harita <select id="alt"><option value="esri">Esri uydu (güncel)</option><option value="google">Google uydu</option><option value="googleh">Google uydu + yollar</option><option value="bing">Bing uydu</option><option value="osm">Sokak haritası (OSM)</option><option value="wb">📅 Esri arşiv: eski yıllar</option><option value="s2">📅 Sentinel-2 yılları (10 m)</option></select></label><label id="yilL" style="display:none">Tarih <select id="yil"></select> <button id="yilG" type="button">◀</button><button id="yilI" type="button">▶</button></label><label>2. harita (üstte) <select id="alt2"><option value="">yok</option><option value="esri">Esri uydu</option><option value="google">Google uydu</option><option value="bing">Bing uydu</option><option value="osm">Sokak haritası</option><option value="wb">Esri arşiv (seçili tarih)</option><option value="s2">Sentinel-2 (seçili yıl)</option></select></label><label>2. haritanın görünürlüğü <input type="range" id="alt2S" min="0" max="100" value="50"></label></div>
+<small id="altBilgi">Haritayı değiştirmek yalnız fotoğrafı değiştirir; yükseklik verisi aynı kalır. Eski yılın fotoğrafına bakarak yer seçip çizebilirsiniz.</small></div>
+<button id="tamCik" class="ana" style="display:none;position:fixed;top:10px;right:10px;z-index:2000">✕ Tam ekrandan çık</button>
 <nav id="sek"><button data-s="el" class="on">🛰 ELEVATION GALİLEO</button><button data-s="ed">📂 DOSYA EDİTÖRÜ</button><button data-s="su">🗺 OTOMATİK SURFER</button><button data-s="le">🎯 LEKELER</button><button data-s="ek">🧰 EK DOSYALAR</button></nav>
 <details class="kart" id="rehber" open><summary style="cursor:pointer;font-weight:700;color:var(--ak);font-size:17px">📖 NASIL KULLANILIR (dokun: aç / kapa)</summary>
 <ol style="margin:8px 0 0;padding-left:22px;line-height:1.7">
@@ -52,6 +59,8 @@ small{color:var(--sol)}
 <li><b>⚡ TEK TUŞ: HEPSİNİ YAP</b>'a basın. Program kendisi: ızgarayı çizer → yükseklikleri alır → Surfer'a gönderir → 15 formatın resimlerini yapar → lekeleri bulur. Resimler haritaya konur.</li>
 <li><b>Resimlere bakın:</b> 🗺 OTOMATİK SURFER sekmesinin altında 15 resim + ham ızgara var; hangisine dokunursanız o haritaya gelir. Format sayısını ➕ / ➖ ile değiştirebilirsiniz (en çok 30). <b>Saydamlık</b> çubuğu ile altındaki uyduyu görürsünüz. Katman kutularıyla resimleri açıp kapatırsınız.</li>
 <li><b>Lekeler:</b> 🎯 LEKELER sekmesinde liste (boyutu m×m). Sarı çerçeveler haritada.</li>
+<li><b>Göster / gizle:</b> en üstteki 👁 satırında her düğme bir şeyi açar / kapar (Uyarı, Rehber, Ayar paneli, Resimler, Lekeler, Izgara, İşaretler). <b>⛶ YALNIZ HARİTA</b> haritayı tam ekran yapar; çıkmak için sağ üstte ✕ ya da Esc.</li>
+<li><b>Başka harita / eski yıl:</b> 🗺 Harita listesinden Google, Bing, sokak haritası ya da <b>📅 Esri arşiv</b> (eski yılların fotoğrafları, ◀ ▶ ile tarih değişir) ve <b>📅 Sentinel-2</b> seçin. <b>2. harita</b> ikinci bir fotoğrafı üste koyar; kaydırıcıyla iki yılı karşılaştırırsınız.</li>
 <li><b>Izgarayı gizlemek:</b> haritanın altındaki <b>✏️ Izgara çizimini göster</b> kutusunun işaretini kaldırın (geri koyunca yine görünür). <b>🧹 Haritayı temizle</b> ızgarayı, resimleri ve lekeleri tamamen siler.</li>
 <li><b>Kaydetmek:</b> 🌍 KMZ → Google Earth'te açılır. ⬇ PNG resim, ⬇ GRD Surfer'da açılır. Elevation sekmesindeki ⬇ düğmeleri noktaları TXT / CSV / DAT / Excel kaydeder.</li>
 <li><b>Kendi çekiminiz (GR-4, Proton, GPR, manyetik CSV):</b> 📂 DOSYA EDİTÖRÜ → <b>Dosyaları Seç</b> → <b>➡ Otomatik Surfer'a gönder</b> → <b>▶ TÜM FORMATLAR</b>. Gerçek ölçümde lekelerin anlamı vardır.</li>
@@ -109,9 +118,24 @@ document.querySelectorAll("#sek button").forEach(b => b.onclick = () => { docume
 
 // ---------- harita ----------
 const H = L.map("harita", {zoomControl: true, maxZoom: 21}).setView([38.849894, 66.583368], 17);
+const BINGU = (z, x, y) => { let q = ""; for (let i = z; i > 0; i--) q += ((x >> (i - 1)) & 1) + 2 * ((y >> (i - 1)) & 1); return `https://ecn.t${(x + y) % 4}.tiles.virtualearth.net/tiles/a${q}.jpeg?g=14000&n=z`; };
+const KTL = L.TileLayer.extend({getTileUrl(c) { return this.options.f(c.z, c.x, c.y); }});
 const ESRI = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 21, maxNativeZoom: 18, attribution: "Esri"}).addTo(H);
 const GH = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {subdomains: "0123", maxZoom: 21, maxNativeZoom: 20});
-L.control.layers({"Esri uydu": ESRI, "Google uydu": GH}, {}, {position: "topright"}).addTo(H);
+let WB = null; const S2Y = [2024, 2023, 2022, 2021, 2020, 2019, 2018, 2016];
+function katman(t) { const y = $("yil").value; if (t === "esri") return L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 21, maxNativeZoom: 18});
+  if (t === "google") return L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {subdomains: "0123", maxZoom: 21, maxNativeZoom: 20}); if (t === "googleh") return L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {subdomains: "0123", maxZoom: 21, maxNativeZoom: 20});
+  if (t === "bing") return new KTL("", {f: BINGU, maxZoom: 21, maxNativeZoom: 19}); if (t === "osm") return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 21, maxNativeZoom: 19});
+  if (t === "wb" && y && y[0] === "w") return L.tileLayer(`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${y.slice(1)}/{z}/{y}/{x}`, {maxZoom: 21, maxNativeZoom: 19});
+  if (t === "s2") { const yy = y && y[0] === "s" ? +y.slice(1) : 2024; return L.tileLayer(`https://tiles.maps.eox.at/wmts/1.0.0/${yy === 2016 ? "s2cloudless" : "s2cloudless-" + yy}_3857/default/g/{z}/{y}/{x}.jpg`, {maxZoom: 21, maxNativeZoom: 16}); } return null; }
+let ALT = ESRI, ALT2 = null; H.createPane("alt2").style.zIndex = 250;
+async function yilDoldur(t) { const s = $("yil"); if (t === "wb") { if (!WB) { $("altBilgi").textContent = "Esri arşiv tarihleri yükleniyor…"; try { const j = await (await fetch("https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json")).json(); WB = Object.entries(j).map(([r, v]) => [r, ((v.itemTitle || "").match(/\d{4}-\d{2}-\d{2}/) || [""])[0]]).filter(q => q[1]).sort((a, b) => a[1] < b[1] ? 1 : -1); } catch (e) { WB = []; } } s.innerHTML = WB.map(([r, d]) => `<option value="w${r}">${d}</option>`).join(""); $("altBilgi").textContent = WB.length ? `Esri arşivinde ${WB.length} tarih var (2014'ten bugüne). Aynı fotoğraf birkaç tarihte tekrar edebilir; ◀ ▶ ile gezin.` : "Arşiv listesi alınamadı (internet?)."; }
+  else if (t === "s2") { s.innerHTML = S2Y.map(y => `<option value="s${y}">${y} yaz</option>`).join(""); $("altBilgi").textContent = "Sentinel-2: her yıl bulutsuz yaz görüntüsü, 10 m çözünürlük (yakında bulanık olur)."; } }
+async function altKur() { const t = $("alt").value; $("yilL").style.display = t === "wb" || t === "s2" ? "" : "none"; if (t === "wb" || t === "s2") { const eski = $("yil").value; await yilDoldur(t); if ([...$("yil").options].some(o => o.value === eski)) $("yil").value = eski; } H.removeLayer(ALT); ALT = katman(t) || ESRI; ALT.addTo(H); ALT.bringToBack(); alt2Kur(); LS.set("alt", {t, y: $("yil").value}); }
+function alt2Kur() { if (ALT2) H.removeLayer(ALT2); ALT2 = null; const t = $("alt2").value; if (!t) return; ALT2 = katman(t); if (!ALT2) return; ALT2.options.pane = "alt2"; ALT2.addTo(H); ALT2.setOpacity($("alt2S").value / 100); }
+$("alt").onchange = altKur; $("yil").onchange = altKur; $("alt2").onchange = alt2Kur; $("alt2S").oninput = () => ALT2 && ALT2.setOpacity($("alt2S").value / 100);
+$("yilG").onclick = () => { const s = $("yil"); if (s.selectedIndex < s.options.length - 1) { s.selectedIndex++; altKur(); } }; $("yilI").onclick = () => { const s = $("yil"); if (s.selectedIndex > 0) { s.selectedIndex--; altKur(); } };
+{ const a = LS.get("alt", null); if (a && a.t && a.t !== "esri") { $("alt").value = a.t; yilDoldur(a.t).then(() => { if (a.y && [...$("yil").options].some(o => o.value === a.y)) $("yil").value = a.y; altKur(); }); } }
 const izK = L.layerGroup().addTo(H), resK = L.layerGroup().addTo(H), leK = L.layerGroup().addTo(H), pinK = L.layerGroup().addTo(H); let merkezM = null;
 const KAT = []; // haritadaki resimler
 function katCiz() { $("katL").innerHTML = KAT.length ? "<small>KATMAN KONTROL PANELİ (bir tanesini işaretleyin)</small><br>" + KAT.map((k, i) => `<label><input type="checkbox" data-k="${i}" ${k.on ? "checked" : ""}> ${esc(k.ad)}</label>`).join("") : ""; $("katL").querySelectorAll("input").forEach(c => c.onchange = () => { const k = KAT[+c.dataset.k]; if (c.checked) KAT.forEach(q => { if (q !== k && q.on) { q.on = false; resK.removeLayer(q.L); } }); k.on = c.checked; k.on ? k.L.addTo(resK) : resK.removeLayer(k.L); katCiz(); }); }
@@ -271,6 +295,14 @@ $("leC").onclick = () => { if (!LEKE.length) return; ver("AKINCI_lekeler.csv", "
 $("proK").onclick = () => ver("AKINCI_proje.json", JSON.stringify({ko: $("ko").value, el: LS.get("el", null), fmt: FV, pin: PIN, veri: VERI ? {...VERI} : null}));
 $("proB").onclick = () => $("proA").click();
 $("proA").onchange = async () => { try { const j = JSON.parse(await $("proA").files[0].text()); if (j.ko) { $("ko").value = j.ko; const k = koOku(); if (k) merkez(...k, true); } if (j.el) for (const k in j.el) if ($(k)) $(k).value = j.el[k]; if (j.fmt) { FV.splice(0, 3, ...j.fmt); fmtCiz(); } if (j.pin) { PIN.splice(0, PIN.length, ...j.pin); pinCiz(); } if (j.veri) { VERI = j.veri; IZG = null; SON = []; $("suBilgi").textContent = `Proje açıldı: ${VERI.P.length} nokta.`; } } catch (e) { log("Proje açılamadı: " + e.message); } };
+// ---------- göster / gizle ----------
+const GG = {uyari: v => $("uyari").style.display = v ? "" : "none", rehber: v => $("rehber").style.display = v ? "" : "none", panel: v => document.body.classList.toggle("panelYok", !v), res: v => v ? resK.addTo(H) : H.removeLayer(resK), lek: v => v ? leK.addTo(H) : H.removeLayer(leK), iz: v => { $("izGor").checked = v; v ? izK.addTo(H) : H.removeLayer(izK); }, pin: v => v ? pinK.addTo(H) : H.removeLayer(pinK)};
+const GD = LS.get("gor", {});
+document.querySelectorAll("#gorBar [data-g]").forEach(b => { const k = b.dataset.g, uyg = v => { b.classList.toggle("on", v); GG[k](v); GD[k] = v; LS.set("gor", GD); }; b.onclick = () => uyg(!b.classList.contains("on")); if (GD[k] === false) uyg(false); });
+$("izGor").addEventListener("change", () => { const b = document.querySelector('#gorBar [data-g="iz"]'); b.classList.toggle("on", $("izGor").checked); });
+$("tamEk").onclick = () => { document.body.classList.add("tam"); $("tamCik").style.display = ""; setTimeout(() => H.invalidateSize(), 50); };
+$("tamCik").onclick = () => { document.body.classList.remove("tam"); $("tamCik").style.display = "none"; setTimeout(() => H.invalidateSize(), 50); };
+addEventListener("keydown", e => { if (e.key === "Escape" && document.body.classList.contains("tam")) $("tamCik").click(); });
 window.AK = {veriKoy, calis, coz, desen, get SON() { return SON; }, get LEKE() { return LEKE; }};
 }
 </script>
