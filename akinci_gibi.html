@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AKINCI GİBİ · Sürüm 1.1</title>
+<title>AKINCI GİBİ · Sürüm 1.2</title>
 <link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--bg:#0f1720;--k:#18232f;--k2:#223142;--ink:#e8eef4;--sol:#8da0b3;--ak:#f5c400;--ye:#18c964;--kir:#ff4d4d;--ma:#2f9bff}
@@ -42,9 +42,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 small{color:var(--sol)}
 .etk{background:rgba(0,0,0,.75);color:#ffd84f;border:0;font:700 12px system-ui;padding:1px 4px;border-radius:4px;white-space:nowrap}
 </style></head><body>
-<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.1</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
+<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.2</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
 <div class="uyari">⚠️ <b>Doğrusunu bilin:</b> bu programın (ve AKINCI'nın) renkleri <b>arazinin yüksekliğidir</b>. Yükseklik uydudan ~30 m'de bir ölçülür (SRTM). Altın, metal, boşluk ölçmez. "Aynı yerde hep aynı çıkıyor" çünkü aynı yükseklik dosyası okunuyor. Gerçek hedef için alanı GPR / Proton / manyetikle çekin, o dosyayı buraya açın (📂 Dosya Editörü).</div>
 <nav id="sek"><button data-s="el" class="on">🛰 ELEVATION GALİLEO</button><button data-s="ed">📂 DOSYA EDİTÖRÜ</button><button data-s="su">🗺 OTOMATİK SURFER</button><button data-s="le">🎯 LEKELER</button><button data-s="ek">🧰 EK DOSYALAR</button></nav>
+<details class="kart" id="rehber" open><summary style="cursor:pointer;font-weight:700;color:var(--ak);font-size:17px">📖 NASIL KULLANILIR (dokun: aç / kapa)</summary>
+<ol style="margin:8px 0 0;padding-left:22px;line-height:1.7">
+<li><b>Yeri seçin:</b> haritada yere dokunun <i>ya da</i> "Merkez koordinat" kutusuna yazıp <b>Haritada göster</b>. Sarı nokta çıkar.</li>
+<li><b>Boyutu yazın:</b> ya <b>Alan (m²)</b> ya <b>En × Boy (m)</b>. En × Boy doluysa Alan kullanılmaz. <b>Nokta aralığı</b> 1 m yeterli (0,5 m yeni bilgi getirmez, yalnız yavaşlatır).</li>
+<li><b>⚡ TEK TUŞ: HEPSİNİ YAP</b>'a basın. Program kendisi: ızgarayı çizer → yükseklikleri alır → Surfer'a gönderir → F1, F2, F3 resimlerini yapar → lekeleri bulur. Resimler haritaya konur.</li>
+<li><b>Resimlere bakın:</b> 🗺 OTOMATİK SURFER sekmesinin altında 4 resim var; hangisine dokunursanız o haritaya gelir. <b>Saydamlık</b> çubuğu ile altındaki uyduyu görürsünüz. Katman kutularıyla resimleri açıp kapatırsınız.</li>
+<li><b>Lekeler:</b> 🎯 LEKELER sekmesinde liste (boyutu m×m). Sarı çerçeveler haritada.</li>
+<li><b>Kaydetmek:</b> 🌍 KMZ → Google Earth'te açılır. ⬇ PNG resim, ⬇ GRD Surfer'da açılır. Elevation sekmesindeki ⬇ düğmeleri noktaları TXT / CSV / DAT / Excel kaydeder.</li>
+<li><b>Kendi çekiminiz (GR-4, Proton, GPR, manyetik CSV):</b> 📂 DOSYA EDİTÖRÜ → <b>Dosyaları Seç</b> → <b>➡ Otomatik Surfer'a gönder</b> → <b>▶ TÜM FORMATLAR</b>. Gerçek ölçümde lekelerin anlamı vardır.</li>
+</ol><p style="margin:6px 0 0"><small>Elle yapmak isteyen için düğmelerin başında sıra numarası var: 1 ✏️ çiz → 2 ⛰ yükseklik → 3 ➡ Surfer'a gönder → 4 ▶ TÜM FORMATLAR → 5 🎯 Lekeleri bul → 6 🌍 KMZ.</small></p></details>
 <div id="harita"></div>
 <div class="kart"><div class="sat"><label>Saydamlık <input type="range" id="say" min="0" max="100" value="75"></label><label><input type="checkbox" id="isaretci"> 📍 İşaretçi (haritaya dokun = işaret)</label><button id="katTem">🧹 Haritayı temizle</button></div><div id="katL"></div></div>
 
@@ -52,9 +62,9 @@ small{color:var(--sol)}
 <div class="sat"><label>Merkez koordinat (enlem, boylam) <input id="ko" size="26" placeholder="38.849894, 66.583368"></label><button id="koGit">Haritada göster</button></div>
 <div class="sat"><label>Alan (m²) <input id="alan" type="number" value="1000" min="25" max="250000" style="width:110px"></label><label>ya da En × Boy (m) <input id="en" type="number" style="width:80px" placeholder="otomatik">×<input id="boyu" type="number" style="width:80px" placeholder="otomatik"></label><label>Nokta aralığı (m) <input id="ara" type="number" value="1" step="0.5" min="0.5" style="width:80px"></label></div>
 <div class="sat"><label>Çizim (Auto Clicker gibi) <select id="desen"><option value="cift">Çift taraflı çizim (zikzak)</option><option value="yatay">Yatay çizim</option><option value="dikey">Dikey çizim (zikzak)</option><option value="izgara">Global Mapper ızgarası</option><option value="cember">Çember (saat yönü)</option><option value="cemberT">Çember (saat yönü tersi)</option><option value="spiral">Spiral</option><option value="piramit">Piramit (kare spiral, saat yönü)</option><option value="piramitT">Piramit (saat yönü tersi)</option></select></label><label>Yükseklik kaynağı <select id="dem"><option value="t">Terrarium (SRTM / ETOPO karışımı)</option></select></label></div>
-<div class="sat"><button id="cizB" class="ma">✏️ Izgara oluştur (çiz)</button><button id="elB" class="ana">⛰ YÜKSEKLİKLERİ AL</button><button id="elDur" class="kr">■ Durdur</button></div>
+<div class="sat"><button id="hepsi" class="ye" style="font-size:16px;padding:12px 18px">⚡ TEK TUŞ: HEPSİNİ YAP</button><button id="cizB" class="ma">1 ✏️ Izgara oluştur (çiz)</button><button id="elB" class="ana">2 ⛰ YÜKSEKLİKLERİ AL</button><button id="elDur" class="kr">■ Durdur</button></div>
 <div id="elBilgi"></div>
-<div class="sat"><button data-c="txt">⬇ GPS Visualizer TXT</button><button data-c="csv">⬇ CSV (number, lat, lon, meters…)</button><button data-c="dat">⬇ DAT (Surfer X Y Z)</button><button data-c="xls">⬇ Excel (XLS)</button><button data-c="kml">⬇ KML yol</button><button id="elSu" class="ye">➡ Otomatik Surfer'a gönder</button></div>
+<div class="sat"><button data-c="txt">⬇ GPS Visualizer TXT</button><button data-c="csv">⬇ CSV (number, lat, lon, meters…)</button><button data-c="dat">⬇ DAT (Surfer X Y Z)</button><button data-c="xls">⬇ Excel (XLS)</button><button data-c="kml">⬇ KML yol</button><button id="elSu" class="ye">3 ➡ Otomatik Surfer'a gönder</button></div>
 <div class="log" id="log"></div></div></section>
 
 <section class="sk" id="s-ed"><div class="kart"><h2>📂 AKINCI DOSYA EDİTÖRÜ (V4 gibi)</h2>
@@ -68,12 +78,12 @@ small{color:var(--sol)}
 <p id="suBilgi"><small>Önce yükseklik alın ya da dosya açın.</small></p>
 <div class="sat"><label>Gridding <select id="grd"><option value="kr">Kriging (doğrusal variogram)</option><option value="idw">Inverse Distance</option></select></label><label>Izgara (uzun kenar düğüm) <select id="dug"><option>50</option><option selected>100</option><option>150</option><option>200</option></select></label><label>Değer <select id="degT"><option value="z">Ölçülen değer</option><option value="tr">Değer − eğim (trend çıkarılmış)</option></select></label></div>
 <div class="fmt" id="fmt"></div>
-<div class="sat"><button id="tum" class="ye">▶ TÜM FORMATLAR</button><button id="gos" class="ma">🖼 SONUÇLARI GÖSTER</button><button id="png">⬇ PNG</button><button id="grdK">⬇ GRD (Surfer)</button><button id="kmz" class="ana">🌍 KMZ (Google Earth)</button><label style="display:contents"><input type="file" id="clr" accept=".clr,.txt" style="display:none"><button id="clrB">🎨 Renk skalası aç (.clr)</button></label></div>
+<div class="sat"><button id="tum" class="ye">4 ▶ TÜM FORMATLAR</button><button id="gos" class="ma">🖼 SONUÇLARI GÖSTER</button><button id="png">⬇ PNG</button><button id="grdK">⬇ GRD (Surfer)</button><button id="kmz" class="ana">6 🌍 KMZ (Google Earth)</button><label style="display:contents"><input type="file" id="clr" accept=".clr,.txt" style="display:none"><button id="clrB">🎨 Renk skalası aç (.clr)</button></label></div>
 <div class="gal" id="gal"></div></div></section>
 
 <section class="sk" id="s-le"><div class="kart"><h2>🎯 RENK LEKELERİ (seçili resimden)</h2>
 <p><small>Seçili resimde en güçlü renkli yerler sayılır. Bunlar <b>yükseklik süzgecinin lekesidir</b>; kazmadan önce GPR / manyetikle doğrulayın.</small></p>
-<div class="sat"><label>En güçlü % <input type="range" id="esik" min="2" max="30" value="10"> <b id="esikY">10</b></label><label><input type="checkbox" id="mut" checked> Mutlak değer (iki uç)</label><button id="leB" class="ana">🎯 Lekeleri bul</button><button id="leC">⬇ CSV</button></div>
+<div class="sat"><label>En güçlü % <input type="range" id="esik" min="2" max="30" value="10"> <b id="esikY">10</b></label><label><input type="checkbox" id="mut" checked> Mutlak değer (iki uç)</label><button id="leB" class="ana">5 🎯 Lekeleri bul</button><button id="leC">⬇ CSV</button></div>
 <div id="leT"></div></div></section>
 
 <section class="sk" id="s-ek"><div class="kart"><h2>🧰 EK DOSYALAR</h2>
@@ -128,7 +138,7 @@ function desen(tur, W, Hh, d) { const P = [], nx = Math.max(2, Math.round(W / d)
     const G = Array.from({length: ny}, () => new Uint8Array(nx)); let i = 0, j = ny - 1, yon = tur === "piramit" ? 0 : 3; const D = [[1, 0], [0, -1], [-1, 0], [0, 1]], sag = tur === "piramit" ? 1 : 3; for (let s = 0; s < nx * ny; s++) { P.push([x0 + i * W / (nx - 1), y0 + j * Hh / (ny - 1), 0]); G[j][i] = 1; let ok = false; for (let q = 0; q < 2; q++) { const [a, b] = D[yon], u = i + a, v = j + b; if (u >= 0 && v >= 0 && u < nx && v < ny && !G[v][u]) { i = u; j = v; ok = true; break; } yon = (yon + sag) % 4; } if (!ok) break; } }
   return P; }
 let PTS = [], ALAN = null, DUR = false; // PTS: {la, lo, z}
-function ciz() { const k = koOku(); if (!k) { log("Önce merkez koordinatı yazın ya da haritaya dokunun."); return null; } const [W, Hh] = boyutlar(), d = Math.max(.25, +$("ara").value || 1), P = desen($("desen").value, W, Hh, d); if (P.length > 40000) { log(`Çok nokta (${P.length}). Aralığı büyütün ya da alanı küçültün (en çok 40 000).`); return null; }
+function ciz() { const k = koOku(); if (!k) { log("Önce merkez koordinatı yazın ya da haritaya dokunun."); return null; } const [W, Hh] = boyutlar(), d0 = Math.max(.25, +$("ara").value || 1); let d = d0, P = desen($("desen").value, W, Hh, d); while (P.length > 160000) { d = Math.ceil(d * 1.25 * 4) / 4; P = desen($("desen").value, W, Hh, d); } if (d !== d0) { log(`Çok nokta çıkıyordu; nokta aralığı kendiliğinden ${d} m yapıldı (en çok 160 000 nokta).`); $("ara").value = d; }
   const [la, lo] = k; ALAN = {la, lo, W, H: Hh}; PTS = P.map(p => ({la: la + p[1] / MLA, lo: lo + p[0] / mlo(la), z: null, h: p[2]})); izK.clearLayers();
   L.rectangle([[la - Hh / 2 / MLA, lo - W / 2 / mlo(la)], [la + Hh / 2 / MLA, lo + W / 2 / mlo(la)]], {color: "#f5c400", weight: 2, fill: false}).addTo(izK);
   L.polyline(PTS.map(p => [p.la, p.lo]), {color: "#ff2020", weight: 1, opacity: .9}).addTo(izK); if (PTS.length <= 6000) PTS.forEach(p => L.circleMarker([p.la, p.lo], {radius: 1.5, color: "#ff2020", weight: 0, fillOpacity: 1}).addTo(izK));
@@ -136,6 +146,8 @@ function ciz() { const k = koOku(); if (!k) { log("Önce merkez koordinatı yaz�
   $("elBilgi").innerHTML = `<p><b>${PTS.length}</b> nokta, ${sy(W)} × ${sy(Hh)} m (${sy(W * Hh, 0)} m²), aralık ${d} m. <small>Bu alanda uydunun gerçekten ölçtüğü yükseklik ≈ <b>${gercek}</b> nokta (30 m'de bir); gerisi ara değer olacak.</small></p>`; log(`Izgara çizildi: ${PTS.length} nokta, ${$("desen").selectedOptions[0].text}.`); LS.set("el", {alan: $("alan").value, en: $("en").value, boyu: $("boyu").value, ara: $("ara").value, desen: $("desen").value}); return PTS; }
 { const s = LS.get("el", null); if (s) for (const k in s) if ($(k) && s[k] != null) $(k).value = s[k]; }
 $("cizB").onclick = ciz;
+const alanGri = () => { const v = +$("en").value > 0 && +$("boyu").value > 0; $("alan").disabled = v; $("alan").title = v ? "En × Boy dolu, Alan kullanılmıyor" : ""; }; ["en", "boyu"].forEach(i => $(i).addEventListener("input", alanGri)); alanGri();
+$("hepsi").onclick = async () => { if (!koOku()) { log("ÖNCE YER: haritaya dokunun ya da koordinat yazın."); $("ko").focus(); return; } const b = $("hepsi"); b.disabled = true; try { b.textContent = "⚡ 1/4 çiziliyor…"; if (!ciz()) return; b.textContent = "⚡ 2/4 yükseklik…"; await $("elB").onclick(); const P = PTS.filter(p => p.z != null); if (!P.length) { log("Yükseklik gelmedi (internet?)."); return; } veriKoy(P, "Elevation " + $("desen").selectedOptions[0].text); b.textContent = "⚡ 3/4 F1 F2 F3…"; await calis([0, 1, 2]); b.textContent = "⚡ 4/4 lekeler…"; $("leB").onclick(); log(`HEPSİ BİTTİ: 3 resim haritada, ${window.AK.LEKE.length} leke. Resimler 🗺 OTOMATİK SURFER sekmesinin altında, liste 🎯 LEKELER sekmesinde. Google Earth için 6 🌍 KMZ.`); } catch (e) { log("HATA: " + e.message); } finally { b.disabled = false; b.textContent = "⚡ TEK TUŞ: HEPSİNİ YAP"; } };
 
 // ---------- yükseklik (Terrarium z15) ----------
 const demOn = new Map(), tuval = n => { const c = document.createElement("canvas"); c.width = c.height = n; return c; };
@@ -145,7 +157,7 @@ window.AK_RAKIM = rakim;
 $("elDur").onclick = () => { DUR = true; };
 $("elB").onclick = async () => { if (!PTS.length || !ALAN || koOku()?.join() !== [ALAN.la, ALAN.lo].join()) if (!ciz()) return; DUR = false; $("elB").disabled = true; log("Yükseklikler alınıyor…"); const t0 = performance.now(); try { for (let i = 0; i < PTS.length; i += 200) { if (DUR) { log("Durduruldu."); break; } await Promise.all(PTS.slice(i, i + 200).map(async p => { p.z = await window.AK_RAKIM(p.la, p.lo); })); $("elBilgi").lastElementChild && ($("elB").textContent = `⛰ ${Math.min(PTS.length, i + 200)}/${PTS.length}`); }
     const Z = PTS.filter(p => p.z != null).map(p => p.z); if (!Z.length) throw new Error("yükseklik yok"); const [a, b] = [Math.min(...Z), Math.max(...Z)]; log(`Bitti: ${Z.length} nokta, ${((performance.now() - t0) / 1000).toFixed(1)} sn. Yükseklik ${a.toFixed(2)} – ${b.toFixed(2)} m (fark ${(b - a).toFixed(2)} m).`); veriKoy(PTS.filter(p => p.z != null), "Elevation " + $("desen").selectedOptions[0].text); }
-  catch (e) { log("HATA: " + e.message); } $("elB").disabled = false; $("elB").textContent = "⛰ YÜKSEKLİKLERİ AL"; };
+  catch (e) { log("HATA: " + e.message); } $("elB").disabled = false; $("elB").textContent = "2 ⛰ YÜKSEKLİKLERİ AL"; };
 
 // ---------- dışa aktarım ----------
 const mesafe = (a, b) => Math.hypot((b.la - a.la) * MLA, (b.lo - a.lo) * mlo(a.la));
