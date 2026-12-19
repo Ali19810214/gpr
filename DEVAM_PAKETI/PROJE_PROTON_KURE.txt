@@ -22,3 +22,7 @@ GÜNCELLEME 14.12.2026 18:20 — KÜRE+ 2.4 (2.3 commit ab5ccf6 + 2.4 *start/*st
 GÜNCELLEME 14.12.2026 21:15 — KÜRE+ kaydı orijinal Küre'de: Küre'nin Aç'ı SADECE şifreli .elic (Voxler .dat sadece kaydetme).
  Çözüm: eski PC'de PROTON_KUREYE_OYNAT.pyw 1.1 (masaüstü "KURE+ ORIJINAL KUREYE OYNAT") KÜRE+ zip'ini COM20→COM21 (com0com) ile Küre'ye canlı oynatır,
  Küre'de KAYDET = .elic. Gerçek Küre ile denenmedi (kullanıcı deneyecek). Ayrıntı: TUM_GECMIS.md sonu.
+
+GÜNCELLEME 19.12.2026 22:55 — KÜRE+ 4.4→4.8 CANLI KAMERA (AR): AR'da ▶ Taramayı Başlat, çekilen yer kamerada yumuşak lekeyle (yeşil taranan, kırmızı +, mavi −),
+ Proton nişanı lazer gibi (taramasız da, güç çubuklu), en güçlü 3 halka (Halka: 3/hepsi/gizli), 👁 Sade (varsayılan) yazıları gizler, Kamera hep açık.
+ Gerçek Proton + telefonla kullanıcı denedi (evde, mutfak: çok mavi çıktı = ev demiri). Dışarıda (test yeri kavanoz+kola) denenmedi. Ayrıntı: NOTLAR/TUM_GECMIS.md s238–s242.
