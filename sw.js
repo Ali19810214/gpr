@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s252 (20.12.2026): SURFER OTO 11 — kuzey oku, ızgara süzgeçleri, notlar, görüş alanı, kesit CSV, 2B video.
 // s251 (19.12.2026): KÜRE+ 4.17 — orijinal termal paleti/bipolar, hücre (eski+yeni)/2, ufkun üstü yazılmaz.
 // s250 (19.12.2026): KÜRE+ 4.16 — orijinal Tepe Göz paleti (VisulationBenzeri), zemin ortalama, eşik 0.
 // s249 (19.12.2026): KÜRE+ 4.15 — orijinal gibi tam renk, yöne bağımsız kapalı.
