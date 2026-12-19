@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.10</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.11</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.10</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.11</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -408,7 +408,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.10";
+const SURUM = "4.11";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1738,7 +1738,11 @@ function arSecilen() {   // 4.6: ekranda en güçlü 3 yer (çekimde ve "Halka: 
   return L.slice().sort((a, b) => b.an.kat - a.an.kat).slice(0, 3);
 }
 function arNisanCiz(ctx, Pp, k) {   // Proton'un şu an baktığı yer
-  const s = IS.son, W0 = ctx.canvas.width, H0 = ctx.canvas.height; let p = Pp(dirP(s.yon, s.egim)); if (p && (p[0] < 0 || p[0] > W0 || p[1] < 0 || p[1] > H0)) p = null; const E = esik(), v = (s.kat || 0), guclu = Math.abs(v) >= E;
+  const s = IS.son, W0 = ctx.canvas.width, H0 = ctx.canvas.height; let p = Pp(dirP(s.yon, s.egim));
+  // 4.11: cihaz kıpırdamadan tutulunca canlı değer kendiliğinden sıfıra iner (kayma düzeltme). O yön önce TARANDIYSA taramada ÖLÇÜLEN değer gösterilir.
+  let kayitli = null; { const a0 = ((Math.round(s.yon) % 360) + 360) % 360, e0 = kis(Math.round(s.egim), -89, 89); let en = null;
+    for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get(((a0 + da + 360) % 360) * 1000 + (e0 + de + 90)); if (h) { const v = hd(h) / gMax(); if (!en || Math.abs(v) > Math.abs(en)) en = v; } }
+    kayitli = en; } if (p && (p[0] < 0 || p[0] > W0 || p[1] < 0 || p[1] > H0)) p = null; const E = esik(), vc = (s.kat || 0), tarandi = kayitli !== null && Math.abs(kayitli) > Math.abs(vc), v = tarandi ? kayitli : vc, guclu = Math.abs(v) >= E;
   const renk = guclu ? (v > 0 ? "#ff2020" : "#3b7bff") : "#ffd400";
   if (!p) { const tt = telefonYonu(), oy = AY.arUstte ? AR_KAY.y : 0, oe = AY.arUstte ? AR_KAY.e : 0, d = tt ? fark(s.yon - oy, tt.yon) : 0, yuk = tt && s.egim - oe < tt.egim - 20; ctx.fillStyle = "#ffd400"; ctx.font = `bold ${Math.round(16 * k)}px system-ui`; ctx.textAlign = "center"; if (Math.abs(d) < 25 && yuk) ctx.fillText("▼ PROTON", W0 / 2, H0 - 120 * k); else if (Math.abs(d) < 25) ctx.fillText("▲ PROTON", W0 / 2, 120 * k); else ctx.fillText(d > 0 ? "PROTON ▶" : "◀ PROTON", d > 0 ? W0 - 60 * k : 60 * k, H0 / 2 - 40 * k); return; }
   const r = (guclu ? 26 : 18) * k; ctx.strokeStyle = renk; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke();
@@ -1747,7 +1751,7 @@ function arNisanCiz(ctx, Pp, k) {   // Proton'un şu an baktığı yer
     ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = renk; ctx.fillRect(bx, by + bh * (1 - oran), bw, bh * oran);
     ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.moveTo(bx - 3 * k, by + bh / 2); ctx.lineTo(bx + bw + 3 * k, by + bh / 2); ctx.stroke(); }
   ctx.textAlign = "center"; ctx.font = `bold ${Math.round(13 * k)}px system-ui`; ctx.fillStyle = renk;
-  ctx.lineWidth = 3 * k; ctx.strokeStyle = "rgba(0,0,0,.7)"; const nt = guclu ? (v > 0 ? "GÜÇLÜ +" : "GÜÇLÜ −") : "PROTON"; ctx.strokeText(nt, p[0], p[1] + r + 18 * k); ctx.fillText(nt, p[0], p[1] + r + 18 * k);
+  ctx.lineWidth = 3 * k; ctx.strokeStyle = "rgba(0,0,0,.7)"; const nt = (guclu ? (v > 0 ? "GÜÇLÜ +" : "GÜÇLÜ −") : "PROTON") + (tarandi && guclu ? " (taranmış)" : ""); ctx.strokeText(nt, p[0], p[1] + r + 18 * k); ctx.fillText(nt, p[0], p[1] + r + 18 * k);
   { ctx.fillStyle = "#fff"; ctx.font = `${Math.round(12 * k)}px system-ui`; const ol = `ölçülen ${s.v != null ? (s.v > 0 ? "+" : "") + Math.round(s.v) : "—"} · yön ${Math.round(s.yon)}° · eğim ${Math.round(s.egim)}°`;   // 4.9: yalnız cihazın ölçtüğü (manyetik değer + cihazın yön/eğim sensörü)
     ctx.strokeText(ol, p[0], p[1] + r + 34 * k); ctx.fillText(ol, p[0], p[1] + r + 34 * k); }
 }
