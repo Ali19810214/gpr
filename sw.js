@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s238 (19.12.2026): KÜRE+ 4.4 — canlı kamera (AR) çekim: çekilen yer kamerada, kamera hep açık.
 // s237 (19.12.2026): AKINCI GİBİ 1 (akinci_gibi.html).
 // s236 (19.12.2026): KAYA 3D 4 — donma giderildi (ızgaraya toplanmış IDW).
 // s235 (19.12.2026): HEPSİ BİR ARADA 1 (hepsi.html) — 8 program tek pencerede, yan yana, dosya tepsisi.

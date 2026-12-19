@@ -840,3 +840,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Akıncı'nın yolu: Auto Clicker ile Google Earth'te çizim → GPS Visualizer / Elevation Galileo (DEM yüksekliği) → Dosya Düzenleyici V4 (4 mod) → Otomatik Surfer PRO DUAL Format 1-2-3 → KMZ → Map Galileo katman paneli. Kullanıcıya söylendi: renkler ~30 m DEM yüksekliğidir, altın göstermez.
 - akinci_gibi.html: 9 çizim deseni, Terrarium z15 yükseklik, TXT/CSV/DAT/XLS/KML; Dosya Editörü (KML, TCX, GPX, GPS Visualizer, CSV/TXT/DAT, başlıksız = X boylam Y enlem, konumsuz metre ızgarası); Kriging/IDW, trend çıkarma, F1/F2/F3, 7 renk + .clr, katman paneli, lekeler (m×m, CSV), işaretçi, proje JSON, PNG/GRD/KMZ.
 - Deneme (Chrome 412 / 1400 px, sahte karolar): 9 desen, 3 format, lekeler, KMZ, 8 dosya türü; konumsuz ızgarada konan hedef L1 çıktı. JS hata 0.
+
+## s238 (19.12.2026) — KÜRE+ 4.4: canlı kamera (AR) çekim
+- Kullanıcı (22:24, video: kamera duvara tutulmuş): "Proton'u bağlayayım, çektiğim yer kamerada direkt görünsün, kamera kapanmasın, kırmızı leke orada görünsün (cismin adını söylemesin)".
+- Kullanıcıya söylendi: kamera toprağın altını kendisi görmez; renkleri Proton ölçer, kamera ekran olur.
+- tepegoz_birlesik.html 4.4: AR'da ▶ Taramayı Başlat (ana düğmeyle eş); çekim sürerken her 1° küre hücresi kamerada yerinde boyanır (yeşil taranan, kırmızı +, mavi −; renk eşiği Harita/3D ile aynı), Proton'un baktığı yer sarı nişan (güçlüyse kırmızı/mavi + ≈m), ekran dışındaysa ◀ PROTON ▶ / ▲ ▼; SON_AN çekimde her 1 sn yenilenir (halkalar canlı). Kamera: hep açık (AY.kameraHep, sekme değişince kapanmaz, ekran kapanıp açılınca yeniden açılır), Renk aç/kapa (AY.arCanli).
+- Deneme (Chromium 860×412, sahte kamera, deneme modu): 225 hücre boyandı, 2 hedef canlı halka (205°/171° doğru tarafta), nişan + kenar oku, sekme değişince kamera açık kaldı; JS hata 0. Gerçek Proton + telefonla denenmedi.
