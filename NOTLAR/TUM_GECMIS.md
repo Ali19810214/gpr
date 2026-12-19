@@ -821,3 +821,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcının 8 hatlı GPS'li çekimi (21.11.2026, y1–y8, 150 ns, hb 0,4, v 0,1, 3,9–5,9 m): Python ve KAYA 3D ikisinde de hat 4 (~3,6 m, 0,53–0,83 m) ve hat 5 (~4,3 m, 0,58–1,13 m) en güçlü yakın iki hedef → kavanoz + kola kutusu (90 cm çukur, ~40 cm ara) ile uyumlu; hat başlangıç yönü bilinmiyor, GPS ±14 m.
 - Astra Image 3.0 Pro (C:\Program Files (x86), salt okunur erişim, AstraImage3.chm açıldı): Maksimum Entropi / Lucy-Richardson / Van Cittert ters evrişim (Gauss / Üstel / Cauchy / Moffat PSF), dalgacık keskinleştirme, FFT süzgeç, homomorfik, uyarlamalı DW-MTM, unsharp, hizala-yığ, yüzey grafiği. UZAKTAN İZ'e lr / dalga / homo görünümleri eklendi.
 - Global Mapper 23 bu bilgisayarda (Alfa) kurulu değil: kısayol eski bilgisayardan; C:\Program Files'ta GlobalMapper klasörü yok.
+
+## s234 (19.12.2026) — KAYA 3D 3: canlı ayar
+- Kullanıcı (16:41, ekran resmi; 8 hattı zikzak, hücre 0,55, düşey/yatay 3,2, trend ile MODELİ KUR yapmış): "ayarı 5 mm değiştirince ekran hemen değişsin, kaydırıcı gibi".
+- Her sayı kutusunun yanına kaydırıcı (KAYAR tablosu); GPR ayarları → 250 ms sonra Hatları 3D'ye çevir, model ayarları → 450 ms sonra MODELİ KUR (GPR modelinde Yumuşat → GPR yeniden), eşikler → anında hacim + kesit. ESELLE: elle değişen eşik yeni hesapta korunur, yeni veri / örnek gelince sıfırlanır. Deneme: hb 0,4→0,5 model yenilendi (17→19 hedef), eşik kaydırıcı 17→30, zikzak, örnekte üs 3; JS hata 0.

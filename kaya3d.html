@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KAYA 3D · Sürüm 2</title>
+<title>KAYA 3D · Sürüm 3</title>
 <link rel="icon" href="arazi-192.png">
 <style>
 :root{--bg:#0d1117;--kart:#151b23;--cz:#2b3542;--yazi:#e6edf3;--mut:#8b9bb0;--sari:#f5c518}
@@ -26,7 +26,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid 
 </style>
 </head>
 <body>
-<div id="ust"><b>🪨 KAYA 3D</b><span class="s">Sürüm 2</span><span style="color:var(--mut);font-size:12px">RockWorks gibi: 3D katı model · izosurface · kesit / çit · hacim · boşluk (mağara) · kazı kaydından katman modeli</span><a href="index.html" style="color:var(--mut);margin-left:auto">⌂ Menü</a></div>
+<div id="ust"><b>🪨 KAYA 3D</b><span class="s">Sürüm 3</span><span style="color:var(--mut);font-size:12px">RockWorks gibi: 3D katı model · izosurface · kesit / çit · hacim · boşluk (mağara) · kazı kaydından katman modeli</span><a href="index.html" style="color:var(--mut);margin-left:auto">⌂ Menü</a></div>
 <div id="gov">
 <div id="sol">
  <div class="k"><h4>1 · Veri</h4>
@@ -131,12 +131,12 @@ $("gYap").onclick = () => { if (!HAT.length) return; const hb = +$("gHb").value 
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = (k * ny + j) * nx + i; if (Number.isFinite(V[q])) continue; let a2 = i - 1, b2 = i + 1; while (a2 >= 0 && !Number.isFinite(V[q - i + a2])) a2--; while (b2 < nx && !Number.isFinite(V[q - i + b2])) b2++; if (a2 >= 0 && b2 < nx && b2 - a2 <= 6) { const va = V[q - i + a2], vb = V[q - i + b2]; V[q] = va + (vb - va) * (i - a2) / (b2 - a2); } }
   let W = V; if ($("yum").checked) { W = V.slice(); for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = (k * ny + j) * nx + i; if (!Number.isFinite(V[q])) continue; let s2 = 0, c2 = 0; for (let a2 = -2; a2 <= 2; a2++) for (let d2 = -1; d2 <= 1; d2++) { const I = i + a2, K = k + d2; if (I < 0 || K < 0 || I >= nx || K >= nz) continue; const r = V[(K * ny + j) * nx + I]; if (Number.isFinite(r)) { s2 += r; c2++; } } W[q] = s2 / c2; } }
   M = {nx, ny, nz, x0: 0, y0: 0, z0: 0, hx, hy: hb, hz: dz, V: W, st: istat(Array.from(W)), tr: null, R: 0, gpr: true}; LITO = null;
-  $("esY").value = +(M.st.m + 4 * M.st.d).toPrecision(3); $("esD").value = +(M.st.m - 99 * M.st.d).toPrecision(3); $("minV").value = .005; kesCiz(); hacim(); kamSif();
+  if (!ESELLE) { $("esY").value = +(M.st.m + 4 * M.st.d).toPrecision(3); $("esD").value = +(M.st.m - 99 * M.st.d).toPrecision(3); $("minV").value = .005; } esAralik(); kesCiz(); hacim(); kamSif();
   durum(`✓ ${HAT.length} GPR hattı → 3D model ${nx}×${ny}×${nz} (5 cm × ${hb} m × ${(dz * 100).toFixed(0)} cm), ${Math.round(performance.now() - t0)} ms · kırmızı = çevresinden (aynı derinlikte) güçlü yansıma`); };
 $("dosya").onchange = async e => { await dosyalarAc(e.target.files); e.target.value = ""; };
 // sürükle-bırak
 for (const ev of ["dragover", "drop"]) document.addEventListener(ev, async e => { e.preventDefault(); if (ev === "drop" && e.dataTransfer.files.length) await dosyalarAc(e.dataTransfer.files); });
-$("ornek").onclick = () => { NOK = []; DOS = []; ORJ = null; let s = 3; const r = () => ((s = s * 16807 % 2147483647) / 2147483647);
+$("ornek").onclick = () => { ESELLE = false; NOK = []; DOS = []; ORJ = null; let s = 3; const r = () => ((s = s * 16807 % 2147483647) / 2147483647);
   for (let z = .25; z <= 3; z += .25) for (let y = 0; y <= 10; y += .5) for (let x = 0; x <= 10; x += .5) { let v = (r() - .5) * 2 + z * .3;
     if (x > 3 && x < 5 && y > 4 && y < 6.5 && z > 1 && z < 1.6) v += 12;   // gömülü metal kutu
     if (Math.hypot(y - 7.5, z - 2.2) < .45 && x > 1 && x < 9) v -= 9;   // tünel (boşluk)
@@ -169,8 +169,8 @@ function modelKur() { if (!NOK.length) { durum("⚠ Önce veri açın"); return;
   if ($("bosDol").checked) for (let tur = 0; tur < 4; tur++) { let degis = 0; const U = V.slice(); for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = (k * ny + j) * nx + i; if (Number.isFinite(V[q])) continue; let s = 0, c = 0; for (const [a, b, d] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) { const I = i + a, J = j + b, K = k + d; if (I < 0 || J < 0 || K < 0 || I >= nx || J >= ny || K >= nz) continue; const v = V[(K * ny + J) * nx + I]; if (Number.isFinite(v)) { s += v; c++; } } if (c >= 2) { U[q] = s / c; degis++; } } V.set(U); if (!degis) break; }
   let W = V; if ($("yum").checked) { W = new Float32Array(V.length).fill(NaN); for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let s = 0, c = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let d = -1; d <= 1; d++) { const I = i + a, J = j + b, K = k + d; if (I < 0 || J < 0 || K < 0 || I >= nx || J >= ny || K >= nz) continue; const v = V[(K * ny + J) * nx + I]; if (Number.isFinite(v)) { s += v; c++; } } if (Number.isFinite(V[(k * ny + j) * nx + i]) && c) W[(k * ny + j) * nx + i] = s / c; } }
   const st = istat(Array.from(W)); M = {nx, ny, nz, x0, y0, z0, hx, hy, hz: z1 > z0 ? hz : Math.max(hz, .1), V: W, st, tr, R};
-  $("esY").value = +(st.m + 3 * st.d).toPrecision(4); $("esD").value = +(st.m - 3 * st.d).toPrecision(4);
-  $("kKay").max = 100; kesCiz(); hacim(); kamSif();
+  if (!ESELLE) { $("esY").value = +(st.m + 3 * st.d).toPrecision(4); $("esD").value = +(st.m - 3 * st.d).toPrecision(4); }
+  $("kKay").max = 100; esAralik(); kesCiz(); hacim(); kamSif();
   durum(`✓ Model ${nx}×${ny}×${nz} hücre (${hx.toFixed(2)}×${hy.toFixed(2)}×${M.hz.toFixed(2)} m), arama ${R.toFixed(2)} m, ${Math.round(performance.now() - t0)} ms${tr ? " · trend çıkarıldı (değerler kalıntı)" : ""}`); }
 function coz(A, b) { const n = b.length, M2 = A.map((r, i) => [...r, b[i]]); for (let c = 0; c < n; c++) { let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M2[r][c]) > Math.abs(M2[p][c])) p = r; if (Math.abs(M2[p][c]) < 1e-12) return null; [M2[c], M2[p]] = [M2[p], M2[c]]; for (let r = 0; r < n; r++) if (r !== c) { const f = M2[r][c] / M2[c][c]; for (let k = c; k <= n; k++) M2[r][k] -= f * M2[c][k]; } } return M2.map((r, i) => r[n] / r[i]); }
 $("model").onclick = modelKur;
@@ -291,6 +291,19 @@ $("xPng").onclick = () => { if (!DUZ || !M) return; DUZ.yer(); const a = DUZ.ren
 $("kaydet").onclick = () => indir("KAYA3D_proje.json", new Blob([JSON.stringify({v: 1, NOK, DOS, KUY, ORJ, orj: $("orj").value, ayar: Object.fromEntries(["hX", "hZ", "yon", "us", "yar", "enN", "ani", "esY", "esD", "minV", "yog", "kUz"].map(i => [i, $(i).value]).concat([["trend", $("trend").checked], ["yum", $("yum").checked]]))})], {type: "application/json"}));
 $("yukle").onclick = () => $("pDos").click(); $("pDos").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const o = JSON.parse(await f.text()); NOK = o.NOK || []; DOS = o.DOS || []; KUY = o.KUY || []; ORJ = o.ORJ || null; $("orj").value = o.orj || ""; for (const [k, v] of Object.entries(o.ayar || {})) { const e2 = $(k); if (!e2) continue; if (typeof v === "boolean") e2.checked = v; else e2.value = v; } vYaz(); kTabYaz(); modelKur(); } catch (er) { durum("⚠ Proje okunamadı"); } e.target.value = ""; };
 $("abart").onchange = () => { kamSif(); };
+// ---------- canlı ayar (s234): her ayar değişince ekran hemen yenilenir; sayı kutularının yanında kaydırıcı ----------
+let ESELLE = false, ZAM = null;
+const KAYAR = {gHb: [.05, 2, .05], gV: [.03, .2, .005], gZ: [.5, 10, .1], gL: [1, 100, .1], hX: [0, 2, .05], hZ: [0, 1, .01], us: [1, 5, .5], yar: [0, 10, .1], enN: [1, 50, 1], ani: [.2, 10, .1], esY: [0, 1, .01], esD: [0, 1, .01], minV: [0, 1, .005], yog: [1, 8, .1], kUz: [.5, 50, .5], abart: [.5, 10, .5]};
+function esAralik() { if (!M) return; const lo = M.st.m - 10 * M.st.d, hi = M.st.m + 10 * M.st.d, st = +(M.st.d / 20).toPrecision(2); for (const id of ["esY", "esD"]) { const r = $(id + "_k"); if (!r) continue; r.min = Math.min(lo, +$(id).value); r.max = Math.max(hi, +$(id).value); r.step = st; r.value = $(id).value; } }
+for (const [id, [a, b, st]] of Object.entries(KAYAR)) { const e = $(id); if (!e) continue; const r = document.createElement("input"); r.type = "range"; r.id = id + "_k"; r.min = a; r.max = b; r.step = st; r.value = e.value; r.style.cssText = "flex:1 1 90px;min-width:80px"; e.after(r);
+  r.oninput = () => { e.value = +(+r.value).toPrecision(4); e.dispatchEvent(new Event("input")); }; e.addEventListener("input", () => { if (+e.value >= +r.min && +e.value <= +r.max) r.value = e.value; }); }
+const GRUP3 = {gpr: ["gHb", "gV", "gZ", "gLt", "gL", "gZz", "gDw", "gT0", "gArk", "gKaz", "gZrf", "gDen"], model: ["hX", "hZ", "yon", "us", "yar", "enN", "ani", "trend", "yum", "bosDol"], esik: ["esY", "esD", "minV", "yog"], lito: ["kUz"]};
+function canli(grup, id) { clearTimeout(ZAM); if (grup === "esik") { if (id === "esY" || id === "esD") ESELLE = true; ZAM = setTimeout(() => { hacim(); kesCiz(); }, 60); return; }
+  ZAM = setTimeout(() => { if (grup === "lito") { if (LITO) litoModel(); return; } if (grup === "gpr" || (M && M.gpr && HAT.length && (id === "yum"))) { if (HAT.length) $("gYap").onclick(); return; } if (NOK.length) modelKur(); }, grup === "gpr" ? 250 : 450); }
+for (const [g, L] of Object.entries(GRUP3)) for (const id of L) { const e = $(id); if (!e) continue; e.addEventListener(e.type === "checkbox" || e.tagName === "SELECT" ? "change" : "input", () => canli(g, id)); }
+$("abart").addEventListener("input", () => { clearTimeout(ZAM); ZAM = setTimeout(kamSif, 120); });
+// yeni veri / yeni hatlar gelince eşikler yeniden kendiliğinden
+const _dA = dosyalarAc; dosyalarAc = async fl => { ESELLE = false; return _dA(fl); };
 kTabYaz(); kesCiz(); durum("Veri açın ya da “Örnek veri”ye basın.");
 window.K3 = {modelKur, M: () => M, HED: () => HED, yuzey, litoModel, ciz3};
 </script>
