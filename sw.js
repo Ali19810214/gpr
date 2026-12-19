@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s249 (19.12.2026): KÜRE+ 4.15 — orijinal gibi tam renk, yöne bağımsız kapalı.
 // s248 (19.12.2026): KÜRE+ 4.14 — işlem sonucu yazılır, AR’da durunca halkalar.
 // s247 (19.12.2026): KÜRE+ 4.13 — AR durum rozeti, durunca sonuç görünümü.
 // s246 (19.12.2026): KÜRE+ 4.12 — AR renkleri çevreye göre, AR’da Sıfırla + Kaydet.

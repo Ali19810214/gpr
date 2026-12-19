@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.14</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.15</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.14</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.15</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -378,6 +378,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <div class="satir"><label>Gösterim</label><div class="sec" id="aGos"><button data-v="duz">Düzeltilmiş</button><button data-v="ham">Cihaz (ham)</button></div></div>
   <div class="satir"><label>Kaymayı düzelt</label><div class="sec" id="aKayma"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
   <div class="satir"><label>Yöne bağımsız (durunca)</label><div class="sec" id="aYb"><button data-v="1">Açık</button><button data-v="0">Kapalı</button></div></div>
+  <div class="satir"><label>Eşik altı (renk)</label><div class="sec" id="aEsikBoya"><button data-v="0">Boya (orijinal)</button><button data-v="1">Yeşil bırak</button></div></div>
   <div class="satir"><label>Tüp sensörleri</label><div class="sec" id="aKanal"><button data-v="10">S10</button><button data-v="13">S13</button><button data-v="14">S14</button><button data-v="15">S15</button></div></div>
   <div class="satir"><label>Kalibrasyon</label><label class="mb" style="flex:1;margin:0;justify-content:center"><input type="file" id="aKalDosya" accept=".json" style="display:none">Bilgisayardan kalibrasyon.json yükle</label></div>
   <div class="satir"><button id="aKalIndir" style="flex:1">Telefondaki ayarı indir</button><button id="aKalSifir" style="flex:1">Varsayılana dön</button></div>
@@ -408,7 +409,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.14";
+const SURUM = "4.15";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -423,12 +424,13 @@ const VARSAYILAN_KAL = {
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
-const VARSAYILAN_AYAR = {satir: 1, genislik: 90, renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, arCanli: 1, kameraHep: 1, arHepsi: 0, arSade: 1, arUstte: 1, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
+const VARSAYILAN_AYAR = {esikBoya: 0, satir: 1, genislik: 90, renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, arCanli: 1, kameraHep: 1, arHepsi: 0, arSade: 1, arUstte: 1, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
 if (Math.abs((KAL.egim_ofset || 0) + 17.4268) < 0.01) { KAL.egim_ofset = 0; yaz("proton_kal", KAL); }   // eski laptop düzeltmesi kaldırıldı (1.5)
 if (!AY.gos15) { AY.gosterim = "duz"; AY.gos15 = 1; yaz("proton_ayar", AY); }
+if (!AY.orj414) { AY.yb = 0; AY.esikBoya = 0; AY.orj414 = 1; yaz("proton_ayar", AY); }   // 4.15: orijinal Tepe Göz gibi — işlemde yön etkisi silinmez, bütün görüntü renkli (eşik altı da boyanır)
 if (!AY.sade26) { AY.ses = 0; AY.taramaVideo = 0; AY.aci = 0; AY.rehber = 0; AY.sade26 = 1; yaz("proton_ayar", AY); }   // 2.6: orijinal gibi sade — kendi kendine konuşma / yazı yok
 
 // ================= yardımcılar =================
@@ -731,7 +733,7 @@ function kureResmi() {
   for (let y = 0; y < H; y++) { const sat = (H - 1 - y) * W; for (let x = 0; x < W; x++) {
     const i = y * W + x, o = (sat + x) * 4, cv = cov[i]; let r = A[i * 3], g = A[i * 3 + 1], b = A[i * 3 + 2];
     if (cv < 0.02 && !dolu) { r *= 0.62; g *= 0.62; b *= 0.62; }
-    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; const vv = Math.abs(Vk[i]) < E ? 0 : Vk[i] - Math.sign(Vk[i]) * E * 0.5; let j = (127.5 + vv * olc) | 0;   /* 4.3: Eşik altı boyanmaz (yeşil) */ j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
+    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; const vv = !AY.esikBoya ? Vk[i] : Math.abs(Vk[i]) < E ? 0 : Vk[i] - Math.sign(Vk[i]) * E * 0.5; let j = (127.5 + vv * olc) | 0;   /* 4.3: Eşik altı boyanmaz (yeşil) */ j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
       r = r * (1 - al) + JET_LUT[j] * al; g = g * (1 - al) + JET_LUT[j + 1] * al; b = b * (1 - al) + JET_LUT[j + 2] * al; }
     d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; } }
   ctx.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H, W, 0, W, H);
@@ -1491,6 +1493,7 @@ function ayarYaz() {
   secKur("aSes", AY.ses, v => { AY.ses = +v; yaz("proton_ayar", AY); });
   secKur("aGos", AY.gosterim, v => { AY.gosterim = v; yaz("proton_ayar", AY); hucreleriYenidenKur(); KUREDATA = null; ciz(true); sonucYaz(); });
   secKur("aKayma", AY.kayma, v => { AY.kayma = +v; yaz("proton_ayar", AY); yenidenIsle(); });
+  secKur("aEsikBoya", AY.esikBoya || 0, v => { AY.esikBoya = +v; yaz("proton_ayar", AY); KR_ON = {}; KUREDATA = null; ciz(true); });
   secKur("aYb", AY.yb, v => { AY.yb = +v; yaz("proton_ayar", AY); if (AY.yb && VERI.length) { yonBagimsiz(); if (!YB_HAZIR) uyar("Yöne bağımsız: bu kayıtta ham sensör verisi yok ya da çok kısa, değişiklik olmaz", 4); } yenidenIsle(); });
   const kb = $("aKanal").querySelectorAll("button"); kb.forEach(b => { b.classList.toggle("on", !!AY.aktif[b.dataset.v]); b.onclick = () => { AY.aktif[b.dataset.v] = AY.aktif[b.dataset.v] ? 0 : 1; if (!aktifK().length) AY.aktif[b.dataset.v] = 1; b.classList.toggle("on", !!AY.aktif[b.dataset.v]); yaz("proton_ayar", AY); hucreleriYenidenKur(); ciz(true); }; });
   $("aYuk").value = AY.yuk; $("aYuk").onchange = () => { AY.yuk = kis(+$("aYuk").value || 1.5, 0.3, 3); yaz("proton_ayar", AY); ciz(true); };
@@ -1730,7 +1733,7 @@ function arHucreCiz(ctx0, Pp0, k) {   // 4.6: kareler 1/4 boyda çizilip bulanı
   for (const h of HUC.values()) {
     const p1 = Pp(dirP(h.a - 0.5, h.e - 0.5)), p2 = Pp(dirP(h.a + 0.5, h.e - 0.5)), p3 = Pp(dirP(h.a + 0.5, h.e + 0.5)), p4 = Pp(dirP(h.a - 0.5, h.e + 0.5));
     if (!p1 || !p2 || !p3 || !p4) continue;
-    const v = hd(h) / g - tb, al = kis((Math.abs(v) - 0.6 * E) / (0.8 * E), 0, 1), c = al > 0 ? (v > 0 ? [255, 30 + 80 * (1 - al), 20] : [50, 120, 255]) : [70, 220, 110];
+    const v = hd(h) / g - tb, al = AY.esikBoya ? kis((Math.abs(v) - 0.6 * E) / (0.8 * E), 0, 1) : kis((Math.abs(v) - 0.25 * E) / (1.0 * E), 0, 1), c = al > 0 ? (v > 0 ? [255, 30 + 80 * (1 - al), 20] : [50, 120, 255]) : [70, 220, 110];
     ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al > 0 ? (v > 0 ? 0.45 + 0.5 * al : 0.3 + 0.35 * al) : 0.16})`;
     ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill();
   }
