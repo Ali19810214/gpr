@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s244 (19.12.2026): KÜRE+ 4.10 — telefon cihazın üstünde: pusula farkı kendiliğinden hizalanır.
 // s243 (19.12.2026): KÜRE+ 4.9 — AR: uzaklık yazısı yok, yalnız ölçülen değer + yön/eğim.
 // s242 (19.12.2026): KÜRE+ 4.8 — AR sade + lazer gibi canlı nişan.
 // s241 (19.12.2026): KÜRE+ 4.7 — AR Halka: 3 / hepsi / gizli.
