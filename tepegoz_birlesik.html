@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.15</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.16</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.15</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.16</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -409,7 +409,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.15";
+const SURUM = "4.16";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -720,6 +720,20 @@ function arkaHazirla() {
     ARKA[i * 3] = r * 255; ARKA[i * 3 + 1] = g * 255; ARKA[i * 3 + 2] = b * 255; } }
   return ARKA;
 }
+// 4.16: ORİJİNAL TEPE GÖZ BOYAMASI (bilgisayardaki TepeGoz.exe incelendi: visualization/elic_coloring + Proton ELIC Küre ColorMaps/Visulazer.xml)
+//  palet "VisulationBenzeri" 7 durak (8-bit, kesme): 0 mavi · 0,1 mavi · 0,25 camgöbeği · 0,5 koyu yeşil (0,127,0) · 0,75 sarı · 0,9 kırmızı · 1 kırmızı
+//  zemin = yazılmış hücrelerin ORTALAMASI; ortalamanın üstü → en büyük değere kadar 0,5…1, altı → en küçük değere kadar 0,5…0 (bipolar);
+//  |değer| < eşik → 0,5 (yeşil). Orijinal varsayılan: Eşik 0 · Güç 3,0 · Yumuşat 2,00.
+const VB_DURAK = [[0, 0, 0, 1], [0.1, 0, 0, 1], [0.25, 0, 1, 1], [0.5, 0, 0.5, 0], [0.75, 1, 1, 0], [0.9, 1, 0, 0], [1, 1, 0, 0]];
+const VB_LUT = (() => { const L = new Uint8Array(256 * 3), B = VB_DURAK.map(d => [d[0], (d[1] * 255) | 0, (d[2] * 255) | 0, (d[3] * 255) | 0]);
+  for (let i = 0; i < 256; i++) { const l = i / 255; let j = 0; while (j < B.length - 2 && l > B[j + 1][0]) j++; const a = B[j], b = B[j + 1], f = b[0] > a[0] ? Math.min(1, Math.max(0, (l - a[0]) / (b[0] - a[0]))) : 0;
+    for (let c = 0; c < 3; c++) L[i * 3 + c] = (a[c + 1] + (b[c + 1] - a[c + 1]) * f) | 0; } return L; })();
+function orjOlcek(D) { if (D.orj) return D.orj; let s = 0, mn = Infinity, mx = -Infinity; for (const x of D.list) { const v = x[1]; s += v; if (v < mn) mn = v; if (v > mx) mx = v; }
+  const n = D.list.length; D.orj = n ? {zemin: s / n, mn, mx} : {zemin: 0, mn: 0, mx: 0}; return D.orj; }
+function orjLambda(v, o, esik0 = 0) { if (!(v === v)) return 0.5; if (Math.abs(v) < esik0) return 0.5;
+  if (v >= o.zemin) return 0.5 + 0.5 * Math.min(1, (v - o.zemin) / Math.max(1e-9, o.mx - o.zemin)); return 0.5 - 0.5 * Math.min(1, (o.zemin - v) / Math.max(1e-9, o.zemin - o.mn)); }
+let PAL = null;   // 4.16: o anki palet (orijinal modda VisulationBenzeri)
+function orjModu() { return AY.renk !== "olcu" && !document.body.classList.contains("termalMod") && AY.gosterim !== "ham"; }
 function kureResmi() {
   const dolu = doluMu(), anahtar = `${AY.renk}|${AY.yum}|${AY.guc}|${AY.gece}|${AY.ortam}|${AY.gosterim}|${esik()}|${aktifK().join()}|${dolu}|${FILT_K}`;
   if (KR_ON.D && KR_ON.huc === HUC && KR_ON.say === HUC_SAY && KR_ON.anahtar === anahtar) { KUREDATA = KR_ON.D; return KR_ON.D; }
@@ -729,12 +743,14 @@ function kureResmi() {
   if (D.list.length) lim = AY.renk === "olcu" ? Math.max(1.5 * E, pct(D.list.map(x => Math.abs(x[1])), 98))
     : Math.max(2, pct(D.list.map(x => Math.abs(x[1])), 99.5));   // 2.6 orijinal gibi: en güçlü ölçüm en uç renk (gürültünün 2 katından az germez)
   if (D.list.length) lim *= (AY.guc || 12) / 12;   // 4.3: Güç artık görüntüyü değiştirir — 12 = otomatik (orijinal), büyük = renkler sönük, küçük = zayıf yerler de kırmızı/mavi
-  const cov = D.cov, Vk = dolu ? doluHesap(D) : D.Vk, olc = 127.5 / lim; D.lim = lim;
+  const ORJ = orjModu(), OO = ORJ ? orjOlcek(D) : null, cov = D.cov, Vk = dolu ? doluHesap(D, ORJ ? "V" : "Vk") : (ORJ ? D.V : D.Vk), olc = 127.5 / lim; D.lim = lim;
   for (let y = 0; y < H; y++) { const sat = (H - 1 - y) * W; for (let x = 0; x < W; x++) {
     const i = y * W + x, o = (sat + x) * 4, cv = cov[i]; let r = A[i * 3], g = A[i * 3 + 1], b = A[i * 3 + 2];
     if (cv < 0.02 && !dolu) { r *= 0.62; g *= 0.62; b *= 0.62; }
-    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; const vv = !AY.esikBoya ? Vk[i] : Math.abs(Vk[i]) < E ? 0 : Vk[i] - Math.sign(Vk[i]) * E * 0.5; let j = (127.5 + vv * olc) | 0;   /* 4.3: Eşik altı boyanmaz (yeşil) */ j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
-      r = r * (1 - al) + JET_LUT[j] * al; g = g * (1 - al) + JET_LUT[j + 1] * al; b = b * (1 - al) + JET_LUT[j + 2] * al; }
+    else { const al = dolu ? 0.97 : (cv >= 0.12 ? 1 : cv / 0.12) * 0.97; if (ORJ) { let j = (orjLambda(Vk[i], OO, AY.esikBoya ? E : 0) * 255) | 0; j = (j < 0 ? 0 : j > 255 ? 255 : j) * 3;   /* 4.16: orijinal bipolar + VisulationBenzeri */
+        r = r * (1 - al) + VB_LUT[j] * al; g = g * (1 - al) + VB_LUT[j + 1] * al; b = b * (1 - al) + VB_LUT[j + 2] * al; }
+      else { const vv = !AY.esikBoya ? Vk[i] : Math.abs(Vk[i]) < E ? 0 : Vk[i] - Math.sign(Vk[i]) * E * 0.5; let j = (127.5 + vv * olc) | 0;   /* 4.3: Eşik altı boyanmaz (yeşil) */ j = j < 0 ? 0 : j > 255 ? 255 : j; j *= 3;
+      r = r * (1 - al) + JET_LUT[j] * al; g = g * (1 - al) + JET_LUT[j + 1] * al; b = b * (1 - al) + JET_LUT[j + 2] * al; } }
     d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255; } }
   ctx.putImageData(img, 0, 0); ctx.drawImage(off, 0, 0, W, H, W, 0, W, H);
   KR_ON = {huc: HUC, say: HUC_SAY, anahtar, D};
@@ -1415,6 +1431,7 @@ function pusulaAyari() {
 function boyutla(cv) { const r = cv.getBoundingClientRect(), w = Math.round(r.width * EKRAN_KAT), h = Math.round(r.height * EKRAN_KAT); if (w && h && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; } }
 let EKRAN = "ekKure", sonCiz = 0;
 function ciz(zorla) {
+  PAL = orjModu() ? VB_LUT : JET_LUT;
   const sim = performance.now(); if (!zorla && sim - sonCiz < cizAra()) return; sonCiz = sim; const cizT0 = performance.now(); try { cizIc(); } finally { const d = performance.now() - cizT0; CIZ_SURE[EKRAN] = (CIZ_SURE[EKRAN] || d) * 0.8 + d * 0.2; }
 }
 /* 2.3: orijinal Tepe Göz gibi akıcı: çizim aralığı = çizim süresinin 2,5 katı (en az 33 ms ≈ 30 kare/sn, en çok 250 ms). Önceden sabit 300/500 ms = saniyede 2–3 kare. */
@@ -1733,6 +1750,8 @@ function arHucreCiz(ctx0, Pp0, k) {   // 4.6: kareler 1/4 boyda çizilip bulanı
   for (const h of HUC.values()) {
     const p1 = Pp(dirP(h.a - 0.5, h.e - 0.5)), p2 = Pp(dirP(h.a + 0.5, h.e - 0.5)), p3 = Pp(dirP(h.a + 0.5, h.e + 0.5)), p4 = Pp(dirP(h.a - 0.5, h.e + 0.5));
     if (!p1 || !p2 || !p3 || !p4) continue;
+    if (orjModu() && KUREDATA) { const O = orjOlcek(KUREDATA), lam = orjLambda(hd(h) / g, O, AY.esikBoya ? E : 0), j = ((lam * 255) | 0) * 3, sap = Math.abs(lam - 0.5) * 2;   // 4.16: kamerada da orijinal renk
+      ctx.fillStyle = `rgba(${VB_LUT[j]},${VB_LUT[j + 1]},${VB_LUT[j + 2]},${0.12 + 0.75 * sap})`; ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill(); continue; }
     const v = hd(h) / g - tb, al = AY.esikBoya ? kis((Math.abs(v) - 0.6 * E) / (0.8 * E), 0, 1) : kis((Math.abs(v) - 0.25 * E) / (1.0 * E), 0, 1), c = al > 0 ? (v > 0 ? [255, 30 + 80 * (1 - al), 20] : [50, 120, 255]) : [70, 220, 110];
     ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al > 0 ? (v > 0 ? 0.45 + 0.5 * al : 0.3 + 0.35 * al) : 0.16})`;
     ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill();
@@ -2299,15 +2318,15 @@ function tepeCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
 // ================= TARAMA BİTİNCE ORİJİNAL GÖRÜNÜM (tam doldurma, halkalar, cetvel, dokununca bilgi kutusu) =================
 function doluMu() { return AY.orijinal !== 0 && !CEKIM && !OYNAT.aktif && VERI.length > 0; }
 let DOLU_ON = {D: null, F: null};
-function doluHesap(D) {
-  if (DOLU_ON.D === D) return DOLU_ON.F;
+function doluHesap(D, kay = "Vk") {
+  if (DOLU_ON.D === D && DOLU_ON.kay === kay) return DOLU_ON.F; const SRC = D[kay] || D.Vk;
   const n = W * H, mv = new Float32Array(n), mw = new Float32Array(n);
-  for (let i = 0; i < n; i++) if (D.cov[i] > 0.02) { mv[i] = D.Vk[i]; mw[i] = 1; }
-  const F = Float32Array.from(D.Vk), seviye = [4, 10, 25, 60];
+  for (let i = 0; i < n; i++) if (D.cov[i] > 0.02) { mv[i] = SRC[i]; mw[i] = 1; }
+  const F = Float32Array.from(SRC), seviye = [4, 10, 25, 60];
   let kalan = []; for (let i = 0; i < n; i++) if (D.cov[i] <= 0.02) kalan.push(i);
   for (const sg of seviye) { if (!kalan.length) break; const bv = bulanik(mv, sg), bw = bulanik(mw, sg), yeni = [];
     for (const i of kalan) { if (bw[i] > 1e-4) F[i] = bv[i] / bw[i] * Math.min(1, bw[i] * 8); else yeni.push(i); } kalan = yeni; }
-  DOLU_ON = {D, F}; return F;
+  DOLU_ON = {D, F, kay}; return F;
 }
 function noktaCiz(ctx, Wc, Hc, az0, gen, el1, kk) {      // ölçülen noktalar: orijinal programdaki küçük halkalar
   ctx.lineWidth = 1.2 * kk; let say = 0;
@@ -2317,7 +2336,7 @@ function noktaCiz(ctx, Wc, Hc, az0, gen, el1, kk) {      // ölçülen noktalar:
 }
 function cetvelCiz(ctx, Wc, Hc, D, kk) {                // soldaki sayılı renk cetveli (orijinal gibi)
   const lim = D.lim || AY.guc, g = D.g || gMax(), x = 36 * kk, y0 = 40 * kk, h = Hc - 80 * kk, w = 10 * kk;
-  for (let i = 0; i < h; i++) { const t = 1 - i / h, j = Math.round(t * 255) * 3; ctx.fillStyle = `rgb(${JET_LUT[j]},${JET_LUT[j + 1]},${JET_LUT[j + 2]})`; ctx.fillRect(x, y0 + i, w, 1); }
+  for (let i = 0; i < h; i++) { const t = 1 - i / h, j = Math.round(t * 255) * 3, P = PAL || JET_LUT; ctx.fillStyle = `rgb(${P[j]},${P[j + 1]},${P[j + 2]})`; ctx.fillRect(x, y0 + i, w, 1); }
   ctx.fillStyle = "#fff"; ctx.font = `${Math.round(9 * kk)}px system-ui`; ctx.textAlign = "left";
   for (let k = 0; k <= 8; k++) { const t = k / 8, y = y0 + t * h, deger = (1 - 2 * t) * lim * g; ctx.fillRect(x + w, y, 4 * kk, 1); ctx.fillText(Math.round(deger), x + w + 6 * kk, y + 3 * kk); }
   ctx.fillStyle = AY.renk === "olcu" ? "#cfe0ff" : "#ffd27a"; ctx.font = `bold ${Math.round(9 * kk)}px system-ui`;
@@ -2974,11 +2993,11 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
   let mx = -Infinity, mn = Infinity; const ornek = [];
   for (let i = 0; i < R.length; i++) { if (PV.cov && PV.cov[i] < 0.05) continue; if (R[i] > mx) mx = R[i]; if (R[i] < mn) mn = R[i]; if (!(i % 7)) ornek.push(R[i]); }
   if (!isFinite(mx)) { mx = 1; mn = -1; }
-  const TRM = document.body.classList.contains("termalMod"), taban = TRM ? 0 : (ornek.length ? med(ornek) : 0);   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
+  const TRM = document.body.classList.contains("termalMod"), taban = TRM ? 0 : orjModu() && hucre.length ? hucre.reduce((s, h) => s + h[2], 0) / hucre.length : (ornek.length ? med(ornek) : 0);   /* 4.16: orijinal: zemin = yazılmış hücrelerin ORTALAMASI */   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
   PV.raw = R; PV.vmax = mx; PV.vmin = mn; PV.taban = taban;
   // 4.3: İnterpolasyon ayarları bu görüntüyü de değiştirir — Güç 12 = otomatik (orijinal: en uç ölçüm tam renk), büyük = sönük, küçük = koyu;
   //      Eşik: zemin farkı gürültünün "eşik" katından küçük yerler yeşil kalır (boyanmaz)
-  const gk = TRM ? 1 : (AY.guc || 12) / 12, esk = TRM ? 0 : esik() * g, olcu = !TRM && AY.renk === "olcu";   /* Renk ölçeği: Gürültüye göre → uç renk = Güç × gürültü */
+  const gk = TRM ? 1 : (AY.guc || 12) / 12, esk = TRM ? 0 : AY.esikBoya ? esik() * g : 0,   /* 4.16: orijinal varsayılan Eşik 0 */ olcu = !TRM && AY.renk === "olcu";   /* Renk ölçeği: Gürültüye göre → uç renk = Güç × gürültü */
   const up = TRM ? 10 : olcu ? Math.max(AY.guc * g, 1e-6) : Math.max((mx - taban) * gk, 1e-6), dn = TRM ? 10 : olcu ? Math.max(AY.guc * g, 1e-6) : Math.max((taban - mn) * gk, 1e-6), N = new Float32Array(W * H);   // termal: ±10 (orijinal THERMAL_GAUGE_HALF)
   for (let i = 0; i < N.length; i++) { let d = R[i] - taban; if (esk > 0) { const ad = Math.abs(d), t = Math.max(0, Math.min(1, (ad - 0.5 * esk) / (0.5 * esk))); d *= t * t * (3 - 2 * t); }   /* yumuşak eşik: keskin kenar yok */ N[i] = Math.max(-1, Math.min(1, d >= 0 ? d / up : d / dn)); }   // −1…+1
   PV.renk = N; PV.vk = Float32Array.from(R, v => v / g); PV.lim = D.lim || AY.guc; return D;
@@ -3012,7 +3031,7 @@ function pvCiz(cv) {
           const c = cov ? (cov[i00] * (1 - tx) + cov[i10] * tx) * (1 - ty) + (cov[i01] * (1 - tx) + cov[i11] * tx) * ty : 1;
           if (c >= 0.05) { const v = (vk[i00] * (1 - tx) + vk[i10] * tx) * (1 - ty) + (vk[i01] * (1 - tx) + vk[i11] * tx) * ty;
             const al = Math.min(1, (c - 0.05) / 0.12) * 0.97; let q = (127.5 + v * olc) | 0; q = q < 0 ? 0 : q > 255 ? 255 : q; q *= 3;
-            R = R * (1 - al) + JET_LUT[q] * al; G = G * (1 - al) + JET_LUT[q + 1] * al; Bc = Bc * (1 - al) + JET_LUT[q + 2] * al; } } }
+            const P = PAL || JET_LUT; R = R * (1 - al) + P[q] * al; G = G * (1 - al) + P[q + 1] * al; Bc = Bc * (1 - al) + P[q + 2] * al; } } }
       const o = (j * rw + i) * 4; d[o] = R; d[o + 1] = G; d[o + 2] = Bc; d[o + 3] = 255; } }
   PV.cv.getContext("2d").putImageData(PV.img, 0, 0);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(PV.cv, 0, 0, Wc, Hc);
@@ -3093,7 +3112,7 @@ const TGS = {bak: null, takip: false, zoom: 6, vurgu: null, vurguT: 0};
 function tgYonAd(a) { return ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round((((a % 360) + 360) % 360) / 45) % 8]; }
 function tgYonTr(a) { return ["K", "KD", "D", "GD", "G", "GB", "B", "KB"][Math.round((((a % 360) + 360) % 360) / 45) % 8]; }
 function tgRenkNorm(v) { if (!PV.raw) return 0; const t = PV.taban || 0, d = v - t; return d >= 0 ? Math.min(1, d / Math.max(1e-6, PV.vmax - t)) : -Math.min(1, -d / Math.max(1e-6, t - PV.vmin)); }
-function tgJet(n, a = 1) { let q = Math.round(127.5 + n * 127.5); q = Math.max(0, Math.min(255, q)) * 3; return `rgba(${JET_LUT[q]},${JET_LUT[q + 1]},${JET_LUT[q + 2]},${a})`; }
+function tgJet(n, a = 1) { let q = Math.round(127.5 + n * 127.5); q = Math.max(0, Math.min(255, q)) * 3; const P = PAL || JET_LUT; return `rgba(${P[q]},${P[q + 1]},${P[q + 2]},${a})`; }
 function tgNoktalar() {   // her ölçülen hücre: yön, yerdeki uzaklık, gerçek değer
   pvVeri(); const L = []; for (const h of HUC.values()) { const d = tgMesafe(h.e); if (d == null || d > 1000) continue; const v = hd(h); L.push({a: h.a, e: h.e, d, v, n: tgRenkNorm(v)}); } return L;
 }
