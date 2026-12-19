@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UZAKTAN İZ · Sürüm 1</title>
+<link rel="stylesheet" href="leaflet.css">
+<link rel="icon" href="arazi-192.png">
+<style>
+:root{--bg:#0b1410;--kart:#12201a;--cizgi:#26402f;--yazi:#e9f1e7;--mut:#9bb3a3;--sari:#f5c518;--yesil:#22c55e}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--yazi);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#ust{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#0e1a14;border-bottom:1px solid var(--cizgi)}
+#ust b{font-size:17px;letter-spacing:.5px}#ust .s{background:#1f9d55;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
+input,button,select{font:inherit;border-radius:9px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);padding:8px 10px}
+button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#111;border-color:var(--sari)}button:disabled{opacity:.5}
+#koor{flex:1;min-width:180px}.boy{width:64px}
+#gov{display:flex;height:calc(100% - 56px)}#har{flex:1;min-height:300px}
+#yan{width:380px;max-width:100%;overflow:auto;padding:10px;background:#0e1a14;border-left:1px solid var(--cizgi)}
+@media(max-width:820px){#gov{flex-direction:column;height:auto}#har{height:62vh;flex:none}#yan{width:100%;border-left:0;border-top:1px solid var(--cizgi)}}
+.not{background:#2a1d05;border:1px solid #6b4e0e;color:#ffd98a;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.45;margin-bottom:8px}
+#durum{font-size:13px;color:var(--mut);margin:6px 0;min-height:18px}
+.iz{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--cizgi);border-radius:10px;padding:8px;margin:6px 0;background:var(--kart);cursor:pointer}
+.iz .n{min-width:46px;font-weight:800;color:var(--sari)}.iz small{color:var(--mut)}.iz.tek .n{color:#9ca3af}
+.sat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.leaflet-tooltip.et{background:rgba(0,0,0,.8);color:#fff;border:0;font-weight:700;box-shadow:none}
+#cerT{position:fixed;left:-4000px;top:0;width:1400px;height:900px;border:0}
+</style>
+</head>
+<body>
+<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 1</span>
+ <input id="koor" placeholder="Koordinat: 39.236346, 66.902815 ya da Google Maps linki">
+ <input id="gW" class="boy" type="number" value="100" title="Genişlik (m)"> × <input id="gL" class="boy" type="number" value="200" title="Uzunluk (m)"> m
+ <button id="git">Git</button><button id="tara" class="ana">▶ TARA</button>
+ <a href="index.html" style="color:var(--mut);margin-left:auto">⌂ Menü</a></div>
+<div id="gov"><div id="har"></div>
+<div id="yan">
+ <div class="not">⚠ Bunlar uydu fotoğrafındaki ve yükseklik verisindeki <b>yüzey izleridir, manyetik ölçüm değildir</b>. Derinlik fotoğraftan çıkmaz, yazılmaz. Çıkan yerleri sahada telefonla (MAGPRO) ya da Proton'la ölçün.</div>
+ <div style="font-size:13px;color:var(--mut)">Haritaya dokunarak alanın ortasını taşıyın. Sarı çerçeve = taranacak alan.</div>
+ <div id="durum"></div>
+ <div class="sat"><button id="png" disabled>📷 Resmi indir</button><button id="csv" disabled>⇩ CSV</button><button id="kml" disabled>⇩ KML</button></div>
+ <div id="lis"></div>
+ <div id="nasil" style="font-size:12px;color:var(--mut);line-height:1.5;margin-top:10px">
+  <b>Nasıl bulunur?</b> Beş okuma yapılır: 🎨 renk farkı, 🕘 kazı/dolgu (iki tarih), 🌱 bitki farkı, ⛰ çukur/tümsek, 🕳 çizgi (mağara/tünel) izi. Her okumada alanın kendi oynamasının 2,5 katını aşan yerler alınır. <b>İZ</b> = en az iki okumanın aynı yerde (±1 hücre) birleştiği yer. <b>TEK</b> = yalnız bir okumada, ama çok güçlü çıkan yer (daha zayıf aday).</div>
+</div></div>
+<iframe id="cerT" title="arazi motoru"></iframe>
+<script src="leaflet.js"></script>
+<script>
+"use strict";
+const $ = i => document.getElementById(i), RD = Math.PI / 180;
+const AD = {RENK: "🎨 renk", TARIH: "🕘 kazı", BITKI: "🌱 bitki", DEM: "⛰ çukur/tümsek", BOSLUK: "🕳 çizgi"};
+const TUR = ["renk", "tarih", "bitki", "dem", "bosluk"];
+const yerLL = (k, X, Y) => { const a = k.aci * RD, e = X * Math.cos(a) + Y * Math.sin(a), n = -X * Math.sin(a) + Y * Math.cos(a); return [k.lat + n / 110540, k.lon + e / (111320 * Math.cos(k.lat * RD))]; };
+const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("uzak_" + k)); localStorage.setItem("uzak_" + k, JSON.stringify(v)); } catch (e) { return null; } };
+const A = Object.assign({lat: 39.236346, lon: 66.902815, W: 100, L: 200}, ls("alan") || {});
+$("koor").value = A.lat.toFixed(6) + ", " + A.lon.toFixed(6); $("gW").value = A.W; $("gL").value = A.L;
+const UYDU = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {subdomains: "0123", maxZoom: 21, maxNativeZoom: 20, attribution: "Google"});
+const har = L.map("har", {zoomControl: true}).setView([A.lat, A.lon], 17); UYDU.addTo(har);
+const kat = L.layerGroup().addTo(har); let cer = null, ort = null, SON = null;
+function cerCiz() { const k = {lat: A.lat, lon: A.lon, aci: 0}, q = (x, y) => yerLL(k, x, y), w = A.W / 2, l = A.L / 2; if (cer) cer.remove(); cer = L.polygon([q(-w, -l), q(w, -l), q(w, l), q(-w, l)], {color: "#f5c518", weight: 2, fill: false, dashArray: "6 5"}).addTo(har); }
+function koorOku(t) { t = (t || "").trim(); let m = t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/); if (!m) return null; const a = +m[1].replace(",", "."), b = +m[2].replace(",", "."); return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? [a, b] : null; }
+function alanKoy(la, lo, uc) { A.lat = la; A.lon = lo; A.W = Math.max(10, Math.min(400, +$("gW").value || 100)); A.L = Math.max(10, Math.min(600, +$("gL").value || 200)); $("gW").value = A.W; $("gL").value = A.L; ls("alan", A); $("koor").value = la.toFixed(6) + ", " + lo.toFixed(6); cerCiz(); if (uc) har.fitBounds(cer.getBounds().pad(0.25)); }
+$("git").onclick = () => { const c = koorOku($("koor").value); if (!c) { durum("⚠ Koordinat okunamadı. Örnek: 39.236346, 66.902815"); return; } alanKoy(c[0], c[1], true); };
+$("koor").onkeydown = e => { if (e.key === "Enter") $("git").click(); };
+["gW", "gL"].forEach(i => $(i).onchange = () => alanKoy(A.lat, A.lon, true));
+har.on("click", e => { if (CAL) return; alanKoy(e.latlng.lat, e.latlng.lng, false); });
+alanKoy(A.lat, A.lon, true);
+function durum(t) { $("durum").textContent = t; }
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- ARAZİ TARAMA'yı görünmez çerçevede motor olarak kullan; kayıtlarına ve ayarlarına dokunma ----------
+let CAL = false;
+async function motor() { const f = $("cerT"); if (f.contentWindow && f.contentWindow.AT) return f.contentWindow; f.src = "arazi_tarama.html?motor=1"; for (let i = 0; i < 150; i++) { await bekle(200); try { if (f.contentWindow.AT && f.contentWindow.document.getElementById("pcK")) { await bekle(800); return f.contentWindow; } } catch (e) {} } throw new Error("tarama motoru açılmadı (internet?)"); }
+function anahtarlar() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^arazi_|^magpro_arsiv$/.test(k)) o[k] = localStorage.getItem(k); } return o; }
+function geriKoy(o) { const sil = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^arazi_|^magpro_arsiv$/.test(k) && !(k in o)) sil.push(k); } sil.forEach(k => localStorage.removeItem(k)); for (const k in o) try { localStorage.setItem(k, o[k]); } catch (e) {} }
+async function tara() { if (CAL) return; CAL = true; $("tara").disabled = true; ["png", "csv", "kml"].forEach(i => $(i).disabled = true); kat.clearLayers(); $("lis").innerHTML = ""; const ESKI = anahtarlar(), t0 = new Date().toISOString(); let R = [];
+  try { durum("⏳ Tarama motoru açılıyor…"); const w = await motor(), d = w.document, AT = w.AT, CP = AT.durum().CP;
+    const pc = d.querySelector('[data-yer="pc"]'); if (pc) pc.click(); await bekle(300); const ot = d.querySelector('[data-pk="o"]'); if (ot) ot.click();
+    const ad = Math.max(50, Math.ceil(Math.max(A.W, A.L) / 150) * 50);
+    const h = d.getElementById("pcH"); if (h) { h.value = 100; h.dispatchEvent(new Event("input")); h.dispatchEvent(new Event("change")); }
+    const ses = d.getElementById("pcSes"); if (ses) ses.checked = false;
+    for (const [n, t] of TUR.entries()) { Object.assign(CP, {yer: "pc", mod: "grid", lat: A.lat, lon: A.lon, W: A.W, L: A.L, ad, aci: 0});
+      const s = d.getElementById("pcK"); s.value = t; s.dispatchEvent(new Event("change"));
+      durum(`⏳ ${n + 1} / 5 · ${Object.values(AD)[n]} okunuyor… (fotoğraf iniyor, biraz sürebilir)`); await AT.pcTara(); const pq = d.getElementById("penQ"); if (pq) pq.style.display = "none";
+      const e = d.getElementById("pcD"); if (e && /⚠/.test(e.textContent)) R.push(`${Object.values(AD)[n]}: ${e.textContent.replace(/^.*⚠\s*/, "").replace(/^[^:]*:\s*/, "")}`); }
+    const K = JSON.parse(localStorage.getItem("arazi_pcCek") || "[]").filter(g => g.tarih >= t0 && AD[g.ad.split("_")[0]]);
+    if (!K.length) throw new Error("hiçbir okuma veri vermedi" + (R.length ? " — " + R.join(" · ") : ""));
+    SON = birlestir(K); SON.hata = R; ciz(SON); listele(SON); ["png", "csv", "kml"].forEach(i => $(i).disabled = false);
+    durum(`✓ ${K.length} okuma birleşti: ${SON.iz.filter(q => !q.tek).length} İZ, ${SON.iz.filter(q => q.tek).length} TEK aday` + (R.length ? ` · okunamayan: ${R.join(" · ")}` : ""));
+  } catch (e) { durum("⚠ " + e.message); }
+  finally { geriKoy(ESKI); CAL = false; $("tara").disabled = false; } }
+$("tara").onclick = tara;
+
+// ---------- birleştirme ----------
+const medy = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? (s[s.length >> 1] + s[(s.length - 1) >> 1]) / 2 : 0; };
+function birlestir(K) { const g0 = K[0], nx = g0.nx, ny = g0.ny, dx = g0.dx, dy = g0.dy, k = g0.konum, n = nx * ny, say = new Uint8Array(n), S = new Float32Array(n), kim = Array.from({length: n}, () => new Set()), Z = [];
+  for (const g of K) { if (g.nx !== nx || g.ny !== ny) continue; const v = g.v.map(q => q == null ? NaN : +q), m = medy(v), s = medy(v.map(q => Math.abs(q - m))) * 1.4826 || 1, z = v.map(q => (q - m) / s), kod = g.ad.split("_")[0], buy = new Uint8Array(n); Z.push({kod, z});
+    for (let i = 0; i < n; i++) { const a = Math.abs(z[i]); if (!(a > 2.5)) continue; S[i] += a - 2; const x = i % nx, y = (i / nx) | 0; for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const X = x + c, Y = y + b; if (X >= 0 && Y >= 0 && X < nx && Y < ny) buy[Y * nx + X] = 1; } }
+    for (let i = 0; i < n; i++) if (buy[i]) { say[i]++; kim[i].add(kod); } }
+  const iz = [], gor = new Uint8Array(n), bol = (f, tek) => { for (let i = 0; i < n; i++) { if (gor[i] || !f(i)) continue; const st = [i], H = []; gor[i] = 1; while (st.length) { const j = st.pop(); H.push(j); const x = j % nx; for (const [q, u] of [[j - 1, x > 0], [j + 1, x < nx - 1], [j - nx, j >= nx], [j + nx, j < n - nx]]) if (u && !gor[q] && f(q)) { gor[q] = 1; st.push(q); } }
+      const xs = H.map(j => j % nx), ys = H.map(j => (j / nx) | 0), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), sk = H.reduce((a, j) => a + S[j], 0), ks = new Set(); H.forEach(j => kim[j].forEach(q => ks.add(q)));
+      if (tek) { const mz = Math.max(...H.map(j => Math.max(...Z.map(q => Math.abs(q.z[j]) || 0)))); if (mz < 5 || H.length < 2) continue; }
+      else if (H.length < 2) continue;
+      const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy); iz.push({tek, w: (x1 - x0 + 1) * dx, h: (y1 - y0 + 1) * dy, x0, x1, y0, y1, puan: sk, kat: [...ks], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}); } };
+  bol(i => say[i] >= 2, false); bol(i => say[i] === 1 && S[i] > 0, true);
+  const IZ = iz.filter(q => !q.tek).sort((a, b) => b.puan - a.puan).slice(0, 25), TK = iz.filter(q => q.tek).sort((a, b) => b.puan - a.puan).slice(0, 10);
+  IZ.forEach((q, i) => q.ad = "İZ-" + (i + 1)); TK.forEach((q, i) => q.ad = "TEK-" + (i + 1));
+  return {nx, ny, dx, dy, k, S, say, iz: IZ.concat(TK), kaynak: K.map(g => g.kaynak).join(" | ")}; }
+
+// ---------- çizim ----------
+function rengi(t) { const R = [[255, 230, 0], [255, 120, 0], [230, 20, 20], [255, 0, 200]]; t = Math.max(0, Math.min(1, t)) * (R.length - 1); const i = Math.min(R.length - 2, Math.floor(t)), f = t - i; return R[i].map((c, j) => Math.round(c + (R[i + 1][j] - c) * f)); }
+function katmanResmi(B) { const c = document.createElement("canvas"); c.width = B.nx; c.height = B.ny; const g = c.getContext("2d"), I = g.createImageData(B.nx, B.ny), mx = Math.max(1, ...B.S); for (let i = 0; i < B.S.length; i++) { if (B.say[i] < 1 || !B.S[i]) continue; const x = i % B.nx, y = B.ny - 1 - ((i / B.nx) | 0), o = 4 * (y * B.nx + x), r = rengi(Math.sqrt(B.S[i] / mx)); I.data.set([...r, B.say[i] >= 2 ? 190 : 90], o); } g.putImageData(I, 0, 0); return c; }
+function kutuLL(B, q) { const k = B.k, a = yerLL(k, (q.x0 - .5) * B.dx, (q.y0 - .5) * B.dy), b = yerLL(k, (q.x1 + .5) * B.dx, (q.y1 + .5) * B.dy); return [a, b]; }
+const boyY = q => `${q.w.toFixed(0)}×${q.h.toFixed(0)} m`;
+function ciz(B) { kat.clearLayers(); const k = B.k, c0 = yerLL(k, -B.dx / 2, -B.dy / 2), c1 = yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy);
+  L.imageOverlay(katmanResmi(B).toDataURL(), [c0, c1], {opacity: .75}).addTo(kat);
+  for (const q of B.iz) { const [a, b] = kutuLL(B, q); L.rectangle([a, b], {color: q.tek ? "#d1d5db" : "#d946ef", weight: q.tek ? 2 : 3, fill: false, dashArray: q.tek ? "4 4" : null}).addTo(kat).bindTooltip(`${q.ad} · ${boyY(q)}`, {permanent: true, direction: "top", className: "et"}); } }
+function listele(B) { $("lis").innerHTML = B.iz.map((q, i) => `<div class="iz ${q.tek ? "tek" : ""}" data-i="${i}"><div class="n">${q.ad}</div><div><b>${boyY(q)}</b> · güç ${q.puan.toFixed(0)}<br><small>${q.kat.map(c => AD[c]).join(" + ")} · başlangıçtan ${q.X.toFixed(0)} m doğu, ${q.Y.toFixed(0)} m kuzey</small></div></div>`).join("") || "<p>Çevresinden belirgin ayrılan yer çıkmadı.</p>";
+  $("lis").querySelectorAll(".iz").forEach(e => e.onclick = () => { const q = B.iz[+e.dataset.i]; har.setView([q.lat, q.lon], 20); }); }
+
+// ---------- dışa aktarma ----------
+const indir = (ad, blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); };
+const dosyaAd = () => `UZAKTAN_IZ_${A.lat.toFixed(5)}_${A.lon.toFixed(5)}`;
+$("csv").onclick = () => { const s = "ad,tur,genislik_m,uzunluk_m,guc,okumalar,lat,lon,dogu_m,kuzey_m\n" + SON.iz.map(q => [q.ad, q.tek ? "TEK" : "IZ", q.w.toFixed(1), q.h.toFixed(1), q.puan.toFixed(1), q.kat.join("+"), q.lat.toFixed(7), q.lon.toFixed(7), q.X.toFixed(1), q.Y.toFixed(1)].join(",")).join("\n"); indir(dosyaAd() + ".csv", new Blob(["\ufeff" + s], {type: "text/csv"})); };
+$("kml").onclick = () => { const p = SON.iz.map(q => { const [a, b] = kutuLL(SON, q); return `<Placemark><name>${q.ad} ${boyY(q)}</name><description>${q.kat.map(c => AD[c]).join(" + ")} (yüzey izi, manyetik değil)</description><Polygon><outerBoundaryIs><LinearRing><coordinates>${a[1]},${a[0]},0 ${b[1]},${a[0]},0 ${b[1]},${b[0]},0 ${a[1]},${b[0]},0 ${a[1]},${a[0]},0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>`; }).join(""); indir(dosyaAd() + ".kml", new Blob([`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${dosyaAd()}</name>${p}</Document></kml>`], {type: "application/vnd.google-earth.kml+xml"})); };
+async function resimYap() { const B = SON, k = B.k, pad = 15, c0 = yerLL(k, -pad - B.dx, -pad - B.dy), c1 = yerLL(k, B.nx * B.dx + pad, B.ny * B.dy + pad), boy = Math.max(B.nx * B.dx, B.ny * B.dy) + 2 * pad;
+  const z = Math.max(15, Math.min(20, Math.floor(Math.log2(1400 * 156543.03 * Math.cos(A.lat * RD) / boy)))), lx = lo => (lo + 180) / 360 * 2 ** z * 256, ly = la => { const r = la * RD; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z * 256; };
+  const x0 = Math.floor(lx(c0[1])), x1 = Math.ceil(lx(c1[1])), y0 = Math.floor(ly(c1[0])), y1 = Math.ceil(ly(c0[0])), UST = 70, ALT = 60, c = document.createElement("canvas"); c.width = x1 - x0; c.height = y1 - y0 + UST + ALT; const g = c.getContext("2d"); g.fillStyle = "#0b1410"; g.fillRect(0, 0, c.width, c.height);
+  const P = []; for (let ty = Math.floor(y0 / 256); ty <= Math.floor(y1 / 256); ty++) for (let tx = Math.floor(x0 / 256); tx <= Math.floor(x1 / 256); tx++) P.push(new Promise(r => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, tx * 256 - x0, ty * 256 - y0 + UST); r(); }; i.onerror = r; i.src = `https://mt${(tx + ty) % 4}.google.com/vt/lyrs=s&x=${tx}&y=${ty}&z=${z}`; }));
+  await Promise.all(P); const px = (la, lo) => [lx(lo) - x0, ly(la) - y0 + UST];
+  const K = katmanResmi(B), a = px(...yerLL(k, -B.dx / 2, -B.dy / 2)), b = px(...yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy)); g.globalAlpha = .7; g.imageSmoothingEnabled = false; g.drawImage(K, a[0], b[1], b[0] - a[0], a[1] - b[1]); g.globalAlpha = 1;
+  g.strokeStyle = "#f5c518"; g.lineWidth = 2; g.setLineDash([8, 6]); g.strokeRect(a[0], b[1], b[0] - a[0], a[1] - b[1]); g.setLineDash([]);
+  g.font = "bold 15px system-ui"; for (const q of B.iz) { const [u, v] = kutuLL(B, q), p0 = px(...u), p1 = px(...v); g.strokeStyle = q.tek ? "#e5e7eb" : "#ff2bd6"; g.lineWidth = q.tek ? 2 : 3.5; g.setLineDash(q.tek ? [5, 4] : []); g.strokeRect(p0[0], p1[1], p1[0] - p0[0], p0[1] - p1[1]); g.setLineDash([]); const t = `${q.ad} ${boyY(q)}`, w = g.measureText(t).width + 10; g.fillStyle = q.tek ? "rgba(60,60,60,.85)" : "rgba(150,0,140,.9)"; g.fillRect(p1[0] + 3, p1[1] - 22, w, 21); g.fillStyle = "#fff"; g.fillText(t, p1[0] + 8, p1[1] - 6); }
+  const m = 156543.03 * Math.cos(A.lat * RD) / 2 ** z, ol = [10, 20, 50, 100].find(q => q / m > 90) || 100; g.fillStyle = "#fff"; g.fillRect(14, c.height - ALT - 26, ol / m, 6); g.font = "bold 14px system-ui"; g.fillText(ol + " m", 14, c.height - ALT - 32);
+  g.fillStyle = "#c00"; g.fillRect(c.width / 2 - 40, UST + 6, 80, 24); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText("KUZEY ▲", c.width / 2, UST + 23); g.textAlign = "left";
+  g.font = "bold 18px system-ui"; g.fillText(`UZAKTAN İZ · ${A.lat.toFixed(6)}, ${A.lon.toFixed(6)} · ${A.W}×${A.L} m`, 12, 26); g.font = "13px system-ui"; g.fillStyle = "#ffd98a"; g.fillText("Uydu fotoğrafı ve yükseklik izleri — manyetik ölçüm DEĞİL, derinlik yok. Mor = en az 2 okuma birleşti, gri = tek güçlü okuma.", 12, 50);
+  g.fillStyle = "#9bb3a3"; g.fillText(new Date().toLocaleString("tr-TR") + " · uydu: Google", 12, c.height - 20); return c; }
+$("png").onclick = async () => { $("png").disabled = true; try { const c = await resimYap(); c.toBlob(b => indir(dosyaAd() + ".png", b), "image/png"); } catch (e) { durum("⚠ Resim: " + e.message); } $("png").disabled = false; };
+window.UZ = {tara, son: () => SON, resimYap, A};
+</script>
+</body>
+</html>
