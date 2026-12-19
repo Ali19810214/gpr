@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s251 (19.12.2026): KÜRE+ 4.17 — orijinal termal paleti/bipolar, hücre (eski+yeni)/2, ufkun üstü yazılmaz.
 // s250 (19.12.2026): KÜRE+ 4.16 — orijinal Tepe Göz paleti (VisulationBenzeri), zemin ortalama, eşik 0.
 // s249 (19.12.2026): KÜRE+ 4.15 — orijinal gibi tam renk, yöne bağımsız kapalı.
 // s248 (19.12.2026): KÜRE+ 4.14 — işlem sonucu yazılır, AR’da durunca halkalar.
