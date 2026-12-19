@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s233 (19.12.2026): KAYA 3D 2 — bütün GPR dosyaları (gpr_oku.js) + çok dosya; UZAKTAN İZ 7 — Astra Image görünümleri.
 // s232 (19.12.2026): KAYA 3D 1 (kaya3d.html) — RockWorks gibi 3D katı model, izosurface, kesit / çit, hacim, katman modeli.
 // s231 (19.12.2026): UZAKTAN İZ 6 — SOLUK lekeler (çok ölçekli, yerel eşik) + leke türü (bitki / toprak / gölge / taş / beyaz / kırmızı…).
 // s230 (19.12.2026): UZAKTAN İZ 5 — uzaktan_bul.js: ÇİZGİ / KÖŞE / HALKA, DStretch / GLI / kabartma görünümleri, katmanlar, perde, 2. harita, kayıt.

@@ -240,6 +240,13 @@
       smp.sort((a, b) => a - b); const md = smp[smp.length >> 1] || 0, s = Math.max(.004, (smp.map(v => Math.abs(v - md)).sort((a, b) => a - b)[smp.length >> 1] || .01) * 1.4826);
       for (let i = 0; i < N; i++) { const o = 4 * i, x = i % Wp, y = (i / Wp) | 0; if (!alanIci(F, x, y)) continue; const z = Math.max(-1, Math.min(1, (g[i] - md) / s / 3));
         if (z >= 0) { O[o] = 245 - 225 * z; O[o + 1] = 245 - 60 * z; O[o + 2] = 235 - 215 * z; } else { O[o] = 245 + 0 * z; O[o + 1] = 245 + 130 * z; O[o + 2] = 235 + 205 * z; } O[o + 3] = 255; }
+    } else if (tur === "lr" || tur === "dalga" || tur === "homo") {   // Astra Image gibi netleştirme (s233): Lucy-Richardson ters evrişim, dalgacık (wavelet) keskinleştirme, homomorfik süzgeç; renk oranı korunur
+      const L0 = F.Lm, bl = (A, r) => { let X = A; for (let n = 0; n < 3; n++) X = kutuOrt(X, Wp, Hp, Math.max(1, Math.round(r))); return X; }; let Y;
+      if (tur === "lr") { const r = Math.max(1, .6 / F.mpp / 2); Y = Float32Array.from(L0, v => Math.max(1, v)); const d = Float32Array.from(L0, v => Math.max(1, v)); for (let it = 0; it < 12; it++) { const c = bl(Y, r), q = new Float32Array(N); for (let i = 0; i < N; i++) q[i] = d[i] / Math.max(1, c[i]); const e = bl(q, r); for (let i = 0; i < N; i++) Y[i] = Math.min(400, Y[i] * e[i]); } }
+      else if (tur === "dalga") { const w = [2.2, 1.9, 1.5, 1.1]; let a = L0; Y = new Float32Array(N); const izler = []; for (const sc of [1, 2, 4, 8]) { const b = kutuOrt(a, Wp, Hp, sc); izler.push([a, b]); a = b; } Y.set(a); izler.forEach(([x, y], n) => { for (let i = 0; i < N; i++) Y[i] += w[n] * (x[i] - y[i]); }); }
+      else { const lg = Float32Array.from(L0, v => Math.log(1 + v)), b = bl(lg, 20 / F.mpp / 3); Y = new Float32Array(N); for (let i = 0; i < N; i++) Y[i] = Math.exp(.45 * b[i] + 1.6 * (lg[i] - b[i]) + .55 * Math.log(128)); }
+      const smp = []; for (let i = 0; i < N; i += 13) smp.push(Y[i]); smp.sort((x, y) => x - y); const lo = smp[Math.floor(smp.length * .01)], hi = smp[Math.floor(smp.length * .99)], k = 255 / Math.max(1, hi - lo);
+      for (let i = 0; i < N; i++) { const o = 4 * i, x = i % Wp, y = (i / Wp) | 0; if (!alanIci(F, x, y)) continue; const yl = Math.max(0, Math.min(255, (Y[i] - lo) * k)), oran = yl / Math.max(4, L0[i]); for (let c2 = 0; c2 < 3; c2++) O[o + c2] = D[o + c2] * oran; O[o + 3] = 255; }
     } else {   // kabartma: yerel parlaklık farkı, gri
       const d = yerelFark(F), s = F.sg;
       for (let i = 0; i < N; i++) { const o = 4 * i, x = i % Wp, y = (i / Wp) | 0; if (!alanIci(F, x, y)) continue; const v = 128 + 128 * Math.max(-1, Math.min(1, d[i] / s / 4)); O[o] = O[o + 1] = O[o + 2] = v; O[o + 3] = 255; }

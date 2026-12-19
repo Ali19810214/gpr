@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UZAKTAN İZ · Sürüm 6</title>
+<title>UZAKTAN İZ · Sürüm 7</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="icon" href="arazi-192.png">
 <style>
@@ -35,7 +35,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 6</span>
+<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 7</span>
  <input id="koor" placeholder="Koordinat: 39.236346, 66.902815 · 39°14'10.8&quot;N 66°54'10.1&quot;E · Google Maps linki">
  <input id="gW" class="boy" type="number" value="100" title="Genişlik (m)"> × <input id="gL" class="boy" type="number" value="200" title="Uzunluk (m)"> m
  <button id="git">Git</button><button id="tasi" title="Açıkken haritaya dokununca sarı çerçeve oraya taşınır">✥ Alanı taşı</button><button id="tara" class="ana">▶ TARA</button>
@@ -50,7 +50,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
   <div class="sat"><label for="lekeN">Leke sayısı</label><input id="lekeN" type="range" min="0" max="600" value="600"><span id="lekeNy" style="font-size:13px;min-width:34px">600</span></div>
   <div class="sat"><label for="sinS">Leke türü</label><select id="sinS"><option value="">hepsi</option></select></div>
   <div class="sat"><label for="isiS">Isı saydamlığı</label><input id="isiS" type="range" min="0" max="100" value="75"></div>
-  <div class="sat"><label for="gorS">Görünüm</label><select id="gorS"><option value="">Normal fotoğraf</option><option value="dstretch">🎨 DStretch (renk açma)</option><option value="gli">🌿 Bitki (GLI)</option><option value="kab">🪨 Yerel kabartma</option></select><input id="gorO" type="range" min="0" max="100" value="100" title="Görünüm saydamlığı"></div>
+  <div class="sat"><label for="gorS">Görünüm</label><select id="gorS"><option value="">Normal fotoğraf</option><option value="dstretch">🎨 DStretch (renk açma)</option><option value="gli">🌿 Bitki (GLI)</option><option value="kab">🪨 Yerel kabartma</option><option value="lr">🔬 Ters evrişim (Lucy-Richardson)</option><option value="dalga">〰 Dalgacık keskinleştirme</option><option value="homo">🌗 Homomorfik (gölge açma)</option></select><input id="gorO" type="range" min="0" max="100" value="100" title="Görünüm saydamlığı"></div>
   <div class="sat"><label for="perS">⇔ Perde</label><select id="perS"><option value="yok">kapalı</option><option value="iz">izler solda, sağda temiz fotoğraf</option><option value="iki">sağda 2. harita</option></select><select id="ikiS"><option value="esri">Esri (başka gün)</option><option value="bing">Bing</option><option value="sarvv">📡 Radar SAR VV (Sentinel-1, 10 m)</option><option value="sarvh">📡 Radar SAR VH (Sentinel-1, 10 m)</option></select></div>
   <div class="sat"><button id="temizle">🗑 Temizle</button><button id="geri" disabled>↶ Geri al</button></div>
  </div>
@@ -59,11 +59,11 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
  <div id="nasil" style="font-size:12px;color:var(--mut);line-height:1.5;margin-top:10px">
   <b>Nasıl bulunur?</b> Beş okuma yapılır: 🎨 renk farkı, 🕘 kazı/dolgu (iki tarih), 🌱 bitki farkı, ⛰ çukur/tümsek, 🕳 çizgi (mağara/tünel) izi. Her okumada alanın kendi oynamasının 2,5 katını aşan yerler alınır. <b>İZ</b> (mor) = en az iki <b>bağımsız</b> kaynağın (fotoğraf · iki tarih · yükseklik) aynı yerde (±1,5 m) birleştiği yer. <b>TEK</b> (gri) = yalnız fotoğrafta, ama en az iki okumada birden güçlü çıkan yer. 35 m'den büyük lekeler tarla / ağaç / ev sınırıdır, iz sayılmaz.<br>
   Ekranda görünen Google fotoğrafından (~15–30 cm/piksel) ayrıca: <b>LEKE</b> (mavi) = 8 m'den küçük her koyu ya da açık nokta; <b>SOLUK</b> (eflatun, kesik) = çimen / tarla içindeki hafif koyu ya da açık lekeler (0,4–1,5 m ölçekte, her 16 m karenin kendi dokusuna göre). Her LEKE ve SOLUK rengine göre türlenir: 🌿 bitki, 🟫 nemli toprak, 🌑 gölge, ⚫ yanık / kül, ⬜ beyaz (kireç / tuz / alçı), 🟧 kırmızı (demirli toprak / tuğla), 🪨 taş, 🏜 kuru / sert toprak — <b>Leke türü</b> seçiminden tek türü gösterebilirsiniz. Maden / mineral fotoğraf renginden kesin çıkmaz, yalnız ipucudur. <b>ÇİZGİ</b> (turuncu) = 5–70 m düz kenar (duvar temeli, hendek, ark, yol; iki kenarlıysa kalınlığı yazar; 70 m'den uzunlar tarla / yol sınırıdır, alınmaz); <b>KÖŞE</b> (kırmızı) = iki düz çizginin dik (75–105°) birleştiği yer — doğada az olur, oda / avlu / temel köşesi olabilir; <b>HALKA</b> (yeşil) = 3–26 m çaplı daire (ortası koyu: kuyu, çukur; ortası açık: höyük / kurgan, harman yeri).<br>
-  <b>Görünümler:</b> DStretch = NASA'nın renk açma yöntemi (arkeolojide toprak izlerini belirginleştirmek için kullanılır); GLI = yalnız RGB ile bitki indeksi (ekin izi: gömülü duvar üstünde bitki zayıf, hendek üstünde gür); Yerel kabartma = her yerin çevresinden açık / koyu farkı.<br><b>📡 Radar SAR</b> (⇔ Perde → sağda 2. harita): Sentinel-1 uydusunun radar görüntüsü (TU Wien, 2016–17 ortalaması, 10 m). Gece-gündüz, bulut altından yüzeyin pürüzünü ve nemini gösterir; açık = sert / pürüzlü / taşlı, koyu = düz / ıslak / kum. 10 m olduğu için yalnız büyük yapılar (höyük, eski kanal, sur) seçilir; toprağın metrelerce altını görmez.</div>
+  <b>Görünümler:</b> DStretch = NASA'nın renk açma yöntemi (arkeolojide toprak izlerini belirginleştirmek için kullanılır); GLI = yalnız RGB ile bitki indeksi (ekin izi: gömülü duvar üstünde bitki zayıf, hendek üstünde gür); Yerel kabartma = her yerin çevresinden açık / koyu farkı. Astra Image'tan alınanlar: Ters evrişim (Lucy-Richardson, bulanıklığı geri alır), Dalgacık keskinleştirme (küçükten büyüğe 4 ölçekte ayrıntı), Homomorfik (gölgeyi açar, aydınlatma farkını siler).<br><b>📡 Radar SAR</b> (⇔ Perde → sağda 2. harita): Sentinel-1 uydusunun radar görüntüsü (TU Wien, 2016–17 ortalaması, 10 m). Gece-gündüz, bulut altından yüzeyin pürüzünü ve nemini gösterir; açık = sert / pürüzlü / taşlı, koyu = düz / ıslak / kum. 10 m olduğu için yalnız büyük yapılar (höyük, eski kanal, sur) seçilir; toprağın metrelerce altını görmez.</div>
 </div></div>
 <iframe id="cerT" title="arazi motoru"></iframe>
 <script src="leaflet.js"></script>
-<script src="uzaktan_bul.js?v=231b"></script>
+<script src="uzaktan_bul.js?v=233"></script>
 <script>
 "use strict";
 const $ = i => document.getElementById(i), RD = Math.PI / 180;

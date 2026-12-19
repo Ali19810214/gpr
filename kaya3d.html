@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KAYA 3D · Sürüm 1</title>
+<title>KAYA 3D · Sürüm 2</title>
 <link rel="icon" href="arazi-192.png">
 <style>
 :root{--bg:#0d1117;--kart:#151b23;--cz:#2b3542;--yazi:#e6edf3;--mut:#8b9bb0;--sari:#f5c518}
@@ -26,14 +26,22 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid 
 </style>
 </head>
 <body>
-<div id="ust"><b>🪨 KAYA 3D</b><span class="s">Sürüm 1</span><span style="color:var(--mut);font-size:12px">RockWorks gibi: 3D katı model · izosurface · kesit / çit · hacim · boşluk (mağara) · kazı kaydından katman modeli</span><a href="index.html" style="color:var(--mut);margin-left:auto">⌂ Menü</a></div>
+<div id="ust"><b>🪨 KAYA 3D</b><span class="s">Sürüm 2</span><span style="color:var(--mut);font-size:12px">RockWorks gibi: 3D katı model · izosurface · kesit / çit · hacim · boşluk (mağara) · kazı kaydından katman modeli</span><a href="index.html" style="color:var(--mut);margin-left:auto">⌂ Menü</a></div>
 <div id="gov">
 <div id="sol">
  <div class="k"><h4>1 · Veri</h4>
-  <div class="sat"><input type="file" id="dosya" multiple accept=".csv,.txt,.dat,.xyz,.grd,.asc"><button id="ornek">Örnek veri</button></div>
+  <div class="sat"><input type="file" id="dosya" multiple><button id="ornek">Örnek veri</button></div>
   <div class="sat"><label>2 sütunlu (X Y değer) dosyada derinlik</label><input id="dDer" type="number" step="0.1" value="0.5"> m <label><input type="checkbox" id="dArt" checked> her dosyada +</label><input id="dAdim" type="number" step="0.1" value="0.5"></div>
   <div class="not">Dört sütun = X Y Z değer (Proton .dat, GPR, manyetik derinlik). Üç sütun = X Y değer (bir dilim; derinliği yukarıdan). Z yükseklikse (hep eksi) derinliğe çevrilir. X Y derece ise (enlem/boylam) metreye çevrilir. Surfer GRD (DSAA) ve ESRI ASC de açılır.</div>
   <div id="vList" class="not"></div>
+ </div>
+ <div class="k" id="gprK" style="display:none"><h4>1b · GPR hatları → 3D</h4>
+  <div id="gList" class="not"></div>
+  <div class="sat"><label>Hat aralığı m</label><input id="gHb" type="number" step="0.05" value="0.5"><label>Hız m/ns</label><input id="gV" type="number" step="0.005" value="0.1"><label>En derin m</label><input id="gZ" type="number" step="0.1" value="2.5"></div>
+  <div class="sat"><label>Hat boyu</label><select id="gLt"><option value="dosya">dosyadan (her hat kendi boyu)</option><option value="esit">hepsi aynı boyda:</option></select><input id="gL" type="number" step="0.1" value="5"> m <label><input type="checkbox" id="gZz"> zikzak (2., 4.… hat ters)</label></div>
+  <div class="sat"><label><input type="checkbox" id="gDw" checked> Dewow</label><label><input type="checkbox" id="gT0" checked> Sıfır zamanı</label><label><input type="checkbox" id="gArk" checked> Arka plan çıkar</label><label><input type="checkbox" id="gKaz" checked> Kazanç</label><label><input type="checkbox" id="gZrf" checked> Zarf (genlik)</label><label><input type="checkbox" id="gDen" checked> Her derinlikte denkleştir</label></div>
+  <div class="sat"><button id="gYap" class="ana">▶ Hatları 3D'ye çevir</button><a href="#" id="gSil" style="color:#f87171;font-size:12px">hatları sil</a></div>
+  <div class="not">Dosyalar ad ya da başlıktaki hat numarasına göre sıralanır (y1, y2… / GPR VİZYON hat bilgisi). Hat aralığı ve hız dosyada yazılıysa kendisi alınır. Bir seferde 1, 10 ya da 100 dosya seçebilirsiniz.</div>
  </div>
  <div class="k"><h4>2 · Katı model (SOLID)</h4>
   <div class="sat"><label>Hücre X/Y</label><input id="hX" type="number" step="0.05" value="0"><label>Z</label><input id="hZ" type="number" step="0.05" value="0"><label>(0 = kendisi)</label></div>
@@ -67,6 +75,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{border:1px solid 
  <div id="alt"><div id="kes"><canvas id="kc"></canvas><div id="kesUst"><select id="kTur"><option value="z">Plan (derinlik)</option><option value="x">Kesit D–B (Doğu–Batı)</option><option value="y">Kesit K–G (Kuzey–Güney)</option><option value="ab">A–B kesiti</option></select><input id="kKay" type="range" min="0" max="100" value="30" style="width:180px"><span id="kYaz" style="font-size:12px;color:#ccc;align-self:center"></span><button id="abSec" title="Plan görünümünde iki noktaya dokunun">A–B seç</button></div></div></div>
 </div>
 </div>
+<script src="gpr_oku.js?v=233"></script>
 <script type="module">
 "use strict";
 const $ = i => document.getElementById(i), RD = Math.PI / 180;
@@ -87,7 +96,46 @@ function ekle(ad, L) { if (!L || !L.length) { durum(`⚠ ${ad}: sayı okunamadı
 function dereceMi() { if (!NOK.length || NOK[0].ham) return; const xs = NOK.map(p => p.x), ys = NOK.map(p => p.y), dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys);
   if (Math.abs(xs[0]) <= 180 && Math.abs(ys[0]) <= 90 && dx < .05 && dy < .05 && (dx > 0 || dy > 0)) { const lo0 = Math.min(...xs), la0 = Math.min(...ys); ORJ = {lat: la0, lon: lo0}; $("orj").value = la0.toFixed(6) + ", " + lo0.toFixed(6); NOK.forEach(p => { p.ham = [p.x, p.y]; p.x = (p.x - lo0) * 111320 * Math.cos(la0 * RD); p.y = (p.y - la0) * 110540; }); durum("✓ X Y derece idi → metreye çevrildi (sol alt köşe 0,0)"); } }
 function vYaz() { $("vList").innerHTML = DOS.map(d => `${d.ad}: ${d.n} nokta${d.der != null ? ` · ${d.der} m` : ""}`).join("<br>") + (NOK.length ? `<br><b>Toplam ${NOK.length} nokta</b> <a href="#" id="vSil" style="color:#f87171">sil</a>` : ""); const s = $("vSil"); if (s) s.onclick = e => { e.preventDefault(); NOK = []; DOS = []; M = null; ORJ = null; vYaz(); ciz3(); kesCiz(); }; }
-$("dosya").onchange = async e => { for (const f of e.target.files) { const t = await f.text(); ekle(f.name, grdOku(t) || sayilar(t)); } e.target.value = ""; };
+// ---------- GPR hatları (SGY, DZT, DT1+HD, RD3+RAD, SEG-2, SU) ----------
+let HAT = [];
+const GPRUZ = /\.(sgy|segy|seg|sg|sy|sg2|seg2|dzt|dt1|rd3|rd7|iprb|su)$/i, BASLIKUZ = /\.(hd|rad|iprh)$/i;
+function ikiliMi(b) { let n = 0; const m = Math.min(b.length, 4000); for (let i = 0; i < m; i++) if (b[i] === 0 || (b[i] < 9)) n++; return n > m * .02; }
+async function dosyalarAc(fl) { fl = [...fl]; const G = window.GPRD; if (G && G.gprEkleriTopla) await G.gprEkleriTopla(fl); let gs = 0, ts = 0, hata = [];
+  for (const f of fl) { if (BASLIKUZ.test(f.name)) continue; const buf = await f.arrayBuffer(), b = new Uint8Array(buf);
+    if (GPRUZ.test(f.name) || ikiliMi(b)) { if (!G) { hata.push(f.name + ": GPR okuyucu yüklenmedi"); continue; } try { const r = G.segyOku(buf, f.name), [dt] = G.dtYorumla(r.bilgi), [L, Lk] = G.mesafeYorumla(r.bilgi), m = r.bilgi.metin || "", j = (m.match(/GPRV\s*(\{[^#]*\})/) || [])[1]; let o = {}; try { o = j ? JSON.parse(j.replace(/\s+/g, "")) : {}; } catch (er) {}
+        const no = o.hat || +((f.name.match(/(?:^|[^a-z])y(\d+)_/i) || f.name.match(/hat[_ ]?(\d+)/i) || f.name.match(/(\d+)\.[^.]+$/) || [])[1]) || HAT.length + 1;
+        HAT.push({ad: f.name, tr: r.traces, ns: r.ns, ntr: r.ntr, dt: dt || 0.25, L, Lk, no, hb: o.hb, v: o.v}); gs++; } catch (e) { hata.push(f.name + ": " + e.message); } continue; }
+    const t = new TextDecoder().decode(b); ekle(f.name, grdOku(t) || sayilar(t)); ts++; }
+  if (gs) { HAT.sort((a, b) => a.no - b.no); const h0 = HAT.find(h => h.hb), v0 = HAT.find(h => h.v); if (h0) $("gHb").value = h0.hb; if (v0) $("gV").value = v0.v; const Ls = HAT.map(h => h.L).filter(Boolean); $("gL").value = Ls.length ? +(Ls.reduce((a, b) => a + b) / Ls.length).toFixed(2) : $("gL").value; gYaz(); }
+  durum(`✓ ${gs ? gs + " GPR hattı" : ""}${gs && ts ? " + " : ""}${ts ? ts + " sayı dosyası" : ""} açıldı` + (hata.length ? " · ⚠ " + hata.join(" · ") : "") + (gs ? " → ▶ Hatları 3D'ye çevir" : "")); }
+function gYaz() { $("gprK").style.display = HAT.length ? "" : "none"; $("gList").innerHTML = HAT.map((h, i) => `${i + 1}. hat (no ${h.no}): ${h.ad.replace(/^.*?([^/\\]+)$/, "$1").slice(0, 46)} · ${h.ntr} iz · ${(h.ns * h.dt).toFixed(0)} ns${h.L ? ` · ${h.L.toFixed(2)} m` : ""}`).join("<br>"); }
+$("gSil").onclick = e => { e.preventDefault(); HAT = []; gYaz(); };
+// bir hattı işle: dewow → sıfır zamanı → arka plan → kazanç → zarf; sonuç her iz için derinlik dizisi (dz adımında)
+function hatIsle(h, v, zMax, dz) { const ns = h.ns, dt = h.dt, T = h.tr.map(t => Float64Array.from(t)), n = T.length;
+  if ($("gDw").checked) { const w = Math.max(3, Math.round(6 / dt)) | 1, y = w >> 1; for (const t of T) { const c = new Float64Array(ns + 1); for (let i = 0; i < ns; i++) c[i + 1] = c[i] + t[i]; const u = t.slice(); for (let i = 0; i < ns; i++) { const a = Math.max(0, i - y), b = Math.min(ns, i + y + 1); u[i] = t[i] - (c[b] - c[a]) / (b - a); } t.set(u); } }
+  let t0 = 0; if ($("gT0").checked) { const ort = new Float64Array(ns); for (const t of T) for (let i = 0; i < ns; i++) ort[i] += Math.abs(t[i]); let m = -1; for (let i = 0; i < Math.round(ns / 4); i++) if (ort[i] > m) { m = ort[i]; t0 = i; } }
+  if ($("gArk").checked) { const w = Math.min(n, Math.max(11, Math.round(n / 5))), y = w >> 1; for (let i = 0; i < ns; i++) { const c = new Float64Array(n + 1); for (let j = 0; j < n; j++) c[j + 1] = c[j] + T[j][i]; const k = new Float64Array(n); for (let j = 0; j < n; j++) { const a = Math.max(0, j - y), b = Math.min(n, j + y + 1); k[j] = (c[b] - c[a]) / (b - a); } for (let j = 0; j < n; j++) T[j][i] -= k[j]; } }
+  const nz = Math.floor(zMax / dz) + 1, O = T.map(() => new Float32Array(nz));
+  for (let j = 0; j < n; j++) { const t = T[j]; for (let k = 0; k < nz; k++) { const tt = k * dz * 2 / v, i0 = t0 + tt / dt, hw = Math.max(1, Math.round(dz * 1 / v / dt)); let s = 0, c = 0; for (let i = Math.round(i0 - hw); i <= Math.round(i0 + hw); i++) { if (i < 0 || i >= ns) continue; s += $("gZrf").checked ? Math.abs(t[i]) : t[i]; c++; } let val = c ? s / c : NaN; if ($("gKaz").checked) val *= (1 + tt / 10) ** 1.5; O[j][k] = val; } }
+  return O; }
+$("gYap").onclick = () => { if (!HAT.length) return; const hb = +$("gHb").value || .5, v = +$("gV").value || .1, zMax = +$("gZ").value || 2.5, dz = Math.max(.02, Math.min(.1, zMax / 50)), esit = $("gLt").value === "esit", Le = +$("gL").value || 5, P = [];
+  durum("⏳ GPR hatları işleniyor…");
+  HAT.forEach((h, li) => { const O = hatIsle(h, v, zMax, dz), L = esit ? Le : (h.L || h.ntr * .01), nx = Math.min(h.ntr, Math.max(20, Math.round(L / .05))), sw = Math.max(1, Math.round(h.ntr / nx / 2)), ters = $("gZz").checked && li % 2 === 1;
+    for (let a = 0; a < nx; a++) { const j0 = Math.round(a * (h.ntr - 1) / (nx - 1)); for (let k = 0; k < O[0].length; k++) { let s = 0, c = 0; for (let j = Math.max(0, j0 - sw); j <= Math.min(h.ntr - 1, j0 + sw); j++) { const q = O[j][k]; if (Number.isFinite(q)) { s += q; c++; } } if (!c) continue; const x = (ters ? (nx - 1 - a) : a) / (nx - 1) * L; P.push({x, y: li * hb, z: k * dz, v: s / c}); } } });
+  if ($("gDen").checked) { const g = new Map(); P.forEach(p => { const k = Math.round(p.z / dz); (g.get(k) || g.set(k, []).get(k)).push(p); }); for (const L2 of g.values()) { const s = L2.map(p => p.v).sort((a, b) => a - b), m = s[s.length >> 1], d = s.map(x => Math.abs(x - m)).sort((a, b) => a - b)[s.length >> 1] * 1.4826 || 1; L2.forEach(p => p.v = (p.v - m) / d); } }
+  NOK = P; DOS = [{ad: `${HAT.length} GPR hattı → ${P.length} nokta (hat aralığı ${hb} m, v ${v} m/ns, ${zMax} m derine)`, n: P.length, c4: true}]; vYaz();
+  // GPR noktaları zaten düzenli ızgarada: model doğrudan kurulur (IDW gerekmez, hızlı ve aslına sadık): X = hat boyunca 5 cm, Y = hatlar, Z = dz
+  const t0 = performance.now(), xMax = Math.max(...P.map(p => p.x)), hx = .05, nx = Math.round(xMax / hx) + 1, ny = HAT.length, nz = Math.floor(zMax / dz) + 1, V = new Float32Array(nx * ny * nz).fill(NaN), S = new Float32Array(V.length), C = new Uint16Array(V.length);
+  P.forEach(p => { const i = Math.round(p.x / hx), j = Math.round(p.y / hb), k = Math.round(p.z / dz), q = (k * ny + j) * nx + i; if (i < nx && j < ny && k < nz) { S[q] += p.v; C[q]++; } });
+  for (let q = 0; q < V.length; q++) if (C[q]) V[q] = S[q] / C[q];
+  for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = (k * ny + j) * nx + i; if (Number.isFinite(V[q])) continue; let a2 = i - 1, b2 = i + 1; while (a2 >= 0 && !Number.isFinite(V[q - i + a2])) a2--; while (b2 < nx && !Number.isFinite(V[q - i + b2])) b2++; if (a2 >= 0 && b2 < nx && b2 - a2 <= 6) { const va = V[q - i + a2], vb = V[q - i + b2]; V[q] = va + (vb - va) * (i - a2) / (b2 - a2); } }
+  let W = V; if ($("yum").checked) { W = V.slice(); for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = (k * ny + j) * nx + i; if (!Number.isFinite(V[q])) continue; let s2 = 0, c2 = 0; for (let a2 = -2; a2 <= 2; a2++) for (let d2 = -1; d2 <= 1; d2++) { const I = i + a2, K = k + d2; if (I < 0 || K < 0 || I >= nx || K >= nz) continue; const r = V[(K * ny + j) * nx + I]; if (Number.isFinite(r)) { s2 += r; c2++; } } W[q] = s2 / c2; } }
+  M = {nx, ny, nz, x0: 0, y0: 0, z0: 0, hx, hy: hb, hz: dz, V: W, st: istat(Array.from(W)), tr: null, R: 0, gpr: true}; LITO = null;
+  $("esY").value = +(M.st.m + 4 * M.st.d).toPrecision(3); $("esD").value = +(M.st.m - 99 * M.st.d).toPrecision(3); $("minV").value = .005; kesCiz(); hacim(); kamSif();
+  durum(`✓ ${HAT.length} GPR hattı → 3D model ${nx}×${ny}×${nz} (5 cm × ${hb} m × ${(dz * 100).toFixed(0)} cm), ${Math.round(performance.now() - t0)} ms · kırmızı = çevresinden (aynı derinlikte) güçlü yansıma`); };
+$("dosya").onchange = async e => { await dosyalarAc(e.target.files); e.target.value = ""; };
+// sürükle-bırak
+for (const ev of ["dragover", "drop"]) document.addEventListener(ev, async e => { e.preventDefault(); if (ev === "drop" && e.dataTransfer.files.length) await dosyalarAc(e.dataTransfer.files); });
 $("ornek").onclick = () => { NOK = []; DOS = []; ORJ = null; let s = 3; const r = () => ((s = s * 16807 % 2147483647) / 2147483647);
   for (let z = .25; z <= 3; z += .25) for (let y = 0; y <= 10; y += .5) for (let x = 0; x <= 10; x += .5) { let v = (r() - .5) * 2 + z * .3;
     if (x > 3 && x < 5 && y > 4 && y < 6.5 && z > 1 && z < 1.6) v += 12;   // gömülü metal kutu
@@ -165,7 +213,7 @@ function kesCiz() { const r = kc.getBoundingClientRect(); kc.width = r.width * d
   kg.lineWidth = 1.5; for (const [e, rk, yuk] of [[eY, "#fff", true], [eD, "#7dd3fc", false]]) { kg.strokeStyle = rk; kg.beginPath(); for (let b = 0; b < K.h; b++) for (let a = 0; a < K.w; a++) { const v = K.get(a, b); if (!Number.isFinite(v)) continue; const ic = yuk ? v >= e : v <= e; if (!ic) continue; for (const [da, db] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { const w = K.get(a + da, b + db); if (a + da < 0 || b + db < 0 || a + da >= K.w || b + db >= K.h || !(yuk ? w >= e : w <= e)) { const x = ox + (a + .5) * dw / K.w, y = oy + (b + .5) * dh / K.h, hx = dw / K.w / 2, hy = dh / K.h / 2; if (da) { kg.moveTo(x + da * hx, y - hy); kg.lineTo(x + da * hx, y + hy); } else { kg.moveTo(x - hx, y + db * hy); kg.lineTo(x + hx, y + db * hy); } } } } kg.stroke(); }
   kg.strokeStyle = "#556"; kg.strokeRect(ox, oy, dw, dh); kg.fillStyle = "#ccc"; kg.font = "11px system-ui";
   const tur = $("kTur").value; kg.fillText(tur === "z" ? "K ▲" : "yüzey", ox + dw - 30, oy - 4); kg.fillText(tur === "z" ? `${(K.w * K.sx).toFixed(1)} m doğu →` : tur === "y" ? "güney ← → kuzey" : tur === "ab" ? "A ← → B" : "batı ← → doğu", ox, oy + dh + 14); if (tur !== "z") kg.fillText(`↓ ${(M.z0 + (M.nz - 1) * M.hz).toFixed(1)} m`, ox + dw + 4, oy + dh);
-  if (tur === "z") { for (const q of HED) { const x = ox + q.X * sk, y = oy + dh - q.Y * sk; kg.strokeStyle = q.tur === "b" ? "#60a5fa" : "#ff4d4d"; kg.lineWidth = 2; kg.strokeRect(x - q.en * sk / 2, y - q.boy * sk / 2, q.en * sk, q.boy * sk); kg.fillStyle = "#fff"; kg.fillText(q.ad, x - q.en * sk / 2, y - q.boy * sk / 2 - 3); }
+  if (tur === "z") { const zN = M.z0 + K.k * M.hz; for (const q of HED) { if (zN < q.ust - M.hz / 2 || zN > q.alt + M.hz / 2) continue; const x = ox + q.X * sk, y = oy + dh - q.Y * sk; kg.strokeStyle = q.tur === "b" ? "#60a5fa" : "#ff4d4d"; kg.lineWidth = 2; kg.strokeRect(x - q.en * sk / 2, y - q.boy * sk / 2, q.en * sk, q.boy * sk); kg.fillStyle = "#fff"; kg.fillText(q.ad, x - q.en * sk / 2, y - q.boy * sk / 2 - 3); }
     const kys = [...new Map(KUY.map(k => [k.k, k])).values()]; kys.forEach(k => { const x = ox + (k.x - M.x0) * sk, y = oy + dh - (k.y - M.y0) * sk; kg.fillStyle = "#ffd600"; kg.beginPath(); kg.arc(x, y, 4, 0, 7); kg.fill(); kg.fillText(k.k, x + 5, y - 4); });
     if (AB) { kg.strokeStyle = "#fbbf24"; kg.lineWidth = 2; kg.beginPath(); kg.moveTo(ox + AB[0][0] * sk, oy + dh - AB[0][1] * sk); kg.lineTo(ox + AB[1][0] * sk, oy + dh - AB[1][1] * sk); kg.stroke(); kg.fillStyle = "#fbbf24"; kg.fillText("A", ox + AB[0][0] * sk - 10, oy + dh - AB[0][1] * sk); kg.fillText("B", ox + AB[1][0] * sk + 4, oy + dh - AB[1][1] * sk); } }
   // renk çubuğu
