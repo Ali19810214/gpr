@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HEPSİ BİR ARADA · Sürüm 1</title>
+<link rel="icon" href="simge-192.png">
+<style>
+:root{--bg:#0b1220;--kart:#131c2c;--cz:#2a3a52;--yazi:#e6edf3;--mut:#8ea2bd;--sari:#f5c518}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--yazi);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#ust{flex:none;display:flex;gap:6px;align-items:center;padding:6px 8px;background:#0e1627;border-bottom:1px solid var(--cz);flex-wrap:wrap}
+#ust b{font-size:16px;white-space:nowrap}.s{background:#1f9d55;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
+#sek{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+.sk{flex:none;border:1px solid var(--cz);background:var(--kart);color:var(--yazi);border-radius:9px;padding:6px 10px;cursor:pointer;font-weight:700;white-space:nowrap;font-size:13px}
+.sk.acik{background:var(--sari);color:#111;border-color:var(--sari)}.sk.yan{outline:2px solid #22d3ee}
+button,select{font:inherit;border-radius:8px;border:1px solid var(--cz);background:var(--kart);color:var(--yazi);padding:6px 9px;cursor:pointer}
+body{display:flex;flex-direction:column}#govde{position:relative;flex:1;min-height:0}
+#govde iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#0b1220;display:none}#govde iframe.gor{display:block}#ayr{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#22d3ee;display:none;z-index:2}
+#tepsi{display:none;flex:none;max-height:32vh;border-top:1px solid var(--cz);background:#0e1627;padding:6px 8px;overflow:auto}#tepsi.gor{display:block}
+.dz{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--cz);border-radius:8px;padding:3px 8px;margin:3px;font-size:12px;background:var(--kart)}.dz input{margin:0}
+#bilgi{font-size:12px;color:var(--mut);margin-left:6px}
+#perde{position:fixed;inset:0;background:rgba(34,211,238,.12);border:3px dashed #22d3ee;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:800;z-index:50;pointer-events:none}
+
+</style>
+</head>
+<body>
+<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 1</span>
+ <div id="sek"></div>
+ <select id="yanS" title="Yanına ikinci programı aç"><option value="">▥ yan yana: kapalı</option></select>
+ <button id="tepsiB" title="Dosya tepsisi: dosyaları bir kez açın, istediğiniz programa gönderin">📂 Dosyalar <span id="dSay">0</span></button>
+ <button id="yenile" title="Görünen programı yeniden yükle">⟳</button>
+ <a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
+<div id="govde"><div id="ayr"></div></div>
+<div id="tepsi"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button id="ekle">+ Dosya ekle (SGY, DZT, TXT, CSV, DAT, GRD, ZIP… hepsi)</button><input type="file" id="dIn" multiple style="display:none">
+ <button id="gonder" style="background:#f5c518;color:#111;border-color:#f5c518">➜ Seçilenleri açık programa gönder</button><button id="gonder2">➜ yandakine gönder</button><label style="font-size:12px"><input type="checkbox" id="oto" checked> bırakınca hemen gönder</label><button id="hepsiSec">hepsini seç</button><button id="temizle">tepsiyi boşalt</button><span id="bilgi"></span></div><div id="dLis"></div></div>
+<div id="perde">Dosyaları bırakın → açık programa gönderilir</div>
+<script>
+"use strict";
+const $ = i => document.getElementById(i);
+// Birleştirilen programlar (her biri kendi sayfasında da aynen duruyor; burada hepsi tek pencerede, açık kalır)
+const PROG = [
+  ["kaya", "🪨 KAYA 3D", "kaya3d.html"],
+  ["gpr", "📡 GPR OTOMATİK", "gpr.html"],
+  ["radar", "R+ RADAR+ (Tork)", "tork_birlesik.html"],
+  ["studyo", "🧊 ANALİZ STÜDYOSU+", "studyo.html"],
+  ["tork", "📈 TORK GİBİ", "tork_gibi.html"],
+  ["d4", "🌐 4D PRO", "4D_PRO.html"],
+  ["proton", "🧲 PROTON", "proton.html"],
+  ["gr4", "🎯 GR-4", "gr4.html"]
+];
+const IF = {}, ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("hepsi_" + k)); localStorage.setItem("hepsi_" + k, JSON.stringify(v)); } catch (e) { return null; } };
+let AKTIF = ls("aktif") || "kaya", YAN = ls("yan") || "";
+function cerceve(id) { let f = IF[id]; const p = PROG.find(q => q[0] === id); if (!p) return null;
+  if (!f) { f = document.createElement("iframe"); f.title = p[1]; f.allow = "serial; geolocation; camera; microphone; bluetooth; fullscreen; clipboard-write"; f.src = p[2]; IF[id] = f; }
+  if (!f.parentElement) $("govde").appendChild(f); return f; }   // iframe hiç taşınmaz (taşınırsa sayfa baştan yüklenir, açık dosya gider)
+function goster() { const dar = innerWidth < 820, yan = YAN && YAN !== AKTIF;
+  for (const f of Object.values(IF)) { f.classList.remove("gor"); }
+  const a = cerceve(AKTIF), y = yan ? cerceve(YAN) : null; a.classList.add("gor");
+  Object.assign(a.style, yan ? (dar ? {left: 0, top: 0, width: "100%", height: "50%"} : {left: 0, top: 0, width: "50%", height: "100%"}) : {left: 0, top: 0, width: "100%", height: "100%"});
+  if (y) { y.classList.add("gor"); Object.assign(y.style, dar ? {left: 0, top: "50%", width: "100%", height: "50%"} : {left: "50%", top: 0, width: "50%", height: "100%"}); }
+  const ay = $("ayr"); ay.style.display = yan ? "block" : "none"; Object.assign(ay.style, dar ? {left: 0, top: "50%", width: "100%", height: "3px", bottom: "auto"} : {left: "50%", top: 0, width: "3px", height: "100%"});
+  document.querySelectorAll(".sk").forEach(b => { b.classList.toggle("acik", b.dataset.id === AKTIF); b.classList.toggle("yan", b.dataset.id === YAN && YAN !== AKTIF); });
+  ls("aktif", AKTIF); ls("yan", YAN); $("yanS").value = YAN; document.title = "HEPSİ · " + PROG.find(q => q[0] === AKTIF)[1].replace(/^\S+\s/, ""); }
+addEventListener("resize", () => goster());
+$("sek").innerHTML = PROG.map(p => `<button class="sk" data-id="${p[0]}" title="${p[2]}">${p[1]}</button>`).join("");
+$("sek").querySelectorAll(".sk").forEach(b => b.onclick = () => { if (b.dataset.id === YAN) YAN = AKTIF; AKTIF = b.dataset.id; goster(); });
+$("yanS").innerHTML += PROG.map(p => `<option value="${p[0]}">▥ yan yana: ${p[1]}</option>`).join(""); $("yanS").value = YAN;
+$("yanS").onchange = () => { YAN = $("yanS").value; goster(); };
+$("yenile").onclick = () => { const f = IF[AKTIF]; if (f) f.src = PROG.find(q => q[0] === AKTIF)[2] + "?_=" + Date.now(); };
+// ---------- dosya tepsisi: dosyalar bir kez açılır, istenen programa gönderilir ----------
+let DOS = [];
+const uz = n => (n.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+function tepsiYaz() { $("dSay").textContent = DOS.length; $("dLis").innerHTML = DOS.map((d, i) => `<label class="dz"><input type="checkbox" data-i="${i}" ${d.sec ? "checked" : ""}>${d.f.name} <span style="color:var(--mut)">${(d.f.size / 1024).toFixed(0)} KB</span></label>`).join("") || `<span style="color:var(--mut);font-size:12px">Tepsi boş. Dosyaları ekleyin ya da pencereye sürükleyip bırakın.</span>`;
+  $("dLis").querySelectorAll("input").forEach(e => e.onchange = () => { DOS[+e.dataset.i].sec = e.checked; }); }
+function ekle(fl) { const yeni = []; for (const f of fl) { if (DOS.some(d => d.f.name === f.name && d.f.size === f.size)) continue; DOS.forEach(d => d.sec = d.sec); const d = {f, sec: true}; DOS.push(d); yeni.push(d); } tepsiYaz(); return yeni; }
+$("tepsiB").onclick = () => { $("tepsi").classList.toggle("gor"); $("govde").classList.toggle("dosyaAcik", $("tepsi").classList.contains("gor")); };
+$("ekle").onclick = () => $("dIn").click(); $("dIn").onchange = e => { ekle(e.target.files); e.target.value = ""; };
+$("hepsiSec").onclick = () => { const h = DOS.some(d => !d.sec); DOS.forEach(d => d.sec = h); tepsiYaz(); };
+$("temizle").onclick = () => { DOS = []; tepsiYaz(); };
+// programdaki en uygun dosya kutusu: kabul ettiği uzantı tutan, çoklu olan; klasör ve yalnız resim/kml kutuları son sırada
+function kutular(doc) { return [...doc.querySelectorAll('input[type="file"]')].filter(e => !e.webkitdirectory && !e.disabled); }
+function puan(inp, ad) { const a = (inp.getAttribute("accept") || "").toLowerCase(), u = "." + uz(ad); let p = 0;
+  if (!a || a.includes("*/*")) p += 2; if (a.split(",").map(s => s.trim()).includes(u)) p += 5; if (/image\/\*/.test(a) && !/^(png|jpe?g|webp|gif|bmp|tif+)$/.test(uz(ad))) p -= 6; if (/^\.json$/.test(a.trim()) && u !== ".json") p -= 6; if (a && !a.includes(u) && !a.includes("*/*") && !a.includes("octet-stream")) p -= 3; if (inp.multiple) p += 1; if (/dosya|acDosya|prDosya|y4gf/i.test(inp.id)) p += 1; return p; }
+async function gonder(id, liste) { const f = IF[id]; if (!liste.length) { durum("Gönderilecek dosya seçilmedi"); return; } if (!f) { durum("Program açık değil"); return; }
+  let doc; try { doc = f.contentDocument; } catch (e) {} if (!doc || doc.readyState === "loading") { durum("⏳ program yükleniyor, birazdan tekrar deneyin"); return; }
+  const K = kutular(doc); if (!K.length) { durum(`⚠ ${PROG.find(q => q[0] === id)[1]} dosya açmıyor (canlı çekim programı)`); return; }
+  const grup = new Map(); for (const d of liste) { let en = null, ep = -99; for (const k of K) { const p = puan(k, d.f.name); if (p > ep) { ep = p; en = k; } } if (ep < 0) continue; (grup.get(en) || grup.set(en, []).get(en)).push(d.f); }
+  let n = 0, tek = 0; for (const [k, fs] of grup) { const parca = k.multiple ? [fs] : [[fs[0]]]; if (!k.multiple && fs.length > 1) tek += fs.length - 1; for (const p of parca) { const dt = new DataTransfer(); p.forEach(x => dt.items.add(x)); k.files = dt.files; k.dispatchEvent(new Event("change", {bubbles: true})); k.dispatchEvent(new Event("input", {bubbles: true})); n += p.length; if (parca.length > 1) await new Promise(r => setTimeout(r, 700)); } }
+  durum(n ? `✓ ${n} dosya → ${PROG.find(q => q[0] === id)[1]}` + (tek ? ` (bu program bir seferde tek dosya açıyor: ilki gönderildi; ötekiler için tepsiden tek tek seçin)` : "") : `⚠ ${PROG.find(q => q[0] === id)[1]} bu tür dosyayı açmıyor`); }
+function durum(t) { $("bilgi").textContent = t; if (!$("tepsi").classList.contains("gor")) { $("tepsiB").title = t; $("tepsiB").animate([{background: "#1f6f43"}, {background: "#131c2c"}], 1500); } }
+$("gonder").onclick = () => gonder(AKTIF, DOS.filter(d => d.sec)); $("gonder2").onclick = () => YAN ? gonder(YAN, DOS.filter(d => d.sec)) : durum("Yan yana program açık değil");
+// sürükle-bırak: pencerenin her yerine (programların üstüne de)
+let say = 0; const pd = $("perde");
+addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { say++; pd.style.display = "flex"; Object.values(IF).forEach(f => f.style.pointerEvents = "none"); } });
+addEventListener("dragleave", () => { if (--say <= 0) { say = 0; pd.style.display = "none"; Object.values(IF).forEach(f => f.style.pointerEvents = ""); } });
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => { e.preventDefault(); say = 0; pd.style.display = "none"; Object.values(IF).forEach(f => f.style.pointerEvents = ""); const y = ekle(e.dataTransfer.files); if ($("oto").checked && y.length) await gonder(AKTIF, y); else { $("tepsi").classList.add("gor"); $("govde").classList.add("dosyaAcik"); } });
+tepsiYaz(); goster();
+window.HEPSI = {IF, gonder, DOS: () => DOS, ekle, sec: id => { AKTIF = id; goster(); }};
+</script>
+</body>
+</html>
