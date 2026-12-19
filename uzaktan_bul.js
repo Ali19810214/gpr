@@ -83,7 +83,7 @@
     else if (dL < 0 && dG < -.02) { tur = "toprak"; yazi = "daha az yeşil ve koyu → çıplak nemli toprak: kazılıp doldurulmuş yer, çukur, hayvan yatağı ya da su birikintisi olabilir"; }
     else if (dL < 0 && A.sat < .12 && A.l < 70) { tur = "yanık"; yazi = "çok koyu ve renksiz → yanık / kül / kömür, koyu taş ya da derin çukur olabilir"; }
     else if (dL < 0) { tur = "koyu"; yazi = "çevresinden koyu → nemli toprak, çukur, ot farkı ya da koyu taş olabilir"; }
-    else if (A.sat < .1 && A.l > 150) { tur = "beyaz"; yazi = "beyaz / renksiz açık → kireç, tuz, alçı, beyaz taş, beton ya da çöp olabilir"; }
+    else if (A.sat < .1 && A.l > 160 && dL > 20) { tur = "beyaz"; yazi = "beyaz / renksiz açık → kireç, tuz, alçı, beyaz taş, beton ya da çöp olabilir"; }
     else if (dK > .03) { tur = "kırmızı"; yazi = "kırmızımsı-kahve açık → demirli (oksitli) toprak, tuğla / kiremit kırığı ya da yanmış toprak olabilir"; }
     else if (A.sat < .18 && A.sd > 12) { tur = "taş"; yazi = "gri ve keskin dokulu açık → taş / kaya, moloz ya da yol çakılı olabilir"; }
     else if (dG < -.02) { tur = "kuru"; yazi = "daha az yeşil ve açık → kuru / sert toprak: altında taş, duvar ya da sıkı dolgu olabilir (ot zayıf biter)"; }
