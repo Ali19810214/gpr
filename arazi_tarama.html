@@ -318,7 +318,7 @@ $("gps").onclick = () => { if (!navigator.geolocation) { msj("GPS yok"); return;
 // ---------------- programlar (çerçeve) ----------------
 const PROG = {iz: {ad: "UYDU İZ", url: "uydu_iz.html"}, orb: {ad: "ORBİTRA", url: "orbitra_gibi.html"}, ua: {ad: "UYDU ANALİZ", url: "uydu_analiz_gibi.html"}, mag: {ad: "ARAZİ ÇEKİM", url: "magpro_gibi.html"}};
 const F = {};
-function cerceve(k) { if (F[k]) return F[k]; const el = document.createElement("iframe"); el.className = "prog"; el.title = PROG[k].ad; el.allow = "geolocation; clipboard-read; clipboard-write; web-share; accelerometer; gyroscope; magnetometer; fullscreen";
+function cerceve(k) { if (F[k]) return F[k]; const el = document.createElement("iframe"); el.className = "prog"; el.title = PROG[k].ad; el.allow = "geolocation; clipboard-read; clipboard-write; web-share; accelerometer; gyroscope; magnetometer; fullscreen; serial";
   const f = F[k] = {el, yuklendi: new Promise(r => el.addEventListener("load", r, {once: true}))}; el.src = PROG[k].url; $("is").appendChild(el); return f; }
 function pW(k) { const f = F[k]; return f && f.el.contentWindow; }
 async function hazir(k) { const f = cerceve(k); await f.yuklendi;

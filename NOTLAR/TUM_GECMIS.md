@@ -789,3 +789,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapıldı: KAY.mag "🧲 Manyetik (ölçülmüş)" listenin başında, Hepsi'de de. pcMag(): çizilen alanın her hücresi, o yeri kapsayan GERÇEK manyetik çekimlerden (magpro_arsiv, telefon / 📥 CSV ile açılan; en yenisi) çift doğrusal okunur, kayıt ortancası çıkarılır (µT). Kayıt g.mag = true → hedefler MAGPRO bulucusuyla, derinlikle yazılır (hedefYenile(true)). Ölçüm yoksa değer UYDURULMAZ: magYokAc() penceresi — sebep, WMM2025 ile o yerin alanı / eğimi / sapması, dipol yönü, 📱 telefonla ölç (QR) ve 📥 CSV aç.
 - wmm.js (WMM2025, internetsiz): pygeomag ile karşılaştırıldı (38.85/66.58 ve −40/−120: F, I, D birebir).
 - Deneme (Chrome 1600×900, ağ kapalı): veri yokken pencere doğru; yapay 21×21 dipol çekimiyle METAL-1 aynı yerde (0,3 m), derinlik yazıldı; JS hata 0. Gerçek telefon çekimiyle denenmedi.
+
+## s225 (19.12.2026) — MAGPRO GİBİ 24: Proton Bluetooth ile bilgisayarda manyetik çekim
+- Kullanıcı (13:45, "Bilgisayarda manyetik sensör yok" ekranı): "benimle dalga mı geçiyorsun"; 13:49: "Proton Bluetooth ile bağlanır bilgisayara"; 13:51: "o zaman sen manyetik çekim yapıp resmini at".
+- proton_bag.js: Web Serial 115200 (Bluetooth SPP = COM portu), *start / *stop (KÜRE+ ile aynı). Satır 15 / 12 / 79+ sayı. Kaynak seçimi: manyetometre p[6..8] (proton_kal mag_ofset / mag_olcek, yoksa Alfa varsayılanı; ilk 40 örneğin ortancası WMM F'ye eşitlenerek µT'ye çevrilir) ya da tüpler S10·S13·S15 ortalaması (ham). ornekGeldi()'ye gider → MAGPRO'nun bütün çekim modları çalışır. 2,5 sn veri gelmezse S.var = false (0 kaydedilmez).
+- sensorYok penceresinde ilk düğme "ᛒ PROTON'A BAĞLAN"; ARAZİ TARAMA iframe allow'a "serial" eklendi.
+- Deneme: sahte Proton satırlarıyla 52.5 µT, pencere ve düğmeler, JS hata 0. Gerçek Proton ve Bluetooth ile DENENMEDİ; çekim için cihazla arazide yürümek gerekir.
