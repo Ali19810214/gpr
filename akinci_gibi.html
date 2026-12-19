@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AKINCI GİBİ · Sürüm 1</title>
+<title>AKINCI GİBİ · Sürüm 1.1</title>
 <link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--bg:#0f1720;--k:#18232f;--k2:#223142;--ink:#e8eef4;--sol:#8da0b3;--ak:#f5c400;--ye:#18c964;--kir:#ff4d4d;--ma:#2f9bff}
@@ -30,6 +30,7 @@ label{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;flex-
 pre.on{background:#000;color:#cfe;font:12px/1.35 ui-monospace,monospace;height:220px;overflow:auto;padding:6px;border-radius:8px;margin:0}
 .fmt{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
 .fk{background:#0b1118;border:1px solid #33475c;border-radius:12px;padding:10px}
+.fk label{display:flex;width:100%}.fk label select{flex:1;width:0}
 .fk h3{margin:0 0 6px;font-size:15px}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .gal figure{margin:0;background:#000;border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent}
@@ -41,7 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 small{color:var(--sol)}
 .etk{background:rgba(0,0,0,.75);color:#ffd84f;border:0;font:700 12px system-ui;padding:1px 4px;border-radius:4px;white-space:nowrap}
 </style></head><body>
-<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
+<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.1</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
 <div class="uyari">⚠️ <b>Doğrusunu bilin:</b> bu programın (ve AKINCI'nın) renkleri <b>arazinin yüksekliğidir</b>. Yükseklik uydudan ~30 m'de bir ölçülür (SRTM). Altın, metal, boşluk ölçmez. "Aynı yerde hep aynı çıkıyor" çünkü aynı yükseklik dosyası okunuyor. Gerçek hedef için alanı GPR / Proton / manyetikle çekin, o dosyayı buraya açın (📂 Dosya Editörü).</div>
 <nav id="sek"><button data-s="el" class="on">🛰 ELEVATION GALİLEO</button><button data-s="ed">📂 DOSYA EDİTÖRÜ</button><button data-s="su">🗺 OTOMATİK SURFER</button><button data-s="le">🎯 LEKELER</button><button data-s="ek">🧰 EK DOSYALAR</button></nav>
 <div id="harita"></div>
@@ -97,7 +98,7 @@ document.querySelectorAll("#sek button").forEach(b => b.onclick = () => { docume
 
 // ---------- harita ----------
 const H = L.map("harita", {zoomControl: true, maxZoom: 21}).setView([38.849894, 66.583368], 17);
-const ESRI = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 21, maxNativeZoom: 19, attribution: "Esri"}).addTo(H);
+const ESRI = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom: 21, maxNativeZoom: 18, attribution: "Esri"}).addTo(H);
 const GH = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {subdomains: "0123", maxZoom: 21, maxNativeZoom: 20});
 L.control.layers({"Esri uydu": ESRI, "Google uydu": GH}, {}, {position: "topright"}).addTo(H);
 const izK = L.layerGroup().addTo(H), resK = L.layerGroup().addTo(H), leK = L.layerGroup().addTo(H), pinK = L.layerGroup().addTo(H); let merkezM = null;
@@ -241,7 +242,7 @@ $("leB").onclick = () => { const s = SON[SEC]; if (!s) { $("leT").innerHTML = "<
   for (let i = 0; i < n; i++) { if (M[i] >= 0 || V[i] < e) continue; const Q = [i]; M[i] = LEKE.length; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1, t = 0, sx = 0, sy2 = 0, en = 0, c = 0; while (Q.length) { const k = Q.pop(), x = k % G.w, y = (k / G.w) | 0; c++; t += V[k]; sx += x * V[k]; sy2 += y * V[k]; en = Math.max(en, V[k]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = x + a, v = y + b, q = v * G.w + u; if (u >= 0 && v >= 0 && u < G.w && v < G.h && M[q] < 0 && V[q] >= e) { M[q] = LEKE.length; Q.push(q); } } }
     if (c < 3) continue; const X = V2.x0 + sx / t * dx, Y = V2.y0 + sy2 / t * dy; LEKE.push({ad: "", x: X, y: Y, w: Math.max(dx, (x1 - x0 + 1) * dx), h: Math.max(dy, (y1 - y0 + 1) * dy), g: en, c, la: V2.la0 + Y / MLA, lo: V2.lo0 + X / mlo(V2.la0), bb: [[V2.la0 + (V2.y0 + y0 * dy) / MLA, V2.lo0 + (V2.x0 + x0 * dx) / mlo(V2.la0)], [V2.la0 + (V2.y0 + y1 * dy) / MLA, V2.lo0 + (V2.x0 + x1 * dx) / mlo(V2.la0)]]}); }
   LEKE.sort((a, b) => b.g * Math.sqrt(b.c) - a.g * Math.sqrt(a.c)); LEKE = LEKE.slice(0, 40); LEKE.forEach((q, i) => q.ad = "L" + (i + 1));
-  if (!VERI.yerel) LEKE.forEach(q => { L.rectangle(q.bb, {color: "#ffd84f", weight: 2, fill: false}).addTo(leK); L.marker([q.la, q.lo], {icon: L.divIcon({className: "", html: `<span class="etk">${q.ad} ${sy(q.w)}×${sy(q.h)} m</span>`})}).addTo(leK); });
+  if (!VERI.yerel) LEKE.forEach((q, i) => { L.rectangle(q.bb, {color: i < 10 ? "#ffd84f" : "#ffffff", weight: i < 10 ? 2 : 1, fill: false}).bindTooltip(`${q.ad} ${sy(q.w)}×${sy(q.h)} m`).addTo(leK); if (i < 10) L.marker([q.la, q.lo], {icon: L.divIcon({className: "", html: `<span class="etk">${q.ad} ${sy(q.w)}×${sy(q.h)} m</span>`})}).addTo(leK); });
   const gercek = VERI.yerel ? null : Math.max(1, Math.ceil((V2.x1 - V2.x0) / 30) + 1) * Math.max(1, Math.ceil((V2.y1 - V2.y0) / 30) + 1);
   $("leT").innerHTML = LEKE.length ? `<p><small>${LEKE.length} leke. ${gercek ? `Bu alanda uydunun ölçtüğü yükseklik ≈ ${gercek} nokta; leke sayısı bundan çoksa lekelerin çoğu süzgeç izidir.` : "Kendi ölçümünüz: lekeler ölçülen değerden geliyor."}</small></p><table><tr><th>Ad</th><th>Boyut</th><th>${VERI.yerel ? "X, Y (m)" : "Enlem, boylam"}</th><th>Güç</th></tr>${LEKE.map(q => `<tr><td>${q.ad}</td><td>${sy(q.w)} × ${sy(q.h)} m</td><td>${VERI.yerel ? sy(q.x, 2) + ", " + sy(q.y, 2) : q.la.toFixed(7) + ", " + q.lo.toFixed(7)}</td><td>${q.g.toPrecision(3)}</td></tr>`).join("")}</table>` : "<small>Leke yok, eşiği büyütün.</small>"; };
 $("leC").onclick = () => { if (!LEKE.length) return; ver("AKINCI_lekeler.csv", "ad,genislik_m,boy_m,latitude,longitude,x_m,y_m,guc\n" + LEKE.map(q => `${q.ad},${q.w.toFixed(2)},${q.h.toFixed(2)},${VERI.yerel ? "" : q.la.toFixed(7)},${VERI.yerel ? "" : q.lo.toFixed(7)},${q.x.toFixed(2)},${q.y.toFixed(2)},${q.g}`).join("\n")); };
