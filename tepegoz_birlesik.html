@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.12</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.13</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.12</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.13</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -408,7 +408,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.12";
+const SURUM = "4.13";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1786,7 +1786,7 @@ function arCiz(cv = $("arC"), foto = null) {
     // 4.4: CANLI — çekilen yer kamerada (her 1° hücre yerinde boyanır: yeşil = tarandı, kırmızı = metal/+, mavi = boşluk/−)
     if (!foto && CEKIM && EKRAN === "ekAr" && performance.now() - AR_HES > 1000) { AR_HES = performance.now(); try { KUREDATA = null; SON_AN = anomaliler(); } catch (e) {} }
     if (AY.arCanli && HUC.size) arHucreCiz(ctx, Pp, k);
-    if ((AY.arCanli || AR_SADE) && IS.son && (CEKIM || performance.now() / 1000 - sonVeriT < 3) && IS.son.yon != null && IS.son.egim != null) arNisanCiz(ctx, Pp, k);
+    if ((AY.arCanli || AR_SADE) && IS.son && (CEKIM || (!HUC.size && performance.now() / 1000 - sonVeriT < 3)) && IS.son.yon != null && IS.son.egim != null) arNisanCiz(ctx, Pp, k);
     // hedefler
     arSecilen().forEach(({an, i}) => { const p = Pp(dirP(an.yon, an.egim)); if (!p) return; const r = (11 + Math.min(an.kat, 8)) * k;
       ctx.strokeStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke();
@@ -1795,6 +1795,10 @@ function arCiz(cv = $("arC"), foto = null) {
     // kenarda ok: hedef ekran dışındaysa
     arSecilen().forEach(({an, i}, j) => { if (Pp(dirP(an.yon, an.egim))) return; const d = fark(an.yon, t.yon); ctx.fillStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.font = `bold ${Math.round(16 * k)}px system-ui`; ctx.fillText(d > 0 ? `${i + 1} ▶` : `◀ ${i + 1}`, d > 0 ? Wc - 30 * k : 30 * k, Hc / 2 + j * 22 * k); });
   }
+  if (!foto) {   // 4.13: durum rozeti — ne gösterildiği her an belli
+    const dk = CEKIM ? Math.floor((Date.now() - CEKIM_BAS) / 1000) : 0, yz = CEKIM ? `● TARAMA SÜRÜYOR ${Math.floor(dk / 60)}:${iki(dk % 60)} — renkler canlı boyanıyor` : HUC.size ? "■ TARAMA DURDU — gördüğün: son taramanın SONUCU (yeni tarama: ▶ Başlat)" : "TARAMA YOK — sarı nişan: Proton'un şu an ölçtüğü (▶ Başlat ile kaydet)";
+    ctx.font = `bold ${Math.round(13 * k)}px system-ui`; ctx.textAlign = "center"; const gw = ctx.measureText(yz).width + 20 * k, yy0 = Hc - 64 * k;
+    ctx.fillStyle = CEKIM ? "rgba(198,40,40,.85)" : HUC.size ? "rgba(21,70,184,.85)" : "rgba(0,0,0,.6)"; ctx.fillRect(Wc / 2 - gw / 2, yy0 - 16 * k, gw, 24 * k); ctx.fillStyle = "#fff"; ctx.fillText(yz, Wc / 2, yy0); ctx.textAlign = "start"; }
   if (AR_SADE) return;   // 4.8: sade — yazı şeridi, açıklama, ipucu yok
   // bilgi şeridi
   ctx.textAlign = "start"; ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(0, foto ? Hc - 70 * k : 52 * k, Wc, foto ? 70 * k : 40 * k);
