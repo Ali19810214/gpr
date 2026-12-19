@@ -834,3 +834,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s236 (19.12.2026) — KAYA 3D 4: donma
 - Kullanıcı (16:59, ekran resmi): HEPSİ BİR ARADA içinde KAYA 3D "Bu sayfa yanıt vermiyor" (8 hat, hat boyu 8,19 m). Sebep: GPR noktaları (~67 000) MODELİ KUR / canlı ayarda IDW'ye gidiyordu; kova = R, her voksel binlerce nokta → 15 sn+; aynı kökenli iframe'ler aynı iş parçacığında olduğundan bütün pencere donuyor.
 - Düzeltme: modelKur noktaları önce model ızgarasına ortalar (BS/BC), IDW yalnız dolu hücrelerden, arama en çok ±4 hücre. GPR modelindeyken model kaydırıcıları gYap'i çağırır (hX = hat boyu adımı, hZ = derinlik adımı, HAT_HZ). Deneme: gYap 0,2 sn, IDW 0,85 sn, hX kaydırma 0,6–0,9 sn; örnek veride kutu 1,38 m, tünel 2,23 m (değişmedi); JS hata 0.
+
+## s237 (19.12.2026) — AKINCI GİBİ 1 (akinci_gibi.html)
+- Kullanıcı 7 Akıncı videosu verdi (33480–33487, 33485; ~2 sa): "sesi yazıya çevir, oku, aynısını yap". SES ÇEVRİLEMEDİ (konuşma modeli bu ortamda inmiyor); her videodan 12 kare + ekrandaki altyazı okundu.
+- Akıncı'nın yolu: Auto Clicker ile Google Earth'te çizim → GPS Visualizer / Elevation Galileo (DEM yüksekliği) → Dosya Düzenleyici V4 (4 mod) → Otomatik Surfer PRO DUAL Format 1-2-3 → KMZ → Map Galileo katman paneli. Kullanıcıya söylendi: renkler ~30 m DEM yüksekliğidir, altın göstermez.
+- akinci_gibi.html: 9 çizim deseni, Terrarium z15 yükseklik, TXT/CSV/DAT/XLS/KML; Dosya Editörü (KML, TCX, GPX, GPS Visualizer, CSV/TXT/DAT, başlıksız = X boylam Y enlem, konumsuz metre ızgarası); Kriging/IDW, trend çıkarma, F1/F2/F3, 7 renk + .clr, katman paneli, lekeler (m×m, CSV), işaretçi, proje JSON, PNG/GRD/KMZ.
+- Deneme (Chrome 412 / 1400 px, sahte karolar): 9 desen, 3 format, lekeler, KMZ, 8 dosya türü; konumsuz ızgarada konan hedef L1 çıktı. JS hata 0.
