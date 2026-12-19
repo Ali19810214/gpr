@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AKINCI GİBİ · Sürüm 1.2</title>
+<title>AKINCI GİBİ · Sürüm 1.3</title>
 <link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--bg:#0f1720;--k:#18232f;--k2:#223142;--ink:#e8eef4;--sol:#8da0b3;--ak:#f5c400;--ye:#18c964;--kir:#ff4d4d;--ma:#2f9bff}
@@ -42,7 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 small{color:var(--sol)}
 .etk{background:rgba(0,0,0,.75);color:#ffd84f;border:0;font:700 12px system-ui;padding:1px 4px;border-radius:4px;white-space:nowrap}
 </style></head><body>
-<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.2</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
+<header><a href="index.html" aria-label="Programlar">⬅</a><h1>⚡ AKINCI GİBİ</h1><span class="surum">Sürüm 1.3</span><small>Elevation Galileo · Dosya Editörü · Otomatik Surfer F1/F2/F3 · Harita · KMZ</small></header>
 <div class="uyari">⚠️ <b>Doğrusunu bilin:</b> bu programın (ve AKINCI'nın) renkleri <b>arazinin yüksekliğidir</b>. Yükseklik uydudan ~30 m'de bir ölçülür (SRTM). Altın, metal, boşluk ölçmez. "Aynı yerde hep aynı çıkıyor" çünkü aynı yükseklik dosyası okunuyor. Gerçek hedef için alanı GPR / Proton / manyetikle çekin, o dosyayı buraya açın (📂 Dosya Editörü).</div>
 <nav id="sek"><button data-s="el" class="on">🛰 ELEVATION GALİLEO</button><button data-s="ed">📂 DOSYA EDİTÖRÜ</button><button data-s="su">🗺 OTOMATİK SURFER</button><button data-s="le">🎯 LEKELER</button><button data-s="ek">🧰 EK DOSYALAR</button></nav>
 <details class="kart" id="rehber" open><summary style="cursor:pointer;font-weight:700;color:var(--ak);font-size:17px">📖 NASIL KULLANILIR (dokun: aç / kapa)</summary>
@@ -52,11 +52,12 @@ small{color:var(--sol)}
 <li><b>⚡ TEK TUŞ: HEPSİNİ YAP</b>'a basın. Program kendisi: ızgarayı çizer → yükseklikleri alır → Surfer'a gönderir → F1, F2, F3 resimlerini yapar → lekeleri bulur. Resimler haritaya konur.</li>
 <li><b>Resimlere bakın:</b> 🗺 OTOMATİK SURFER sekmesinin altında 4 resim var; hangisine dokunursanız o haritaya gelir. <b>Saydamlık</b> çubuğu ile altındaki uyduyu görürsünüz. Katman kutularıyla resimleri açıp kapatırsınız.</li>
 <li><b>Lekeler:</b> 🎯 LEKELER sekmesinde liste (boyutu m×m). Sarı çerçeveler haritada.</li>
+<li><b>Izgarayı gizlemek:</b> haritanın altındaki <b>✏️ Izgara çizimini göster</b> kutusunun işaretini kaldırın (geri koyunca yine görünür). <b>🧹 Haritayı temizle</b> ızgarayı, resimleri ve lekeleri tamamen siler.</li>
 <li><b>Kaydetmek:</b> 🌍 KMZ → Google Earth'te açılır. ⬇ PNG resim, ⬇ GRD Surfer'da açılır. Elevation sekmesindeki ⬇ düğmeleri noktaları TXT / CSV / DAT / Excel kaydeder.</li>
 <li><b>Kendi çekiminiz (GR-4, Proton, GPR, manyetik CSV):</b> 📂 DOSYA EDİTÖRÜ → <b>Dosyaları Seç</b> → <b>➡ Otomatik Surfer'a gönder</b> → <b>▶ TÜM FORMATLAR</b>. Gerçek ölçümde lekelerin anlamı vardır.</li>
 </ol><p style="margin:6px 0 0"><small>Elle yapmak isteyen için düğmelerin başında sıra numarası var: 1 ✏️ çiz → 2 ⛰ yükseklik → 3 ➡ Surfer'a gönder → 4 ▶ TÜM FORMATLAR → 5 🎯 Lekeleri bul → 6 🌍 KMZ.</small></p></details>
 <div id="harita"></div>
-<div class="kart"><div class="sat"><label>Saydamlık <input type="range" id="say" min="0" max="100" value="75"></label><label><input type="checkbox" id="isaretci"> 📍 İşaretçi (haritaya dokun = işaret)</label><button id="katTem">🧹 Haritayı temizle</button></div><div id="katL"></div></div>
+<div class="kart"><div class="sat"><label>Saydamlık <input type="range" id="say" min="0" max="100" value="75"></label><label><input type="checkbox" id="izGor" checked> ✏️ Izgara çizimini göster</label><label><input type="checkbox" id="isaretci"> 📍 İşaretçi (haritaya dokun = işaret)</label><button id="katTem">🧹 Haritayı temizle</button></div><div id="katL"></div></div>
 
 <section class="sk on" id="s-el"><div class="kart"><h2>🛰 ELEVATION GALİLEO · Grid Path Auto Elevation</h2>
 <div class="sat"><label>Merkez koordinat (enlem, boylam) <input id="ko" size="26" placeholder="38.849894, 66.583368"></label><button id="koGit">Haritada göster</button></div>
@@ -115,7 +116,8 @@ const izK = L.layerGroup().addTo(H), resK = L.layerGroup().addTo(H), leK = L.lay
 const KAT = []; // haritadaki resimler
 function katCiz() { $("katL").innerHTML = KAT.length ? "<small>KATMAN KONTROL PANELİ</small>" + KAT.map((k, i) => `<label><input type="checkbox" data-k="${i}" ${k.on ? "checked" : ""}> ${esc(k.ad)}</label>`).join("") : ""; $("katL").querySelectorAll("input").forEach(c => c.onchange = () => { const k = KAT[+c.dataset.k]; k.on = c.checked; k.on ? k.L.addTo(resK) : resK.removeLayer(k.L); }); }
 $("say").oninput = () => KAT.forEach(k => k.L.setOpacity($("say").value / 100));
-$("katTem").onclick = () => { resK.clearLayers(); leK.clearLayers(); KAT.length = 0; katCiz(); };
+$("izGor").onchange = () => $("izGor").checked ? izK.addTo(H) : H.removeLayer(izK);
+$("katTem").onclick = () => { izK.clearLayers(); resK.clearLayers(); leK.clearLayers(); KAT.length = 0; katCiz(); };
 function koOku() { const t = $("ko").value.replace(/[()]/g, " ").trim(), m = t.match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/); if (!m) return null; const a = +m[1].replace(",", "."), b = +m[2].replace(",", "."); return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? [a, b] : null; }
 function merkez(la, lo, git) { $("ko").value = la.toFixed(6) + ", " + lo.toFixed(6); LS.set("ko", $("ko").value); if (merkezM) H.removeLayer(merkezM); merkezM = L.circleMarker([la, lo], {radius: 7, color: "#fff", weight: 2, fillColor: "#f5c400", fillOpacity: 1}).addTo(H); if (git) H.setView([la, lo], Math.max(H.getZoom(), 18)); }
 $("koGit").onclick = () => { const k = koOku(); k ? merkez(...k, true) : log("Koordinat okunamadı: 38.849894, 66.583368 gibi yazın."); };
