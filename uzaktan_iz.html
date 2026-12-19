@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UZAKTAN İZ · Sürüm 2</title>
+<title>UZAKTAN İZ · Sürüm 3</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="icon" href="arazi-192.png">
 <style>
@@ -27,7 +27,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 2</span>
+<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 3</span>
  <input id="koor" placeholder="Koordinat: 39.236346, 66.902815 ya da Google Maps linki">
  <input id="gW" class="boy" type="number" value="100" title="Genişlik (m)"> × <input id="gL" class="boy" type="number" value="200" title="Uzunluk (m)"> m
  <button id="git">Git</button><button id="tara" class="ana">▶ TARA</button>
@@ -40,7 +40,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
  <div class="sat"><button id="png" disabled>📷 Resmi indir</button><button id="csv" disabled>⇩ CSV</button><button id="kml" disabled>⇩ KML</button></div>
  <div id="lis"></div>
  <div id="nasil" style="font-size:12px;color:var(--mut);line-height:1.5;margin-top:10px">
-  <b>Nasıl bulunur?</b> Beş okuma yapılır: 🎨 renk farkı, 🕘 kazı/dolgu (iki tarih), 🌱 bitki farkı, ⛰ çukur/tümsek, 🕳 çizgi (mağara/tünel) izi. Her okumada alanın kendi oynamasının 2,5 katını aşan yerler alınır. <b>İZ</b> = en az iki <b>bağımsız</b> kaynağın (fotoğraf · iki tarih · yükseklik) aynı yerde (±1,5 m) birleştiği yer. Renk, bitki ve çizgi aynı fotoğraftan çıktığı için tek kaynak sayılır. <b>TEK</b> = yalnız fotoğrafta, ama en az iki okumada birden güçlü çıkan yer (daha zayıf aday). 35 m'den büyük lekeler tarla / ağaç / ev sınırıdır, iz sayılmaz. <b>LEKE</b> (mavi) = 8 m'den küçük, çevresinden belirgin koyu ya da açık nokta (çukur, kuyu ağzı, taş, çalı, gölge, hayvan…). Her işarete dokununca ne olabileceği yazar.</div>
+  <b>Nasıl bulunur?</b> Beş okuma yapılır: 🎨 renk farkı, 🕘 kazı/dolgu (iki tarih), 🌱 bitki farkı, ⛰ çukur/tümsek, 🕳 çizgi (mağara/tünel) izi. Her okumada alanın kendi oynamasının 2,5 katını aşan yerler alınır. <b>İZ</b> = en az iki <b>bağımsız</b> kaynağın (fotoğraf · iki tarih · yükseklik) aynı yerde (±1,5 m) birleştiği yer. Renk, bitki ve çizgi aynı fotoğraftan çıktığı için tek kaynak sayılır. <b>TEK</b> = yalnız fotoğrafta, ama en az iki okumada birden güçlü çıkan yer (daha zayıf aday). 35 m'den büyük lekeler tarla / ağaç / ev sınırıdır, iz sayılmaz. <b>LEKE</b> (mavi) = 8 m'den küçük her koyu ya da açık nokta, en küçüğü bile (çukur, kuyu ağzı, taş, çalı, gölge, hayvan…). Her işarete dokununca ne olabileceği yazar.</div>
 </div></div>
 <iframe id="cerT" title="arazi motoru"></iframe>
 <script src="leaflet.js"></script>
@@ -75,7 +75,7 @@ function geriKoy(o) { const sil = []; for (let i = 0; i < localStorage.length; i
 async function tara() { if (CAL) return; CAL = true; $("tara").disabled = true; ["png", "csv", "kml"].forEach(i => $(i).disabled = true); kat.clearLayers(); $("lis").innerHTML = ""; const ESKI = anahtarlar(), t0 = new Date().toISOString(); let R = [];
   try { durum("⏳ Tarama motoru açılıyor…"); const w = await motor(), d = w.document, AT = w.AT, CP = AT.durum().CP;
     const pc = d.querySelector('[data-yer="pc"]'); if (pc) pc.click(); await bekle(300); const ot = d.querySelector('[data-pk="o"]'); if (ot) ot.click();
-    const ad = Math.max(50, Math.ceil(Math.max(A.W, A.L) / 150) * 50);
+    const ad = Math.max(25, Math.ceil(Math.max(A.W, A.L) / 200 * 20) * 5);   // hücre: 50 m alanda 25 cm, 100 m 50 cm, 200 m 1 m (en çok 200 × 200 hücre)
     const h = d.getElementById("pcH"); if (h) { h.value = 100; h.dispatchEvent(new Event("input")); h.dispatchEvent(new Event("change")); }
     const ses = d.getElementById("pcSes"); if (ses) ses.checked = false;
     for (const [n, t] of TUR.entries()) { Object.assign(CP, {yer: "pc", mod: "grid", lat: A.lat, lon: A.lon, W: A.W, L: A.L, ad, aci: 0});
@@ -122,11 +122,11 @@ function birlestir(K) { const g0 = K[0], nx = g0.nx, ny = g0.ny, dx = g0.dx, dy 
       const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy), q = {tek, w, h, x0, x1, y0, y1, puan: sk, kat: [...ks], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}; q.ne = neOlabilir(q, H, ZS, nx, ny); iz.push(q); } };
   bol(i => say[i] >= 2, false); bol(i => say[i] === 1 && foto[i] >= 2 && S[i] > 0, true);
   // LEKE: küçük (en çok 8 m), çevresinden belirgin koyu ya da açık noktalar — tek fotoğraf okuması da olsa gösterilir (çukur, kuyu ağzı, taş, gölge, hayvan… fotoğrafa yakından bakılmalı)
-  const LK = []; if (ZS.RENK) { const zr = ZS.RENK, g2 = new Uint8Array(n); for (let i = 0; i < n; i++) { if (g2[i] || gor[i] || !(Math.abs(zr[i]) > 3.5)) continue; const sg = Math.sign(zr[i]), st = [i], H = []; g2[i] = 1; while (st.length) { const j = st.pop(); H.push(j); const x = j % nx; for (const [q, u] of [[j - 1, x > 0], [j + 1, x < nx - 1], [j - nx, j >= nx], [j + nx, j < n - nx]]) if (u && !g2[q] && !gor[q] && zr[q] * sg > 3) { g2[q] = 1; st.push(q); } }
+  const LK = []; if (ZS.RENK) { const zr = ZS.RENK, g2 = new Uint8Array(n); for (let i = 0; i < n; i++) { if (g2[i] || gor[i] || !(Math.abs(zr[i]) > 3)) continue; const sg = Math.sign(zr[i]), st = [i], H = []; g2[i] = 1; while (st.length) { const j = st.pop(); H.push(j); const x = j % nx; for (const [q, u] of [[j - 1, x > 0], [j + 1, x < nx - 1], [j - nx, j >= nx], [j + nx, j < n - nx]]) if (u && !g2[q] && !gor[q] && zr[q] * sg > 2.5) { g2[q] = 1; st.push(q); } }
       const xs = H.map(j => j % nx), ys = H.map(j => (j / nx) | 0), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), w = (x1 - x0 + 1) * dx, h = (y1 - y0 + 1) * dy, ar = H.length * dx * dy;
-      if (ar < 1 || w > 8 || h > 8 || x0 === 0 || y0 === 0 || x1 === nx - 1 || y1 === ny - 1) continue; const mz = Math.max(...H.map(j => Math.abs(zr[j]))); if (mz < 4.5) continue;
+      if (w > 8 || h > 8) continue;
       const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy), q = {leke: true, w, h, x0, x1, y0, y1, puan: H.reduce((a, j) => a + Math.abs(zr[j]) - 3, 0), kat: ["RENK"], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}; q.ne = neOlabilir(q, H, ZS, nx, ny); LK.push(q); } }
-  const IZ = iz.filter(q => !q.tek).sort((a, b) => b.puan - a.puan).slice(0, 15), TK = iz.filter(q => q.tek).sort((a, b) => b.puan - a.puan).slice(0, 10), LE = LK.sort((a, b) => b.puan - a.puan).slice(0, 15);
+  const IZ = iz.filter(q => !q.tek).sort((a, b) => b.puan - a.puan).slice(0, 15), TK = iz.filter(q => q.tek).sort((a, b) => b.puan - a.puan).slice(0, 10), LE = LK.sort((a, b) => b.puan - a.puan).slice(0, 300);
   IZ.forEach((q, i) => q.ad = "İZ-" + (i + 1)); TK.forEach((q, i) => q.ad = "TEK-" + (i + 1)); LE.forEach((q, i) => q.ad = "LEKE-" + (i + 1));
   return {nx, ny, dx, dy, k, S, say, genis, iz: IZ.concat(TK, LE), kaynak: K.map(g => g.kaynak).join(" | ")}; }
 
@@ -137,7 +137,7 @@ function kutuLL(B, q) { const k = B.k, a = yerLL(k, (q.x0 - .5) * B.dx, (q.y0 - 
 const boyY = q => `${q.w.toFixed(0)}×${q.h.toFixed(0)} m`;
 function ciz(B) { kat.clearLayers(); const k = B.k, c0 = yerLL(k, -B.dx / 2, -B.dy / 2), c1 = yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy);
   L.imageOverlay(katmanResmi(B).toDataURL(), [c0, c1], {opacity: .75}).addTo(kat);
-  for (const q of B.iz) { const [a, b] = kutuLL(B, q); L.rectangle([a, b], {color: q.leke ? "#22d3ee" : q.tek ? "#d1d5db" : "#d946ef", weight: q.tek ? 2 : 3, fill: false, dashArray: q.tek ? "4 4" : null}).addTo(kat).bindPopup(`<b>${q.ad}</b> · ${boyY(q)}<br>${q.ne}`).bindTooltip(`${q.ad} · ${boyY(q)}`, {permanent: !q.tek || B.iz.indexOf(q) < B.iz.filter(z => !z.tek).length + 5, direction: "top", className: "et"}); } }
+  for (const q of B.iz) { const [a, b] = kutuLL(B, q); L.rectangle([a, b], {color: q.leke ? "#22d3ee" : q.tek ? "#d1d5db" : "#d946ef", weight: q.tek ? 2 : 3, fill: false, dashArray: q.tek ? "4 4" : null}).addTo(kat).bindPopup(`<b>${q.ad}</b> · ${boyY(q)}<br>${q.ne}`).bindTooltip(`${q.ad} · ${boyY(q)}`, {permanent: !q.leke && (!q.tek || B.iz.indexOf(q) < B.iz.filter(z => !z.tek && !z.leke).length + 5), direction: "top", className: "et"}); } }
 function listele(B) { $("lis").innerHTML = B.iz.map((q, i) => `<div class="iz ${q.tek ? "tek" : ""} ${q.leke ? "leke" : ""}" data-i="${i}"><div class="n">${q.ad}</div><div><b>${boyY(q)}</b> · güç ${q.puan.toFixed(0)}<br><span style="font-size:13px">${q.ne}</span><br><small>${q.kat.map(c => AD[c]).join(" + ")} · başlangıçtan ${q.X.toFixed(0)} m doğu, ${q.Y.toFixed(0)} m kuzey</small></div></div>`).join("") || "<p>Çevresinden belirgin ayrılan yer çıkmadı.</p>";
   $("lis").querySelectorAll(".iz").forEach(e => e.onclick = () => { const q = B.iz[+e.dataset.i]; har.setView([q.lat, q.lon], 20); }); }
 
@@ -153,7 +153,7 @@ async function resimYap() { const B = SON, k = B.k, pad = 15, c0 = yerLL(k, -pad
   await Promise.all(P); const px = (la, lo) => [lx(lo) - x0, ly(la) - y0 + UST];
   const K = katmanResmi(B), a = px(...yerLL(k, -B.dx / 2, -B.dy / 2)), b = px(...yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy)); g.globalAlpha = .7; g.imageSmoothingEnabled = false; g.drawImage(K, a[0], b[1], b[0] - a[0], a[1] - b[1]); g.globalAlpha = 1;
   g.strokeStyle = "#f5c518"; g.lineWidth = 2; g.setLineDash([8, 6]); g.strokeRect(a[0], b[1], b[0] - a[0], a[1] - b[1]); g.setLineDash([]);
-  g.font = "bold 15px system-ui"; for (const q of B.iz) { const [u, v] = kutuLL(B, q), p0 = px(...u), p1 = px(...v); g.strokeStyle = q.leke ? "#22d3ee" : q.tek ? "#e5e7eb" : "#ff2bd6"; g.lineWidth = q.tek ? 2 : 3.5; g.setLineDash(q.tek ? [5, 4] : []); g.strokeRect(p0[0], p1[1], p1[0] - p0[0], p0[1] - p1[1]); g.setLineDash([]); const t = `${q.ad} ${boyY(q)}`, w = g.measureText(t).width + 10; g.fillStyle = q.leke ? "rgba(0,110,130,.9)" : q.tek ? "rgba(60,60,60,.85)" : "rgba(150,0,140,.9)"; const lx2 = Math.max(2, Math.min(p1[0] + 3, c.width - w - 2)), ly2 = Math.max(UST + 22, p1[1] - 1); g.fillRect(lx2, ly2 - 21, w, 21); g.fillStyle = "#fff"; g.fillText(t, lx2 + 5, ly2 - 5); }
+  g.font = "bold 15px system-ui"; for (const q of B.iz) { const [u, v] = kutuLL(B, q), p0 = px(...u), p1 = px(...v); g.strokeStyle = q.leke ? "#22d3ee" : q.tek ? "#e5e7eb" : "#ff2bd6"; g.lineWidth = q.tek ? 2 : 3.5; g.setLineDash(q.tek ? [5, 4] : []); g.strokeRect(p0[0], p1[1], p1[0] - p0[0], p0[1] - p1[1]); g.setLineDash([]); const t = q.leke ? q.ad.replace("LEKE-", "L") : `${q.ad} ${boyY(q)}`; g.font = q.leke ? "bold 11px system-ui" : "bold 15px system-ui"; const w = g.measureText(t).width + 10; g.fillStyle = q.leke ? "rgba(0,110,130,.9)" : q.tek ? "rgba(60,60,60,.85)" : "rgba(150,0,140,.9)"; const lx2 = Math.max(2, Math.min(p1[0] + 3, c.width - w - 2)), ly2 = Math.max(UST + 22, p1[1] - 1); g.fillRect(lx2, ly2 - 21, w, 21); g.fillStyle = "#fff"; g.fillText(t, lx2 + 5, ly2 - 5); }
   const m = 156543.03 * Math.cos(A.lat * RD) / 2 ** z, ol = [10, 20, 50, 100].find(q => q / m > 90) || 100; g.fillStyle = "#fff"; g.fillRect(14, c.height - ALT - 26, ol / m, 6); g.font = "bold 14px system-ui"; g.fillText(ol + " m", 14, c.height - ALT - 32);
   g.fillStyle = "#c00"; g.fillRect(c.width / 2 - 40, UST + 6, 80, 24); g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText("KUZEY ▲", c.width / 2, UST + 23); g.textAlign = "left";
   g.font = "bold 18px system-ui"; g.fillText(`UZAKTAN İZ · ${A.lat.toFixed(6)}, ${A.lon.toFixed(6)} · ${A.W}×${A.L} m`, 12, 26); g.font = "13px system-ui"; g.fillStyle = "#ffd98a"; g.fillText("Uydu fotoğrafı ve yükseklik izleri — manyetik ölçüm DEĞİL, derinlik yok. Mor = İZ (2+ kaynak), gri = TEK, mavi = LEKE (küçük nokta).", 12, 50);
