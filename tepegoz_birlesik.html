@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.13</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.14</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.13</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.14</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -408,7 +408,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.13";
+const SURUM = "4.14";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1032,6 +1032,9 @@ function cekimDurdur() {
   CEKIM = false; $("basBtn").textContent = "▶ Taramayı Başlat"; $("basBtn").className = "yesil"; ekranAcikTut(false); arDugYaz();
   if (AY.yb) { yonBagimsiz(); if (YB_HAZIR) hucreleriYenidenKur(); }
   TG.rapor = tgRapor(); KUREDATA = null; ciz(true); sonucYaz();
+  try { KUREDATA = null; SON_AN = anomaliler(); const E = esik();   // 4.14: işlem sonucu açıkça söylenir (her ekranda + AR'da)
+    if (!SON_AN.length) { uyar(`İşlendi: eşiği (${E}) geçen yer YOK. Tarama sırasındaki renkler cihazı çevirmenin (yönün) etkisiydi, işlemde çıkarıldı.`, 8); buyuk("Eşiği geçen yer yok", 2.5); }
+    else uyar(`İşlendi: ${SON_AN.length} yer bulundu (${SON_AN.filter(a => a.isaret > 0).length} kırmızı, ${SON_AN.filter(a => a.isaret < 0).length} mavi)`, 6); } catch (e) {}
   if (TG.rapor && TG.rapor.sorunlu) soyle("Dikkat: çekim ideal koşullarda yapılmadı. Raporu oku."); 
   soyle(`Çekim durdu. ${VERI.length} ölçüm. ${SON_AN.length} yer bulundu.`); bip("uzun");
   if (VERI.length > 20) { const t = `Tarama durdu: ${VERI.length} ölçüm · ${SON_AN.length} yer — saklamak için 💾 Kaydet`; if (document.body.classList.contains("tg")) $("durumSatir").textContent = t; else uyar(t, 4); }
@@ -1793,10 +1796,10 @@ function arCiz(cv = $("arC"), foto = null) {
       ctx.beginPath(); ctx.moveTo(p[0] - r * 1.5, p[1]); ctx.lineTo(p[0] - r * 0.5, p[1]); ctx.moveTo(p[0] + r * 0.5, p[1]); ctx.lineTo(p[0] + r * 1.5, p[1]); ctx.stroke();
       ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(14 * k)}px system-ui`; ctx.lineWidth = 3 * k; ctx.strokeStyle = "rgba(0,0,0,.7)"; const yz = `${i + 1}`;   /* 4.9: uzaklık yazılmaz — Proton uzaklık/derinlik ölçmez (eğimden hesap olurdu) */ ctx.strokeText(yz, p[0], p[1] - r - 6 * k); ctx.fillText(yz, p[0], p[1] - r - 6 * k); });
     // kenarda ok: hedef ekran dışındaysa
-    arSecilen().forEach(({an, i}, j) => { if (Pp(dirP(an.yon, an.egim))) return; const d = fark(an.yon, t.yon); ctx.fillStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.font = `bold ${Math.round(16 * k)}px system-ui`; ctx.fillText(d > 0 ? `${i + 1} ▶` : `◀ ${i + 1}`, d > 0 ? Wc - 30 * k : 30 * k, Hc / 2 + j * 22 * k); });
+    arSecilen().forEach(({an, i}, j) => { const pq = Pp(dirP(an.yon, an.egim)); if (pq && pq[0] >= 0 && pq[0] <= Wc && pq[1] >= 0 && pq[1] <= Hc) return; const d = fark(an.yon - (AY.arUstte ? AR_KAY.y : 0), t.yon); ctx.fillStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.font = `bold ${Math.round(16 * k)}px system-ui`; ctx.fillText(d > 0 ? `${i + 1} ▶` : `◀ ${i + 1}`, d > 0 ? Wc - 30 * k : 30 * k, Hc / 2 + j * 22 * k); });
   }
   if (!foto) {   // 4.13: durum rozeti — ne gösterildiği her an belli
-    const dk = CEKIM ? Math.floor((Date.now() - CEKIM_BAS) / 1000) : 0, yz = CEKIM ? `● TARAMA SÜRÜYOR ${Math.floor(dk / 60)}:${iki(dk % 60)} — renkler canlı boyanıyor` : HUC.size ? "■ TARAMA DURDU — gördüğün: son taramanın SONUCU (yeni tarama: ▶ Başlat)" : "TARAMA YOK — sarı nişan: Proton'un şu an ölçtüğü (▶ Başlat ile kaydet)";
+    const dk = CEKIM ? Math.floor((Date.now() - CEKIM_BAS) / 1000) : 0, yz = CEKIM ? `● TARAMA SÜRÜYOR ${Math.floor(dk / 60)}:${iki(dk % 60)} — renkler canlı boyanıyor` : HUC.size ? (SON_AN.length ? `■ TARAMA DURDU — SONUÇ: ${SON_AN.length} yer (yeni tarama: ▶ Başlat)` : `■ TARAMA DURDU — SONUÇ: eşiği (${esik()}) geçen yer YOK`) : "TARAMA YOK — sarı nişan: Proton'un şu an ölçtüğü (▶ Başlat ile kaydet)";
     ctx.font = `bold ${Math.round(13 * k)}px system-ui`; ctx.textAlign = "center"; const gw = ctx.measureText(yz).width + 20 * k, yy0 = Hc - 64 * k;
     ctx.fillStyle = CEKIM ? "rgba(198,40,40,.85)" : HUC.size ? "rgba(21,70,184,.85)" : "rgba(0,0,0,.6)"; ctx.fillRect(Wc / 2 - gw / 2, yy0 - 16 * k, gw, 24 * k); ctx.fillStyle = "#fff"; ctx.fillText(yz, Wc / 2, yy0); ctx.textAlign = "start"; }
   if (AR_SADE) return;   // 4.8: sade — yazı şeridi, açıklama, ipucu yok
