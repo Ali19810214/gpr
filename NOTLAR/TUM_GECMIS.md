@@ -846,3 +846,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcıya söylendi: kamera toprağın altını kendisi görmez; renkleri Proton ölçer, kamera ekran olur.
 - tepegoz_birlesik.html 4.4: AR'da ▶ Taramayı Başlat (ana düğmeyle eş); çekim sürerken her 1° küre hücresi kamerada yerinde boyanır (yeşil taranan, kırmızı +, mavi −; renk eşiği Harita/3D ile aynı), Proton'un baktığı yer sarı nişan (güçlüyse kırmızı/mavi + ≈m), ekran dışındaysa ◀ PROTON ▶ / ▲ ▼; SON_AN çekimde her 1 sn yenilenir (halkalar canlı). Kamera: hep açık (AY.kameraHep, sekme değişince kapanmaz, ekran kapanıp açılınca yeniden açılır), Renk aç/kapa (AY.arCanli).
 - Deneme (Chromium 860×412, sahte kamera, deneme modu): 225 hücre boyandı, 2 hedef canlı halka (205°/171° doğru tarafta), nişan + kenar oku, sekme değişince kamera açık kaldı; JS hata 0. Gerçek Proton + telefonla denenmedi.
+
+## s239–s240 (19.12.2026) — KÜRE+ 4.5 / 4.6
+- 4.5: AR'da Taramayı Başlat tutmazsa sebep kameranın ortasında kırmızı yazı (arUyar; uyar() AR'dayken oraya da yazar).
+- Kullanıcı (22:46, ekran resmi: mutfakta iç mekân çekim, 14 mavi halka üst üste, blok kareler): "neyi çektiğini anlamıyorum, düzelt".
+- 4.6: hücreler 1/4 boyda çizilip blur → yumuşak leke; zayıf (0,6·eşik altı) boyanmaz; ekranda yalnız en güçlü 3 halka (Halka: hepsi düğmesi), halka küçük, ≈m yalnız <15 m; bilgi şeridi altında tek satır renk açıklaması. Deneme Chromium 860×412, JS hata 0.

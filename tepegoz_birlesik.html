@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.4</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.6</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -183,7 +183,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.4</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.6</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -219,7 +219,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   </div>
   <div class="ekran" id="ekAr"><video id="arVideo" playsinline muted autoplay></video><video id="tVid" playsinline muted autoplay style="position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"></video><canvas id="arC"></canvas>
     <div class="ustDug"><button id="arAc" class="yesil">📷 Kamerayı aç</button><button id="arTara" class="yesil">▶ Taramayı Başlat</button><button id="arYm">Yön ◀</button><button id="arYp">Yön ▶</button><button id="arFm">Görüş −</button><button id="arFp">Görüş +</button></div>
-    <div class="altDug"><button id="arRenk">Renk: açık</button><button id="arKamHep">Kamera: hep açık</button><button id="arOn" style="background:#1d6b4a">📸 Önünü çek</button><button id="arZemin" style="background:#1d6b4a">📸 Zemini çek</button><button id="arFotoS">Fotoğraf: 0</button><button id="arVideo2" style="background:#8b1a1a">⏺ Video kaydet</button></div>
+    <div class="altDug"><button id="arRenk">Renk: açık</button><button id="arHalka">Halka: en güçlü 3</button><button id="arKamHep">Kamera: hep açık</button><button id="arOn" style="background:#1d6b4a">📸 Önünü çek</button><button id="arZemin" style="background:#1d6b4a">📸 Zemini çek</button><button id="arFotoS">Fotoğraf: 0</button><button id="arVideo2" style="background:#8b1a1a">⏺ Video kaydet</button></div>
   </div>
   <div class="ekran" id="ekTer"><div id="termal">
     <div id="tUst">TERMAL SENSOR</div><div id="tKoord">N:— E:—</div>
@@ -405,7 +405,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.4";
+const SURUM = "4.6";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -420,7 +420,7 @@ const VARSAYILAN_KAL = {
   pusula_tablo: [-179.10199189258438, 138.38891939269578, 3.3705790110371905, -130.21412612319202],
   mag_ofset: [-100.68953203714754, -175.16488201738107, 609.6952060176123]
 };
-const VARSAYILAN_AYAR = {satir: 1, genislik: 90, renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, arCanli: 1, kameraHep: 1, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
+const VARSAYILAN_AYAR = {satir: 1, genislik: 90, renk: "orj", magSes: 0, orijinal: 1, kameraArka: 0, zemin: "Hava", derinOgret: {}, taramaVideo: 1, gece: 0, tablo: {}, arOfset: 0, arFov: 52, arCanli: 1, kameraHep: 1, arHepsi: 0, ortam: "Dış", yuk: 1.5, ses: 1, kayma: 1, yb: 1, aktif: {10: 1, 13: 1, 14: 0, 15: 1}, oto: 1, esik: 4, guc: 12, yum: 1.25};
 function oku(ad, vars) { try { const v = JSON.parse(localStorage.getItem(ad)); return v ? Object.assign(JSON.parse(JSON.stringify(vars)), v) : JSON.parse(JSON.stringify(vars)); } catch (e) { return JSON.parse(JSON.stringify(vars)); } }
 function yaz(ad, v) { try { localStorage.setItem(ad, JSON.stringify(v)); } catch (e) {} }
 let KAL = oku("proton_kal", VARSAYILAN_KAL), AY = oku("proton_ayar", VARSAYILAN_AYAR);
@@ -440,8 +440,9 @@ function yonAdi(d) { return ["K", "KD", "D", "GD", "G", "GB", "B", "KB"][Math.ro
 const YON_UZUN = {K: "KUZEY", KD: "KUZEYDOĞU", D: "DOĞU", GD: "GÜNEYDOĞU", G: "GÜNEY", GB: "GÜNEYBATI", B: "BATI", KB: "KUZEYBATI"};
 function iki(n) { return String(n).padStart(2, "0"); }
 function zamanAd(d = new Date()) { return `${d.getFullYear()}${iki(d.getMonth() + 1)}${iki(d.getDate())}_${iki(d.getHours())}${iki(d.getMinutes())}`; }
-function uyar(t, sn = 3) { if (document.body.classList.contains("tg")) { const d = $("durumSatir"); if (d) d.textContent = t; return; }   // KÜRE+: orijinal gibi ekranın üstüne yazı çıkmaz, sol alttaki küçük durum satırına yazılır
+function uyar(t, sn = 3) { if (typeof EKRAN !== "undefined" && EKRAN === "ekAr") { arUyar(t, sn); } if (document.body.classList.contains("tg")) { const d = $("durumSatir"); if (d) d.textContent = t; return; }   // KÜRE+: orijinal gibi ekranın üstüne yazı çıkmaz, sol alttaki küçük durum satırına yazılır
   const u = $("uyari"); u.textContent = t; u.style.display = "block"; clearTimeout(uyar.z); uyar.z = setTimeout(() => u.style.display = "none", sn * 1000); }
+function arUyar(t, sn) { let d = document.getElementById("arUyari"); if (!d) { d = document.createElement("div"); d.id = "arUyari"; d.style.cssText = "position:absolute;left:8%;right:8%;top:40%;z-index:5;background:#b71c1cee;color:#fff;font:bold 18px system-ui;padding:12px 14px;border-radius:12px;text-align:center;pointer-events:none"; const e = document.getElementById("ekAr"); if (!e) return; e.appendChild(d); } d.textContent = t; d.style.display = "block"; clearTimeout(arUyar.z); arUyar.z = setTimeout(() => d.style.display = "none", Math.max(sn, 4) * 1000); }
 function buyuk(t, sn = 1.6) { const u = $("buyukYazi"); u.textContent = t; u.style.display = t ? "block" : "none"; clearTimeout(buyuk.z); if (t) buyuk.z = setTimeout(() => u.style.display = "none", sn * 1000); }
 
 // ses
@@ -1714,15 +1715,24 @@ async function arBaslat() {
   catch (e) { $("arAc").style.display = ""; if (e.name !== "NotAllowedError") uyar("Kamera: " + e.message, 4); else uyar("Kamera izni verilmedi", 4); }
   if (typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) try { await DeviceOrientationEvent.requestPermission(); } catch (e) {}
 }
-function arHucreCiz(ctx, Pp, k) {
+let AR_OFF = null;
+function arHucreCiz(ctx0, Pp0, k) {   // 4.6: kareler 1/4 boyda çizilip bulanıklaştırılır → yumuşak leke (blok blok değil)
+  const Wc = ctx0.canvas.width, Hc = ctx0.canvas.height, q = 4;
+  if (!AR_OFF) AR_OFF = document.createElement("canvas"); AR_OFF.width = Math.ceil(Wc / q); AR_OFF.height = Math.ceil(Hc / q);
+  const ctx = AR_OFF.getContext("2d"), Pp = v => { const p = Pp0(v); return p ? [p[0] / q, p[1] / q] : null; };
   const E = esik(), g = gMax();
   for (const h of HUC.values()) {
     const p1 = Pp(dirV(h.a - 0.5, h.e - 0.5)), p2 = Pp(dirV(h.a + 0.5, h.e - 0.5)), p3 = Pp(dirV(h.a + 0.5, h.e + 0.5)), p4 = Pp(dirV(h.a - 0.5, h.e + 0.5));
     if (!p1 || !p2 || !p3 || !p4) continue;
-    const v = hd(h) / g, al = kis((Math.abs(v) - 0.4 * E) / (0.8 * E), 0, 1), c = al > 0 ? (v > 0 ? [255, 40 + 60 * (1 - al), 30] : [40, 110, 255]) : [60, 200, 90];
-    ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al > 0 ? 0.35 + 0.5 * al : 0.18})`;
+    const v = hd(h) / g, al = kis((Math.abs(v) - 0.6 * E) / (0.8 * E), 0, 1), c = al > 0 ? (v > 0 ? [255, 30 + 80 * (1 - al), 20] : [50, 120, 255]) : [70, 220, 110];
+    ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al > 0 ? (v > 0 ? 0.45 + 0.5 * al : 0.3 + 0.35 * al) : 0.16})`;
     ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill();
   }
+  ctx0.save(); ctx0.imageSmoothingEnabled = true; try { ctx0.filter = `blur(${Math.round(3 * k)}px)`; } catch (e) {} ctx0.drawImage(AR_OFF, 0, 0, Wc, Hc); ctx0.restore();
+}
+function arSecilen() {   // 4.6: ekranda en güçlü 3 yer (çekimde ve "Halka: 3" iken), hepsi seçilirse 14
+  const L = SON_AN.map((an, i) => ({an, i})); if (AY.arHepsi) return L;
+  return L.slice().sort((a, b) => b.an.kat - a.an.kat).slice(0, 3);
 }
 function arNisanCiz(ctx, Pp, k) {   // Proton'un şu an baktığı yer
   const s = IS.son, W0 = ctx.canvas.width, H0 = ctx.canvas.height; let p = Pp(dirV(s.yon, s.egim)); if (p && (p[0] < 0 || p[0] > W0 || p[1] < 0 || p[1] > H0)) p = null; const E = esik(), v = (s.kat || 0), guclu = Math.abs(v) >= E;
@@ -1735,7 +1745,7 @@ function arNisanCiz(ctx, Pp, k) {   // Proton'un şu an baktığı yer
   if (s.uzaklik) { ctx.fillStyle = "#fff"; ctx.font = `${Math.round(12 * k)}px system-ui`; ctx.fillText(`≈${s.uzaklik.toFixed(1)} m`, p[0], p[1] + r + 34 * k); }
 }
 function arDugYaz() { const b = $("arTara"); if (b) { b.textContent = CEKIM ? "■ Durdur ve İşle" : "▶ Taramayı Başlat"; b.className = CEKIM ? "kirmizi" : "yesil"; }
-  $("arRenk").textContent = "Renk: " + (AY.arCanli ? "açık" : "kapalı"); $("arKamHep").textContent = "Kamera: " + (AY.kameraHep ? "hep açık" : "sekmede kapanır"); }
+  $("arRenk").textContent = "Renk: " + (AY.arCanli ? "açık" : "kapalı"); $("arHalka").textContent = "Halka: " + (AY.arHepsi ? "hepsi" : "en güçlü 3"); $("arKamHep").textContent = "Kamera: " + (AY.kameraHep ? "hep açık" : "sekmede kapanır"); }
 function arDur() { if (AKIS) { AKIS.getTracks().forEach(t => t.stop()); AKIS = null; $("arVideo").srcObject = null; } }
 function arCiz(cv = $("arC"), foto = null) {
   boyutla(cv); const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = foto ? Wc / 600 : EKRAN_KAT;
@@ -1757,12 +1767,12 @@ function arCiz(cv = $("arC"), foto = null) {
     if (AY.arCanli && HUC.size) arHucreCiz(ctx, Pp, k);
     if (AY.arCanli && CEKIM && IS.son && IS.son.yon != null && IS.son.egim != null) arNisanCiz(ctx, Pp, k);
     // hedefler
-    SON_AN.forEach((an, i) => { const p = Pp(dirV(an.yon, an.egim)); if (!p) return; const r = (12 + Math.min(an.kat, 20)) * k;
+    arSecilen().forEach(({an, i}) => { const p = Pp(dirV(an.yon, an.egim)); if (!p) return; const r = (11 + Math.min(an.kat, 8)) * k;
       ctx.strokeStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 7); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(p[0] - r * 1.5, p[1]); ctx.lineTo(p[0] - r * 0.5, p[1]); ctx.moveTo(p[0] + r * 0.5, p[1]); ctx.lineTo(p[0] + r * 1.5, p[1]); ctx.stroke();
-      ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(14 * k)}px system-ui`; ctx.fillText(`${i + 1}${an.uzaklik ? " · ≈" + an.uzaklik.toFixed(1) + " m" : ""}`, p[0], p[1] - r - 6 * k); });
+      ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(14 * k)}px system-ui`; ctx.lineWidth = 3 * k; ctx.strokeStyle = "rgba(0,0,0,.7)"; const yz = `${i + 1}${an.uzaklik && an.uzaklik < 15 ? " · ≈" + an.uzaklik.toFixed(1) + " m" : ""}`; ctx.strokeText(yz, p[0], p[1] - r - 6 * k); ctx.fillText(yz, p[0], p[1] - r - 6 * k); });
     // kenarda ok: hedef ekran dışındaysa
-    SON_AN.forEach((an, i) => { if (Pp(dirV(an.yon, an.egim))) return; const d = fark(an.yon, t.yon); ctx.fillStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.font = `bold ${Math.round(16 * k)}px system-ui`; ctx.fillText(d > 0 ? `${i + 1} ▶` : `◀ ${i + 1}`, d > 0 ? Wc - 30 * k : 30 * k, Hc / 2 + i * 22 * k); });
+    arSecilen().forEach(({an, i}, j) => { if (Pp(dirV(an.yon, an.egim))) return; const d = fark(an.yon, t.yon); ctx.fillStyle = an.isaret > 0 ? "#ff2020" : "#3b7bff"; ctx.font = `bold ${Math.round(16 * k)}px system-ui`; ctx.fillText(d > 0 ? `${i + 1} ▶` : `◀ ${i + 1}`, d > 0 ? Wc - 30 * k : 30 * k, Hc / 2 + j * 22 * k); });
   }
   // bilgi şeridi
   ctx.textAlign = "start"; ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(0, foto ? Hc - 70 * k : 52 * k, Wc, foto ? 70 * k : 40 * k);
@@ -1770,7 +1780,11 @@ function arCiz(cv = $("arC"), foto = null) {
   ctx.fillText(t ? `Telefon ${t.yon.toFixed(0)}° ${YON_UZUN[yonAdi(t.yon)]} · eğim ${t.egim.toFixed(0)}°` : "Telefon pusulası yok", 10 * k, yy);
   ctx.font = `${Math.round(12 * k)}px system-ui`;
   ctx.fillText(`${GPS ? `📍 ${GPS.lat.toFixed(6)}, ${GPS.lon.toFixed(6)} ±${Math.round(GPS.acc)} m` : "📍 konum bekleniyor"} · ${iki(d.getHours())}:${iki(d.getMinutes())}${foto ? " · " + foto + " · PROTON TELEFON " + SURUM + " · " + d.toLocaleDateString("tr-TR") : ""}`, 10 * k, yy + 18 * k);
-  if (!foto && !SON_AN.length) { ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, Hc - 110 * k, Wc, 44 * k); ctx.fillStyle = "#fff"; ctx.font = `${Math.round(12 * k)}px system-ui`; ctx.fillText("Çekim yerinin fotoğrafını çek (önün + zemin). Tarama bitince bulunan yerler", 10 * k, Hc - 92 * k); ctx.fillText("kamerada kırmızı/mavi halka olarak görünür – aynı yerde dur.", 10 * k, Hc - 74 * k); }
+  if (!foto && AY.arCanli && HUC.size) { const y0 = 100 * k, it = [["#46dc6e", "taranan"], ["#ff3a20", "KIRMIZI = metal (+)"], ["#3278ff", "MAVİ = boşluk (−)"], ["#ffd400", "Proton"]];   // tek satır renk açıklaması (bilgi şeridinin altında)
+    ctx.font = `bold ${Math.round(12 * k)}px system-ui`; ctx.textAlign = "start"; let x = 10 * k; const gen = it.reduce((s, [, y]) => s + ctx.measureText(y).width + 26 * k, 0);
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(4 * k, y0 - 2 * k, gen + 6 * k, 20 * k);
+    it.forEach(([c, s]) => { ctx.fillStyle = c; ctx.fillRect(x, y0 + 2 * k, 12 * k, 12 * k); ctx.fillStyle = "#fff"; ctx.fillText(s, x + 16 * k, y0 + 13 * k); x += ctx.measureText(s).width + 26 * k; }); }
+  if (!foto && !SON_AN.length && !(AY.arCanli && HUC.size)) { ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, Hc - 110 * k, Wc, 44 * k); ctx.fillStyle = "#fff"; ctx.font = `${Math.round(12 * k)}px system-ui`; ctx.fillText("Çekim yerinin fotoğrafını çek (önün + zemin). Tarama bitince bulunan yerler", 10 * k, Hc - 92 * k); ctx.fillText("kamerada kırmızı/mavi halka olarak görünür – aynı yerde dur.", 10 * k, Hc - 74 * k); }
 }
 async function fotoCek(tur) {
   const v = $("arVideo"); if (!AKIS || !v.videoWidth) { uyar("Önce kamerayı aç"); await arBaslat(); return; }
@@ -1829,7 +1843,8 @@ $("harTum").onclick = () => { HAR.tumu = !HAR.tumu; $("harTum").textContent = "T
   c.addEventListener("pointermove", e => { if (!HARITA || !o) return; const m = HAR.merkez || GPS; if (!m) return; const n = 2 ** HAR.z, T = 256 * 0.8, mpp = 156543.03392 * Math.cos(rad(m.lat)) / n / (T / 256);
     const dx = (e.clientX - o[0]) * mpp, dy = (e.clientY - o[1]) * mpp; HAR.merkez = {lat: m.lat + dy / 111320, lon: m.lon - dx / (111320 * Math.cos(rad(m.lat)))}; o = [e.clientX, e.clientY]; ciz(true); });
   c.addEventListener("pointerup", e => { if (HARITA && o0 && Math.hypot(e.clientX - o0[0], e.clientY - o0[1]) < 8) { const r = c.getBoundingClientRect(); haritaDokun((e.clientX - r.left) * c.width / r.width, (e.clientY - r.top) * c.height / r.height, c); } o = o0 = null; }); })();
-$("arTara").onclick = () => { CEKIM ? cekimDurdur() : cekimBaslat(); setTimeout(arDugYaz, 50); };
+$("arTara").onclick = () => { const once = CEKIM; CEKIM ? cekimDurdur() : cekimBaslat(); setTimeout(arDugYaz, 50); if (!once) setTimeout(() => { if (!CEKIM && !document.getElementById("arUyari")?.offsetParent) arUyar(IS.son ? "Tarama başlamadı: cihazı 2 sn sabit tut, sonra tekrar bas" : "Proton’dan veri gelmiyor: Bağlan’a bas, Proton’da manyetik ekran açık olsun", 5); }, 2600); };
+$("arHalka").onclick = () => { AY.arHepsi = AY.arHepsi ? 0 : 1; yaz("proton_ayar", AY); arDugYaz(); };
 $("arRenk").onclick = () => { AY.arCanli = AY.arCanli ? 0 : 1; yaz("proton_ayar", AY); arDugYaz(); };
 $("arKamHep").onclick = () => { AY.kameraHep = AY.kameraHep ? 0 : 1; yaz("proton_ayar", AY); arDugYaz(); };
 arDugYaz();
