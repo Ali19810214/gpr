@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s241 (19.12.2026): KÜRE+ 4.7 — AR Halka: 3 / hepsi / gizli.
 // s240 (19.12.2026): KÜRE+ 4.6 — AR sade: yumuşak leke, en güçlü 3 halka, renk açıklaması.
 // s239 (19.12.2026): KÜRE+ 4.5 — AR’da tarama başlamazsa sebebi ekranda.
 // s238 (19.12.2026): KÜRE+ 4.4 — canlı kamera (AR) çekim: çekilen yer kamerada, kamera hep açık.

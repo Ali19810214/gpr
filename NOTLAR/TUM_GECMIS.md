@@ -851,3 +851,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 4.5: AR'da Taramayı Başlat tutmazsa sebep kameranın ortasında kırmızı yazı (arUyar; uyar() AR'dayken oraya da yazar).
 - Kullanıcı (22:46, ekran resmi: mutfakta iç mekân çekim, 14 mavi halka üst üste, blok kareler): "neyi çektiğini anlamıyorum, düzelt".
 - 4.6: hücreler 1/4 boyda çizilip blur → yumuşak leke; zayıf (0,6·eşik altı) boyanmaz; ekranda yalnız en güçlü 3 halka (Halka: hepsi düğmesi), halka küçük, ≈m yalnız <15 m; bilgi şeridi altında tek satır renk açıklaması. Deneme Chromium 860×412, JS hata 0.
+
+- s241: KÜRE+ 4.7 — Halka düğmesi: en güçlü 3 / hepsi / gizli. Kullanıcı (22:48, 4.4 ekranı) tarama bitince kalan halkaları sordu: halkalar çekimin sonucu; mutfakta (buzdolabı, ocak, demir) hepsi mavi çıkıyor.
