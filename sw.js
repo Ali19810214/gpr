@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s236 (19.12.2026): KAYA 3D 4 — donma giderildi (ızgaraya toplanmış IDW).
 // s235 (19.12.2026): HEPSİ BİR ARADA 1 (hepsi.html) — 8 program tek pencerede, yan yana, dosya tepsisi.
 // s234 (19.12.2026): KAYA 3D 3 — canlı ayar + kaydırıcılar.
 // s233 (19.12.2026): KAYA 3D 2 — bütün GPR dosyaları (gpr_oku.js) + çok dosya; UZAKTAN İZ 7 — Astra Image görünümleri.
