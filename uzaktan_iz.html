@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UZAKTAN İZ · Sürüm 3</title>
+<title>UZAKTAN İZ · Sürüm 4</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="icon" href="arazi-192.png">
 <style>
@@ -27,7 +27,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 3</span>
+<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 4</span>
  <input id="koor" placeholder="Koordinat: 39.236346, 66.902815 ya da Google Maps linki">
  <input id="gW" class="boy" type="number" value="100" title="Genişlik (m)"> × <input id="gL" class="boy" type="number" value="200" title="Uzunluk (m)"> m
  <button id="git">Git</button><button id="tara" class="ana">▶ TARA</button>
@@ -47,7 +47,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
 <script>
 "use strict";
 const $ = i => document.getElementById(i), RD = Math.PI / 180;
-const AD = {RENK: "🎨 renk", TARIH: "🕘 kazı", BITKI: "🌱 bitki", DEM: "⛰ çukur/tümsek", BOSLUK: "🕳 çizgi"};
+const AD = {FOTO: "📷 Google fotoğrafı", RENK: "🎨 renk", TARIH: "🕘 kazı", BITKI: "🌱 bitki", DEM: "⛰ çukur/tümsek", BOSLUK: "🕳 çizgi"};
 const TUR = ["renk", "tarih", "bitki", "dem", "bosluk"];
 const yerLL = (k, X, Y) => { const a = k.aci * RD, e = X * Math.cos(a) + Y * Math.sin(a), n = -X * Math.sin(a) + Y * Math.cos(a); return [k.lat + n / 110540, k.lon + e / (111320 * Math.cos(k.lat * RD))]; };
 const ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("uzak_" + k)); localStorage.setItem("uzak_" + k, JSON.stringify(v)); } catch (e) { return null; } };
@@ -84,7 +84,7 @@ async function tara() { if (CAL) return; CAL = true; $("tara").disabled = true; 
       const e = d.getElementById("pcD"); if (e && /⚠/.test(e.textContent)) R.push(`${Object.values(AD)[n]}: ${e.textContent.replace(/^.*⚠\s*/, "").replace(/^[^:]*:\s*/, "")}`); }
     const K = JSON.parse(localStorage.getItem("arazi_pcCek") || "[]").filter(g => g.tarih >= t0 && AD[g.ad.split("_")[0]]);
     if (!K.length) throw new Error("hiçbir okuma veri vermedi" + (R.length ? " — " + R.join(" · ") : ""));
-    SON = birlestir(K); SON.hata = R; ciz(SON); listele(SON); ["png", "csv", "kml"].forEach(i => $(i).disabled = false);
+    SON = birlestir(K); SON.hata = R; durum("⏳ Lekeler Google fotoğrafından aranıyor…"); try { const LE = await lekeBul(SON.k, SON.nx * SON.dx, SON.ny * SON.dy); LE.forEach((q, i) => q.ad = "LEKE-" + (i + 1)); SON.iz = SON.iz.concat(LE); } catch (e) { R.push("lekeler: " + e.message); } ciz(SON); listele(SON); ["png", "csv", "kml"].forEach(i => $(i).disabled = false);
     durum(`✓ ${K.length} okuma birleşti: ${SON.iz.filter(q => !q.tek && !q.leke).length} İZ, ${SON.iz.filter(q => q.tek).length} TEK, ${SON.iz.filter(q => q.leke).length} LEKE` + (SON.genis ? ` · ${SON.genis} geniş leke (tarla/ağaç/ev sınırı) iz sayılmadı` : "") + (R.length ? ` · okunamayan: ${R.join(" · ")}` : ""));
   } catch (e) { durum("⚠ " + e.message); }
   finally { geriKoy(ESKI); CAL = false; $("tara").disabled = false; } }
@@ -128,12 +128,31 @@ function birlestir(K) { const g0 = K[0], nx = g0.nx, ny = g0.ny, dx = g0.dx, dy 
       const c = yerLL(k, (x0 + x1) / 2 * dx, (y0 + y1) / 2 * dy), q = {leke: true, w, h, x0, x1, y0, y1, puan: H.reduce((a, j) => a + Math.abs(zr[j]) - 3, 0), kat: ["RENK"], lat: c[0], lon: c[1], X: (x0 + x1) / 2 * dx, Y: (y0 + y1) / 2 * dy}; q.ne = neOlabilir(q, H, ZS, nx, ny); LK.push(q); } }
   const IZ = iz.filter(q => !q.tek).sort((a, b) => b.puan - a.puan).slice(0, 15), TK = iz.filter(q => q.tek).sort((a, b) => b.puan - a.puan).slice(0, 10), LE = LK.sort((a, b) => b.puan - a.puan).slice(0, 300);
   IZ.forEach((q, i) => q.ad = "İZ-" + (i + 1)); TK.forEach((q, i) => q.ad = "TEK-" + (i + 1)); LE.forEach((q, i) => q.ad = "LEKE-" + (i + 1));
-  return {nx, ny, dx, dy, k, S, say, genis, iz: IZ.concat(TK, LE), kaynak: K.map(g => g.kaynak).join(" | ")}; }
+  return {nx, ny, dx, dy, k, S, say, genis, iz: IZ.concat(TK), kaynak: K.map(g => g.kaynak).join(" | ")}; }
+
+// LEKE (s229): ekranda görünen Google fotoğrafının kendisinden, en yakın ölçekte aranır. Her piksel çevresinin (4 m) ortalamasıyla karşılaştırılır; belirgin koyu / açık her küçük nokta (8 m'ye kadar) alınır.
+async function lekeBul(k, W, L) { const boy = Math.max(W, L), z = boy <= 160 ? 20 : 19, lx = lo => (lo + 180) / 360 * 2 ** z * 256, ly = la => { const r = la * RD; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * 2 ** z * 256; }, ilx = X => X / 256 / 2 ** z * 360 - 180, ily = Y => { const n = Math.PI - 2 * Math.PI * Y / 256 / 2 ** z; return Math.atan(Math.sinh(n)) / RD; };
+  const sw = yerLL(k, 0, 0), ne = yerLL(k, W, L), x0 = Math.floor(lx(sw[1])), x1 = Math.ceil(lx(ne[1])), y0 = Math.floor(ly(ne[0])), y1 = Math.ceil(ly(sw[0])), Wp = x1 - x0, Hp = y1 - y0, c = document.createElement("canvas"); c.width = Wp; c.height = Hp; const g = c.getContext("2d"); let kotu = 0, top = 0;
+  const P = []; for (let ty = Math.floor(y0 / 256); ty <= Math.floor((y1 - 1) / 256); ty++) for (let tx = Math.floor(x0 / 256); tx <= Math.floor((x1 - 1) / 256); tx++) { top++; P.push(new Promise(r => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { g.drawImage(i, tx * 256 - x0, ty * 256 - y0); r(); }; i.onerror = () => { kotu++; r(); }; i.src = `https://mt${(tx + ty) % 4}.google.com/vt/lyrs=s&x=${tx}&y=${ty}&z=${z}`; })); }
+  await Promise.all(P); if (kotu > top / 2) throw new Error("Google fotoğrafı inmedi");
+  const D = g.getImageData(0, 0, Wp, Hp).data, N = Wp * Hp, Lm = new Float32Array(N); for (let i = 0; i < N; i++) Lm[i] = .3 * D[4 * i] + .59 * D[4 * i + 1] + .11 * D[4 * i + 2];
+  const mpp = 156543.03392 * Math.cos(k.lat * RD) / 2 ** z, R = Math.max(3, Math.round(4 / mpp)), w1 = Wp + 1, I = new Float64Array(w1 * (Hp + 1));
+  for (let y = 0; y < Hp; y++) { let s = 0; for (let x = 0; x < Wp; x++) { s += Lm[y * Wp + x]; I[(y + 1) * w1 + x + 1] = I[y * w1 + x + 1] + s; } }
+  const d = new Float32Array(N); for (let y = 0; y < Hp; y++) for (let x = 0; x < Wp; x++) { const a = Math.max(0, x - R), b = Math.min(Wp, x + R + 1), cc = Math.max(0, y - R), dd = Math.min(Hp, y + R + 1), s = I[dd * w1 + b] - I[cc * w1 + b] - I[dd * w1 + a] + I[cc * w1 + a]; d[y * Wp + x] = Lm[y * Wp + x] - s / ((b - a) * (dd - cc)); }
+  const smp = []; for (let i = 0; i < N; i += 7) smp.push(Math.abs(d[i])); smp.sort((a, b) => a - b); const sg = Math.max(2, smp[smp.length >> 1] * 1.4826);
+  const gor = new Uint8Array(N), out = [], minPx = Math.max(2, Math.round(0.15 / (mpp * mpp)));
+  for (let i = 0; i < N; i++) { if (gor[i] || Math.abs(d[i]) < 3.5 * sg) continue; const sn = Math.sign(d[i]), st = [i], H = []; gor[i] = 1; while (st.length && H.length < 40000) { const j = st.pop(); H.push(j); const x = j % Wp; for (const [q, u] of [[j - 1, x > 0], [j + 1, x < Wp - 1], [j - Wp, j >= Wp], [j + Wp, j < N - Wp]]) if (u && !gor[q] && d[q] * sn > 2.5 * sg) { gor[q] = 1; st.push(q); } }
+    if (H.length < minPx) continue; let xa = 1e9, xb = -1, ya = 1e9, yb = -1, sz = 0; for (const j of H) { const x = j % Wp, y = (j / Wp) | 0; if (x < xa) xa = x; if (x > xb) xb = x; if (y < ya) ya = y; if (y > yb) yb = y; sz += Math.abs(d[j]) / sg; }
+    const w = (xb - xa + 1) * mpp, h = (yb - ya + 1) * mpp; if (w > 8 || h > 8) continue;
+    const la0 = ily(yb + 1 + y0), la1 = ily(ya + y0), lo0 = ilx(xa + x0), lo1 = ilx(xb + 1 + x0), lat = (la0 + la1) / 2, lon = (lo0 + lo1) / 2, X = (lon - k.lon) * 111320 * Math.cos(k.lat * RD), Y = (lat - k.lat) * 110540;
+    if (X < 0 || Y < 0 || X > W || Y > L) continue; const uzun = Math.max(w, h) / Math.max(mpp, Math.min(w, h)) >= 3;
+    out.push({leke: true, w, h, bb: [[la0, lo0], [la1, lo1]], puan: sz, kat: ["FOTO"], lat, lon, X, Y, ne: (sn < 0 ? "çevresinden koyu → küçük koyu nokta: çukur, kuyu ağzı, taş, çalı, hayvan ya da gölgesi olabilir" : "çevresinden açık → küçük açık nokta: taş, beyaz toprak / kireç, çöp, ot yığını ya da çatı / araç olabilir") + (uzun ? "; uzunca: hendek, boru, kütük ya da çit olabilir" : "") + ` · ${(mpp * 100).toFixed(0)} cm/piksel Google fotoğrafından`}); }
+  out.sort((a, b) => b.puan - a.puan); return out.slice(0, 300); }
 
 // ---------- çizim ----------
 function rengi(t) { const R = [[255, 230, 0], [255, 120, 0], [230, 20, 20], [255, 0, 200]]; t = Math.max(0, Math.min(1, t)) * (R.length - 1); const i = Math.min(R.length - 2, Math.floor(t)), f = t - i; return R[i].map((c, j) => Math.round(c + (R[i + 1][j] - c) * f)); }
 function katmanResmi(B) { const c = document.createElement("canvas"); c.width = B.nx; c.height = B.ny; const g = c.getContext("2d"), I = g.createImageData(B.nx, B.ny), mx = Math.max(1, ...B.S); for (let i = 0; i < B.S.length; i++) { if (B.say[i] < 1 || !B.S[i]) continue; const x = i % B.nx, y = B.ny - 1 - ((i / B.nx) | 0), o = 4 * (y * B.nx + x), r = rengi(Math.sqrt(B.S[i] / mx)); I.data.set([...r, B.say[i] >= 2 ? 190 : 90], o); } g.putImageData(I, 0, 0); return c; }
-function kutuLL(B, q) { const k = B.k, a = yerLL(k, (q.x0 - .5) * B.dx, (q.y0 - .5) * B.dy), b = yerLL(k, (q.x1 + .5) * B.dx, (q.y1 + .5) * B.dy); return [a, b]; }
+function kutuLL(B, q) { if (q.bb) return q.bb; const k = B.k, a = yerLL(k, (q.x0 - .5) * B.dx, (q.y0 - .5) * B.dy), b = yerLL(k, (q.x1 + .5) * B.dx, (q.y1 + .5) * B.dy); return [a, b]; }
 const boyY = q => `${q.w.toFixed(0)}×${q.h.toFixed(0)} m`;
 function ciz(B) { kat.clearLayers(); const k = B.k, c0 = yerLL(k, -B.dx / 2, -B.dy / 2), c1 = yerLL(k, (B.nx - .5) * B.dx, (B.ny - .5) * B.dy);
   L.imageOverlay(katmanResmi(B).toDataURL(), [c0, c1], {opacity: .75}).addTo(kat);
