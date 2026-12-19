@@ -32,10 +32,64 @@
       const cx = (xa + xb + 1) / 2, cy = (ya + yb + 1) / 2, [lat, lon] = F.pll(cx, cy), [X, Y] = F.pXY(cx, cy);
       if (X < 0 || Y < 0 || X > F.W || Y > F.L) continue;
       const uzun = Math.max(w, h) / Math.max(mpp, Math.min(w, h)) >= 3, agac = sn < 0 && yes > .06 && Math.max(w, h) > 2.5, yuvarlak = !uzun && H.length / ((xb - xa + 1) * (yb - ya + 1)) > .6;
-      out.push({leke: true, tur: "LEKE", koyu: sn < 0, agac, w, h, px: [xa, ya, xb + 1, yb + 1], bb: [F.pll(xa, yb + 1), F.pll(xb + 1, ya)], puan: sz / H.length * Math.sqrt(H.length) * (agac ? .3 : 1), kat: ["FOTO"], lat, lon, X, Y,
-        ne: (agac ? "yeşil ve koyu → büyük olasılıkla ağaç ya da çalı (gölgesiyle); " : "") + (sn < 0 ? "çevresinden koyu → küçük koyu nokta: çukur, kuyu ağzı, taş, çalı, hayvan ya da gölgesi olabilir" : "çevresinden açık → küçük açık nokta: taş, beyaz toprak / kireç, çöp, ot yığını ya da çatı / araç olabilir") + (uzun ? "; uzunca: hendek, boru, kütük ya da çit olabilir" : yuvarlak && Math.max(w, h) >= 1 ? "; yuvarlak" : "") + ` · ${(mpp * 100).toFixed(0)} cm/piksel Google fotoğrafından`});
+      const q0 = {px: [xa, ya, xb + 1, yb + 1], w, h}, sf = sinifla(F, H, q0);
+      out.push({leke: true, tur: "LEKE", sinif: sf, koyu: sn < 0, agac, w, h, px: [xa, ya, xb + 1, yb + 1], bb: [F.pll(xa, yb + 1), F.pll(xb + 1, ya)], puan: sz / H.length * Math.sqrt(H.length) * (agac ? .3 : 1), kat: ["FOTO"], lat, lon, X, Y,
+        ne: (agac ? "yeşil ve koyu → büyük olasılıkla ağaç ya da çalı (gölgesiyle)" : sf.yazi) + ` · ${(mpp * 100).toFixed(0)} cm/piksel Google fotoğrafından`});
     }
     out.sort((a, b) => b.puan - a.puan); return out.slice(0, 600);
+  }
+
+  // ---------- SOLUK LEKE (s231): çimen / tarla içindeki hafif koyu-açık lekeler ----------
+  // Parlaklık ~0,5 m yumuşatılır, her nokta 6 m çevresinin ortalamasıyla karşılaştırılır; eşik her 16 m karenin KENDİ oynamasına göre (çimende dokulu yer yüksek, düz toprakta düşük eşik).
+  function kutuOrt(A, W, H, R) { const w1 = W + 1, I = new Float64Array(w1 * (H + 1)), O = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) { s += A[y * W + x]; I[(y + 1) * w1 + x + 1] = I[y * w1 + x + 1] + s; } }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = Math.max(0, x - R), b = Math.min(W, x + R + 1), c = Math.max(0, y - R), e = Math.min(H, y + R + 1); O[y * W + x] = (I[e * w1 + b] - I[c * w1 + b] - I[e * w1 + a] + I[c * w1 + a]) / ((b - a) * (e - c)); }
+    return O; }
+  function solukAra(F, onceki) {
+    const {Wp, Hp, Lm, mpp} = F, N = Wp * Hp, Z = new Float32Array(N), T = Math.max(8, Math.round(16 / mpp)), tx = Math.ceil(Wp / T), ty = Math.ceil(Hp / T);
+    // birkaç ölçekte (0,4 · 0,8 · 1,5 m yumuşatma): her noktada en belirgin olanı alınır (çimen dokusu büyük ölçekte silinir, hafif büyük leke kalır)
+    for (const sc of [.4, .8, 1.5]) {
+      const B = kutuOrt(Lm, Wp, Hp, Math.max(1, Math.round(sc / mpp))), M = kutuOrt(B, Wp, Hp, Math.max(4, Math.round(Math.max(6, 4 * sc) / mpp))), d = new Float32Array(N), SG = new Float32Array(tx * ty);
+      for (let i = 0; i < N; i++) d[i] = B[i] - M[i];
+      for (let b = 0; b < ty; b++) for (let a = 0; a < tx; a++) { const v = []; for (let y = b * T; y < Math.min(Hp, (b + 1) * T); y += 2) for (let x = a * T; x < Math.min(Wp, (a + 1) * T); x += 2) v.push(Math.abs(d[y * Wp + x])); v.sort((p, q) => p - q); SG[b * tx + a] = Math.max(.6, (v[v.length >> 1] || 1) * 1.4826); }
+      for (let i = 0; i < N; i++) { const z = d[i] / SG[(((i / Wp) | 0) / T | 0) * tx + ((i % Wp) / T | 0)]; if (Math.abs(z) > Math.abs(Z[i])) Z[i] = z; }
+    }
+    const sgAt = () => 1, d = Z;
+    const dolu = new Uint8Array(N); for (const q of onceki || []) if (q.px) { const [a, b, c, e] = q.px; for (let y = Math.max(0, b - 2); y < Math.min(Hp, e + 2); y++) for (let x = Math.max(0, a - 2); x < Math.min(Wp, c + 2); x++) dolu[y * Wp + x] = 1; }
+    const gor = new Uint8Array(N), out = [], minPx = Math.max(4, Math.round(.5 / (mpp * mpp)));
+    for (let i = 0; i < N; i++) {
+      if (gor[i] || dolu[i]) continue; if (Math.abs(d[i]) < 3.6) continue;
+      const sn = Math.sign(d[i]), st = [i], H = []; gor[i] = 1;
+      while (st.length && H.length < 60000) { const j = st.pop(); H.push(j); const x = j % Wp; for (const [q, u] of [[j - 1, x > 0], [j + 1, x < Wp - 1], [j - Wp, j >= Wp], [j + Wp, j < N - Wp]]) if (u && !gor[q] && !dolu[q] && d[q] * sn > 2.2) { gor[q] = 1; st.push(q); } }
+      if (H.length < minPx) continue;
+      let xa = 1e9, xb = -1, ya = 1e9, yb = -1, sz = 0; for (const j of H) { const x = j % Wp, y = (j / Wp) | 0; if (x < xa) xa = x; if (x > xb) xb = x; if (y < ya) ya = y; if (y > yb) yb = y; sz += Math.abs(d[j]) / sgAt(j); }
+      const w = (xb - xa + 1) * mpp, h = (yb - ya + 1) * mpp; if (w > 12 || h > 12) continue;
+      const cx = (xa + xb + 1) / 2, cy = (ya + yb + 1) / 2, [lat, lon] = F.pll(cx, cy), [X, Y] = F.pXY(cx, cy); if (X < 0 || Y < 0 || X > F.W || Y > F.L) continue;
+      const q = {leke: true, tur: "SOLUK", koyu: sn < 0, w, h, px: [xa, ya, xb + 1, yb + 1], bb: [F.pll(xa, yb + 1), F.pll(xb + 1, ya)], puan: sz / H.length * Math.sqrt(H.length * mpp * mpp) * 10, kat: ["FOTO"], lat, lon, X, Y};
+      q.sinif = sinifla(F, H, q); q.ne = q.sinif.yazi + ` · hafif ${sn < 0 ? "koyu" : "açık"} leke (çevresinden ${(sz / H.length).toFixed(1)} kat), ${(mpp * 100).toFixed(0)} cm/piksel`; out.push(q);
+    }
+    out.sort((a, b) => b.puan - a.puan); return out.slice(0, 200);
+  }
+  // ---------- LEKE / SOLUK ne olabilir: rengine, yeşilliğine, dokusuna ve biçimine göre ----------
+  // Yalnız fotoğraf rengidir; maden / mineral türü renkten kesin çıkmaz, yalnız ipucu verir (kırmızı-kahve = demirli toprak / tuğla, beyaz = kireç / tuz / alçı).
+  function sinifla(F, H, q) {
+    const {Wp, Hp, D, mpp} = F, ic = new Uint8Array(0), ort = (L) => { let r = 0, g = 0, b = 0, n = 0, l2 = 0; for (const j of L) { const o = 4 * j; r += D[o]; g += D[o + 1]; b += D[o + 2]; const l = .3 * D[o] + .59 * D[o + 1] + .11 * D[o + 2]; l2 += l * l; n++; } r /= n; g /= n; b /= n; const l = .3 * r + .59 * g + .11 * b; return {r, g, b, l, sd: Math.sqrt(Math.max(0, l2 / n - l * l)), gli: (2 * g - r - b) / (2 * g + r + b + 1), sat: (Math.max(r, g, b) - Math.min(r, g, b)) / (Math.max(r, g, b) + 1), kir: (r - g) / (r + g + 1), mav: (b - (r + g) / 2) / (r + g + b + 1)}; };
+    const [xa, ya, xb, yb] = q.px, p = Math.max(3, Math.round(2.5 / mpp)), ici = new Set(H), hal = [];
+    for (let y = Math.max(0, ya - p); y < Math.min(Hp, yb + p); y += 2) for (let x = Math.max(0, xa - p); x < Math.min(Wp, xb + p); x += 2) { const j = y * Wp + x; if (!ici.has(j) && (x < xa || x >= xb || y < ya || y >= yb)) hal.push(j); }
+    const A = ort(H), C = ort(hal.length ? hal : H), dG = A.gli - C.gli, dL = A.l - C.l, dK = A.kir - C.kir, dM = A.mav - C.mav, buy = Math.max(q.w, q.h), yuv = H.length / ((xb - xa) * (yb - ya)) > .6 && Math.max(q.w, q.h) / Math.max(mpp, Math.min(q.w, q.h)) < 1.8;
+    let tur, yazi;
+    if (dG > .03 && dL < 0) { tur = "bitki"; yazi = A.sd > 14 ? "yeşil ve dokulu → çalı / ot kümesi ya da küçük ağaç (gölgesiyle)" : "daha yeşil ve koyu → gür ot: altında nemli / gevşek toprak olabilir (dolgu, eski çukur, hendek üstünde ot gür biter)"; }
+    else if (dL < 0 && dM > .015 && A.sat < .25) { tur = "gölge"; yazi = "mavimsi koyu → gölge olabilir (yanındaki ağaç, duvar, taş ya da çukurun gölgesi)"; }
+    else if (dL < 0 && dG < -.02) { tur = "toprak"; yazi = "daha az yeşil ve koyu → çıplak nemli toprak: kazılıp doldurulmuş yer, çukur, hayvan yatağı ya da su birikintisi olabilir"; }
+    else if (dL < 0 && A.sat < .12 && A.l < 70) { tur = "yanık"; yazi = "çok koyu ve renksiz → yanık / kül / kömür, koyu taş ya da derin çukur olabilir"; }
+    else if (dL < 0) { tur = "koyu"; yazi = "çevresinden koyu → nemli toprak, çukur, ot farkı ya da koyu taş olabilir"; }
+    else if (A.sat < .1 && A.l > 150) { tur = "beyaz"; yazi = "beyaz / renksiz açık → kireç, tuz, alçı, beyaz taş, beton ya da çöp olabilir"; }
+    else if (dK > .03) { tur = "kırmızı"; yazi = "kırmızımsı-kahve açık → demirli (oksitli) toprak, tuğla / kiremit kırığı ya da yanmış toprak olabilir"; }
+    else if (A.sat < .18 && A.sd > 12) { tur = "taş"; yazi = "gri ve keskin dokulu açık → taş / kaya, moloz ya da yol çakılı olabilir"; }
+    else if (dG < -.02) { tur = "kuru"; yazi = "daha az yeşil ve açık → kuru / sert toprak: altında taş, duvar ya da sıkı dolgu olabilir (ot zayıf biter)"; }
+    else { tur = "açık"; yazi = "çevresinden açık → taş, kuru toprak ya da çöp olabilir"; }
+    if (yuv && buy >= 1) yazi += "; yuvarlak"; if (buy > 2 && Math.max(q.w, q.h) / Math.max(mpp, Math.min(q.w, q.h)) >= 3) yazi += "; uzunca (hendek, ark, boru izi ya da çit olabilir)";
+    return {tur, yazi, dG: +dG.toFixed(3), dL: +dL.toFixed(1)};
   }
 
   // ---------- kenar (ÇİZGİ ve HALKA için ortak): ~40 cm/piksele küçült, yumuşat, Sobel ----------
@@ -192,5 +246,5 @@
     }
     return O;
   }
-  G.UZB = {lekeAra, kenar, cizgiBul, halkaBul, yaySil, gorunum, ozdeg, yerelFark};
+  G.UZB = {lekeAra, solukAra, sinifla, kenar, cizgiBul, halkaBul, yaySil, gorunum, ozdeg, yerelFark};
 })(typeof window !== "undefined" ? window : globalThis);

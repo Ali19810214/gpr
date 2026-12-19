@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s231 (19.12.2026): UZAKTAN İZ 6 — SOLUK lekeler (çok ölçekli, yerel eşik) + leke türü (bitki / toprak / gölge / taş / beyaz / kırmızı…).
 // s230 (19.12.2026): UZAKTAN İZ 5 — uzaktan_bul.js: ÇİZGİ / KÖŞE / HALKA, DStretch / GLI / kabartma görünümleri, katmanlar, perde, 2. harita, kayıt.
 // s226 (19.12.2026): UZAKTAN İZ 1 (uzaktan_iz.html) — 5 uydu okumasını birleştirir.
 // s225 (19.12.2026): MAGPRO GİBİ 24 — Proton Bluetooth (Web Serial) ile bilgisayarda manyetik çekim (proton_bag.js).
