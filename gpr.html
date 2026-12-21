@@ -140,7 +140,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 78</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 79</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır</div>
   </div>
 </header>
@@ -3951,12 +3951,17 @@ function raporButonu() {
       ...r.hedef.map(h => `${h.no},${f(h.X, 3)},${f(h.Y, 3)},${f(-h.d, 3)},${f(h.d, 3)},${h.guc},${h.nokta}`)] });
   });
   if (disa.length) {
-    k.innerHTML += `<h2 style="margin-top:14px">Voxler / Surfer için dışa aktar</h2>
+    k.innerHTML += `<h2 style="margin-top:14px">Voxler / Surfer için dışa aktar · 📤 Gönder</h2>
       <div class="ipucu">Z sütunu = −derinlik (metre, yukarı pozitif). Voxler'da X, Y, Z sütunlarını koordinat, son sütunu değer seç. GR-4'te cihazın kendi Z sütunu derinlik değildir; burada programın hesapladığı derinlik var.</div>
       <div class="cipler" id="disaListe">${disa.map((d, i) => `<button class="btn ikincil" data-d="${i}" style="margin:4px 0">⬇ ${esc(d.et)}</button>`).join("")}</div>`;
-    k.querySelectorAll("#disaListe button").forEach(b => b.addEventListener("click", () => { const d = disa[+b.dataset.d]; if (d.zip) { d.zip(); return; }
-      const blob = new Blob(["\ufeff" + d.uret().join("\r\n")], { type: "text/csv;charset=utf-8" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = d.dosya; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); }));
+    /* Sürüm 79: 📤 GÖNDER — her dosya telefonun Paylaş penceresiyle (Telegram, Claude, WhatsApp, Dosyalar…) gider; Paylaş yoksa İndirilenler'e iner. Hepsi birden de gönderilebilir. */
+    const csvDosya = d => new File(["\ufeff" + d.uret().join("\r\n")], d.dosya, { type: "text/csv" });
+    const gonder = async (fs, bas) => { try { if (navigator.canShare && navigator.canShare({ files: fs })) { await navigator.share({ files: fs, title: bas }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      for (const f of fs) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 400)); } };
+    k.querySelector("#disaListe").insertAdjacentHTML("afterbegin", `<button class="btn" id="disaHepsi" style="margin:4px 0;background:#2563eb">📤 Hepsini gönder (bütün CSV'ler)</button>`);
+    k.querySelector("#disaHepsi").addEventListener("click", () => gonder(disa.filter(d => !d.zip).map(csvDosya), "GPR Otomatik sonuçları"));
+    k.querySelectorAll("#disaListe button[data-d]").forEach(b => { b.textContent = b.textContent.replace(/^⬇/, "📤"); b.addEventListener("click", () => { const d = disa[+b.dataset.d]; if (d.zip) { window.GPR_PAYLAS = true; d.zip(); return; }
+      gonder([csvDosya(d)], d.et); }); });
   }
   // rapor dugmesi innerHTML += ile yeniden olustu: dinleyiciyi tekrar bagla
   $("indir").replaceWith($("indir").cloneNode(true));
@@ -5828,7 +5833,11 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
       '  Dilimler ust uste: 3D Surface ile ya da Base Map ile ayni koordinatta.','',
       '..._en_guclu_noktalar.csv: her dilimde en guclu nokta (X, Y, Z) - Surfer Post Map / Voxler ScatterPlot ile ustune konur.',
       'Bu paket olculen veridir; kesin hedef/derinlik icin bilinen yerde test cekimi ile karsilastir.'].join('\r\n')});
-    var z=zip(D),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=ad+'_VOXLER_SURFER.zip';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000);
+    var z=zip(D),a=document.createElement('a');a.href=URL.createObjectURL(z);a.download=ad+'_VOXLER_SURFER.zip';
+    /* Sürüm 79: analiz ekranındaki 📤 düğmesinden gelince zip de Paylaş penceresiyle gönderilir */
+    var paylas=window.GPR_PAYLAS;window.GPR_PAYLAS=false;var fz=new File([z],a.download,{type:'application/zip'});
+    if(paylas&&navigator.canShare&&navigator.canShare({files:[fz]})){navigator.share({files:[fz],title:a.download}).catch(function(e){if(!e||e.name!=='AbortError'){document.body.appendChild(a);a.click();}});}
+    else{document.body.appendChild(a);a.click();}setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000);
     return {dosya:a.download,adet:D.length}}
   /* canlı 5D hacmi (canlı çekim / planlı AR / 📂 eski dosyalar) */
   function canliPaket(){var H=window.C5D&&C5D.hacim();if(!H)return null;var G=window.GP_CANLI,D=G&&G.D,ls=D&&D.mod==='dosya'&&D.dosyaHatlar&&D.dosyaHatlar.length?D.dosyaHatlar:(D&&D.hatlar)||[];
