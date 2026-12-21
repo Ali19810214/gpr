@@ -5,7 +5,8 @@
 (function () {
   const bb = document.getElementById("bbKart"); if (!bb) return; const $a = i => document.getElementById(i), LS = "gr4Altin", HEDEF = 10;
   const ilk = () => ({siki: 1, aralik: false, cls: [["14 ayar", 1], ["16 ayar", 1], ["18 ayar", 1], ["22 ayar", 1], ["Gümüş", 0], ["Bakır", 0], ["Pirinç / sarı metal", 0], ["Alüminyum / folyo", 0], ["Demir", 0]].map(([ad, alt]) => ({ad, alt: !!alt, acik: true, par: []}))});
-  let V; try { V = JSON.parse(localStorage.getItem(LS)); } catch (e) {} if (!V || !Array.isArray(V.cls)) V = ilk(); const kay = () => { try { localStorage.setItem(LS, JSON.stringify(V)); } catch (e) { uyar("Telefonda yer yok, kayıt yapılamadı."); } }, esc = s => String(s).replace(/[<>&"]/g, c => ({"<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;"}[c]));
+  let V; try { V = JSON.parse(localStorage.getItem(LS)); } catch (e) {} if (!V || !Array.isArray(V.cls)) V = ilk(); /* Sürüm 80: yanlışlıkla silinen 22 ve 24 ayar satırları bir kez geri eklenir (öğretilmiş ölçüleri gittiği için yeniden öğretilmeli) */
+  if (!V.geri80) { let k = V.cls.map(c => c.ad).lastIndexOf("18 ayar"); k = k < 0 ? V.cls.filter(c => c.alt).length : k + 1; ["22 ayar", "24 ayar"].forEach(ad => { if (!V.cls.some(c => String(c.ad).trim().toLowerCase() === ad)) V.cls.splice(k++, 0, {ad, alt: true, acik: true, par: []}); }); V.geri80 = true; try { localStorage.setItem(LS, JSON.stringify(V)); } catch (e) {} } const kay = () => { try { localStorage.setItem(LS, JSON.stringify(V)); } catch (e) { uyar("Telefonda yer yok, kayıt yapılamadı."); } }, esc = s => String(s).replace(/[<>&"]/g, c => ({"<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;"}[c]));
   const med = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2 : 0; }, bek = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------- karar ----------
