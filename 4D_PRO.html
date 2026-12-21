@@ -1,4 +1,4 @@
-<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2310121a' stroke='%23ff2e88' stroke-width='3'/%3E%3Cpath d='M12 44 C22 44 24 20 32 20 C40 20 42 44 52 44' fill='none' stroke='%23ffee00' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%2300e5ff'/%3E%3C/svg%3E"><meta name=theme-color content=#07070a><title>Yeraltı 4D Pro + Normal · Sürüm 51</title><style>body{margin:0;background:#07070a}.y4d-btns,.y4d-x{display:none!important}@media(max-width:700px){#y4i{order:9;flex:1 0 100%!important;white-space:normal}#y4np{margin-left:auto}}</style></head><body><script>/* Yeraltı 4D modülü (Claude, 27.11.2026) — internetsiz, kütüphanesiz. GPR + Proton + GR-4 · 4D Normal + 4D Pro */
+<!doctype html><html lang=tr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2310121a' stroke='%23ff2e88' stroke-width='3'/%3E%3Cpath d='M12 44 C22 44 24 20 32 20 C40 20 42 44 52 44' fill='none' stroke='%23ffee00' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='34' r='5' fill='%2300e5ff'/%3E%3C/svg%3E"><meta name=theme-color content=#07070a><title>Yeraltı 4D Pro + Normal · Sürüm 52</title><style>body{margin:0;background:#07070a}.y4d-btns,.y4d-x{display:none!important}@media(max-width:700px){#y4i{order:9;flex:1 0 100%!important;white-space:normal}#y4np{margin-left:auto}}</style></head><body><script>/* Yeraltı 4D modülü (Claude, 27.11.2026) — internetsiz, kütüphanesiz. GPR + Proton + GR-4 · 4D Normal + 4D Pro */
 (function(){
 'use strict';
 const PALS=[
@@ -251,11 +251,13 @@ function drawPro(g,w,h,d,c2){
       const dif=Math.abs(n[0]*Lx+n[1]*Lyy+n[2]*Lz),spec=Math.pow(dif,24)*0.6,sh=0.38+0.72*dif+spec;
       const col=LY.isoCol==='depth'?Math.round(99-m[2]/(nz-1)*99):LY.isoCol==='height'?Math.round(m[1]/(ny-1)*99):LY.isoV;
       prims.push([(p[0][2]+p[1][2]+p[2][2])/3,1,p,col,LY.isoOp,sh])}}
+  g5Ciz(C,quad,prims,pr,W,g,d);
   prims.sort((a,b)=>b[0]-a[0]);
   const base=S*2*sy/ny*0.9;
   for(const r of prims){const p=r[2];
     if(r[1]===0||r[1]===1){g.globalAlpha=r[4];g.fillStyle=r[1]===1?shadeCol(r[3],r[5]):shadeCol(r[3],1);g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let n=1;n<p.length;n++)g.lineTo(p[n][0],p[n][1]);g.closePath();g.fill();
       if(r[1]===1){g.strokeStyle=g.fillStyle;g.lineWidth=0.6;g.stroke()}}
+    else if(r[1]===9){g.globalAlpha=1;g.strokeStyle='#fff';g.lineWidth=2.5*d;g.beginPath();g.arc(p[0],p[1],9*d,0,6.283);g.stroke();g.strokeStyle='#ff2e88';g.lineWidth=1.2*d;g.beginPath();g.arc(p[0],p[1],12*d,0,6.283);g.stroke()}
     else if(r[1]===2){const s=base*p[3]*2.2;g.globalAlpha=r[4];g.fillStyle=shadeCol(r[3],1);g.fillRect(p[0]-s/2,p[1]-s/2,s,s)}
     else{g.globalAlpha=r[4];g.fillStyle=shadeCol(r[3],1);g.beginPath();g.arc(p[0],p[1],Math.max(1.2*d,base*p[3]*(0.6+r[3]/160)),0,6.283);g.fill()}}
   g.globalAlpha=1;
@@ -266,7 +268,7 @@ function drawPro(g,w,h,d,c2){
   if(C.mark){const m=C.mark,pp=pr((nx>1?m[0]/xmax:0.5)*2*sx-sx,m[1]/ymax*2*sy-sy,sz-(-m[2])/zmax*2*sz);g.strokeStyle='#fff';g.lineWidth=2*d;g.beginPath();g.arc(pp[0],pp[1],7*d,0,6.283);g.stroke()}
   if(LY.bar)colorbar(g,w,h,d);
   q('#y4depv').textContent=reveal.kind==='walk'?'mesafe '+(reveal.k/(ny-1)*ymax).toFixed(1)+' m':(kd/(nz-1)*zmax).toFixed(2)+' m';
-  q('#y4note').textContent=(VIEW==='nice'?'Güzel görünüm yumuşatılmıştır; kazmadan önce Ham ile kontrol et. ':'')+(LY.iso?'İzoyüzey: '+ISO.t.length+' üçgen.':'');
+  q('#y4note').textContent=(VIEW==='nice'?'Güzel görünüm yumuşatılmıştır; kazmadan önce Ham ile kontrol et. ':'')+(LY.iso?'İzoyüzey: '+ISO.t.length+' üçgen.':'')+(G5.pts&&document.getElementById('G5-on')&&document.getElementById('G5-on').checked?' 5D: GR-4 üstte; beyaz-pembe halka = GR-4 ve GPR aynı yerde güçlü ('+(G5.cak||0)+' yer).':'');
   // sağ panel: Z kesit + kontur
   const [w2,h2]=fit(c2),g2=c2.getContext('2d');g2.fillStyle=P.panel;g2.fillRect(0,0,w2,h2);
   const im=new ImageData(nx,ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const c=LUT[data[((i*ny)+j)*nz+kd]],o=((ny-1-j)*nx+i)*4;im.data[o]=c[0];im.data[o+1]=c[1];im.data[o+2]=c[2];im.data[o+3]=255}
@@ -281,6 +283,45 @@ function conOn2d(g2,w2,h2,d,G,cols,rows,flipY){const L=46*d,B=34*d,R=10*d,T=10*d
 function colorbar(g,w,h,d){const x=w-26*d,y0=h*0.18,y1=h*0.82;for(let i=0;i<100;i++){const c=LUT[i];g.fillStyle='rgb('+c+')';const y=y1-(y1-y0)*(i+1)/100;g.fillRect(x,y,12*d,(y1-y0)/100+1)}
   g.strokeStyle=P.line;g.strokeRect(x,y0,12*d,y1-y0);g.fillStyle=P.muted;g.font=(11*d)+'px Segoe UI';g.textAlign='right';g.fillText('güçlü',x-4*d,y0+8*d);g.fillText('zayıf',x-4*d,y1);g.textAlign='start'}
 
+/* ---------- Sürüm 52: VOXLER FİLTRE modülü (Average, Median, Min, Max, StdDev, Range, Gradient, Laplace; 3D/XY/XZ/YZ; pencere 3/5/7)
+   + ELEME (ExclusionFilter: değer aralığı dışı gizlenir) — sadece ölçülen hacim üzerinde, yeni değer uydurmaz ---------- */
+function vfUygula(C){const el=id=>document.getElementById(id);if(!el('VF-tur')||!C||!C.data||C.sphere||C.gr4)return;
+  const tur=el('VF-tur').value,yon=el('VF-yon').value,n=+el('VF-n').value,lo=+el('VF-lo').value,hi=+el('VF-hi').value;
+  const {nx,ny,nz}=C;let a=C.data;
+  if(tur!=='yok'){const r=(n-1)>>1,ri=(yon==='yz')?0:Math.min(r,Math.max(0,nx-1)),rj=(yon==='xz')?0:r,rk=(yon==='xy')?0:r;
+    const at=(i,j,k)=>a[(i*ny+j)*nz+k],o=new Float64Array(a.length),buf=[];
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)for(let k=0;k<nz;k++){const c=at(i,j,k);let v;
+      if(tur==='grad'){const gx=nx>1?(at(Math.min(nx-1,i+1),j,k)-at(Math.max(0,i-1),j,k))/2:0,gy=(at(i,Math.min(ny-1,j+1),k)-at(i,Math.max(0,j-1),k))/2,gz=(at(i,j,Math.min(nz-1,k+1))-at(i,j,Math.max(0,k-1)))/2;
+        v=Math.hypot(yon==='yz'?0:gx,yon==='xz'?0:gy,yon==='xy'?0:gz);}
+      else if(tur==='lap'){let s=0,m=0;const nb=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];for(const [di,dj,dk] of nb){if((di&&(yon==='yz'||nx<2))||(dj&&yon==='xz')||(dk&&yon==='xy'))continue;
+          const ii=Math.min(nx-1,Math.max(0,i+di)),jj=Math.min(ny-1,Math.max(0,j+dj)),kk=Math.min(nz-1,Math.max(0,k+dk));s+=at(ii,jj,kk);m++}v=Math.max(0,c+(m*c-s)*0.5);}
+      else{buf.length=0;for(let di=-ri;di<=ri;di++){const ii=i+di;if(ii<0||ii>=nx)continue;for(let dj=-rj;dj<=rj;dj++){const jj=j+dj;if(jj<0||jj>=ny)continue;for(let dk=-rk;dk<=rk;dk++){const kk=k+dk;if(kk<0||kk>=nz)continue;buf.push(at(ii,jj,kk))}}}
+        if(tur==='ort')v=buf.reduce((x,y)=>x+y,0)/buf.length;else if(tur==='min')v=Math.min(...buf);else if(tur==='max')v=Math.max(...buf);
+        else if(tur==='med'){buf.sort((x,y)=>x-y);v=buf[buf.length>>1]}else{const m=buf.reduce((x,y)=>x+y,0)/buf.length;if(tur==='std')v=Math.sqrt(buf.reduce((x,y)=>x+(y-m)*(y-m),0)/buf.length);else v=Math.max(...buf)-Math.min(...buf)}}
+      o[(i*ny+j)*nz+k]=v}
+    let mx=0;for(const v of o)mx=Math.max(mx,v);a=Array.from(o,v=>Math.round(99*v/(mx||1)))}
+  if(lo>0||hi<100){a=Array.from(a,v=>(v<lo||v>hi)?0:v)}
+  C.data=a}
+/* ---------- Sürüm 52: 5D = GPR hacmi + aynı yerin GR-4 çekimi üstte ikinci katman. Yeri kullanıcı girer (GR-4'ün başladığı nokta, GPR'ye göre); hiçbir şey kaydırılmaz/uydurulmaz ---------- */
+const G5={pts:null};
+function g5Oku(t){const L=t.replace(/^\ufeff/,'').trim().split(/\r?\n/);const h=L[0].toLowerCase().split(/[,;\t]/).map(x=>x.trim());let ix=h.indexOf('x'),iy=h.indexOf('y'),ic=h.indexOf('c');let bas=1;if(ix<0||iy<0){ix=0;iy=1;ic=3;bas=0}if(ic<0)ic=h.length-1;
+  const P=[];for(let r=bas;r<L.length;r++){const c=L[r].split(/[,;\t]/).map(Number);if(c.length>Math.max(ix,iy,ic)&&c.every(v=>isFinite(v)))P.push({x:c[ix],y:c[iy],c:c[ic]})}
+  if(P.length<4)throw new Error('GR-4 dosyasında nokta yok');const vs=P.map(p=>p.c).sort((a,b)=>a-b),med=vs[vs.length>>1];let mx=0;P.forEach(p=>{p.a=Math.abs(p.c-med);mx=Math.max(mx,p.a)});P.forEach(p=>p.v=Math.round(99*p.a/(mx||1)));return P}
+function g5Hucre(C,p){const el=id=>document.getElementById(id),sp=+el('G5-sp').value||0.3,y0=+el('G5-y').value||0,x0=+el('G5-x').value||0,yon=el('G5-yon').value;
+  const ym=y0+(yon==='y'?p.x:p.y)*sp,xm=x0+(yon==='y'?p.y:p.x)*sp;const xmx=C.xmax||0.4;return {i:(C.nx>1?xm/xmx*(C.nx-1):0),j:ym/C.ymax*(C.ny-1),di:(C.nx>1?sp/xmx*(C.nx-1):0.5),dj:sp/C.ymax*(C.ny-1)}}
+function g5Ciz(C,quad,prims,pr,W,g,d){const el=id=>document.getElementById(id);if(!G5.pts||!el('G5-on')||!el('G5-on').checked||C.gr4||C.sphere)return;const op=+el('G5-op').value,kTop=-0.15*(C.nz-1)/20;
+  let cak=0;for(const p of G5.pts){const h=g5Hucre(C,p);if(h.j<-0.01||h.j>C.ny-1+0.01)continue;const i0=Math.max(0,h.i-h.di/2),i1=Math.min(C.nx-1,h.i+h.di/2),j0=Math.max(0,h.j-h.dj/2),j1=Math.min(C.ny-1,h.j+h.dj/2);
+    if(C.nx>1&&(i1<0||i0>C.nx-1))continue;quad([[i0,j0,kTop],[i1,j0,kTop],[i1,j1,kTop],[i0,j1,kTop]],p.v,op*(0.35+0.65*p.v/99));
+    // çakışma: GR-4 güçlü + altındaki GPR sütununda güçlü yansıma
+    if(p.v>=70){const ii=Math.round(Math.min(C.nx-1,Math.max(0,h.i))),jj=Math.round(Math.min(C.ny-1,Math.max(0,h.j)));let m=0,km=0;for(let k=0;k<C.nz;k++){const v=C.data[(ii*C.ny+jj)*C.nz+k];if(v>m){m=v;km=k}}
+      if(m>=70){cak++;const q3=pr(...W(ii,jj,km));prims.push([q3[2]-0.001,9,q3])}}}
+  G5.cak=cak}
+function g5Bagla(){const el=id=>document.getElementById(id);if(!el('G5-ac')||el('G5-ac').dataset.b)return;el('G5-ac').dataset.b=1;
+  el('G5-ac').onclick=()=>el('G5-f').click();el('G5-f').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{G5.pts=g5Oku(await f.text());el('G5-bil').textContent=f.name+' · '+G5.pts.length+' nokta';if(typeof draw==='function')draw()}catch(x){el('G5-bil').textContent='Hata: '+x.message}};
+  ['G5-y','G5-x','G5-sp','G5-yon','G5-op','G5-on'].forEach(id=>el(id).addEventListener(el(id).type==='range'?'input':'change',()=>draw()));
+  ['VF-tur','VF-yon','VF-n'].forEach(id=>el(id).addEventListener('change',()=>{applyView();draw()}));
+  ['VF-lo','VF-hi'].forEach(id=>el(id).addEventListener('input',()=>{el(id+'v').textContent=el(id).value;clearTimeout(g5Bagla.t);g5Bagla.t=setTimeout(()=>{applyView();draw()},150)}));}
+setInterval(g5Bagla,700);
 function layerHTML(){return `
  <div class="y4d-pn" id="y4lay">
   <div class="y4d-r"><b style="color:var(--ya)">VOXLER KATMANLARI</b>
@@ -312,6 +353,26 @@ function layerHTML(){return `
    <label>eksen <select id="L-clipAx"><option value="x">X (genişlik)</option><option value="y" selected>Y (mesafe)</option><option value="z">Z (derinlik)</option></select></label>
    <input type="range" id="L-clipP" min="0" max="1" step="0.01" value="0.5">
    <label><input type="checkbox" id="L-clipFlip"> Diğer taraf</label>
+  </div>
+  <div class="y4d-r" id="y4vf"><b style="color:var(--ya)">VOXLER FİLTRE</b>
+   <label>filtre <select id="VF-tur"><option value="yok">Yok</option><option value="ort">Ortalama (Average)</option><option value="med">Ortanca (Median)</option><option value="min">En küçük (Minimum)</option><option value="max">En büyük (Maximum)</option><option value="std">Std sapma (Std Dev)</option><option value="ara">Aralık (Range)</option><option value="grad">Kenar / Eğim (Gradient)</option><option value="lap">Laplace (keskinleştir)</option></select></label>
+   <label>yön <select id="VF-yon"><option value="3d">3D</option><option value="xy">XY (üstten, her derinlik)</option><option value="xz">XZ (hatlar arası)</option><option value="yz">YZ (hat boyunca)</option></select></label>
+   <label>pencere <select id="VF-n"><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></label>
+  </div>
+  <div class="y4d-r">
+   <b style="color:var(--ya)">ELEME (Exclusion)</b>
+   <label>en az <input type="range" id="VF-lo" min="0" max="95" value="0"><span class="v" id="VF-lov">0</span></label>
+   <label>en çok <input type="range" id="VF-hi" min="5" max="100" value="100"><span class="v" id="VF-hiv">100</span></label>
+  </div>
+  <div class="y4d-r" id="y4g5"><b style="color:var(--ya)">5D: GR-4 KATMANI</b>
+   <button class="y4d-g" type="button" id="G5-ac">📂 GR-4 CSV ekle</button>
+   <label>GR-4 başı: mesafe <input id="G5-y" type="number" step="0.1" value="0" style="width:58px"> m</label>
+   <label>genişlik <input id="G5-x" type="number" step="0.1" value="0" style="width:58px"> m</label>
+   <label>nokta aralığı <input id="G5-sp" type="number" step="0.05" value="0.3" style="width:58px"> m</label>
+   <label>GR-4 x yönü <select id="G5-yon"><option value="y">GPR hat boyunca</option><option value="x">GPR genişlik</option></select></label>
+   <label>opaklık <input type="range" id="G5-op" min="0.2" max="1" step="0.05" value="0.75"></label>
+   <label><input type="checkbox" id="G5-on" checked> göster</label>
+   <span class="v" id="G5-bil">GR-4 yok</span><input type="file" id="G5-f" accept=".csv,.txt,.dat" hidden>
   </div>
  </div>`}
 function wireLayers(){
@@ -649,7 +710,7 @@ function setPal(p){P=p;LUT=lut(LY.rev?p.cs.map(c=>[1-c[0],c[1]]).reverse():p.cs)
 function setView(v){VIEW=v;q('#y4raw').setAttribute('aria-pressed',v==='raw');q('#y4nice').setAttribute('aria-pressed',v==='nice');applyView();draw()}
 function applyView(){if(!C||C.gr4)return;C.ver=(C.ver||0)+1;setTimeout(gprTargets,0);const nice=PRO&&VIEW==='nice',sg=+q('#y4smo').value,g=+q('#y4con').value;
   if(C.sphere){if(!C.qRaw){C.qRaw=C.q;C.mapRaw=C.map}if(nice)niceSphere(C,sg,g);else{C.q=C.qRaw;C.map=C.mapRaw}}
-  else{if(!C.raw)C.raw=C.data.slice();C.data=nice?niceCube(C,sg,g):C.raw.slice()}}
+  else{if(!C.raw)C.raw=C.data.slice();C.data=nice?niceCube(C,sg,g):C.raw.slice();vfUygula(C)}}
 function msg(t,e){const m=q('#y4msg');m.textContent=t;m.className='y4d-m'+(e?' e':'')}
 function setCube(c){stopAnim();C=c;REFMODE=false;Z2.s=1;Z2.x=0;Z2.y=0;if(window.innerWidth<=900)setTimeout(()=>q('#y4c3').scrollIntoView({behavior:'smooth',block:'start'}),60);q('#y4g4').hidden=!C.gr4;q('#y4tools').hidden=!(C.gr4||C.sphere);q('#y4skyl').hidden=q('#y4cmpl').hidden=!C.sphere;q('#y4ref').setAttribute('aria-pressed','false');if(C.sphere){C.sky=q('#y4sky').checked;sphereCalc(C)}q('#y4anom').hidden=!C.gr4&&(C.sphere||!C.data);reveal={kind:'none',k:0};q('#y4dep').max=(C.nz||50)-1;q('#y4dep').value=(C.nz||50)-1;q('#y4i').textContent=C.info;applyView();draw()}
 let FOLDER=[];
@@ -800,7 +861,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   const btn=document.createElement('button');btn.id='prArBtn';btn.textContent='📱 Proton AR / çekim yeri';{const st=document.createElement('style');st.textContent='@media(max-width:900px){#prArBtn{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}@media(min-width:901px){#prArBtn{left:auto!important;right:10px!important}}';document.head.appendChild(st)}
   btn.style.cssText='position:fixed;left:10px;bottom:10px;z-index:200000;background:#6c4bb4;color:#fff;border:0;border-radius:12px;padding:12px 14px;font:700 14px system-ui;box-shadow:0 4px 14px #0008';
   const pan=document.createElement('div');pan.id='prPan';
-  pan.innerHTML='<div class="prK"><b>📱 PROTON AR / ÇEKİM YERİ · Sürüm 51</b><button id="prKapat">✕</button></div>'+
+  pan.innerHTML='<div class="prK"><b>📱 PROTON AR / ÇEKİM YERİ · Sürüm 52</b><button id="prKapat">✕</button></div>'+
    '<div class="prN">PROTON_CEKIM kayıt klasöründen <b>zemin_plani.dat</b> ve <b>0_BILGI.txt</b> dosyalarını birlikte seç.</div>'+
    '<input id="prDosya" type="file" multiple accept=".dat,.txt,text/plain,*/*"><div id="prBilgi" class="prN"></div>'+
    '<canvas id="prPlan" width="300" height="300"></canvas>'+

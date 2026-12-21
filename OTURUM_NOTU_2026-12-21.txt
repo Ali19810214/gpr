@@ -1,0 +1,10 @@
+OTURUM 21-22.12.2026 — yapılanlar (yeni sohbette buradan devam)
+Siteye yüklenenler (github Ali19810214/gpr):
+- dedektor.html Sürüm 79–83: demir kesme hatası düzeltildi (seçili olmayan/KES'li daha yakın hedef → ötmez; KES toplam yüzde), hedef yedekle/geri yükle,
+  22-24 ayar geri, folyo/alüminyum ÖTMESİN'den çıktı, 📍 Nokta Defteri (GPS kayıt, kazıldı, internetsiz harita, CSV/GPX), 🔎 Çukur kontrolü
+- gr4.html Sürüm 82: Gönder menüsü (hepsi / CSV orijinal / CSV ince / GRD Surfer / PNG / telefona kaydet)
+- gpr.html (GPR Otomatik) Sürüm 79: analiz sonuçları 📤 Gönder (her CSV, hepsini gönder, Voxler-Surfer zip)
+- 4D_PRO.html Sürüm 52: VOXLER FİLTRE (ortalama, ortanca, min, max, std, aralık, kenar/eğim, Laplace; 3D/XY/XZ/YZ; pencere 3/5/7),
+  ELEME (Exclusion), 5D GR-4 KATMANI (GPR 3D üstüne GR-4, çakışan yerde halka).
+GPR/GR-4 çekim sonuçları: bilgisayarda ARSIV\2026-12-21 Tura aka evi GPR GR4 ORNEK (NOT.txt'de bilinen gerçekler = örnek/referans)
+Sonraki: PI dedektör devam.
