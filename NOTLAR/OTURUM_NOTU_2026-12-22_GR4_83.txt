@@ -1,0 +1,7 @@
+22.12.2026 — GR-4 CANLI ÇEKİM Sürüm 83 (gr4.html)
+Şikayet: AR çekimi bitince çekim AR'da bulunamıyor; AR resimleri yarım; ertesi gün aynı yere gidip görmek istiyor.
+1) AR içinde "📁 Çekimler": kayıtlı çekimi AR'dan çıkmadan aç. Ekranda çekim yoksa liste kendisi açılır.
+2) 📍 ve ➡ basılınca kamera resmi çekimle saklanır (kayıt.arFoto.kose / .yon). Ertesi gün yarı saydam görünür. GPS uzaklık + yön.
+3) 📸 alanın tamamı kadrajda değilse bekler, girince kendisi çeker; 2. basış = böyle çek. Yazılar resmin dışında.
+4) Çekim bitince GPS beklenmeden kaydedilir; her hat sonunda ara kayıt.
+Sahte AR ile masaüstü Chrome'da denendi. Gerçek telefonda henüz denenmedi. Siteye yüklendi: 22.12.2026.
