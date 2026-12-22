@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UYDU TEK · Sürüm 2</title>
+<title>UYDU TEK · Sürüm 3</title>
 <link rel="icon" href="uydu-192.png">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -33,16 +33,17 @@ fieldset{border:1px solid var(--cz);border-radius:10px;margin:0 0 10px;padding:8
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 2</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
+<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 3</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
 <div id="govde"><div id="ana"><div id="harK"><div id="har"><button id="tb" aria-label="Fotoğrafı değiştir">🗺 Bing</button></div><div id="per"><i>⇔</i></div></div>
 <div id="pan">
 <fieldset><legend>📍 YER</legend><div class="sr"><input id="ko" placeholder="38.769013, 65.793905" aria-label="Enlem, boylam"><button id="git" class="ye">Git</button><button id="gps" aria-label="Bulunduğum yer">📍</button></div></fieldset>
-<fieldset><legend>📐 EN × BOY (m)</legend><div class="sr" id="ol"></div><div class="ol2"><label>EN ↔<input id="en" type="number" min="5" max="400" step="any" inputmode="decimal"></label><button id="tak" aria-label="En ile boyu değiştir">⇄</button><label>BOY ↕<input id="boy" type="number" min="5" max="400" step="any" inputmode="decimal"></label></div></fieldset>
+<fieldset><legend>📐 EN × BOY (m)</legend><div class="sr" id="ol"></div><div class="ol2"><label>EN ↔<input id="en" type="number" min="5" max="400" step="any" inputmode="decimal"></label><button id="tak" aria-label="En ile boyu değiştir">⇄</button><label>BOY ↕<input id="boy" type="number" min="5" max="400" step="any" inputmode="decimal"></label></div><div class="sr" style="margin-top:10px"><button id="ciz" class="ye" style="flex:1 1 60%;min-height:46px">✏️ ELLE ÇİZ</button><button id="duz" style="flex:1 1 30%" hidden>▭ Düz alan</button></div></fieldset>
 <button id="tara" class="ye">▶ HEPSİNİ TARA</button><div id="dur">Yeri yaz ya da haritaya dokun.</div>
 <fieldset id="sonF" hidden><legend>🎯 ORTAK YERLER</legend><div class="sr"><label>En az <select id="enAz"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select> yöntem</label><button id="kml">⇩ KML</button><button id="csv">⇩ CSV</button></div><div id="lis" style="margin-top:8px"></div></fieldset>
 <fieldset><legend>🧭 YÖNTEMLER</legend><div id="kay"></div></fieldset>
 </div></div></div>
 <script src="leaflet.js"></script>
+<script src="alan_ciz.js?v=269"></script>
 <script>
 "use strict";
 const $ = i => document.getElementById(i), kis = (v, a, b) => Math.min(b, Math.max(a, v)), bekle = t => new Promise(r => setTimeout(r, t));
@@ -52,7 +53,7 @@ let yerNo = 1; // yer her değişince artar; program açılınca yeni yere gider
 // ---------- programlar (her biri kendi sayfasında da duruyor) ----------
 const yaz = (w, id, v) => { const e = w.document.getElementById(id); e.value = v; if (e.onchange) e.onchange({target: e}); e.dispatchEvent(new Event("change", {bubbles: true})); }, bas = (w, id) => w.document.getElementById(id).click(), kos = () => Y.la.toFixed(6) + ", " + Y.lo.toFixed(6);
 const PROG = {
-  surfer: {ad: "🗺 SURFER OTO", url: () => `surfer_oto.html?mod=terra&ko=${Y.la},${Y.lo}`, hazir: w => w.AT && w.document.getElementById("atEn"), git: w => w.AT.olcu(Y.en, Y.boy, [Y.la, Y.lo])},
+  surfer: {ad: "🗺 SURFER OTO", url: () => `surfer_oto.html?mod=terra&ko=${Y.la},${Y.lo}`, hazir: w => w.AT && w.document.getElementById("atEn"), git: w => Y.cok ? w.AT.cokKoy(Y.cok) : w.AT.olcu(Y.en, Y.boy, [Y.la, Y.lo])},
   arazi: {ad: "📡 ARAZİ TARAMA", url: () => `arazi_tarama.html?lat=${Y.la}&lon=${Y.lo}`, hazir: w => w.AT && w.AT.tamTara, git: w => { yaz(w, "aW", Math.max(20, Y.en)); yaz(w, "aH", Math.max(20, Y.boy)); w.document.getElementById("ara").value = kos(); bas(w, "git"); }},
   uzak: {ad: "🛰 UZAKTAN İZ", url: () => "uzaktan_iz.html", hazir: w => w.UZ, git: w => { w.document.getElementById("gW").value = Math.max(10, Y.en); w.document.getElementById("gL").value = Math.max(10, Y.boy); w.document.getElementById("koor").value = kos(); bas(w, "git"); }},
   akinci: {ad: "⚡ AKINCI GİBİ", url: () => "akinci_gibi.html", hazir: w => w.AK, git: w => { yaz(w, "ko", kos()); yaz(w, "en", Y.en); yaz(w, "boyu", Y.boy); yaz(w, "ara", Math.max(.5, Math.round(Math.sqrt(Y.en * Y.boy / 1200) * 2) / 2)); bas(w, "koGit"); }},
@@ -75,12 +76,14 @@ const kutu = () => [[Y.la - Y.boy / 2 / MLA, Y.lo - Y.en / 2 / mlo(Y.la)], [Y.la
 function perde() { const a = SONUC.length > 0, z = har.getSize(), o = har.containerPointToLayerPoint([0, 0]), b = har.containerPointToLayerPoint([z.x * pf, z.y]); $("per").style.display = a ? "block" : "none"; $("per").style.left = pf * 100 + "%"; har.getPane("iz").style.clip = a ? `rect(${o.y}px,${b.x}px,${b.y}px,${o.x}px)` : ""; }
 har.on("move zoomend resize", () => perde()); L.DomEvent.disableClickPropagation($("per")); $("per").onpointerdown = e => { e.preventDefault(); $("per").setPointerCapture(e.pointerId); $("per").onpointermove = q => { const r = $("har").getBoundingClientRect(); pf = kis((q.clientX - r.left) / r.width, .01, .99); perde(); }; }; $("per").onpointerup = $("per").onpointercancel = () => { $("per").onpointermove = null; };
 const yv = v => Math.round(v * 10) / 10; const OL = ["10x10", "10x20", "20x20", "20x30", "30x30", "50x50", "100x100"]; $("ol").innerHTML = OL.map(o => `<button data-o="${o}">${o.replace("x", "×")}</button>`).join("");
-function yerKoy(la, lo, uc) { if (CAL) { dur("Tarama bitsin ya da ⏹ Dur'a bas."); yerYaz(); return; } if (la !== Y.la || lo !== Y.lo || yerKoy.o !== Y.en + "x" + Y.boy) { yerNo++; ham = []; for (const k in DR) delete DR[k]; topla(); } Y.la = la; Y.lo = lo; yerKoy.o = Y.en + "x" + Y.boy; LS.set("yer", Y); yerYaz(); if (kare) kare.remove(); kare = L.rectangle(kutu(), {color: "#ffd000", weight: 2, fill: false, dashArray: "6 5", interactive: false}).addTo(har); if (uc) har.fitBounds(kutu(), {padding: [24, 24], maxZoom: 21, animate: false}); kayYaz(); }
-function yerYaz() { $("ko").value = kos(); $("en").value = yv(Y.en); $("boy").value = yv(Y.boy); $("ol").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.o === yv(Y.en) + "x" + yv(Y.boy))); }
-function olcu(e, b) { if (CAL) { yerYaz(); return; } Y.en = kis(yv(+e) || 20, 5, 400); Y.boy = kis(yv(+b) || 30, 5, 400); yerKoy(Y.la, Y.lo, true); dur(`Alan ${Y.en} × ${Y.boy} m`); }
+const AC = ALANCIZ(har, t => dur(t)), cokKoy = Q => { if (CAL) return; const k = ALANCIZ.kutu(Q); Y.cok = Q; Y.en = Math.max(5, k.en); Y.boy = Math.max(5, k.boy); yerKoy.o = ""; yerKoy(k.la, k.lo, true); dur(`Elle çizilen alan: ${Q.length} köşe, ${Math.round(ALANCIZ.alan(Q))} m²`); };
+function yerKoy(la, lo, uc) { if (CAL) { dur("Tarama bitsin ya da ⏹ Dur'a bas."); yerYaz(); return; } if (la !== Y.la || lo !== Y.lo || yerKoy.o !== Y.en + "x" + Y.boy) { yerNo++; ham = []; for (const k in DR) delete DR[k]; topla(); } if (Y.cok) { const k = ALANCIZ.kutu(Y.cok), d = Math.hypot((la - k.la) * MLA, (lo - k.lo) * mlo(la)); if (d > 300) Y.cok = null; else if (d > .3) Y.cok = ALANCIZ.tasi(Y.cok, la - k.la, lo - k.lo); } Y.la = la; Y.lo = lo; yerKoy.o = Y.en + "x" + Y.boy; LS.set("yer", Y); yerYaz(); if (kare) kare.remove(); AC.tutac(Y.cok || null, cokKoy); $("duz").hidden = !Y.cok; kare = (Y.cok ? L.polygon : L.rectangle)(Y.cok || kutu(), {color: "#ffd000", weight: 2, fill: false, dashArray: "6 5", interactive: false}).addTo(har); if (uc) har.fitBounds(kutu(), {padding: [24, 24], maxZoom: 21, animate: false}); kayYaz(); }
+function yerYaz() { $("ko").value = kos(); $("en").value = yv(Y.en); $("boy").value = yv(Y.boy); $("ol").querySelectorAll("button").forEach(b => b.classList.toggle("on", !Y.cok && b.dataset.o === yv(Y.en) + "x" + yv(Y.boy))); }
+$("ciz").onclick = () => { if (CAL) { dur("Önce tarama bitsin ya da ⏹ DUR'a bas."); return; } AC.basla(cokKoy); }; $("duz").onclick = () => olcu(Y.en, Y.boy);
+function olcu(e, b) { if (CAL) { yerYaz(); return; } Y.cok = null; yerKoy.o = ""; Y.en = kis(yv(+e) || 20, 5, 400); Y.boy = kis(yv(+b) || 30, 5, 400); yerKoy(Y.la, Y.lo, true); dur(`Alan ${Y.en} × ${Y.boy} m`); }
 const koOku = t => { const m = t.match(/@?(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/); if (!m) return null; const a = +m[1].replace(",", "."), b = +m[2].replace(",", "."); return Math.abs(a) <= 85 && Math.abs(b) <= 180 ? [a, b] : null; };
 $("git").onclick = $("ko").onchange = () => { const k = koOku($("ko").value); k ? yerKoy(...k, true) : dur("⚠ Koordinat anlaşılmadı. Örnek: 38.769013, 65.793905"); }; $("gps").onclick = () => { dur("Konum aranıyor…"); navigator.geolocation.getCurrentPosition(p => { yerKoy(p.coords.latitude, p.coords.longitude, true); dur(`Konum bulundu (±${Math.round(p.coords.accuracy)} m)`); }, () => dur("⚠ Konum alınamadı."), {enableHighAccuracy: true, timeout: 15000}); };
-$("ol").querySelectorAll("button").forEach(b => b.onclick = () => olcu(...b.dataset.o.split("x"))); $("en").onchange = $("boy").onchange = () => olcu($("en").value, $("boy").value); $("tak").onclick = () => olcu(Y.boy, Y.en); har.on("click", e => yerKoy(e.latlng.lat, e.latlng.lng));
+$("ol").querySelectorAll("button").forEach(b => b.onclick = () => olcu(...b.dataset.o.split("x"))); $("en").onchange = $("boy").onchange = () => olcu($("en").value, $("boy").value); $("tak").onclick = () => olcu(Y.boy, Y.en); har.on("click", e => { if (!AC.dokun(e.latlng.lat, e.latlng.lng)) yerKoy(e.latlng.lat, e.latlng.lng); });
 // ---------- yöntemler: hepsi aynı yerde sırayla çalışır, sonuç [{la, lo, w, h, g}] ----------
 const surf = async (y, w) => { const D = w.AT.durum(), A = D.A, e = {yontem: A.yontem, cift: A.cift, dual: A.dual, mod: A.mod}; Object.assign(A, {yontem: y, cift: 0, mod: 1, dual: 0}); try { await w.AT.calistir(true); const {V, S} = w.AT.durum(), d = w.document.getElementById("atD").textContent; if (/⚠/.test(d) || !S.length) throw new Error(d.replace(/^.*⚠\s*/, "") || "veri yok"); return w.AT.lekeler().map(q => ({la: V.la + q.dy / MLA, lo: V.lo + q.dx / mlo(V.la), w: q.en, h: q.bo, g: q.say * 10 + Math.sqrt(q.en * q.bo)})); } finally { Object.assign(A, e); } };
 const YON = {
@@ -94,9 +97,9 @@ const YON = {
 const SECIM = Object.assign(Object.fromEntries(Object.keys(YON).map(k => [k, 1])), LS.get("secim", {})), DR = {}; let CAL = false, DURDUR = false, ham = [], SONUC = [];
 function dur(t) { yaz2($("dur"), t); }
 function kayYaz() { $("kay").innerHTML = Object.entries(YON).map(([k, y]) => `<label><input type="checkbox" data-y="${k}" ${SECIM[k] ? "checked" : ""}><span>${y.ad}</span><small class="${DR[k] ? DR[k].c : ""}">${DR[k] ? DR[k].t : ""}</small></label>`).join(""); $("kay").querySelectorAll("input").forEach(e => e.onchange = () => { SECIM[e.dataset.y] = +e.checked; LS.set("secim", SECIM); }); }
-const yaric = () => kis(Math.max(Y.en, Y.boy) / 12, 1.2, 8), siniri = () => kis(Math.round(Y.en * Y.boy / (Math.PI * yaric() ** 2) / 8), 3, 20); // yöntem başına en güçlü birkaç yer: çok nokta alınırsa rastgele çakışır
+const yaric = () => kis(Math.max(Y.en, Y.boy) / 12, 1.2, 8), siniri = () => kis(Math.round((Y.cok ? ALANCIZ.alan(Y.cok) : Y.en * Y.boy) / (Math.PI * yaric() ** 2) / 8), 3, 20); // yöntem başına en güçlü birkaç yer: çok nokta alınırsa rastgele çakışır
 async function hepsi() { if (CAL) { DURDUR = true; dur("Bu yöntem bitince duracak…"); $("tara").disabled = true; return; } const L0 = Object.keys(YON).filter(k => SECIM[k]); if (!L0.length) { dur("⚠ En az bir yöntem seç."); return; } CAL = true; DURDUR = false; ham = []; for (const k in DR) delete DR[k]; topla(); $("tara").textContent = "⏹ DUR"; $("tara").classList.add("dur"); const t0 = Date.now();
-  for (const [i, k] of L0.entries()) { if (DURDUR) { DR[k] = {t: "yapılmadı", c: ""}; continue; } const y = YON[k]; DR[k] = {t: "⏳ çalışıyor…", c: "is"}; kayYaz(); dur(`${i + 1} / ${L0.length}: ${y.ad}`); try { const w = await ac(y.k), B = kutu(), pa = yaric() / 2 / MLA, po = yaric() / 2 / mlo(Y.la), R = (await Promise.race([y.f(w), bekle(300000).then(() => { throw new Error("5 dakikada bitmedi"); })])).filter(q => q.la > B[0][0] - pa && q.la < B[1][0] + pa && q.lo > B[0][1] - po && q.lo < B[1][1] + po).sort((a, b) => b.g - a.g), S = R.slice(0, siniri()); ham.push(...S.map((q, j) => ({...q, y: k, s: j}))); DR[k] = {t: S.length ? `✓ ${S.length} yer` + (R.length > S.length ? ` (${R.length} içinden)` : "") : "✓ iz yok", c: "ok"}; } catch (e) { DR[k] = {t: "⚠ " + String(e && e.message || e).slice(0, 90), c: "hata"}; } kayYaz(); topla(); }
+  for (const [i, k] of L0.entries()) { if (DURDUR) { DR[k] = {t: "yapılmadı", c: ""}; continue; } const y = YON[k]; DR[k] = {t: "⏳ çalışıyor…", c: "is"}; kayYaz(); dur(`${i + 1} / ${L0.length}: ${y.ad}`); try { const w = await ac(y.k), B = kutu(), pa = yaric() / 2 / MLA, po = yaric() / 2 / mlo(Y.la), R = (await Promise.race([y.f(w), bekle(300000).then(() => { throw new Error("5 dakikada bitmedi"); })])).filter(q => q.la > B[0][0] - pa && q.la < B[1][0] + pa && q.lo > B[0][1] - po && q.lo < B[1][1] + po && (!Y.cok || ALANCIZ.ic(Y.cok, q.la, q.lo))).sort((a, b) => b.g - a.g), S = R.slice(0, siniri()); ham.push(...S.map((q, j) => ({...q, y: k, s: j}))); DR[k] = {t: S.length ? `✓ ${S.length} yer` + (R.length > S.length ? ` (${R.length} içinden)` : "") : "✓ iz yok", c: "ok"}; } catch (e) { DR[k] = {t: "⚠ " + String(e && e.message || e).slice(0, 90), c: "hata"}; } kayYaz(); topla(); }
   CAL = false; $("tara").disabled = false; $("tara").textContent = "▶ HEPSİNİ TARA"; $("tara").classList.remove("dur"); const n = SONUC.filter(q => q.n > 1).length; dur(`Bitti (${Math.round((Date.now() - t0) / 1000)} sn): ${n} yerde en az 2 yöntem aynı izi buldu.`); if (AKTIF === "ortak" && SONUC.length) $("dur").scrollIntoView({block: "start"}); }
 $("tara").onclick = hepsi;
 // ---------- ortak yerler ----------
@@ -112,7 +115,7 @@ const indir = (ad, t, m) => { const a = document.createElement("a"); a.href = UR
 $("csv").onclick = () => indir(dosya("csv"), "\ufeffno,yontem_sayisi,enlem,boylam,en_m,boy_m,yontemler\n" + gor().map(k => [k.no, k.n, k.la.toFixed(7), k.lo.toFixed(7), k.w.toFixed(1), k.h.toFixed(1), `"${k.u.map(q => duz(YON[q.y].ad)).join(" + ")}"`].join(",")).join("\n"), "text/csv");
 $("kml").onclick = () => indir(dosya("kml"), `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>UYDU TEK</name>${gor().map(k => `<Placemark><name>${k.no} (${k.n} yöntem)</name><description>${k.u.map(q => duz(YON[q.y].ad)).join(", ")}</description><Point><coordinates>${k.lo.toFixed(7)},${k.la.toFixed(7)}</coordinates></Point></Placemark>`).join("")}</Document></kml>`, "application/vnd.google-earth.kml+xml");
 { const q = new URLSearchParams(location.search), a = +(q.get("lat") || NaN), b = +(q.get("lon") || NaN); har.setView([Y.la, Y.lo], 19); if (Number.isFinite(a) && Number.isFinite(b)) yerKoy(a, b, true); else yerKoy(Y.la, Y.lo, true); goster("ortak"); }
-window.UTEK = {Y, IF, ac, goster, hepsi, SONUC: () => SONUC, ham: () => ham, DR, SECIM, olcu, yerKoy};
+window.UTEK = {har, Y, IF, ac, goster, hepsi, SONUC: () => SONUC, ham: () => ham, DR, SECIM, olcu, yerKoy};
 </script>
 </body>
 </html>
