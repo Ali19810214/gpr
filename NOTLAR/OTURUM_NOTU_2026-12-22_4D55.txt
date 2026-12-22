@@ -1,0 +1,6 @@
+OTURUM 22.12.2026 — 4D PRO Sürüm 55
+Kullanıcı (12:28-12:31, Blok ekranı): "12'deki şey renkte gözükmüyor, nedeni ne; başka çekimde kaybedebiliriz; derinlik 3 m gösteriyor, aşağıya inmiyor".
+SEBEP: Blok kendiliğinden 65 cm'den açılıyordu, 12 numara (9. hat demiri, ~20 cm) kesilen kısımdaydı; yumuşatma da tek hatlık küçük metali siliyordu. 3 m varsayılan sınırdı.
+YAPILAN: varsayılan derinlik = cihazın aldığı kadar; Filtre'de Görünen derinlik 1,5/3/5/Hepsi. Blok üst yüzü ve Cisim tabanı = bütün derinliklerin en güçlüsü. Renk "kaç kat"a bağlı (ust2, katV): hedef sınırı sarı.
+İşaretler iğne: ucu tam yerinde, yanında cm. Metre yazıları üst kenarda (eğik bakışta kaymaz). "Farklı uzunluk"ta hat ucu, hattın kendi boyundan. Hedef, en güçlü hattına konur (0,8).
+DENEME: gerçek t1–t14: 5/5 hedef haritada ve hacimde renkli; yapay 6 metalden 5'i + işaretli cihaz kalkması; metalsiz 2 yanlış (biri işaretli). JS hata 0.
