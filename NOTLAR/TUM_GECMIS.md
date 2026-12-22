@@ -884,3 +884,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Süzgeçlerin iç sırası videoda görünmüyor; bizimki: ham − 7×7 yumuşak ×Geçiş (Mod 2'de önce First Derivative) → Threshold Averaging / Median / Upper Quartile → Stat → |değer| → kapama 5×5. Yükseklikte 5 cm'den küçük fark renklenmez.
 - Deneme: yapay arazide hendek ve tümsek yerinde, düz arazide 12/12 boş. CANLI SİTEDE gerçek veriyle (38.849894, 66.583368, Alfa yerleşik tarayıcı): YÖNTEM 1, 2, 3 → 12'şer resim, JS hata 0.
 - Alfa site klasörü eskiydi (17.12), 10 dosya yenilendi, 8 yeni dosya eklendi; arşiv: ARSIV\GPR_ARSIV_256_SurferOto13.zip.
+
+## s258 (22.12.2026) — SURFER OTO 14: 🗺 alan görünümü (alan_goz.js) — siteye yüklendi 12:27
+- Kullanıcı (12:21, 3 ekran resmi, "Koordinattan" sonucu 60 m): resimleri çekim alanının üstüne getiremiyorum, altına düğme ekle; 4 süzgeç (Pürüzsüzleştir, Delikleri doldur, Anomaliyi vurgula, Gürültüyü sil) kaydırıcı olsun, alttan yukarı çekince gelsin; görüntü büyüsün; renkler de orada olsun.
+- Yapılan: her sonuç resminin altında tek düğme → tam ekran harita + alttan çekilen panel (geniş ekranda sağda). 9 kaydırıcı, bütün renk skalaları şerit olarak, ters renk, çizgiler aç/kapa, PNG, KMZ, sıfırla. Süzgeç her seferinde ham ızgaradan hesaplanır; renk aralığı ham aralıkta sabit. #har DOM'da taşınıp geri konur; açıkken dokunmak yeri değiştirmez; geri tuşu kapatır. Kapanınca "🎛 … (ayarladığım)" katmanı haritada kalır. Araç çubuğundaki Izgara süzgeci düğmesi de bunu açar (AUTO TERRA dahil).
+- Delikleri doldur: NaN doldurma + morfolojik kapama. Cihaz dosyasında Z sütunu hep aynıysa değişen sütun (c) seçilir.
+- Deneme: Chromium 412 / 1366 px yapay fotoğraf; CANLI SİTEDE 38.849894, 66.583368, 60 m: 8 fotoğraf, 6 katman, JS hata 0. Arşiv: ARSIV\GPR_ARSIV_258_SurferOto14.zip.
