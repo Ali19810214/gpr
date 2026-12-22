@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s257 (22.12.2026): 4D PRO 54 — WebGL2 çizim, Cisim/Blok/Dilim/Üstten/Kesit, küçük panel.
 // s256 (22.12.2026): SURFER OTO 13 — auto_terra.js, AUTO TERRA (Deep Scan + Surfer Pro Dual).
 // s255 (22.12.2026): 4D PRO 53 — alttan panel, hedef numaraları, migrasyon, sığ hedef.
 // s253 (20.12.2026): SURFER OTO 12 — haritadaki katmana ızgara süzgeci.
