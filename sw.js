@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s260 (22.12.2026): SURFER OTO 15 — AUTO TERRA küçük alan (40 m altı) fotoğrafla, "İz yok" yazısı.
 // s259 (22.12.2026): 4D PRO 55 — her hedef renkli, iğne işaret, tam derinlik.
 // s258 (22.12.2026): SURFER OTO 14 — alan_goz.js (tam ekran alan görünümü, kaydırıcı süzgeçler).
 // s257 (22.12.2026): 4D PRO 54 — WebGL2 çizim, Cisim/Blok/Dilim/Üstten/Kesit, küçük panel.
