@@ -1,0 +1,8 @@
+22.12.2026 — GPR OTOMATİK 81, GR-4 CANLI ÇEKİM 85 (kazi.js, s271)
+Kaynak: "Define piyasası bitti" videosu (Atılgan Teknoloji). Videodan alınan 3 fikir, kendi kodumuzla yapıldı.
+1) ❓ Neden?: her hedefin ölçülen / hesaplanan değerleri. Hesaplara dokunulmadı, yalnız gösterir.
+2) ⛏ Kazı defteri: Doğru, buydu / Yanlış, başka şeydi / Boş çıktı + gerçek derinlik. localStorage "kaziDefteri" (telefonda / bilgisayarda ayrı). Yedekle / Yedeği aç / CSV.
+   Benzer eski kazı: aynı cihaz, derinlik ±%35, genişlik ±%50. Derinlik otomatik DÜZELTİLMEZ, 3+ kazıda yalnız oran yazılır.
+   Bilinen 7 eski sonuç içinde hazır (tandır 3 m, küp 5 m, su borusu 1,16 m ...). Ölçüleri saklanmadığı için yalnız derinlikle eşleşir.
+3) 🎯 3 yönden git: üç taş, aralar metreyle ölçülür, orta nokta = 1-2 ortasından 3. taşa doğru yolun üçte biri.
+Denendi: masaüstü Chrome, yapay SEG-Y + GR-4 CSV + sahte GPS. Gerçek telefonda / arazide henüz denenmedi.
