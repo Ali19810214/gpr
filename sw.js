@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s263 (22.12.2026): 4D PRO 56 — geniş izler (kazılmış/dolgu yer, tandır) ayrı aranır.
 // s262 (22.12.2026): SURFER OTO 17 — AUTO TERRA en × boy (dikdörtgen alan).
 // s261 (22.12.2026): SURFER OTO 16 — AUTO TERRA resimlerinde haritada kaydırıcı süzgeçler.
 // s260 (22.12.2026): SURFER OTO 15 — AUTO TERRA küçük alan (40 m altı) fotoğrafla, "İz yok" yazısı.
