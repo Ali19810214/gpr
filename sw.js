@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s268 (22.12.2026): UYDU TEK 2 — yükseklik yöntemi 40×40 m altında sayılmaz; SURFER OTO 21 — yıllar resmi yerine oturtuldu.
 // s267 (22.12.2026): UYDU TEK 1 (uydu_tek.html) — uydu programları tek pencerede; SURFER OTO 20 — yöntem ve mod düzeltmesi, yıllar yöntemi.
 // s266 (22.12.2026): SURFER OTO 19 — Yöntem, Zoom, Grid, Mod JEOLİDAR'ı da değiştirir; perde 12 resimde ve ızgarada.
 // s265 (22.12.2026): GPR OTOMATİK 80 — CANLI ALAN (çekerken üstten renkli harita, X+Y ızgara, işaret/boru), 5D/AR hızı radar cetveliyle aynı.
