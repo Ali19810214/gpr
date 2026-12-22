@@ -890,3 +890,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yapılan: her sonuç resminin altında tek düğme → tam ekran harita + alttan çekilen panel (geniş ekranda sağda). 9 kaydırıcı, bütün renk skalaları şerit olarak, ters renk, çizgiler aç/kapa, PNG, KMZ, sıfırla. Süzgeç her seferinde ham ızgaradan hesaplanır; renk aralığı ham aralıkta sabit. #har DOM'da taşınıp geri konur; açıkken dokunmak yeri değiştirmez; geri tuşu kapatır. Kapanınca "🎛 … (ayarladığım)" katmanı haritada kalır. Araç çubuğundaki Izgara süzgeci düğmesi de bunu açar (AUTO TERRA dahil).
 - Delikleri doldur: NaN doldurma + morfolojik kapama. Cihaz dosyasında Z sütunu hep aynıysa değişen sütun (c) seçilir.
 - Deneme: Chromium 412 / 1366 px yapay fotoğraf; CANLI SİTEDE 38.849894, 66.583368, 60 m: 8 fotoğraf, 6 katman, JS hata 0. Arşiv: ARSIV\GPR_ARSIV_258_SurferOto14.zip.
+
+## s260 + s261 (22.12.2026) — SURFER OTO 15 ve 16: AUTO TERRA küçük alan, haritada kaydırıcı süzgeç
+- Kullanıcı (14:10, Alfa'da Edge, 3 fotoğraf): 38.809201, 66.561953, ALAN 100 m² (10×10 m), YÖNTEM 1, zoom 12 → 6 resim düz renk; "küçük alanı niye taramıyor, renkler niye böyle". (14:13): "çıkan resimleri haritada gösterdi, böyle filtreleri de ekle oraya".
+- Neden (canlı sitede ölçüldü): z12 ve z15 yükseklikte 6/6 resim boş; yerel fark 5 cm eşiğinin altında, yükseklik verisinin gerçek noktası ~30 m. Aynı yer YÖNTEM 2 ile izli. Farklı düz renkler "12 renk" kutusu işaretli olduğu içindi.
+- s260: kenar < 40 m ise kendiliğinden fotoğraf + grid min(seçilen, kenar/80), en az 0.12 m. Boş resimde "İz yok". Kutu adı "Her resim ayrı renk".
+- s261: KMZ 1–12, haritadaki 🎛 Süzgeç ve 🎛 Haritada süz → alan_goz.js tam ekranı o resimle açar. Her katman kendi rengini (pal) taşır; JeoLidar katmanı duz:1.
+- Canlı deneme (aynı nokta, 100 m², YÖNTEM 1): 12/12 resimde iz, JS hata 0. İzlerin çoğu sol kenarda, fotoğraftaki gölge / duvar dibi sınırında. Arşiv: ARSIV\GPR_ARSIV_261_SurferOto16.zip.
