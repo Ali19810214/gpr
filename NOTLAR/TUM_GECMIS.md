@@ -921,3 +921,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Gerçek 21.12 çekimleriyle (t1–t14, a1–a4) denendi. Bulunan hata: yüzeyde sinyal doyunca ortanca sıfıra düşüyor, "Hepsi" yanlış kırmızı oluyordu. Düzeltme: izlerin yarısından çoğunun doyduğu ilk bölge "Hepsi"ye girmez (t çekiminde 49 cm), ölçek ortalamayla alttan sınırlı, sığ dilimde uyarı.
 - Yapay deneme: 60, 90, 140 cm hedefler 57, 87, 137 cm; hedefsiz zeminde en yüksek 1,1×. Tork bağlıyken DENENMEDİ.
 - YAPILMADI: Proceq'in AR kazı çukuru içinde sarı boru görünümü; RADAR+'a taşıma. Arşiv: ARSIV\GPR_ARSIV_265_CanliAlan.zip.
+
+## s266 (22.12.2026) — SURFER OTO 19: ayarlar JEOLİDAR'ı değiştirir, perde 12 resimde
+- Kullanıcı (15:53, telefon): "JEOLİDAR'da filtreleri değiştiriyorum, hiçbir şey değişmiyor". Neden: Yöntem, Zoom, Mod, Grid yalnız İŞLE'de okunuyordu; JeoLidar hep z15 yükseklikti. (15:54): "JEOLİDAR'daki kaydırıcıyı bizimkine de ekle, yana kaydırınca ızgarayı ve resimleri kapatsın".
+- jeoVeri(): Yöntem 1 Kriging, 2 uydu fotoğrafı parlaklık farkı, 3 yükseklik; Zoom 10–15; Grid hücre boyu. Mod 1 yükseklik, Mod 2 eğim (%), 1+2 kabartmalı yükseklik + ikinci katman eğim.
+- ayarDeg(): ayar değişince açık olan (JeoLidar ya da 12 resim) kendiliğinden yenilenir. JeoLidar açıkken değiştiyse resimler SURFER PRO DUAL sekmesine geçince yeniden işlenir. Format yalnız koordinatın yazılışıdır (WGS84 / UTM).
+- Perde: 12 resimde, tam ekranda (⇔ Perde düğmesi) ve ızgara + alan çerçevesinde ("izgara" bölmesi). SOTO.ic.perde(aç, yer, üst sınır), perdeDur().
+- 🎛 Süzgeç JeoLidar açıkken onu açar. Telefonda harita ayarların üstünde sabit kalır.
+- Deneme: Chromium 412 / 1366 px; canlı site 38.769013, 65.793905: 8 ayar değişikliği, 20×30 m 12/12 resimde iz, JS hata 0. Gerçek telefonda denenmedi. Arşiv: ARSIV\GPR_ARSIV_266_SurferOto19.zip.
