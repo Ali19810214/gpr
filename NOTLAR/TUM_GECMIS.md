@@ -911,3 +911,13 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Ölçü değişince harita o an yeniden çizilir. Renk aralığı en az 0.5 m (düz yer abartılmasın); fark metre olarak yazılır.
 - Yükseklik verisinin gerçek noktası ~30 m: 50 m altında resim yumuşak geçiştir, küçük ayrıntı çıkmaz.
 - Deneme: Chromium 412 / 1366 px; canlı site 38.809225, 66.561952, 6 ölçü (10×10 fark 0.85 m, 100×100 fark 4.25 m), JS hata 0. Telefonda denenmedi. Arşiv: ARSIV\GPR_ARSIV_264_SurferOto18.zip.
+
+## s265 (22.12.2026) — GPR OTOMATİK 80 + GPR VİZYON 3.49: 🟥 CANLI ALAN (canliAlanJs) — siteye yüklendi 15:20
+- Kullanıcı (13:29) 3 video verdi: 33886 = Proceq GS8000 (Screening Eagle), asıl istediği: canlı çekerken anında renkli görüntü. 33888 = HaritaPro V27 (uydu yükseklik verisi → Surfer; GPR değil). 33889 = KS Analysis/StoneAge → Voxler 4 (GPR değil).
+- Videodan alınan: Area Scan ekranı — üstten renkli plan çekim sürerken dolar, X+Y hatları numaralı, derinlik+kalınlık, nokta ve boru çizgisi. Zaten vardı: hat bitince 5D dilimler, AR, uydu haritasında GPS izi.
+- Hesap: arka plan = hattın ortancası; renk = derinliğin ortancasına oran, ekrana göre esnetilmez (kırmızı ≥ 4×). Hatlar arası doğrusal, Y ve X varsa büyük olan. Hat boyunca giden boru yalnız çapraz hatlarla görünür. Odometre yok: kayıtta yer ~tahmin, DURDUR'da kesin.
+- Telefon: h.yon / h.sira (x1…, y1…). 5D ve AR yalnız Y hatlarını alır. 5D, AR ve anomali GPS hızı G.hiz() oldu (önce 0,10 sabit).
+- PC 3.49: aynı modül, window.ALAN_HOST ile CL ve S.lines'a bağlı. k.yon, CL.xhat, CL.hbY; clKart, X hattı varsa ızgara kartı verir. Eski canlı görünümler yalnız Y hatlarını çizer. Eskisi SURUMLER klasöründe.
+- Gerçek 21.12 çekimleriyle (t1–t14, a1–a4) denendi. Bulunan hata: yüzeyde sinyal doyunca ortanca sıfıra düşüyor, "Hepsi" yanlış kırmızı oluyordu. Düzeltme: izlerin yarısından çoğunun doyduğu ilk bölge "Hepsi"ye girmez (t çekiminde 49 cm), ölçek ortalamayla alttan sınırlı, sığ dilimde uyarı.
+- Yapay deneme: 60, 90, 140 cm hedefler 57, 87, 137 cm; hedefsiz zeminde en yüksek 1,1×. Tork bağlıyken DENENMEDİ.
+- YAPILMADI: Proceq'in AR kazı çukuru içinde sarı boru görünümü; RADAR+'a taşıma. Arşiv: ARSIV\GPR_ARSIV_265_CanliAlan.zip.
