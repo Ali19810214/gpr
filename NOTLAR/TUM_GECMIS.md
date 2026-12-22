@@ -937,3 +937,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı (18:05): "yenilikleri araştır, uyduyla yapılan programların hepsini tek programda birleştir" → uydu_tek.html: 8 program tek pencerede, yer ortak; ▶ HEPSİNİ TARA 6 yöntem (Surfer fotoğraf / yıllar / renk, Uzaktan İz, Arazi Tarama, Akıncı yükseklik) sırayla; yarıçap max(en, boy)/12 (1,2–8 m) içinde birleşenler; yöntem başına en güçlü 3–20 yer (rastgele çakışma olmasın). Yükseklik 1600 m² altında sayılmaz.
 - Kullanıcı (18:26): "sadece kuzey güney, doğu batı çiziliyor, istediğim yeri elle çizsem" → alan_ciz.js: köşelere dokun, ✓ Bitti, köşeyi çek düzelt; maske yalnız içini işler (V.mask), renk sınırları da yalnız içten hesaplanır; ızgara en uzun kenara paralel. En çok 400 m.
 - Deneme: Chromium 412 / 1366 px; canlı site 38.769013, 65.793905: dört yöntem farklı, UYDU TEK 20×30 m 63 sn, elle 112 m² alanda dışarıda renk 0, JS hata 0. Gerçek telefonda denenmedi. Arşiv: ARSIV\GPR_ARSIV_269_UyduTek3.zip.
+
+## s270 (22.12.2026) — SURFER OTO 23: ayarlar haritanın altında
+- Kullanıcı (19:02, laptop fotoğrafı): "aşağıda çok boş yer kalıyor, ayarları bunun altına taşısan; kaydırıp haritayı kaybetmekten iyi".
+- 901 px ve üstünde JEOLİDAR ALANI + YÖNTEM AYARLARI (#atAlt) haritanın altında, sağda ANA / ARAÇLAR / KATMANLAR; 1366×650 pencerede hepsi tek ekrana sığıyor. Telefonda sıra aynı (harita yukarıda sabit). Yöntem kutusu tam satır. JEOLİDAR açıkken YÖNTEM 3 adı "Yükseklik".
+- Arşiv: ARSIV\GPR_ARSIV_270_SurferOto23.zip.
