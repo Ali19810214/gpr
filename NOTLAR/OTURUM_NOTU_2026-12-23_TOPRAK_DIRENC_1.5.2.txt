@@ -1,0 +1,6 @@
+23.12.2026 — TOPRAK DİRENÇ 1.5.2
+- 2 GEZEN KAZIK (pole-pole / ikiz kazık): A ve M taşınır, B ve N zıt yönlerde en az 20a uzakta sabit. rho = 2piR / ((1/a + 1/kök(a2+4b2))/2 - 1.5/u). Derinlik = 0,87a (Edwards). 4 kazıkta 0,5a.
+- İki düzen aynı listede karışmaz. CSV'ye duzen ve uzak_kazik_m eklendi.
+- 1.5.1: yeni simge (uygulama + site).
+- Site s272 GitHub'a git ile yüklendi: Claude bağlantısı Ali19810214 hesabına geçirildi (add_repo push artık çalışıyor).
+- Denendi: tarayıcıda yapay sinyal/ölçüm. Gerçek telefon, devre ve toprakta DENENMEDİ.

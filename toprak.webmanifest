@@ -1,0 +1,31 @@
+{
+ "name": "TOPRAK DİRENÇ",
+ "short_name": "Toprak Direnç",
+ "start_url": "./toprak_direnc.html",
+ "scope": "./",
+ "id": "toprak_direnc",
+ "display": "standalone",
+ "background_color": "#111111",
+ "theme_color": "#111111",
+ "lang": "tr",
+ "icons": [
+  {
+   "src": "toprak-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "toprak-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "toprak-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

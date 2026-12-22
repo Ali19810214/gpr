@@ -942,3 +942,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı (19:02, laptop fotoğrafı): "aşağıda çok boş yer kalıyor, ayarları bunun altına taşısan; kaydırıp haritayı kaybetmekten iyi".
 - 901 px ve üstünde JEOLİDAR ALANI + YÖNTEM AYARLARI (#atAlt) haritanın altında, sağda ANA / ARAÇLAR / KATMANLAR; 1366×650 pencerede hepsi tek ekrana sığıyor. Telefonda sıra aynı (harita yukarıda sabit). Yöntem kutusu tam satır. JEOLİDAR açıkken YÖNTEM 3 adı "Yükseklik".
 - Arşiv: ARSIV\GPR_ARSIV_270_SurferOto23.zip.
+
+- 23.12.2026 (s272): TOPRAK DİRENÇ 1.5.2 siteye kondu (toprak_direnc.html + TOPRAK_DIRENC.apk). 1.4.0 temel alındı; SİNYAL üretici/okuyucu, hedef derinlik, 8 frekans tarama, ANALİZ (çekim şekli, süzgeç, 3D/5D/7D), iletken uyarısı, 2 GEZEN KAZIK, yeni simge. Gerçek toprakta denenmedi. Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-23_TOPRAK_DIRENC_1.5.2.txt
