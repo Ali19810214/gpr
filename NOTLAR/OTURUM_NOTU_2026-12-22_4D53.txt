@@ -1,0 +1,16 @@
+OTURUM 22.12.2026 — 4D PRO Sürüm 53
+Kullanıcı (11:27, ekran resmi 14 hat · 5 m): "ayarlara inince resim kayboluyor, alttan kaydırınca gelsin" + "orada gördüğümüz metalleri analizde göremiyorum".
+BULUNAN SEBEPLER
+1) Hat uzunluğu 5 m varsayılanla açılmış; t1–t14 (21.12, beton avlu) 10 m idi → bütün mesafeler yarıya iniyordu.
+2) Derinlik 7 m / 50 hücre = ~13 cm; ilk ~40 cm hedef aramasına girmiyordu (9. hattaki 25 cm demir atlanıyordu).
+3) Migrasyon yoktu: tek metalin kolları 4–5 hedef gibi yazılıyordu. Resimde hedef işareti yoktu.
+4) Sağdan başlanan çekimde hat numarası ters yazılıyordu.
+5) 20 cm'den geniş güçlü yer "bozuk iz" diye silinebiliyordu.
+YAPILAN: alttan panel (duzen/panel), 3D/Üstten/İkisi, migre(), hedefAra() (güç = aynı derinlik ortancasının katı; hassasiyet çekimin gürültüsünden), numaralar, ★ bildiğim metal, uzunluk zorunlu, ilk 3 m varsayılan.
+6) EN ÖNEMLİ: "yüzey takibi" (F-align direct) en yüksek |genlik| tepesini izliyordu, izden ize çevrim atlıyor ve metali siliyordu
+   (t4 3,9 m: 10,3 kat → 3,7 kat). Artık aynı işaretli tepe ±6 örnek; düz toprak ve betonda takip kapalı.
+7) Migrasyon açıklığı dar (0,1+0,2z m): gerçek metaller kubbe değil dar çınlayan sütun. Çınlama bastırılmış + bastırılmamış ölçümün güçlüsü.
+   Gürültülü hat kendi ortancasına bölünür (t11). Hat sonu 80 cm ayrı bölüm; renk ölçeğine girmez.
+DENEME: GERÇEK t1–t14 (beton, 10 m, 0,10 m/ns): 5 hedef; 1 = t4 3,92 m 60 cm (21.12 analizindeki 1 no), 5 = t9 2,16 m 20 cm (GR-4 + Vanquish DEMİR).
+  Yapay 6 metal: 5'i güçlü listede (t5'teki zayıf olan değil) + 1 cihaz kalkması (işaretli) + 1 yan iz; metalsiz yapay veride 2 yanlış (biri işaretli kalkma).
+  Telefon dik/yatay, bilgisayar, sağdan başlama, GR-4, Proton açıldı. Telefonda (S25) denenmedi.

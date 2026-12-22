@@ -1,0 +1,6 @@
+OTURUM 22.12.2026 — 4D PRO Sürüm 54
+Kullanıcı (12:03, SGS "Volume + live sections / Stack the slices", GPR VİZYON üstten harita ve G-Portal resimleri): "onlar gibi yap, ekranı büyüt, altta 2 ayar görünsün, çok kasıyor, renkler belirgin olsun".
+YAPILAN: GH modülü (WebGL2, 3B doku, ışın yürütme): Cisim / Blok / Dilim / Üstten / Kesit; çerçeve, metre, hat no, işaretler üstte 2D tuvalde (#y4c3), GL #y4gl.
+Renk ölçeği hat uçları hariç iç bölgeden. Hat ucu yankısı Cisim'de soluk (Katman'dan kapanır). Yeni paletler Jeofizik (varsayılan), Harita. Panel 136 px (iki sürgü), Dosya/Hedefler daha yüksek.
+Hareket ederken çözünürlük 0,62; kare > 48 ms ise kendiliğinden düşer. Eski çizim: Katman > "Eski çizim (yavaş)"; WebGL2 yoksa kendiliğinden eski çizim.
+DENEME: gerçek t1–t14, telefon dik/yatay, bilgisayar, Normal/Pro, GR-4, Proton; JS hata 0. Yazılım ekran kartıyla denendi; S25'te hız ölçülmedi.
