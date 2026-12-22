@@ -1,0 +1,7 @@
+23.12.2026 — TOPRAK DİRENÇ 1.5.3
+- ARTI (+) düzeni: kullanıcının eski Conrad Geo X4 kullanımı gibi: cihaz ortada, dört yana eşit kablo (o 30 m kullanıyordu), uçlarda kazık.
+- A ile B KOMŞU uçlarda (kare dizi). Karşı karşıya olursa M-N farkı sıfıra yakın, sonuç vermez.
+- rho = pi R / (g(a kök2) - g(2a)), g(d) = (1/d + 1/kök(d2+4b2))/2, a = kol boyu, b = kazık boyu. b=0: rho = 15,17 a R. Derinlik = 0,638 a.
+- İki yön: kablolar bir kazık döner; kayıt = kök(rho1 rho2), fark kat olarak yazılır. CSV: duzen=arti, rho_yon1, rho_yon2.
+- 30 m kol: yaklaşık 19 m derin, tahmini M-N 0,2 mV; amfi şart.
+- Denendi: tarayıcıda 1-30 m kol yapay değer 50 -> 50,0; iki yönlü 12 noktalık çekim, CSV gidiş dönüş, eski düzenler. Gerçek telefon, devre ve toprakta DENENMEDİ.

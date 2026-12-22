@@ -944,3 +944,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Arşiv: ARSIV\GPR_ARSIV_270_SurferOto23.zip.
 
 - 23.12.2026 (s272): TOPRAK DİRENÇ 1.5.2 siteye kondu (toprak_direnc.html + TOPRAK_DIRENC.apk). 1.4.0 temel alındı; SİNYAL üretici/okuyucu, hedef derinlik, 8 frekans tarama, ANALİZ (çekim şekli, süzgeç, 3D/5D/7D), iletken uyarısı, 2 GEZEN KAZIK, yeni simge. Gerçek toprakta denenmedi. Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-23_TOPRAK_DIRENC_1.5.2.txt
+
+- 23.12.2026 (s273): TOPRAK DİRENÇ 1.5.3 — ARTI (+) kazık düzeni (kare dizi, iki yön). Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-23_TOPRAK_DIRENC_1.5.3.txt

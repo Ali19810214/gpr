@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s273 (23.12.2026): TOPRAK DİRENÇ 1.5.3 — ARTI (+) kazık düzeni.
 // s272 (22.12.2026): TOPRAK DİRENÇ 1.5.2 (toprak_direnc.html) — kulaklık çıkışı + 4 kazık.
 // s271 (22.12.2026): kazi.js — Neden?, kazı defteri, 3 yönden git (GPR OTOMATİK 81, GR-4 ÇEKİM 85).
 // s270 (22.12.2026): SURFER OTO 23 — bilgisayarda ayarlar haritanın altında.
