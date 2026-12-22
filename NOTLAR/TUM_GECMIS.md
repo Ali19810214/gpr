@@ -904,3 +904,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - AT.olcu(en, boy, [enlem, boylam]) tek giriş; "Odak" 25×25, "iki köşe" aracı artık dikdörtgen. Ölçü değişince eski sonuç haritadan silinir.
 - Küçük alan kuralı √(en×boy) < 40 m. Yerleşim (n × nh) ve fotoğraf kırpması dikdörtgen.
 - Deneme: Chromium 412 / 1366 px yapay yer; canlı site 38.809201, 66.561953: 10×20 ve 20×30, 12/12 resimde iz, JS hata 0. Telefonda denenmedi. Arşiv: ARSIV\GPR_ARSIV_262_SurferOto17.zip.
+
+## s264 (22.12.2026) — SURFER OTO 18: JEOLİDAR alanı elle ayarlanır
+- Kullanıcı (15:09, 2 fotoğraf): "JEOLİDAR büyük alanı tarıyor, ben kendim ayarlasam olur mu". Alan 10×10 iken JeoLidar hep 223.6 m çiziyordu.
+- ANA sekmesinde ⛰ JEOLİDAR ALANI: Otomatik (eskisi gibi en az 223.6 m), Alanla aynı, 50×50, 100×100, 200×200, 500×500, elle en × boy 5–5000 m. Ayar A.jo ("" | "alan" | [en, boy]).
+- Ölçü değişince harita o an yeniden çizilir. Renk aralığı en az 0.5 m (düz yer abartılmasın); fark metre olarak yazılır.
+- Yükseklik verisinin gerçek noktası ~30 m: 50 m altında resim yumuşak geçiştir, küçük ayrıntı çıkmaz.
+- Deneme: Chromium 412 / 1366 px; canlı site 38.809225, 66.561952, 6 ölçü (10×10 fark 0.85 m, 100×100 fark 4.25 m), JS hata 0. Telefonda denenmedi. Arşiv: ARSIV\GPR_ARSIV_264_SurferOto18.zip.
