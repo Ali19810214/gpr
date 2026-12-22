@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s255 (22.12.2026): 4D PRO 53 — alttan panel, hedef numaraları, migrasyon, sığ hedef.
 // s253 (20.12.2026): SURFER OTO 12 — haritadaki katmana ızgara süzgeci.
 // s252 (20.12.2026): SURFER OTO 11 — kuzey oku, ızgara süzgeçleri, notlar, görüş alanı, kesit CSV, 2B video.
 // s251 (19.12.2026): KÜRE+ 4.17 — orijinal termal paleti/bipolar, hücre (eski+yeni)/2, ufkun üstü yazılmaz.
