@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s270 (22.12.2026): SURFER OTO 23 — bilgisayarda ayarlar haritanın altında.
 // s269 (22.12.2026): alan_ciz.js — elle alan çizme (SURFER OTO 22, UYDU TEK 3).
 // s268 (22.12.2026): UYDU TEK 2 — yükseklik yöntemi 40×40 m altında sayılmaz; SURFER OTO 21 — yıllar resmi yerine oturtuldu.
 // s267 (22.12.2026): UYDU TEK 1 (uydu_tek.html) — uydu programları tek pencerede; SURFER OTO 20 — yöntem ve mod düzeltmesi, yıllar yöntemi.
