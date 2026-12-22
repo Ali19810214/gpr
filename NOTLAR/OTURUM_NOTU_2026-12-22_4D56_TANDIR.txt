@@ -1,0 +1,17 @@
+OTURUM 22.12.2026 — 4D PRO Sürüm 56 — DOĞRULANMIŞ ÖRNEK: 3 m'DE TANDIR
+ÇEKİM: 21.12.2026 avlu, t1–t14, 10 x 6 m, hat arası 40 cm, beton, 150 ns.
+KULLANICININ VERDİĞİ (22.12, 14:55): orayı 3 metreye kadar kazmışlar, 3 metrede ekmek tandırı çıkmış.
+YER: kullanıcının haritada işaretlediği yer, 10–12. hatlar, baştan ~3,5–5 m.
+CLAUDE'UN HATASI: iz dosyada vardı ama hedef listesinde yoktu. Sorulunca "büyük ihtimalle yankı, çukur göstermiyor" dendi. YANLIŞ çıktı.
+SEBEP: program yalnız metal gibi küçük, keskin izleri arıyordu; geniş ve yumuşak iz (tandır, dolgu, kazılıp kapatılmış yer) atlanıyordu.
+DERS: 3 m civarında, birkaç yan yana hatta süren geniş izi yankı diye geçme. Ayrı bildir, "kazılmış/dolgu yer olabilir" de.
+YAPILAN: genisAra(): 1,5–4,5 m gücü, aynı derinliğin ortancasına oran; en az 2 hat ve 0,4 m²'de 1,4 kat. Turuncu kesikli çerçeve A, B, C; Hedefler'de "Geniş izler".
+SONUÇ (10 m, beton, 0,10 m/ns):
+ A 9–12. hat, 2,6–5,3 m, en belirgin 3,0 m, 1,8 kat, 2,1 m2  <- TANDIR
+ B 1–4. hat, 7,7–9,2 m, 1,8 m, 1,7 kat (eski not: t1–t2'de cihaz kalkmış olabilir)
+ C 9–11. hat, 1,2–2,2 m, 4,3 m, 1,5 kat
+ D 11–12. hat, 5,9–6,6 m, 2,3 m, 1,7 kat (yüzeyde de güçlü)
+ B, C, D DOĞRULANMADI.
+Hız 0,09–0,12 m/ns arasında tandır yeri hep çıkıyor; en belirgin derinlik 2,75–3,5 m.
+SINIR: 1,4 sınırı bu çekime bakılarak seçildi, tek doğrulanmış örnek var. Yapay iki çekimde geniş iz 0.
+BİLİNMİYOR: kazı çekimden önce mi sonra mı yapıldı, tandır hâlâ yerinde mi.
