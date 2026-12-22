@@ -897,3 +897,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - s260: kenar < 40 m ise kendiliğinden fotoğraf + grid min(seçilen, kenar/80), en az 0.12 m. Boş resimde "İz yok". Kutu adı "Her resim ayrı renk".
 - s261: KMZ 1–12, haritadaki 🎛 Süzgeç ve 🎛 Haritada süz → alan_goz.js tam ekranı o resimle açar. Her katman kendi rengini (pal) taşır; JeoLidar katmanı duz:1.
 - Canlı deneme (aynı nokta, 100 m², YÖNTEM 1): 12/12 resimde iz, JS hata 0. İzlerin çoğu sol kenarda, fotoğraftaki gölge / duvar dibi sınırında. Arşiv: ARSIV\GPR_ARSIV_261_SurferOto16.zip.
+
+## s262 (22.12.2026) — SURFER OTO 17: AUTO TERRA alanı en × boy
+- Kullanıcı (14:44): "alanı manuel olarak da gireceğim gibi yaz, 10 20, 20 30, 30'a 30 ya da kendim yazayım, enlem boylam". Fotoğrafında alan değişince eski boydaki resim haritada kalıyordu.
+- EN (doğu-batı) ve BOY (kuzey-güney) metre kutuları, 6 hazır düğme (10×10, 10×20, 20×20, 20×30, 30×30, 50×50), ⇄ değiştir. Sınır 3–500 m. ALAN m² yazılırsa kare yapar. Ayarlar: A.en, A.boy (at_ayar).
+- AT.olcu(en, boy, [enlem, boylam]) tek giriş; "Odak" 25×25, "iki köşe" aracı artık dikdörtgen. Ölçü değişince eski sonuç haritadan silinir.
+- Küçük alan kuralı √(en×boy) < 40 m. Yerleşim (n × nh) ve fotoğraf kırpması dikdörtgen.
+- Deneme: Chromium 412 / 1366 px yapay yer; canlı site 38.809201, 66.561953: 10×20 ve 20×30, 12/12 resimde iz, JS hata 0. Telefonda denenmedi. Arşiv: ARSIV\GPR_ARSIV_262_SurferOto17.zip.
