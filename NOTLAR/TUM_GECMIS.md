@@ -875,3 +875,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Deneme (Chromium 420 px, ESKI_CEKIM_20CM.csv, Z=c): 5 resim, 16 süzgeç düğmesi, Anomaliyi vurgula yeni resim doğru, not kaydı, JS hata 0. Görüş alanı burada denenemedi (yükseklik karoları bu ortamdan inmiyor). Eklenmeyen: DWG, 3D kriging/fence, kesme düzlemleri (KAYA 3D'ye uygun, sonraki iş).
 - s253: SURFER OTO 12 — Kullanıcı (00:21, Surfer süzgeçleri modunda ekran fotoğrafı): "nerede onlar". Süzgeç düğmeleri yalnız sonuç resimlerinin altındaydı (süzgeç modunda küçük resim ızgarası, düğme yok). Araç çubuğuna 🎛 Izgara süzgeci: simdi() katmanına SUZ → KATS yeni katman. Deneme: coğrafi CSV, katman 3→4.
 - 21.12.2026: KAYA 3D'de kesitler kıpırdamıyor / neresi oynuyor belli değil → KAYA 3D Sürüm 5
+
+## s256 (22.12.2026) — SURFER OTO 13: ⚡ AUTO TERRA (auto_terra.js) — siteye yüklendi 12:10
+- Kullanıcı 33873 videosunu verdi (AKINCI AUTO TERRA, 60 sn): "aynısı gibi yap, Sürfer Oto programımıza ekle, filtreleri değiştirdiğinde nasıl değişiyor iyice bak". 12:05: "her iş tamamlandığında GitHub'a da ekle" (KALICI KURAL).
+- Videodan okunan: DEEP SCAN (alan 3000 m², grid 0.5, WGS84, YÖNTEM 3, zoom 15, mod 1); SURFER PRO DUAL (F1 Nokta 64 Açı 90 Geçiş 12 Eşik 500 Stat 49; F2 Medyan 3 Üst Çeyrek 3 Stat 53; F3 Eşik 1000 Medyan 5 Üst Çeyrek 5 Stat 64; ikinci takım Stat 61, 64, sonuncusu ekranda kesik → 64), 3×4 sayfa, renk listesi, KMZ 1–12, JeoLidar perdesi.
+- Stat = Surfer SrfFilter numarası: 49 NE Emboss, 53 Upper Quartile, 61 Prewitt Compass, 64 Robinson 5. Nokta 64 = Kriging komşu sayısı (yorum).
+- Renkler videodan piksel piksel; AK-3 videoda açılmıyor, bizim rengimiz.
+- Süzgeçlerin iç sırası videoda görünmüyor; bizimki: ham − 7×7 yumuşak ×Geçiş (Mod 2'de önce First Derivative) → Threshold Averaging / Median / Upper Quartile → Stat → |değer| → kapama 5×5. Yükseklikte 5 cm'den küçük fark renklenmez.
+- Deneme: yapay arazide hendek ve tümsek yerinde, düz arazide 12/12 boş. CANLI SİTEDE gerçek veriyle (38.849894, 66.583368, Alfa yerleşik tarayıcı): YÖNTEM 1, 2, 3 → 12'şer resim, JS hata 0.
+- Alfa site klasörü eskiydi (17.12), 10 dosya yenilendi, 8 yeni dosya eklendi; arşiv: ARSIV\GPR_ARSIV_256_SurferOto13.zip.
