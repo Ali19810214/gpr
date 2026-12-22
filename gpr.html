@@ -140,7 +140,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 80</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 81</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır</div>
   </div>
 </header>
@@ -1017,6 +1017,7 @@ window.GP_CANLI = { radar: () => goruntu, D, A, dosyalariYukle, baytGeldi, sgyYa
 <div class="ilerleme" id="ilerleme"><div></div></div>
 <div id="durum"></div>
 
+<section class="kart" id="kaziMenu"></section>
 <div id="sonuclar"></div>
 <div class="anlatici" id="anlatici"><div class="ust"><span>🔊 ANLATIYOR <span id="anSay"></span></span><div class="bar" id="anBar"></div></div>
   <div class="bas" id="anBas"></div><div class="met" id="anMet"></div>
@@ -3087,8 +3088,8 @@ $("analizBtn").addEventListener("click", async () => {
   const ayar = {}; ALANLAR.forEach(k => (ayar[k] = $(k).value));
   try {
     const gpr = SECILEN.filter(s => s.tip === "gpr");
-    if (gpr.length) { const r = await gprAnaliz(gpr.map(s => ({ ad: s.ad, buf: s.buf })), ayar, ilerle); SON.gpr = r; gprGoster(r); }
-    for (const s of SECILEN.filter(s => s.tip === "gr4")) { const r = gr4Analiz(s.ad, s.A, ayar, s.baslik); if (!r.hata) SON.gr4.push(r); gr4Goster(r); }
+    if (gpr.length) { const r = await gprAnaliz(gpr.map(s => ({ ad: s.ad, buf: s.buf })), ayar, ilerle); SON.gpr = r; gprGoster(r); nedenKart("GPR", r, ayar); }
+    for (const s of SECILEN.filter(s => s.tip === "gr4")) { const r = gr4Analiz(s.ad, s.A, ayar, s.baslik); if (!r.hata) SON.gr4.push(r); gr4Goster(r); if (!r.hata) nedenKart("GR-4", r, ayar); }
     const pro = SECILEN.filter(s => s.tip === "proton");
     if (pro.length) {
       let kat = 1, katNot = "düzeltme yok";
@@ -3333,6 +3334,13 @@ function haritaKart() {
   RAPOR.push(`ÇEKİM HARİTASI: ${isler.length} çekim telefondaki haritaya kaydedildi` + (isler.some(i => i.kay.konum) ? " (GPS ile yerinde)" : " (yeri haritada elle konacak)"));
 }
 
+/* Sürüm 81: ❓ NEDEN? kutusu + kazı sonucu (kazi.js). Yalnız gösterir; hesaba dokunmaz. */
+function nedenKart(cihaz, r, ayar) { if (!window.KAZI) return; try {
+  const k = kart(cihaz === "GPR" ? "❓ Neden? · GPR hedefleri" : "❓ Neden? · GR-4 " + esc(r.ad)), d = document.createElement("div"); k.appendChild(d);
+  const G = cihaz === "GPR", h = r.hatlar || [], ad = G ? ((ayar.cekimAdi || "").trim() || (h.length > 1 ? h[0].ad + "–" + h[h.length - 1].ad : h[0].ad)) : r.ad;
+  const oz = G ? [].concat(...SECILEN.filter(s => s.tip === "gpr").map(s => { const b = new Uint8Array(s.buf), q = [b.length], n = Math.max(1, Math.floor(b.length / 400)); for (let i = 3600; i < b.length; i += n) q.push(b[i]); return q; })) : r.S.flat();
+  KAZI.liste(d, { cihaz, cekim: ad, parmak: KAZI.parmak(oz), hedefler: G ? KAZI.gprHedef(r, gucSinifi) : KAZI.gr4Hedef(r) });
+} catch (e) { console.error(e); } }
 function kart(baslik) { const k = document.createElement("section"); k.className = "kart"; k.dataset.b = baslik; k.innerHTML = `<h2>${baslik}</h2>`; $("sonuclar").appendChild(k); return k; }
 
 // ------------------------------------------------------------------ GPR gosterim
@@ -4772,7 +4780,7 @@ function durumYaz(m){var h=S.cur||S.hat[S.hat.length-1],s=S.son,t='';
   var gn=S.gnss||{};t+='<span class="k">GPS:</span> '+(s&&Date.now()-s.t<5000?('<b style="color:#86efac">'+(gn.fix||s.kay||'var')+'</b>'+(gn.uydu?' · '+gn.uydu+' uydu':'')+(gn.hdop?' · HDOP '+gn.hdop:'')+' · ±'+Math.round(s.acc||0)+' m'):'<b style="color:#fca5a5">'+(S.gpsHata||'yok')+'</b>');
   if(h){var n={guclu:0,orta:0,zayif:0};(h.an||[]).forEach(function(a){n[a.sinif]=(n[a.sinif]||0)+1});t+='<br><span class="k">Hat:</span> <b>'+(h.ad||'')+'</b>'+(h===S.cur?' <b style="color:#22c55e">● çekiliyor</b>':'')+(h.izle?' (izleme – kaydedilmedi)':'')+' · uzunluk (GPS) <b>'+uzunluk(h).toFixed(1)+' m</b>'+(h.arBoy>0?' · AR ölçümü <b>'+h.arBoy.toFixed(1)+' m</b>':'')+(function(){var w=h===S.cur?(S.son&&(S.son.acc||0)>Math.max(4,(O.planBoy&&O.planBoy())||0)?'doğruluk ±'+Math.round(S.son.acc)+' m, hat için yetersiz':null):h.gpsKotu;return w?' · <b style="color:#fb923c">⚠ GPS güvenilmez: '+w+'</b>':''})()+' · '+(O.izSay&&h===S.cur?O.izSay():h.iz||0)+' iz · izler: <b style="color:#ef4444">'+n.guclu+'</b>/<b style="color:#22c55e">'+n.orta+'</b>/<b style="color:#3b82f6">'+(n.zayif||0)+'</b> · 🚩 '+(h.bay||[]).length+(h.kayit?' · <span style="color:#86efac">kaydedildi ✓</span>':'')}
   t+='<br><span class="k">'+S.hat.length+' hat haritada · F = bayrak · noktaya dokun → 🎯 Buraya git</span>';if(durumYaz.son===t)return;durumYaz.son=t;$s('siDur').innerHTML=t;
-  var gb=$s('siGit');if(gb)gb.onclick=function(){var a=S.sec,ll=a.lat!=null?[a.lat,a.lon]:izYeri(a._h,a.i);if(!ll)return;S.hedef={lat:ll[0],lon:ll[1],ad:(a.no||'')+' '+sinifAd(a.sinif)};sesM=null;S.takip=true;$s('siTak').classList.add('on');if(!PU.mod)$s('siPus').click();ciz()};
+  var gb=$s('siGit');if(gb)gb.onclick=function(){var a=S.sec,ll=a.lat!=null?[a.lat,a.lon]:izYeri(a._h,a.i);if(!ll)return;S.hedef={lat:ll[0],lon:ll[1],ad:(a.no||'')+' '+sinifAd(a.sinif)};window.KAZI&&KAZI.hedefKur(S.hedef);sesM=null;S.takip=true;$s('siTak').classList.add('on');if(!PU.mod)$s('siPus').click();ciz()};
   var hs=$s('siHedS');if(hs)hs.onclick=function(){S.hedef=null;ciz()}}
 function secim(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=null,bd=16;S.hat.concat(S.cur?[S.cur]:[]).forEach(function(h){(h.an||[]).concat(h.bay||[]).forEach(function(a){if(a._px==null)return;var d=Math.hypot(a._px-x,a._py-y);if(d<bd){bd=d;b=a}})});S.sec=b;ciz()}
 /* ---- GNSS ekranı (LMX200 System Test → GPS gibi) ---- */
@@ -6130,6 +6138,8 @@ window.CALAN={genislik:function(){return boyX(duzen(D.hatlar||[]).ny)},acik:acik
     (document.body||document.documentElement).appendChild(b);setTimeout(function(){b.remove()},20000)});
 })();
 </script>
+<script src="kazi.js?v=1"></script>
+<script>window.KAZI&&KAZI.menu(document.getElementById("kaziMenu"));</script>
 <script src="basla.js" data-b="gc_baslaBtn" data-alt="#altmenu"></script>
 </body>
 </html>
