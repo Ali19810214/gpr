@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s277 (23.12.2026): 3D süzgeçleri gerçek yerde ayarlandı (dolu dikdörtgen yapı, 2 m kaymaya dayanıklı tarih farkı, tarih şeridi, sabit boy yazı); SURFER OTO 27, UYDU TEK 5, UYDU İZ 2.4, ARAZİ TARAMA 22, UZAKTAN İZ 9, AKINCI 1.9, ORBİTRA 13, UYDU ANALİZ 15.
 // s276 (23.12.2026): 3D arazi (uc_arazi.js) bütün uydu programlarında — UYDU TEK 4, UYDU İZ 2.3, ARAZİ TARAMA 21, UZAKTAN İZ 8, AKINCI 1.8, ORBİTRA 12, UYDU ANALİZ 14, SURFER OTO 26. Netlik + ince fotoğraf; uc_suzgec.js: oda, duvar, açılıp kapatılmış, sonradan değişmiş.
 // s275 (23.12.2026): SURFER OTO 25 — 3D kapalı tarayıcıda açık uyarı.
 // s274 (23.12.2026): SURFER OTO 24 — uc_arazi.js, 3D arazi (yükseklik + fotoğraf + renk üst üste).
