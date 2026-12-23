@@ -973,3 +973,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s279 (23.12.2026) — 📏 metre, tam metre ızgara, "İz yok" düzeltmesi
 - Kullanıcı (22:22): "aralık metrelerini, yükseklik, genişlik hepsini ölçecek bir çubuk koy". metre.js: ucu çekilen çubuk (boy, en, boy ↕, yükseklik farkı, eğim, rakım, kaç hat, alan), ölçek çubuğu; SURFER OTO + 5 Leaflet uydu programı. 3D'de 📏 Ölç (düz + yer üstünden). Izgara: eskiden 500 m'de 8,93 m gibi buçuklu aralık çıkıyordu; şimdi tam metre, "Hat arası" seçilir, kenarda metre yazar.
 - Kullanıcı (22:23): 500×500'de YÖNTEM 1'de bütün resimler "İz yok". Ölçüldü (canlı): Kriging nokta arası b/24 = 20,8 m, yerel fark 1,4 basamak, sınır 6. Düzeltme: nokta arası en çok 6 m, sınır ortalamaya göre √(3/s) iner.
+
+## s280 (23.12.2026) — ▦ metre metre tarama + altlık fotoğraf düzeltmesi
+- Kullanıcı (22:28, video 34045): "renkler tam üstüne oturmuyor, eski bina izlerini ayırt etmiyor"; (22:29) "1 metre 1 metre ölçeyim, 'iz yok' demesin, değişiklikleri göstersin".
+- Kayma sebebi: renkler Bing'den hesaplanıyordu, haritada Esri (z17) görünüyordu. Artık altlık = hesaplanan fotoğraf (📷 Bing / Esri düğmesi).
+- metre_tara.js: 0,5 / 1 / 2 m kare; kalıcı iz, çizgi izi, değişim; kareye dokununca sayılar + tarih şeridi. 41.5786, 69.6573 civarındaki "eski bina" fotoğraflarda düz sıralı teras + ağaç dizisi + küçük yapı gibi görünüyor (yerinde doğrulanmadı).
