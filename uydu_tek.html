@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UYDU TEK · Sürüm 10</title>
+<title>UYDU TEK · Sürüm 11</title>
 <link rel="icon" href="uydu-192.png">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -33,7 +33,7 @@ fieldset{border:1px solid var(--cz);border-radius:10px;margin:0 0 10px;padding:8
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 10</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
+<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 11</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
 <div id="govde"><div id="ana"><div id="harK"><div id="har"><button id="tb" aria-label="Fotoğrafı değiştir">🗺 Bing</button></div><div id="per"><i>⇔</i></div></div>
 <div id="pan">
 <fieldset><legend>📍 YER</legend><div class="sr"><input id="ko" placeholder="38.769013, 65.793905" aria-label="Enlem, boylam"><button id="git" class="ye">Git</button><button id="gps" aria-label="Bulunduğum yer">📍</button></div></fieldset>
@@ -117,6 +117,6 @@ $("kml").onclick = () => indir(dosya("kml"), `<?xml version="1.0" encoding="UTF-
 { const q = new URLSearchParams(location.search), a = +(q.get("lat") || NaN), b = +(q.get("lon") || NaN); har.setView([Y.la, Y.lo], 19); if (Number.isFinite(a) && Number.isFinite(b)) yerKoy(a, b, true); else yerKoy(Y.la, Y.lo, true); goster("ortak"); }
 window.UTEK = {har, Y, IF, ac, goster, hepsi, SONUC: () => SONUC, ham: () => ham, DR, SECIM, olcu, yerKoy};
 </script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=283"></script><script>UCA.kur({har, ad: "utek", cevre: 2, alan: () => [Y.la, Y.lo, Y.en, Y.boy], once: "▶ HEPSİNİ TARA"});</script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=284"></script><script>UCA.kur({har, ad: "utek", cevre: 2, alan: () => [Y.la, Y.lo, Y.en, Y.boy], once: "▶ HEPSİNİ TARA"});</script>
 </body>
 </html>

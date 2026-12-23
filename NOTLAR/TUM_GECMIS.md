@@ -992,3 +992,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı (00:52, 38.849055 66.584626): "her yer tepelik oldu, sadece bir tepe var, diğerleri düz". Sebep: düz yerde Yükseklik kendiliğinden ×5'e çıkıyordu (400 m'de 10,2 m fark). Artık hep ×1 açılır.
 - "Manuel de yap" → ✋ Elle düzelt (uc_arazi.js): düzle / yükselt / alçalt / yalnız bu tepe kalsın / hepsini düzle / geri / sıfırla. localStorage u3_elle, koordinatlı; ham veri değişmez, altta "elle düzeltildi" yazar. Yalnız 3D görünümü etkiler.
 - 3D'de ızgara en çok ~25 aralık çizilir (0,25 m seçilince sarı örtü oluyordu).
+
+## s284 (24.12.2026) — 3D arazi otomatik (Google Earth gibi)
+- Kullanıcı (01:33): "Google Earth'ün 3D'sini izle, otomatik yapsın, beni uğraştırma". 38.849055 66.584626 Google Earth web'de bakıldı: yer düz, ortada tek tepe.
+- Terrarium (SRTM) orada tam metre basamaklı, ±3 m oynuyor; Copernicus GLO-30 tepeyi çevresinden ~5–6 m yüksek gösteriyor. uc_arazi.demParca artık önce Copernicus (planetarycomputer SAS + geotiff.js), 14 sn'de gelmezse eski kaynak. Hücre merkezi tam derece kesri (PixelIsPoint).
+- Ortancadan 1 m'den az sapma silinir, 2,5 m'den çok olan aynen kalır. Yüzey modelidir: sık ağaç/bina da "yüksek" çıkar (yazıldı).
