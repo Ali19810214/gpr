@@ -946,3 +946,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 23.12.2026 (s272): TOPRAK DİRENÇ 1.5.2 siteye kondu (toprak_direnc.html + TOPRAK_DIRENC.apk). 1.4.0 temel alındı; SİNYAL üretici/okuyucu, hedef derinlik, 8 frekans tarama, ANALİZ (çekim şekli, süzgeç, 3D/5D/7D), iletken uyarısı, 2 GEZEN KAZIK, yeni simge. Gerçek toprakta denenmedi. Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-23_TOPRAK_DIRENC_1.5.2.txt
 
 - 23.12.2026 (s273): TOPRAK DİRENÇ 1.5.3 — ARTI (+) kazık düzeni (kare dizi, iki yön). Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-23_TOPRAK_DIRENC_1.5.3.txt
+
+## s274 (23.12.2026) — SURFER OTO 24: ⛰ 3D arazi (uc_arazi.js)
+- Kullanıcı (20:57, laptop fotoğrafı, 41.578352, 69.656736): "resim ikili gözüküyor, üçlü olarak tam üstüne yatır, kenarlarına kadar yükseklik alçaklık olsun, her şey tam üzerine otursun".
+- Harita düğmesi "⛰ 3D arazi" (#at3b) ve tam ekran süzgeç panelinde aynı düğme. Üç katman: Terrarium yüksekliği (metre) + fotoğraf (önce Bing, renkler de ondan hesaplanıyor) + haritadaki sonuç resminin kendisi (sonuc bölmesindeki imageOverlay; 0,5 sn'de bir bakılır, değişince 3D de değişir).
+- Yükseklik ×1–×10 (×1 gerçek; açılışta arazinin farkına göre seçilir, ekranda yazar), Renk, Perde; Üstten / Eğik / Yandan; Yalnız alan / Çevre ×2 / ×4; eş yükselti; dokununca yükseklik + koordinat; 📷 PNG.
+- Deneme: YAPAY arazide (Chromium 1366 ve 412 px) tepe, renk ve fotoğraf işareti aynı yerde; dokunulan tepe 1244,6 m (beklenen 1244,6), koordinat farkı 1 m'den az; JS hata 0. Gerçek telefonda denenmedi. Yükseklik verisi ~30 m: küçük çukur / tümsek 3D'de kabarmaz.
