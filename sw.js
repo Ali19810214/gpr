@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s283 (24.12.2026): 3D arazi ×1 açılır, ✋ elle yükseklik düzeltme, 3D’de seyrek ızgara.
 // s282 (24.12.2026): BÜTÜN PROGRAM DENETİMİ — GPR analiz hızı (FFT/Stolt), RADAR+ boş ekran, 3D/metre kapanma, AKINCI/MAGPRO NaN, oynatma, STÜDYO özet.
 // s281 (23.12.2026): SURFER OTO 31 — haritada − ▦ + hat aralığı (0,2 m’den), elle yazma.
 // s280 (23.12.2026): metre_tara.js — ▦ metre metre tarama; SURFER OTO 30 altlık fotoğraf hesaplananla aynı (Bing).

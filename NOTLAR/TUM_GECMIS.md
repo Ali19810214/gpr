@@ -987,3 +987,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - gpr.html: FFT tablolu, iki iz tek FFT, Stolt spektrumu saklı; 8 hat 29,7 → ~12 sn, en uzun donma 9,4 → 1,4 sn; rapor metni eskiyle aynı (yalnız "filtre … ms" değişir).
 - tork_birlesik: listede olmayan pencere → NaN → boş canlı ekran. uc_arazi.ortaN / metre.yukI null. akinci leke ağırlığı 0 → NaN. magpro PAL NaN. proton/tepegoz oynarken veri silinmesi. studyo özet satır kırma.
 - Denenmedi: gerçek Bluetooth/USB cihaz bağlantısı.
+
+## s283 (24.12.2026) — 3D arazi: düz yer düz, elle düzeltme
+- Kullanıcı (00:52, 38.849055 66.584626): "her yer tepelik oldu, sadece bir tepe var, diğerleri düz". Sebep: düz yerde Yükseklik kendiliğinden ×5'e çıkıyordu (400 m'de 10,2 m fark). Artık hep ×1 açılır.
+- "Manuel de yap" → ✋ Elle düzelt (uc_arazi.js): düzle / yükselt / alçalt / yalnız bu tepe kalsın / hepsini düzle / geri / sıfırla. localStorage u3_elle, koordinatlı; ham veri değişmez, altta "elle düzeltildi" yazar. Yalnız 3D görünümü etkiler.
+- 3D'de ızgara en çok ~25 aralık çizilir (0,25 m seçilince sarı örtü oluyordu).
