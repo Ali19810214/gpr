@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s275 (23.12.2026): SURFER OTO 25 — 3D kapalı tarayıcıda açık uyarı.
 // s274 (23.12.2026): SURFER OTO 24 — uc_arazi.js, 3D arazi (yükseklik + fotoğraf + renk üst üste).
 // s273 (23.12.2026): TOPRAK DİRENÇ 1.5.3 — ARTI (+) kazık düzeni.
 // s272 (22.12.2026): TOPRAK DİRENÇ 1.5.2 (toprak_direnc.html) — kulaklık çıkışı + 4 kazık.
