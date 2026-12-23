@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ · Sürüm 2.2</title>
+<title>UYDU İZ · Sürüm 2.3</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -62,7 +62,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v2.2</div>
+<div id="ver">UYDU İZ v2.3</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -134,7 +134,7 @@ const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/M
 const WB='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/';
 const st=LS.get('view',{c:[41.3111,69.2797],z:15});
 const map=L.map('map',{zoomControl:false,maxZoom:21}).setView(st.c,st.z);
-L.control.zoom({position:'topright'}).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map); window.U3O = {har: map, ad: "iz", cevre: 1};
 map.createPane('ovP');map.getPane('ovP').style.zIndex=405;map.createPane('paneB');map.getPane('paneB').style.zIndex=250;
 let layA=L.layerGroup().addTo(map);
 let layB=null;
@@ -571,5 +571,6 @@ drawNok();fillSel([]);loadAllRels();
 }
 </script>
 <script src="yeni.js" defer></script>
+<script src="uc_arazi.js?v=276"></script><script>UCA.kur(U3O);</script>
 </body>
 </html>

@@ -953,3 +953,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yükseklik ×1–×10 (×1 gerçek; açılışta arazinin farkına göre seçilir, ekranda yazar), Renk, Perde; Üstten / Eğik / Yandan; Yalnız alan / Çevre ×2 / ×4; eş yükselti; dokununca yükseklik + koordinat; 📷 PNG.
 - Deneme: YAPAY arazide (Chromium 1366 ve 412 px) tepe, renk ve fotoğraf işareti aynı yerde; dokunulan tepe 1244,6 m (beklenen 1244,6), koordinat farkı 1 m'den az; JS hata 0. Gerçek telefonda denenmedi. Yükseklik verisi ~30 m: küçük çukur / tümsek 3D'de kabarmaz.
 - s275: SURFER OTO 25 — WebGL yoksa Türkçe uyarı. Canlı sitede (bulut tarayıcı) 41.578352, 69.656736, 500×500 Kriging JeoLidar çıktı; o tarayıcıda WebGL olmadığı için gerçek arazinin 3D görüntüsü GÖRÜLMEDİ, kullanıcının bilgisayarında bakılacak. Arşiv: GPR_ARSIV_275_SurferOto25.zip.
+
+## s276 (23.12.2026) — 3D arazi bütün uydu programlarında
+- Kullanıcı (21:07): "bunu bitirdikten sonra uydu ile ilgili hep programları aynısını yap".
+- uc_arazi.js ortak parça oldu: UCA.kur({har, alan, foto, ad, cevre}) Leaflet haritası için; UCA.kur({uy: H}) ORBİTRA / UYDU ANALİZ (UY.Harita) için. SURFER OTO kendiliğinden bağlanır (haritanın içinde), öbürlerinde tam ekran açılır; geri tuşu / Esc / ✕ 2D kapatır.
+- Haritadan okunan: görünen fotoğraf (eski yıl seçiliyse o), bütün renkli sonuç resimleri, çizgi / çerçeve / daire, numara ve kalıcı yazılar (dik durur). 0,5 sn'de bir bakılır, haritada değişen 3D'de de değişir.
+- UYDU İZ, ARAZİ TARAMA, AKINCI kapalı blokta çalıştığı için bağlantı bilgisi window.U3O ile verilir.
+- Deneme: YAPAY arazi ve yapay sonuç katmanı, Chromium 1366 ve 412 px, 8 programda renk / çizgi / numara tepenin üstünde, JS hata 0. Gerçek arazide 3D görüntü daha görülmedi (bulut tarayıcısında WebGL yok).
+- Arşiv: GPR_ARSIV_276_Uydu3D.zip.
+- Kullanıcı (21:23, laptop fotoğrafı: 3D gerçek arazide, 41.578, 69.656 civarı, Çevre ×4, yükseklik ×9,5): "gerçekten güzel olmuş, netleştirici bir şey de yapsaydın". → ✨ Netlik (yalnız fotoğrafın açıklık farkını güçlendirir, renk ya da iz eklemez, varsayılan %45) + bakış durunca o yerin z19'a kadar ince fotoğrafı iner.
+- Kullanıcı (21:25): "ek filtreler: odaları ayrı, açılıp kapatılmış yerleri ayrı göstersin". → uc_suzgec.js: 🏠 oda (DIZ.cizgi kapalı şekil + kanıt: çizgi çevresinden kaç gri basamak ayrı, rastgele kaydırılmışa göre kaç kat; 6,5 kat altı "zayıf", kesik çizgi), 🧱 duvar (7,5 kat üstü, düz), ⛏ açılıp kapatılmış (ilk tarihte yok, arada açık toprak, sonra kapalı; en az 4 tarih), 🔶 sonradan değişmiş. Süzgeç açılınca öbür renk %12'ye iner, kapanınca döner. Tarama 60/100/200/400 m; büyük alanda ekranın ortası ya da dokunulan yer.
+- Deneme (YAPAY, 8 tarih, 7 ayrı doku): konan oda, 2020 çukuru ve 2022 değişikliği 0,5 m içinde bulundu; boş arazide güçlü oda 0, kazı 0, değişim 0. Araba, gölge, sürülmüş tarla gerçek yerde karışabilir; gerçek yerde sınanmadı. Tarih = Esri arşivinin yayın tarihi.

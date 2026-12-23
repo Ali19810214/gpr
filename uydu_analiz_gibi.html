@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 13</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 14</title>
 <link rel="manifest" href="uydu.webmanifest">
 <link rel="icon" href="uydu-192.png">
 <link rel="apple-touch-icon" href="uydu-180.png">
@@ -57,7 +57,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 13</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 14</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -272,5 +272,6 @@ navigator.serviceWorker.addEventListener("message",async function(e){var d=e.dat
 var b=document.createElement("div");b.style.cssText="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;border-radius:10px;padding:9px 14px;font:700 14px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.5)";b.textContent="🆕 Yeni"+(d.surum?" Sürüm "+d.surum:"")+" indi, açılıyor…";document.body.appendChild(b);
 await tazele();setTimeout(function(){location.reload()},800);});})();
 </script>
+<script src="uc_arazi.js?v=276"></script><script>UCA.kur({uy: H, ad: "uan", cevre: 1, yer: $("araclar"), sinif: "g"});</script>
 </body>
 </html>
