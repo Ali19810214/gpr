@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 22</title>
+<title>ARAZİ TARAMA · Sürüm 23</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 22</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 23</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -199,6 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 23 (23.12.2026):</b> sonradan büyümüş ağaçlar 🌳 ayrı, zayıf kazı izleri kesik çizgiyle.</li>
   <li><b>Sürüm 22 (23.12.2026):</b> 3D arazi süzgeçleri gerçek yerde ayarlandı; ize dokununca bütün tarihlerin fotoğrafı yan yana çıkar.</li>
   <li><b>Sürüm 21 (23.12.2026):</b> ⛰ haritada <b>3D arazi</b> düğmesi: gerçek yükseklik + fotoğraf + sonuç renkleri, çizgiler ve numaralar üst üste.</li>
   <li><b>Sürüm 20 (19.12.2026):</b> 🧲 <b>Bilgisayarda tara → Manyetik</b>: “Ne okunsun?” listesine ve ★ Hepsi’ye manyetik okuma eklendi. Çizilen alanda telefonla (MAGPRO) ya da cihazla ölçülmüş çekim varsa (📥 CSV ile açılanlar da) onu hat hat okur, haritayı µT ile boyar, hedeflere derinlik yazar. Ölçüm yoksa manyetik değer uydurmaz: bunu söyler, o yerin manyetik alanını, eğimini ve sapmasını (WMM2025) verir, 📱 telefonla ölç ve 📥 CSV aç düğmelerini açar.</li>
@@ -1077,6 +1078,6 @@ window.AT = {dvTara, dv: () => dvSon, uydudanTara, yilUst, yil: () => YIL, ALAN,
 navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(ok||!d||d.tip!=="yeniHazir"||(d.sayfa&&d.sayfa!==sayfa))return;if(window.AT&&(window.AT.durum().CAL||window.AT.durum().CEK))return;ok=true;
 var b=document.createElement("div");b.style.cssText="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;border-radius:10px;padding:9px 14px;font:700 14px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.5)";b.textContent="🆕 Yeni"+(d.surum?" Sürüm "+d.surum:"")+" indi, açılıyor…";document.body.appendChild(b);setTimeout(function(){location.reload()},800);});})();
 </script>
-<script src="uc_arazi.js?v=277"></script><script>UCA.kur(U3O);</script>
+<script src="uc_arazi.js?v=278"></script><script>UCA.kur(U3O);</script>
 </body>
 </html>

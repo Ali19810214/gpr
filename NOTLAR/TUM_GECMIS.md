@@ -968,3 +968,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s277 (23.12.2026) — süzgeçler gerçek yerde (41.578352, 69.656736) kullanıcının Chrome'unda ayarlandı
 - s276 orada 200 m'de 16 "açılıp kapatılmış", 11+18 oda verdi; tek tek bakıldı: HEPSİ SAHTE (kaya / ağaç kenarı, evin yer değiştiren gölgesi, 1–2 m kayık fotoğraf). Gerçek iki ev ise bulunmamıştı.
 - Oda: dolu() dolu dikdörtgen (dört kenar ayrı ayrı sınanır) + çizgiyle çevrili şekil (köşelilik ≥ 0,85). Tarih farkı: her tarih öbürlerinin 2 m çevresindeki en açık değeriyle karşılaştırılır. Tarih şeridi: gözle karar için.
+- s278: gerçek yerdeki 16 iz tarih şeridinden gözle okundu: 2017'de görünüp kaybolan iki açık renk iz (5×3, 4×3 m) anlamlı; "değişmiş"lerin çoğu büyümüş ağaç → 🌳 ayrı. Kazı izi gücü 1,8 altı "zayıf". Kazı olup olmadığı yerinde doğrulanmadı.
