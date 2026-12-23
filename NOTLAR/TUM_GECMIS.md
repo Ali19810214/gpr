@@ -978,3 +978,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı (22:28, video 34045): "renkler tam üstüne oturmuyor, eski bina izlerini ayırt etmiyor"; (22:29) "1 metre 1 metre ölçeyim, 'iz yok' demesin, değişiklikleri göstersin".
 - Kayma sebebi: renkler Bing'den hesaplanıyordu, haritada Esri (z17) görünüyordu. Artık altlık = hesaplanan fotoğraf (📷 Bing / Esri düğmesi).
 - metre_tara.js: 0,5 / 1 / 2 m kare; kalıcı iz, çizgi izi, değişim; kareye dokununca sayılar + tarih şeridi. 41.5786, 69.6573 civarındaki "eski bina" fotoğraflarda düz sıralı teras + ağaç dizisi + küçük yapı gibi görünüyor (yerinde doğrulanmadı).
+
+## s281 (23.12.2026) — ızgara aralığı haritadan
+- Kullanıcı (22:37): "ızgara arasını değiştireyim, 1 m, 0,5, 0,2; küçük yerleri GR-4 sensörü gibi küçük ızgarayla tarayayım". (Fotoğrafta hâlâ eski sürüm açıktı.) → haritada − ▦ + düğmesi, elle yazma, hat × nokta sayısı. Uydu fotoğrafının ayrıntısı ~0,45 m; daha küçük kare yeni bilgi vermez, program bunu yazar.

@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s281 (23.12.2026): SURFER OTO 31 — haritada − ▦ + hat aralığı (0,2 m’den), elle yazma.
 // s280 (23.12.2026): metre_tara.js — ▦ metre metre tarama; SURFER OTO 30 altlık fotoğraf hesaplananla aynı (Bing).
 // s279 (23.12.2026): metre.js — sürüklenen metre, ölçek çubuğu; SURFER OTO 29 ızgara tam metre + kenar cetveli; 3D’de Ölç.
 // s278 (23.12.2026): 3D süzgeç — büyümüş ağaç ayrı, zayıf kazı kesik çizgi; SURFER OTO 28 ve öbür 7 uydu programı +1.
