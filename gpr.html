@@ -140,7 +140,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 81</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 82</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır</div>
   </div>
 </header>
@@ -1098,10 +1098,22 @@ function median(arr) {
   if (!n) return 0;
   return n % 2 ? a[(n - 1) >> 1] : 0.5 * (a[n / 2 - 1] + a[n / 2]);
 }
-function percentile(arr, p) {
-  const a = Float64Array.from(arr).sort(); const n = a.length;
+function percentile(arr, p) { // tam sıralama yerine yalnız gereken sıra bulunur (aynı sonuç, daha hızlı)
+  const a = Float64Array.from(arr), n = a.length;
   if (!n) return 0;
   const k = (n - 1) * p / 100, f = Math.floor(k), c = Math.min(n - 1, f + 1);
+  let bozuk = n < 48; for (let i = 0; i < n && !bozuk; i++) if (a[i] !== a[i]) bozuk = true;
+  if (bozuk) a.sort();
+  else {
+    let l = 0, r = n - 1;
+    while (l < r) {
+      const m = (l + r) >> 1, x = a[l], y = a[m], z = a[r], v = x < y ? (y < z ? y : x < z ? z : x) : (x < z ? x : y < z ? z : y);
+      let i = l, j = r;
+      while (i <= j) { while (a[i] < v) i++; while (a[j] > v) j--; if (i <= j) { const t = a[i]; a[i] = a[j]; a[j] = t; i++; j--; } }
+      if (f <= j) r = j; else if (f >= i) l = i; else break;
+    }
+    if (c > f) { let e = Infinity; for (let i = f + 1; i < n; i++) if (a[i] < e) e = a[i]; a[c] = e; }
+  }
   return a[f] + (a[c] - a[f]) * (k - f);
 }
 function ornekle(arr, maxN) { // buyuk dizilerden istatistik icin seyrek ornek
@@ -1124,22 +1136,23 @@ function enCok(a) { let m = -Infinity; for (const v of a) if (v > m) m = v; retu
 function sayiOku(s) { if (s === undefined || s === null) return null; const v = parseFloat(String(s).replace(",", ".")); return isFinite(v) ? v : null; }
 
 // ---------------------------------------------------------------- FFT
+const FFT_TABLO = new Map(); // n -> çevirme sırası + sin/cos (her çağrıda yeniden hesaplanmasın: analiz ~4 kat hızlı)
+function fftTablo(n) {
+  let T = FFT_TABLO.get(n); if (T) return T;
+  const sira = new Uint32Array(n), c = new Float64Array(n >> 1), s = new Float64Array(n >> 1);
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; sira[i] = j; }
+  for (let i = 0; i < n >> 1; i++) { c[i] = Math.cos(2 * Math.PI * i / n); s[i] = -Math.sin(2 * Math.PI * i / n); }
+  T = { sira, c, s }; FFT_TABLO.set(n, T); return T;
+}
 function fft(re, im, ters) {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
-    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = 2 * Math.PI / len * (ters ? 1 : -1), wr = Math.cos(ang), wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0;
-      for (let j = 0; j < len / 2; j++) {
-        const a = i + j, b = a + len / 2;
-        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
-        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
-        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
-      }
+  const n = re.length, { sira, c, s } = fftTablo(n), yon = ters ? -1 : 1;
+  for (let i = 1; i < n; i++) { const j = sira[i]; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let i = 0; i + 1 < n; i += 2) { const a = re[i + 1], b = im[i + 1]; re[i + 1] = re[i] - a; im[i + 1] = im[i] - b; re[i] += a; im[i] += b; }
+  for (let len = 4; len <= n; len <<= 1) {
+    const h = len >> 1, ad = n / len;
+    for (let i = 0; i < n; i += len) for (let a = i, b = i + h, k = 0; k < n >> 1; a++, b++, k += ad) {
+      const wr = c[k], wi = yon * s[k], br = re[b], bi = im[b], xr = br * wr - bi * wi, xi = br * wi + bi * wr, ar = re[a], ai = im[a];
+      re[b] = ar - xr; im[b] = ai - xi; re[a] = ar + xr; im[a] = ai + xi;
     }
   }
   if (ters) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
@@ -1171,6 +1184,33 @@ function bantGeciren(tr, dt, f1, f2) {
   }
   fft(re, im, true);
   return re.slice(0, n0);
+}
+
+/* İki iz tek FFT'de (gerçek kısımda biri, sanalda öbürü): sonuç aynı, süre yarı */
+function ikili(tr1, tr2, agirlik, hilbert) {
+  const n0 = tr1.length, n = pow2(2 * n0), re = new Float64Array(n), im = new Float64Array(n); re.set(tr1); if (tr2) im.set(tr2);
+  fft(re, im, false);
+  if (hilbert) { for (let k = 0; k < n; k++) { const s = k === 0 || k === n / 2 ? 0 : k < n / 2 ? 1 : -1, a = re[k]; re[k] = s * im[k]; im[k] = -s * a; } }
+  else for (let k = 0; k < n; k++) { re[k] *= agirlik[k]; im[k] *= agirlik[k]; }
+  fft(re, im, true); return [re, im];
+}
+function zarfHep(M) {
+  const O = new Array(M.length);
+  for (let j = 0; j < M.length; j += 2) {
+    const a = M[j], b = j + 1 < M.length && M[j + 1].length === a.length ? M[j + 1] : null, H = ikili(a, b, null, true), n0 = a.length;
+    const p = O[j] = new Float64Array(n0); for (let i = 0; i < n0; i++) p[i] = Math.sqrt(a[i] * a[i] + H[0][i] * H[0][i]);
+    if (b) { const q = O[j + 1] = new Float64Array(n0); for (let i = 0; i < n0; i++) q[i] = Math.sqrt(b[i] * b[i] + H[1][i] * H[1][i]); }
+    else if (j + 1 < M.length) O[j + 1] = zarf1(M[j + 1]);
+  }
+  return O;
+}
+function bantHep(M, dt, f1, f2) {
+  if (!M.length || M.some(t => t.length !== M[0].length)) return M.map(t => bantGeciren(t, dt, f1, f2));
+  const n0 = M[0].length, n = pow2(2 * n0), w = new Float64Array(n), t1 = Math.max(f1 * 0.5, 1e-6), t2 = f2 * 1.5, O = [];
+  for (let k = 0; k < n; k++) { const f = Math.abs((k <= n / 2 ? k : k - n) / (n * dt));
+    w[k] = f < t1 ? 0 : f < f1 ? 0.5 - 0.5 * Math.cos(Math.PI * (f - t1) / (f1 - t1)) : f > t2 ? 0 : f > f2 ? 0.5 + 0.5 * Math.cos(Math.PI * (f - f2) / (t2 - f2)) : 1; }
+  for (let j = 0; j < M.length; j += 2) { const q = ikili(M[j], M[j + 1] || null, w, false); O.push(q[0].slice(0, n0)); if (j + 1 < M.length) O.push(q[1].slice(0, n0)); }
+  return O;
 }
 
 // Matris: traces[j] = Float64Array(nt)
@@ -1418,7 +1458,7 @@ function hatIsle(traces0, dt, F) {
   let zeminTakip = false;
   if (F.align && F.align !== "none") {
     const lim = Math.min(ust, nt - 2);
-    const ZE = T.map(tr => zarf1(tr));
+    const ZE = zarfHep(T);
     const pk = ZE.map(tr => { let b = 0, bi = 1; for (let i = 1; i < lim; i++) { const a = tr[i]; if (a > b) { b = a; bi = i; } } return bi; });
     let pick = pk;
     const gs = F.align === "ground" && F.gap > 0 ? Math.max(3, Math.round(2 * (F.gap / 100) / 0.3 / dt) + 3) : 0;
@@ -1436,7 +1476,7 @@ function hatIsle(traces0, dt, F) {
   }
   // sifir zamani: direkt dalga zarf tepesi (zemin takibinde: zemin yansimasi)
   const ma = new Float64Array(nt); let say = 0;
-  for (let j = 0; j < ntr; j += adim) { const e = zarf1(T[j]); for (let i = 0; i < nt; i++) ma[i] += e[i]; say++; }
+  for (const e of zarfHep(T.filter((_, j) => j < ntr && j % adim === 0))) { for (let i = 0; i < nt; i++) ma[i] += e[i]; say++; }
   let i0 = 0;
   for (let i = 1; i < ust; i++) if (ma[i] > ma[i0]) i0 = i;
   if (zeminTakip) i0 = i0zemin;
@@ -1444,7 +1484,7 @@ function hatIsle(traces0, dt, F) {
   // ustu sustur: halı / tahta / betonun kendi kalınlığından gelen yansıma
   if (F.mute > 0) { const m = Math.min(nt - 2, Math.round(2 * (F.mute / 100) / (F.vMat || 0.15) / dt)), r = Math.max(2, Math.round(0.5 * periyot / dt));
     T = T.map(tr => tr.map((v, i) => i < m ? 0 : (i < m + r ? v * (i - m) / r : v))); }
-  T = T.map(tr => bantGeciren(tr, dt, 0.35 * fpk, 2.2 * fpk));
+  T = bantHep(T, dt, 0.35 * fpk, 2.2 * fpk);
   // cinlama bastir: hat boyunca tekrar eden baskin yatay bilesenleri cikar (tahta, beton, halı alti)
   for (let r = 0; r < (F.ring || 0); r++) {
     let u = new Float64Array(nt); for (let i = 0; i < nt; i++) u[i] = Math.sin(i * 0.37 + r) + 1e-3;
@@ -1494,14 +1534,14 @@ function ortakKazanc(hatlar) {
     const ort = new Float64Array(nt); Dg.forEach(tr => { for (let i = 0; i < nt; i++) ort[i] += tr[i] / Dg.length; });
     isl.yigin = zarf1(ort);
     const adim = Math.max(1, Math.floor(Dg.length / 48)), env = new Float64Array(nt); let say = 0;
-    for (let j = 0; j < Dg.length; j += adim) { const e = zarf1(Dg[j]); for (let i = 0; i < nt; i++) env[i] += e[i]; say++; }
+    for (const e of zarfHep(Dg.filter((_, j) => j % adim === 0))) { for (let i = 0; i < nt; i++) env[i] += e[i]; say++; }
     isl.uyum = isl.yigin.map((y, i) => y / (env[i] / say + 1e-12));
   }
 }
 function zarflariHazirla(hatlar) {
   const parca = [];
   for (const h of hatlar) {
-    const isl = h.isl, E = isl.Dbg.map(zarf1), F = h.F || {};
+    const isl = h.isl, E = zarfHep(isl.Dbg), F = h.F || {};
     if (F.vstripe && E.length >= 10) { // dikey serit: butun izi boydan boya parlatan cizgiler
       const a0 = isl.tMin, a1 = Math.max(a0 + 5, isl.nt - 2);
       const cm = E.map(e => median(e.slice(a0, a1))), gm = median(cm) + 1e-12;
@@ -1551,34 +1591,42 @@ function polyfit(x, y, deg) {
   const A = x.map(v => { const r = []; for (let d = deg; d >= 0; d--) r.push(v ** d); return r; });
   return enKucukKare(A, y) || new Array(deg + 1).fill(0);
 }
-function stolt(traces, nt, dt, dx, v) {
-  const nx = traces.length, ntp = pow2(2 * nt), nxp = pow2(2 * nx);
-  const re = Array.from({ length: nxp }, () => new Float64Array(ntp)), im = Array.from({ length: nxp }, () => new Float64Array(ntp));
-  for (let j = 0; j < nx; j++) re[j].set(traces[j]);
-  for (let j = 0; j < nxp; j++) fft(re[j], im[j], false); // zaman ekseni
-  const cr = new Float64Array(nxp), ci = new Float64Array(nxp);
-  for (let i = 0; i < ntp; i++) { for (let j = 0; j < nxp; j++) { cr[j] = re[j][i]; ci[j] = im[j][i]; } fft(cr, ci, false); for (let j = 0; j < nxp; j++) { re[j][i] = cr[j]; im[j][i] = ci[j]; } }
-  const ve = v / 2, dw = 2 * Math.PI / (ntp * dt);
-  const wOf = (k) => (k <= ntp / 2 ? k : k - ntp) * dw;
-  const outR = Array.from({ length: nxp }, () => new Float64Array(ntp)), outI = Array.from({ length: nxp }, () => new Float64Array(ntp));
-  for (let j = 0; j < nxp; j++) {
-    const kx = (j <= nxp / 2 ? j : j - nxp) * 2 * Math.PI / (nxp * dx);
-    for (let k = 0; k < ntp; k++) {
-      const w = wOf(k), kz = w / ve, wq = Math.sign(kz) * ve * Math.sqrt(kz * kz + kx * kx);
-      const pos = wq / dw; if (Math.abs(pos) >= ntp / 2 - 1) continue;
-      const p0 = Math.floor(pos), fr = pos - p0;
-      const i0 = (p0 + ntp) % ntp, i1 = (p0 + 1 + ntp) % ntp;
-      const sc = Math.abs(w) / Math.max(Math.abs(wq), 1e-9);
-      outR[j][k] = ((1 - fr) * re[j][i0] + fr * re[j][i1]) * sc;
-      outI[j][k] = ((1 - fr) * im[j][i0] + fr * im[j][i1]) * sc;
-    }
+const STOLT_ON = new WeakMap(); // aynı izlerin spektrumu hız değişince yeniden hesaplanmasın
+function stoltSpektrum(traces, nt) {
+  let S = STOLT_ON.get(traces); if (S && S.nt === nt) return S;
+  const nx = traces.length, ntp = pow2(2 * nt), nxp = pow2(2 * nx), K = ntp / 2; // gerçek veri: yalnız artı frekanslar yeter
+  const re = Array.from({ length: K + 1 }, () => new Float64Array(nxp)), im = Array.from({ length: K + 1 }, () => new Float64Array(nxp));
+  const p = new Float64Array(ntp), q = new Float64Array(ntp);
+  for (let j = 0; j < nx; j += 2) { // iki iz tek FFT
+    p.fill(0); q.fill(0); p.set(traces[j]); const iki = j + 1 < nx; if (iki) q.set(traces[j + 1]); fft(p, q, false);
+    for (let k = 0; k <= K; k++) { const m = (ntp - k) % ntp; re[k][j] = (p[k] + p[m]) / 2; im[k][j] = (q[k] - q[m]) / 2; if (iki) { re[k][j + 1] = (q[k] + q[m]) / 2; im[k][j + 1] = (p[m] - p[k]) / 2; } }
   }
-  for (let i = 0; i < ntp; i++) { for (let j = 0; j < nxp; j++) { cr[j] = outR[j][i]; ci[j] = outI[j][i]; } fft(cr, ci, true); for (let j = 0; j < nxp; j++) { outR[j][i] = cr[j]; outI[j][i] = ci[j]; } }
-  const M = [];
-  for (let j = 0; j < nx; j++) { fft(outR[j], outI[j], true); M.push(outR[j].slice(0, nt)); }
+  for (let k = 0; k <= K; k++) fft(re[k], im[k], false);
+  S = { nt, nx, ntp, nxp, K, re, im }; STOLT_ON.set(traces, S); return S;
+}
+function stolt(traces, nt, dt, dx, v) { // Stolt f-k göçü
+  const { nx, ntp, nxp, K, re, im } = stoltSpektrum(traces, nt), ve = v / 2, dw = 2 * Math.PI / (ntp * dt), kx2 = new Float64Array(nxp);
+  for (let j = 0; j < nxp; j++) { const kx = (j <= nxp / 2 ? j : j - nxp) * 2 * Math.PI / (nxp * dx); kx2[j] = kx * kx; }
+  const oR = [], oI = [], cop = () => new Float64Array(nxp);
+  for (let k = 0; k <= K; k++) {
+    if (k === 0 || k === K) { oR.push(null); oI.push(null); continue; }
+    const w = k * dw, kz = w / ve, a = cop(), b = cop(); let var_ = false;
+    for (let j = 0; j < nxp; j++) {
+      const wq = ve * Math.sqrt(kz * kz + kx2[j]), pos = wq / dw; if (pos >= K - 1) continue;
+      const p0 = Math.floor(pos), fr = pos - p0, sc = w / Math.max(wq, 1e-9);
+      a[j] = ((1 - fr) * re[p0][j] + fr * re[p0 + 1][j]) * sc; b[j] = ((1 - fr) * im[p0][j] + fr * im[p0 + 1][j]) * sc; var_ = true;
+    }
+    if (var_) { fft(a, b, true); oR.push(a); oI.push(b); } else { oR.push(null); oI.push(null); }
+  }
+  const M = [], p = new Float64Array(ntp), q = new Float64Array(ntp);
+  for (let j = 0; j < nx; j += 2) { // iki izin tersi tek FFT
+    p.fill(0); q.fill(0); const iki = j + 1 < nx;
+    for (let k = 1; k < K; k++) { const A = oR[k]; if (!A) continue; const B = oI[k], a = A[j], b = B[j], c = iki ? A[j + 1] : 0, d = iki ? B[j + 1] : 0, m = ntp - k; p[k] = a - d; q[k] = b + c; p[m] = a + d; q[m] = c - b; }
+    fft(p, q, true); M.push(p.slice(0, nt)); if (iki) M.push(q.slice(0, nt));
+  }
   return M;
 }
-function stoltHiz(hatlar) {
+async function stoltHiz(hatlar) {
   const hizlar = []; for (let v = 0.05; v <= 0.1751; v += 0.01) hizlar.push(+v.toFixed(3));
   const enerji = (h) => h.isl.Dbg.reduce((a, tr) => a + tr.reduce((p, q) => p + q * q, 0), 0);
   const sirali = [...hatlar].sort((a, b) => enerji(b) - enerji(a)).slice(0, 2);
@@ -1586,12 +1634,12 @@ function stoltHiz(hatlar) {
   for (const h of sirali) {
     const adim = Math.max(1, Math.floor(h.isl.Dbg.length / 200)), D = h.isl.Dbg.filter((_, j) => j % adim === 0);
     const t0 = h.isl.tMin, t1 = Math.max(t0 + 10, h.isl.pen);
-    hizlar.forEach((v, k) => {
+    for (let k = 0; k < hizlar.length; k++) { const v = hizlar[k]; await bekle();
       const M = stolt(D, h.isl.nt, h.dt, h.dx * adim, v);
       let s2 = 0, s4 = 0, n = 0;
-      for (const tr of M) { const e = zarf1(tr); for (let i = t0; i < t1; i++) { const q = e[i] * e[i]; s2 += q; s4 += q * q; n++; } }
+      for (const e of zarfHep(M)) { for (let i = t0; i < t1; i++) { const q = e[i] * e[i]; s2 += q; s4 += q * q; n++; } }
       top[k] += s4 / (s2 * s2 + 1e-30) * n;
-    });
+    }
   }
   let bi = 0; for (let k = 1; k < top.length; k++) if (top[k] > top[bi]) bi = k;
   const mx = top[bi], netlik = (mx - median(top)) / (mx + 1e-12);
@@ -1704,7 +1752,7 @@ function desenTahmin(hatlar) {
   if (hatlar.length < 2) return [null, 0];
   const prof = hatlar.map(h => {
     const t0 = h.isl.tMin, t1 = Math.max(t0 + 5, h.isl.pen);
-    const p = h.isl.Dbg.map(tr => { const e = zarf1(tr); let s = 0; for (let i = t0; i < t1; i++) s += e[i]; return s / (t1 - t0); });
+    const p = zarfHep(h.isl.Dbg).map(e => { let s = 0; for (let i = t0; i < t1; i++) s += e[i]; return s / (t1 - t0); });
     const q = new Float64Array(200); for (let k = 0; k < 200; k++) { const pos = k / 199 * (p.length - 1), f = Math.floor(pos), c = Math.min(p.length - 1, f + 1); q[k] = p[f] + (p[c] - p[f]) * (pos - f); }
     const m = q.reduce((a, b) => a + b, 0) / 200, sd = Math.sqrt(q.reduce((a, b) => a + (b - m) ** 2, 0) / 200) + 1e-12;
     return q.map(v => (v - m) / sd);
@@ -1853,7 +1901,7 @@ async function gprAnaliz(dosyalar, ayar, ilerle) {
   }
   else {
     let st = null;
-    if (fit.length < 2) { ilerle("Stolt hız testi...", 60); await bekle(); st = stoltHiz(hatlar); }
+    if (fit.length < 2) { ilerle("Stolt hız testi...", 60); await bekle(); st = await stoltHiz(hatlar); }
     const stNet = st && st.netlik > 0.05 && !st.kenarda;
     const tekOk = fit.length === 1 && stNet && Math.abs(fit[0][0] - st.v) / st.v < 0.25;
     if (fit.length >= 2 || tekOk) {
@@ -1899,9 +1947,9 @@ async function gprAnaliz(dosyalar, ayar, ilerle) {
   /* s91 / GPR 67: ✨ NET hacim ANALİZDE de — hacim (5D, dilimler, 3D) migrasyon + Hilbert zarfından kurulur; anomaliler (H1, H2…) ham veriden, değişmez */
   const netA = (() => { try { const k = localStorage.getItem("a5net"); return k === null ? true : k === "1"; } catch (e) { return true; } })();
   if (netA) { ilerle("✨ NET hacim (göç + Hilbert zarfı)...", 87); await bekle();
-    for (const h of hatlar) { try { const D0 = h.isl.Dbg, nt = h.isl.nt, n0 = D0.length, f = Math.max(1, Math.ceil(n0 / 500)), n = Math.floor(n0 / f);
+    for (const h of hatlar) { await bekle(); try { const D0 = h.isl.Dbg, nt = h.isl.nt, n0 = D0.length, f = Math.max(1, Math.ceil(n0 / 500)), n = Math.floor(n0 / f);
         const Dd = []; for (let c = 0; c < n; c++) { const t = new Float64Array(nt); for (let q = 0; q < f; q++) { const s0 = D0[c * f + q]; for (let i = 0; i < nt; i++) t[i] += s0[i] / f; } Dd.push(t); }
-        const E = stolt(Dd, nt, h.dt, h.dx * f, v).map(zarf1), Zs = E.map(() => new Float64Array(nt)), col = new Float64Array(n), t0 = h.isl.tMin || 0;
+        const E = zarfHep(stolt(Dd, nt, h.dt, h.dx * f, v)), Zs = E.map(() => new Float64Array(nt)), col = new Float64Array(n), t0 = h.isl.tMin || 0;
         for (let i = t0; i < nt - 2; i++) { for (let c = 0; c < n; c++) col[c] = E[c][i]; const md = median(col), mad = median(col.map(x => Math.abs(x - md))) * 1.4826 + 1e-12; for (let c = 0; c < n; c++) Zs[c][i] = (E[c][i] - md) / mad; }
         const ke = Math.min(Math.floor(n / 4), Math.round(0.3 / (h.dx * f)));
         h._Zham = h.Z; h.Z = Array.from({ length: n0 }, (_, j) => { const c = Math.min(n - 1, Math.floor(j / f)); return c < ke || c >= n - ke ? new Float64Array(nt) : Zs[c]; });

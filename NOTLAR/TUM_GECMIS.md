@@ -981,3 +981,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## s281 (23.12.2026) — ızgara aralığı haritadan
 - Kullanıcı (22:37): "ızgara arasını değiştireyim, 1 m, 0,5, 0,2; küçük yerleri GR-4 sensörü gibi küçük ızgarayla tarayayım". (Fotoğrafta hâlâ eski sürüm açıktı.) → haritada − ▦ + düğmesi, elle yazma, hat × nokta sayısı. Uydu fotoğrafının ayrıntısı ~0,45 m; daha küçük kare yeni bilgi vermez, program bunu yazar.
+
+## s282 (24.12.2026) — bütün programların denetimi
+- Kullanıcı (23:27): "hepsine gir, tek tek dene, kasması/hatası olanı düzelt". 27 sayfa + bilgisayardaki GPR VİZYON, telefon ve bilgisayar boyunda, düğmelere otomatik basılarak; gerçek t1–t8 SGY, GR-4 CSV, Proton .dat ile.
+- gpr.html: FFT tablolu, iki iz tek FFT, Stolt spektrumu saklı; 8 hat 29,7 → ~12 sn, en uzun donma 9,4 → 1,4 sn; rapor metni eskiyle aynı (yalnız "filtre … ms" değişir).
+- tork_birlesik: listede olmayan pencere → NaN → boş canlı ekran. uc_arazi.ortaN / metre.yukI null. akinci leke ağırlığı 0 → NaN. magpro PAL NaN. proton/tepegoz oynarken veri silinmesi. studyo özet satır kırma.
+- Denenmedi: gerçek Bluetooth/USB cihaz bağlantısı.

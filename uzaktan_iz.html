@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UZAKTAN İZ · Sürüm 12</title>
+<title>UZAKTAN İZ · Sürüm 13</title>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="icon" href="arazi-192.png">
 <style>
@@ -35,7 +35,7 @@ button{cursor:pointer;font-weight:600}button.ana{background:var(--sari);color:#1
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 12</span>
+<div id="ust"><b>🛰 UZAKTAN İZ</b><span class="s">Sürüm 13</span>
  <input id="koor" placeholder="Koordinat: 39.236346, 66.902815 · 39°14'10.8&quot;N 66°54'10.1&quot;E · Google Maps linki">
  <input id="gW" class="boy" type="number" value="100" title="Genişlik (m)"> × <input id="gL" class="boy" type="number" value="200" title="Uzunluk (m)"> m
  <button id="git">Git</button><button id="tasi" title="Açıkken haritaya dokununca sarı çerçeve oraya taşınır">✥ Alanı taşı</button><button id="tara" class="ana">▶ TARA</button>
@@ -292,6 +292,6 @@ $("png").onclick = async () => { $("png").disabled = true; try { const c = await
 window.UZ = {tara, son: () => SON, foto: () => FOTO, resimYap, A, G, hepsiniCiz};
 yukle();
 </script>
-<script src="metre.js?v=279"></script><script src="uc_arazi.js?v=280"></script><script>UCA.kur({har, ad: "uzak", cevre: 2, alan: () => [A.lat, A.lon, A.W, A.L]});</script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=282"></script><script>UCA.kur({har, ad: "uzak", cevre: 2, alan: () => [A.lat, A.lon, A.W, A.L]});</script>
 </body>
 </html>

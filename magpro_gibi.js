@@ -206,7 +206,7 @@ function canliHarCiz() { if (window.UCEK && UCEK.ciz()) return; const c = $("can
   const yk = C.aktif ? C.konum : konumOf(g); if (yk && (C.aktif || yonVar(g))) { yonPul(x, K, yonTam(yk.aci), W / 2, 11 * K); yonPul(x, K, yonTam(yk.aci + 180), W / 2, Hh - 11 * K); yonPul(x, K, yonTam(yk.aci + 90), W - 11 * K, Hh / 2, -Math.PI / 2); yonPul(x, K, yonTam(yk.aci - 90), 11 * K, Hh / 2, -Math.PI / 2); } }
 
 // ---------------- paletler ----------------
-const dur = (S) => t => { t = kis(t, 0, 1); const f = t * (S.length - 1), i = Math.min(S.length - 2, Math.floor(f)), r = f - i; return S[i].map((c, k) => Math.round(c + (S[i + 1][k] - c) * r)); };
+const dur = (S) => t => { t = Number.isFinite(t) ? kis(t, 0, 1) : 0.5; const f = t * (S.length - 1), i = Math.min(S.length - 2, Math.floor(f)), r = f - i; return S[i].map((c, k) => Math.round(c + (S[i + 1][k] - c) * r)); };
 const PAL = {
   classic: dur([[10, 30, 140], [0, 140, 255], [0, 210, 120], [120, 230, 60], [255, 220, 0], [255, 110, 0], [210, 20, 20]]),
   jet: dur([[0, 0, 140], [0, 60, 255], [0, 220, 255], [80, 230, 80], [255, 240, 0], [255, 110, 0], [190, 0, 0]]),

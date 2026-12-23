@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1222">
-<title>ANALİZ STÜDYOSU+ · Sürüm 6</title>
+<title>ANALİZ STÜDYOSU+ · Sürüm 7</title>
 <link rel="manifest" href="studyo.webmanifest">
 <link rel="icon" href="studyo-192.png">
 <link rel="apple-touch-icon" href="studyo-180.png">
@@ -94,7 +94,7 @@ label.btn{background:#1d8cf8;border-color:#1d8cf8}
 </style>
 </head>
 <body>
-<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 6</span>
+<div id="ust"><b>ANALİZ STÜDYOSU+</b><span class="surumNo">Sürüm 7</span>
   <label class="btn">📂 Dosya aç<input type="file" id="dosya" multiple style="display:none"></label>
   <select id="toprak" title="GR-4 / G-Portal toprak katsayısı"></select>
   <select id="hiz" title="GPR zemin hızı"></select>
@@ -248,7 +248,7 @@ function terraCiz(g, W, H, k) { const P = kamera(W, H), {gx, gy, gz} = VOL, M = 
     g.strokeStyle = "#facc15"; g.beginPath(); g.ellipse(b[0], b[1] - 18 * k, 9 * k, 3.5 * k, 0, 0, 7); g.stroke(); g.fillStyle = "#fff"; g.font = `${10 * k * YZ()}px system-ui`; g.fillText(`${t.ad} ${Math.round(t.cm)} cm`, b[0] + 11 * k, b[1] - 18 * k); }); }
 function ozetCiz(g, W, H, k) { g.fillStyle = "#e6eefc"; g.font = `${14 * k * YZ()}px system-ui`; const s = [`Dosya: ${VOL.ad}`, `Tür: ${VOL.tur === "gr4" ? "2B ızgara (yüzeyde ölçüldü: GR-4 CSV, GRD, XYZ…)" : VOL.tur === "hacim" ? "3B nokta dosyası (x,y,z,değer)" : "GPR SGY (zaman ölçüldü)"}`,
   `Alan: ${Math.round(VOL.gx)} × ${Math.round(VOL.gy)} cm · derinlik ekseni ${Math.round(VOL.gz)} cm`, `Derinlik: ${VOL.zNot}`, `Hedef sayısı (eşik ${$("esik").value}): ${HED.length}`, ...HED.map(t => `${t.ad}: ${t.sg > 0 ? "pozitif" : "negatif"} · ≈ ${Math.round(t.cm)} cm · ${t.n} voksel · güç ${t.pk.toFixed(2)}`)];
-  s.forEach((t, i) => g.fillText(t, 20 * k, (90 + i * 24) * k)); $("buyuk").innerHTML = ""; }
+  const en = (g.canvas.width || innerWidth * k) - 70 * k, S2 = []; for (const t of s) { let q = ""; for (const w of t.split(" ")) { if (q && g.measureText(q + " " + w).width > en) { S2.push(q); q = "   " + w; } else q = q ? q + " " + w : w; } S2.push(q); } S2.forEach((t, i) => g.fillText(t, 20 * k, (90 + i * 24) * k)); $("buyuk").innerHTML = ""; }
 // ================= Sürüm 3: VOXLER GİBİ AĞ =================
 // Gridder (hacim) → Filtre (3B komşuluk) → Eksen · Kutu · Kontur (yatay kesit) · VolRender (hacim) · Isosurface · ObliqueImage (dikey kesit)
 const VX = Object.assign({filtre: "yok", cek: 3, gamma: 0.6, kon: true, konD: 0.25, konN: 10, vr: true, vrAlt: 0.3, vrOp: 0.55, iso: true, isoS: 0.55, isoR: "sinif", obl: true, oblY: "x", oblK: 0.5, eksen: true, kutu: true, hed: true, acik: innerWidth >= 900},
