@@ -5,7 +5,7 @@ Bu paket KÜÇÜK tutuldu (video yok). Videolar kullanıcının telefonunda; iç
 Aynı paket GitHub'da da var: Ali19810214/gpr → DEVAM_PAKETI/ (add_repo ile ekle, git clone --depth 1).
 
 KULLANICI NE YAZARSA HANGİ DOSYAYI OKU:
-  "devam pi"                    → PROJE_PI.txt            (kendi yaptığı PI dedektör, kart + kutu)
+  "devam pi"                    → PI_DEDEKTOR/DURUM_24122026/00_PI_EN_SON_DURUM_OKU.txt (24.12, EN YENİ), sonra PROJE_PI.txt            (kendi yaptığı PI dedektör, kart + kutu)
   "devam gr4" / "devam portal"  → PROJE_GR4_PORTAL.txt    (GR-4 CANLI ÇEKİM, DEDEKTÖR, PORTAL+)
   "devam gpr" / "devam radar"   → PROJE_GPR_RADAR.txt     (Tork GPR: RADAR+, GPR OTOMATİK, PC GPR VİZYON)
   "devam proton" / "devam küre" → PROJE_PROTON_KURE.txt   (Proton ELIC: KÜRE+, PROTON, PC programları)

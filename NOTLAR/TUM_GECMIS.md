@@ -1000,3 +1000,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## s285 (24.12.2026) — TOPRAK DİRENÇ 1.5.4
 - ELDE 2 ÇUBUK düzeni. Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-24_TOPRAK_DIRENC_1.5.4.txt
+
+
+## 24.12.2026 21:15 — PI: kayıp kısım toplandı, tam arşiv 'pi-arsiv' dalında
+- Kullanıcı 11–12 Aralık'ın 20 videosunu ve elindeki 7 zipi attı. PI zipleri 10.12 20:55'te bitiyor; 11–12.12 yazışması elde yok.
+- Hepsi 'pi-arsiv' dalına dosya dosya kondu (main'e birleştirme). En son durum ve sıradaki adım: PI_DEDEKTOR/DURUM_24122026/00_PI_EN_SON_DURUM_OKU.txt
+- Sıradaki tek adım: 7660 pin5 −5 V ölçümü (PI_eksi5V_olcum.png). Malzeme kullanıcıdan uzakta, müsait olunca ölçecek.
+- Kod 2.0'da bulundu: sinyal ~2,4 sn sabit kalırsa kendini sıfırlayıp susuyor (testte kapağı sabit tutma).
+- Yeni istek: gönderici ayrı / alıcı ayrı sistem (5x5 m halka + elde alıcı), her metale tepki.

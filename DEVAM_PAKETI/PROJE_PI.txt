@@ -1,3 +1,5 @@
+>>> 24.12.2026: DAHA YENİSİ VAR: PI_DEDEKTOR/DURUM_24122026/00_PI_EN_SON_DURUM_OKU.txt (sıradaki adım: −5 V ölçümü). Tam arşiv: 'pi-arsiv' dalı. Aşağısı 14.12 kaydıdır. <<<
+
 PROJE: PI DEDEKTÖR ("PI_RUBEZH") — EN SON: 14.12.2026 17:00
 ==========================================================
 NE: Kullanıcının kendi yaptığı darbe indüksiyon (PI) dedektörü. Svarog Rubezh / Golden Mask kadar basit, ~4 düğme.
