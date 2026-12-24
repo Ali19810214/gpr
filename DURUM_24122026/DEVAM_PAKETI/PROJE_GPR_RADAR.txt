@@ -1,0 +1,16 @@
+PROJE: Tork GPR — RADAR+ (telefon) · GPR OTOMATİK (telefon) · GPR VİZYON (PC) — EN SON: 14.12.2026 12:42
+=========================================================================================================
+TELEFON (site ali19810214.github.io/gpr):
+ tork_birlesik.html = RADAR+ Sürüm 8 (commit 3e089f2, 14.12 12:42). Orijinal Tork GPR ekranının aynısı: sol metre+ns cetveli,
+  üstte metre + Trace N/M, gri radar (paylaş + ▶ yuvarlakları), sağda/altta dalga + 5 TVG sürgüsü, alt yuvarlak düğmeler
+  (Kayıtlar, Başlat, KAYIT, Reset, 150 ns, Ayar/Filtre, Palet, Zemin), Sinyal Genliği −/+. İÇİNDE bizim: 🗺 Harita, 📱 AR,
+  🧊 3D/5D, 📊 ANALİZ (gpr.html iframe), 📐 Hız ölç. 15 orijinal filtre + 8 Tork Pro 4.1 filtresi (Dewow Pro, Butterworth,
+  Erken Sustur, Hilbert Pro, Metal Çıkar, Dikey/Yatay Yumuş, Kirchhoff göç). Veriye göre kazanç (varsayılan).
+  Sürüm 7: açık kayıt/SGY'de OYNAT (baştan iz iz, iz/sn 10–320). Sürüm 8: radardaki ▶ yuvarlağı oynat/duraklat
+  (radar kutusu pointer capture ile dokunuşu yutuyordu, Paylaş yuvarlağı da düzeldi); canlı çekimde ▶ = Beklet/Devam.
+ gpr.html = GPR OTOMATİK (Sürüm 75) — DOKUNMA YASAK (RADAR+ iframe ile kullanır).
+ Test verisi: kullanıcının Shahrisabz SGY'leri y5–y8 (517 iz) — DEVAM zip'lerinde TEST_CEKIMLER.
+PC: GPR VİZYON 3.48 (HTML + gpr_canli.py), eski PC DESKTOP-PT9UQ38 Desktop\GPR CLAUDE YANGI INTERNETSIZ SIMGE ve alfa
+ bilgisayarlar. Tork Gpr Pro 4.1 (orijinal) eski PC'de C:\Program Files\Tork Gpr Pro 4.1 — sadece OKU.
+KULLANICI TESTİ BEKLENİYOR: RADAR+ 8 telefonda (▶ oynat, Paylaş), RADAR+ 6 filtreleri gerçek çekimde.
+SIRADAKİ: bilgisayar (Windows) RADAR+ = Tork GPR Pro 4.1'in birebir aynısı + bizimkiler (kaynak ORIJINAL_ANALIZ/PC_PROGRAMLAR).

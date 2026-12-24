@@ -1,0 +1,28 @@
+PROJE: Proton ELIC — KÜRE+ (telefon, Tepe Göz birleşik) · PROTON (telefon) · PC programları — EN SON: 14.12.2026 07:50
+=================================================================================================================
+KULLANICI İÇİN EN ÖNEMLİSİ KÜRE+ (Tepe Göz).
+TELEFON: tepegoz_birlesik.html = KÜRE+ 2.2 (s135). Tepe Göz ekranının aynısı + içinde bizim Proton.
+ 2.1: Tepe Göz .tpgz aç/kaydet (JS okuyucu/yazıcı, pickle çalıştırılmaz), her ölçüme GPS, hedefe git (canlı konum + yön/mesafe),
+ tarama açısı uyarısı (45/60/90/elle/oto, "FAZLA GİTTİN"), KML. 2.2: arazi filtreleri (Kıvılcım, Şerit, Zemin Normal/Güçlü,
+ Keskinleştir, Sadece tekrarlı, Metal/Boşluk; ⛰ Arazi önerisi) her ekranda (Küre, 3D, Sonar, Harita, AR, Sonuç).
+ proton.html = PROTON CANLI ÇEKİM — DOKUNMA YASAK.
+ DENENMEDİ: KÜRE+'nın ürettiği .tpgz'nin GERÇEK Tepe Göz uygulamasında açılması (kullanıcı denesin).
+PC (eski PC DESKTOP-PT9UQ38 + alfa bilgisayarlar): Proton Cekim 1.1.40, PROTON PRO 1.27, PROTON BİRLEŞİK 2.6
+ (OneDrive\Рабочий стол\PROTON CLAUDE YANGI PROTO YUAZILIM). Orijinaller eski PC'de: Proton ELIC Küre
+ (C:\ProgramData\Proton ELIC Küre), Tepe Göz (C:\Program Files\TepeGoz) — sadece OKU, .pyc ÇALIŞTIRMA.
+ Kısayollar her programda: S başlat · Q durdur · R kaydet.
+SIRADAKİ: bilgisayar (Windows) KÜRE+ = Proton ELIC Küre + Tepe Göz birebir + bizimkiler (kaynak ORIJINAL_ANALIZ/ELIC_KURE_KAYNAK, TPGZ).
+
+GÜNCELLEME 14.12.2026 18:20 — KÜRE+ 2.4 (2.3 commit ab5ccf6 + 2.4 *start/*stop): akıcı çizim (~20 kare/sn; önce 2–3), Taramayı Başlat her zaman
+ görünür (dikte alt çubuk, yatayda sol panel altı), ∞ Yazılım Kalibrasyonu orijinal gibi (8 çiz, XY/YZ/XZ, ≥100 örnek,
+ elipsoid) + BİZİM kalite İYİ/ORTA/KÖTÜ (kapsama, daire hatası, eksen oranı); kalibrasyonsuz Başlat → "Kalibrasyon Gerekli".
+ 2.5: kalibrasyon OTOMATİK (arka planda), Başlat’ta soru/liste yok, 7 Hata düğmesi gizli.
+ KULLANICI DENEYECEK: gerçek Proton ile; yön kayarsa Yön Kalibrasyonu (4 yön) yenilensin.
+
+GÜNCELLEME 14.12.2026 21:15 — KÜRE+ kaydı orijinal Küre'de: Küre'nin Aç'ı SADECE şifreli .elic (Voxler .dat sadece kaydetme).
+ Çözüm: eski PC'de PROTON_KUREYE_OYNAT.pyw 1.1 (masaüstü "KURE+ ORIJINAL KUREYE OYNAT") KÜRE+ zip'ini COM20→COM21 (com0com) ile Küre'ye canlı oynatır,
+ Küre'de KAYDET = .elic. Gerçek Küre ile denenmedi (kullanıcı deneyecek). Ayrıntı: TUM_GECMIS.md sonu.
+
+GÜNCELLEME 19.12.2026 22:55 — KÜRE+ 4.4→4.8 CANLI KAMERA (AR): AR'da ▶ Taramayı Başlat, çekilen yer kamerada yumuşak lekeyle (yeşil taranan, kırmızı +, mavi −),
+ Proton nişanı lazer gibi (taramasız da, güç çubuklu), en güçlü 3 halka (Halka: 3/hepsi/gizli), 👁 Sade (varsayılan) yazıları gizler, Kamera hep açık.
+ Gerçek Proton + telefonla kullanıcı denedi (evde, mutfak: çok mavi çıktı = ev demiri). Dışarıda (test yeri kavanoz+kola) denenmedi. Ayrıntı: NOTLAR/TUM_GECMIS.md s238–s242.

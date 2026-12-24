@@ -1,0 +1,42 @@
+PI DEDEKTÖR (PI_RUBEZH) — EN SON DURUM 14.12.2026 16:40 (Semerkant)
+=====================================================================
+YENİ CLAUDE: ÖNCE BUNU OKU. Kullanıcıya "cihaz hiç çalışmadı" DEME — çalıştırıldı, aşağıya bak.
+
+NEDEN BU DOSYA VAR:
+ Kullanıcının elindeki en son zip'ler (PI_SOHBET_10122026_v21_1/_2, v18_1/_2) 10.12.2026 20:55'te bitiyor.
+ 10.12'den SONRA başka hesapta devam edildi (TC4426 değişti, UNO A1 SENSE, buzzer D3/GND, telefon OTG,
+ bobin + tencere kapağı metal testi) ama o işler HİÇBİR ZİP'E KONMAMIŞ. Kullanıcı bunu 14.12'de fark etti
+ ve çok üzüldü. Videolar kullanıcının TELEFONUNDA duruyor (toplam ~2,5 GB, GitHub'a sığmaz);
+ içerikleri aşağıda dosya adıyla yazıldı, kareleri kareler/ klasöründe.
+
+KULLANICININ 14.12'DE ATTIĞI RESİMLER (o hesabın verdiği adım resimleri, kareler/kullanici_resmi_*):
+ - UNO DELİKLERİ: SOL 8'li yukarıdan 5 = 5V (SENSE kırmızı), 6 = GND (SENSE siyah); SOL 6'lı 1 = A0 (beyaz tel var),
+   2 = A1 (SENSE sarı). SAĞ: GND (yukarıdan 4) = buzzer (−), D9 = darbe teli (var), D3 = buzzer (+).
+ - Multimetre ayar resmi (3 = V=, 5 = Ω/bip/diyot, Hz kullanma).
+ - 7660'a 5V geliyor mu (kırmızı sol sıra 4., siyah sağ sıra 2.).
+ - Alınacak: USB-C OTG adaptör (C erkek → USB-A dişi) — Arduino'yu telefona bağlamak için.
+
+VİDEOLARDAN ÇIKANLAR (dosya adı = kullanıcının telefonundaki ad):
+ 30539–30593 (önceki seri): osiloskopla gate/bobin/D9 ölçümleri, multimetre 0,31–0,9 V okumaları (30568/69),
+   0,000 (30572), UNO D9 ölçümü (30583/85/87: D9'da 5,7 V darbe), 30566 bobinde Vmin −4 V.
+ 30589, 30601: gate 12–13,5 V'ta, 0'a inen kısa darbeler → TC4426 artık SÜRÜYOR (10.12'deki "gate düz 12,5 V" çözülmüş).
+ 30591: bobin (D) noktası: 0 V taban, 440 Hz, ~13,7 V kısa darbeler → BOBİNE DARBE GİDİYOR.
+   AMA Vmin 0,00 V → geri tepme (aşağı sivri iğne) GÖRÜNMÜYOR. Osiloskop 500 uS'de; iğne birkaç µs, kaçmış olabilir.
+ 30603: multimetre 11,81 / OL / 0,630 (diyot) ölçümleri.
+ 30618: tüm düzenek (UNO, kart, gri kutu, akü, multimetre) masada.
+ 30635, 30636, 30640: 38 cm bobin yastıkta, büyük tencere kapağı üstünde tutuluyor → cihaz neredeyse TEPKİ VERMİYOR.
+ 30638, 32333, 32338: UNO bağlantıları, akü + LM2596.
+ 30646: 1,175 V; 30648: 187,1 k / 206,7 k (potansiyometre); 30650: 3,346 V; 30652: 1,299 V (pot/A0/A1 ölçümleri).
+ (30589_1, 30591_1, 30636_1, 30638_1, 30640_1 = aynı videoların kopyası.)
+
+KULLANICININ ŞİKAYETİ (14.12): YouTube'da 50 cm bobinli basit PI (IRF640 + NE555 + TL081) tepsiyi ~1–1,5 m'de
+ yakalıyor; bizimki tencere kapağını 20–30 cm'de bile zor görüyor.
+
+TEŞHİS / SIRADAKİ ADIM (verildi: ADIM_GERI_TEPME_20uS.jpg):
+ Osiloskop prob 30591'deki yerde (bobin D), zaman 500uS → 20uS, 20V, X10, AUTO'ya basma. Vmin'e bak.
+  - Vmin −50 … −200 V: verici SAĞLAM → sorun alıcıda (NE5534 / −5 V / A0 örnekleme zamanı) → oraya geç.
+  - Vmin hâlâ ~0 V: bobine akım gitmiyor / geri tepme yok → IRF9640 tam açılmıyor, bobin bağlantısı,
+    sönümleme direnci (390 Ω) yeri, ya da D noktasına konmuş bir diyot/kısa yol. Ölç: darbe sırasında bobin
+    uçları arası V, bobin direnci (1,2–2,8 Ω beklenir).
+ KURALLAR: tek adım, kullanıcının SON fotoğrafının üstüne çiz, prob yerleri resimli (kırmızı/siyah),
+ multimetre modu + beklenen sayı yaz, her adımda AKÜ BAĞLI / AKÜ SÖKÜLÜ yaz.

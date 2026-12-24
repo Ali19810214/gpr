@@ -1,0 +1,20 @@
+DEVAM PAKETİ — 14.12.2026 17:00 (Semerkant) — YENİ CLAUDE: ÖNCE BUNU OKU
+=========================================================================
+Kullanıcı: Xoliyor. Türkçe konuşur (sesle yazar, yazım hatalarına değil ANLAMA bak). Cevap HEP Türkçe.
+Bu paket KÜÇÜK tutuldu (video yok). Videolar kullanıcının telefonunda; içerikleri dosyalarda yazıyla anlatıldı.
+Aynı paket GitHub'da da var: Ali19810214/gpr → DEVAM_PAKETI/ (add_repo ile ekle, git clone --depth 1).
+
+KULLANICI NE YAZARSA HANGİ DOSYAYI OKU:
+  "devam pi"                    → PI_DEDEKTOR/DURUM_24122026/00_PI_EN_SON_DURUM_OKU.txt (24.12, EN YENİ), sonra PROJE_PI.txt            (kendi yaptığı PI dedektör, kart + kutu)
+  "devam gr4" / "devam portal"  → PROJE_GR4_PORTAL.txt    (GR-4 CANLI ÇEKİM, DEDEKTÖR, PORTAL+)
+  "devam gpr" / "devam radar"   → PROJE_GPR_RADAR.txt     (Tork GPR: RADAR+, GPR OTOMATİK, PC GPR VİZYON)
+  "devam proton" / "devam küre" → PROJE_PROTON_KURE.txt   (Proton ELIC: KÜRE+, PROTON, PC programları)
+  sadece "devam"                → hangisi diye TEK kısa soru sor (pi / gr4 / gpr / proton).
+Hepsinde ortak: KULLANICI_KURALLARI.txt (MUTLAKA oku) ve SOHBET_14122026.txt (bugün ne oldu).
+Tam tarihçe: GitHub NOTLAR/TUM_GECMIS.md (sonuna her işten sonra ekle).
+
+ÇOK ÖNEMLİ (14.12'de olan): Başka hesaptaki Claude "her şeyi zip'e koydum, denetim yaptım" demiş ama 10.12'den
+sonraki PI işlerinin HİÇBİRİ zip'te yoktu. Kullanıcı çok üzüldü. Bu yüzden:
+  - Zip/kayıt yaptığını söylemeden önce İÇİNDEKİLERİ LİSTELE ve kullanıcıya say (kaç dosya, hangileri).
+  - GitHub'a yükledikten sonra origin'den geri çekip dosyaların orada olduğunu kontrol et.
+  - Kullanıcının söylediğine inan; "hiç çalışmamış" gibi suçlayıcı konuşma. Bilmiyorsan "elimdeki kayıtta yok" de.

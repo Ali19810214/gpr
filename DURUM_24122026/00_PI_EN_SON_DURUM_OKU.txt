@@ -1,0 +1,74 @@
+PI DEDEKTÖR (PI_RUBEZH) — EN SON DURUM 24.12.2026 21:15 (Taşkent)
+=====================================================================
+YENİ CLAUDE: PI İÇİN İLK BUNU OKU. Eski notların (09, 10, 14 Aralık) hepsinden yenidir.
+
+0) NEREDE NE VAR
+ - Bu dosya: GitHub Ali19810214/gpr, main dalı, PI_DEDEKTOR/DURUM_24122026/
+ - TAM ARŞİV (zipler + videolar, dosya dosya): aynı depo, "pi-arsiv" dalı. Listesi: ICINDEKILER.txt
+     git clone --depth 1 -b pi-arsiv https://github.com/Ali19810214/gpr pi_arsiv
+   Ayrı dalda, çünkü siteyi (main) yavaşlatmasın. O dalı main'e BİRLEŞTİRME.
+ - Kod: PI_DEDEKTOR/3_KOD/PI_RUBEZH_NANO (2.0) ; KENARDA_2_1 (2.1, hiç denenmedi)
+ - 07–10.12 yazışma: pi-arsiv dalı PI_SOHBET/00_... ve 01_TAM_SOHBET_GECMISI.txt (10.12 20:55'te biter)
+
+1) KAYIP OLAN KISIM (dürüst kayıt)
+ 11–12 Aralık çalışması başka hesapta yapıldı. YAZIŞMASI elimizde YOK, hiçbir zipte de yok.
+ Elimizde kalan: o günlerin 20 videosu (pi-arsiv dalı 11_12_ARALIK_VIDEOLAR) ve 14.12 notu.
+ Kullanıcının telefonunda olup HENÜZ GELMEYEN videolar (14.12 notunda adı geçiyor):
+   30539–30577 arası, 30603, 30648, 30650, 30652
+ Kullanıcı başka hesaba girebilirse o sohbetten son mesajları kopyalayıp atsın.
+
+2) KESİN BİLİNENLER
+ - Cihaz ÇALIŞTIRILDI. Büyük tencere kapağını (neredeyse bobin kadar) ~20 cm'de zor algıladı.
+   38 cm bobin için beklenti kabaca 80–100 cm. Yani kartta/ayarda bir eksik var, bobinin sınırı değil.
+ - UNO D9: 440 Hz, 5,7 V darbe (30587).  Gate: 12–13,5 V'tan 0'a inen darbe (30589, 30601) = TC4426 sürüyor.
+ - Bobin (D) noktası: 0 -> ~13,7 V darbe (30591). Vmin 0,00: geri tepme iğnesi görünmedi
+   (500 uS ayarında kaçmış olabilir, KANIT DEĞİL).
+ - SENSE pot (A1) ve buzzer (D3) bağlandı.
+
+3) BİLİNMEYENLER
+ - −5 V: 09.12'de 7660 pin5 = −0,33 / −0,46 V (olması gereken −4..−5). Düzeldiğine dair kayıt YOK.
+ - NE5534: 10.12'de sökülüydü. 11.12 akşam videosunda (30636) soket2'de çip takılı görünüyor.
+ - 30593 ve 30599'da osiloskop IRF bacağında DÜZ ~9,5 V gösteriyor. Hangi bacak, neden: çözülmedi.
+ - UNO'daki kod sürümü (2.0 sanılıyor).
+ - Bobin direnci: 0,4 / 1,2–1,6 / 2,6 ohm diye değişik ölçüldü (ekler oynak olabilir).
+
+4) KALDIĞIMIZ YER = SIRADAKİ TEK ADIM  (verildi, cevap bekleniyor; malzeme kullanıcıdan uzakta)
+ RESİM: PI_eksi5V_olcum.png (kendi kartının fotoğrafı üstünde)
+ AKÜ BAĞLI. Multimetre 3 numara (V=). KIRMIZI prob: 7660 pin5 = delik S43 (resimde üst sıra en sağ).
+ SİYAH prob: akünün eksi ucu. Sonra AKÜYÜ SÖK, sayıyı eksisiyle iste.
+  A) −0,4 civarı  -> 5. bölüm.
+  B) −4 … −5 V    -> 6. bölüm.
+
+5) −5 V YOKSA (sırayla, her seferinde tek ölçüm)
+  a) Pompa kondansatörünün uçları arası V (pin2–pin4): 4–5 V beklenir. 09.12'de 0 V okunmuştu.
+     0 V ise kondansatör bağlı değil ya da bacağı gövdeye/komşuya değiyor -> arka lehim fotoğrafı iste.
+  b) AKÜ SÖKÜLÜ: pin4 (V43) ile 10 uF eksi bacağı bip; pin5 (S43) ile NE5534 pin4 (N33) bip.
+  c) Çıkış 10 uF'nin yönü: ARTI ucu GND'ye, EKSİ ucu pin5'e.
+  d) Gerekirse iki 10 uF'yi doğrudan 7660 soketinin arka lehimine tak.
+  7660 bacakları: pin1 V40, 2 V41, 3 V42 (GND), 4 V43, 5 S43 (−5V), 6 S42, 7 S41, 8 S40 (+5V).
+  NE5534: pin1 N30, 2 N31, 3 N32, 4 N33 (−5V), 5 K33, 6 K32 (çıkış), 7 K31 (+5V), 8 K30.
+
+6) −5 V VARSA
+  a) Geri tepme: osiloskop bobin D noktası, 20uS, 20V, prob ve ekran X10, AUTO'ya basma.
+     Resim: ../DURUM_14122026/ADIM_GERI_TEPME_20uS.jpg . Vmin −50…−200 V = verici sağlam.
+     ~0 V ise AKÜ SÖKÜLÜ kartta bobin ucu–GND ohm ölç: 1–3 ohm beklenir; ~390 ohm çıkarsa bobin bağlı değil.
+  b) UNO A0–GND, hedef yokken: yaklaşık 2–3 V beklenir (10k/10k ile ortalanmış). 0'a ya da 5'e yapışıksa alıcı doymuş.
+  c) USB ile bilgisayara/telefona (OTG) bağla, seri 115200: "PI;fark;..." ilk sayı. Kapak 100/80/60/40/20 cm'de
+     sayıyı yaz. Kulakla değil SAYIYLA ayar yapılacak.
+  d) Sonra gecikme/kademe (kademe 1 = 12 us, 3 = 25 us) denenir.
+
+7) KODDA BULUNAN TUZAK (2.0)
+  PLATO_SURE = 60 x 40 ms: sinyal ~2,4 sn değişmezse "zemin değişti" deyip kendini sıfırlar ve SUSAR.
+  Testte kapağı sabit tutma, yaklaştırıp uzaklaştır. 2.1'de test modu / kapatma düşünülecek.
+
+8) SONRAKİ HEDEFLER (kullanıcının isteği)
+  - 1,5–2 m derinlik: kart düzelince 1x1 m bobin.
+  - "Gönderici ayrı, alıcı ayrı" sistem: yere serili 5x5 m verici halka + elde küçük alıcı bobin + ibre/ses.
+    Her metale tepki versin, cins ayırmasın. Resim: Buyuk_halka_sistemi.png. Derinlikler KABA HESAP, denenmedi:
+    kola kutusu ~1 m, tencere/küp kadar metal 2–3 m. Kart ve program değişecek. 20–30 m öteden yön gösterme YOK.
+  - Kutuya koyma: ../../DEVAM_PAKETI/PROJE_PI.txt "KUTU PLANI".
+
+9) KURALLAR
+  Türkçe, kısa, tek adım. Her adımda AKÜ BAĞLI / AKÜ SÖKÜLÜ yaz. Ölçüm yeri HER ZAMAN kendi fotoğrafı üstünde,
+  biraz geniş açıdan. Kırmızı işaret = kırmızı prob, siyah = siyah prob. Gereksiz kontrol yaptırma.
+  "Kaydettim" demeden önce GitHub'dan geri çekip say.

@@ -1,0 +1,48 @@
+>>> 24.12.2026: DAHA YENİSİ VAR: PI_DEDEKTOR/DURUM_24122026/00_PI_EN_SON_DURUM_OKU.txt (sıradaki adım: −5 V ölçümü). Tam arşiv: 'pi-arsiv' dalı. Aşağısı 14.12 kaydıdır. <<<
+
+PROJE: PI DEDEKTÖR ("PI_RUBEZH") — EN SON: 14.12.2026 17:00
+==========================================================
+NE: Kullanıcının kendi yaptığı darbe indüksiyon (PI) dedektörü. Svarog Rubezh / Golden Mask kadar basit, ~4 düğme.
+PARÇALAR: Arduino UNO (beyin), TC4426 sürücü, IRF9640 (P-kanal, bobine 12V darbe), 390 Ω 2W sönümleme, NE5534 alıcı,
+ ICL7660 (−5 V), LM2596 (12→5 V), 12 V 5 Ah akü, 38 cm yuvarlak bobin (1,2–2,8 Ω), buzzer TMB12A12, F2A sigorta,
+ 9×15 cm delikli kart, gri kutu 19,5×13,5×8,5 cm. (Ayrıca 1×1 m çerçeve bobin istiyor.)
+KOD: GitHub PI_DEDEKTOR/3_KOD/PI_RUBEZH_NANO/PI_RUBEZH_NANO.ino = SÜRÜM 2.0 (07.12). PI 2.1 KENARDA (demire hiç ötmez).
+ !!! UNO'da şu an hangi kodun yüklü olduğu BİLİNMİYOR — 10.12 sonrası başka hesapta değişmiş olabilir. Bilgisayar
+ bağlanınca (ya da kullanıcı .ino dosyasını atınca) kontrol et.
+PİNLER (kod 2.0 + kullanıcının 14.12 resimleri): D9 → TC4426 giriş (darbe, 440 Hz ~100 µs) · A0 ← NE5534 çıkışı (beyaz tel)
+ · A1 ← SENSE potansiyometre (sarı; uçlar 5V kırmızı / GND siyah) · D3 → buzzer (+), GND → buzzer (−) · D2 SIFIRLA ·
+ D5 YUKARI · D6 AŞAĞI · A5 SIGNAL LED · A3 akü voltajı. Telefona bağlamak için USB-C OTG adaptör alınacaktı.
+
+TARİHÇE KISA:
+ 07.12 tasarım + parçalar alındı · 08–09.12 lehim (ADIM 1–56) · 10.12 UNO çalıştı, D9 440 Hz; bobin fişi arızası
+ (fişsiz bağlandı); TC4426 soketi bacak tutmuyordu → lehimlendi; gate düz 12,5 V → "TC4426 bozuk" kararı, yeni TC4426 +
+ DIP-8 soket alınacaktı. −5 V (7660) arızası açık; NE5534 sökülüydü. Kayıt: kullanıcının PI_SOHBET_10122026_v21 zip'i.
+ 10.12 SONRASI (başka hesap, hiçbir zip'e KONMAMIŞ; 14.12'de videolardan çıkarıldı):
+  - Gate artık 12–13,5 V → 0 darbeleri var (video 30589, 30601) → sürücü ÇALIŞIYOR.
+  - Bobin (D) noktasında 440 Hz ~13,7 V kısa darbeler (30591) → BOBİNE DARBE GİDİYOR.
+  - AMA osiloskopta Vmin 0,00 V: GERİ TEPME (aşağı sivri iğne) görünmüyor (500 µs ayarında).
+  - UNO A1 SENSE, buzzer D3, 7660'a 5V kontrolü, potansiyometre ölçümleri (30646–30652: 1,175 V, 187/206 k, 3,346 V, 1,299 V).
+  - Metal testi: bobin yastıkta, büyük tencere kapağı üstünde → NEREDEYSE TEPKİ YOK (30635, 30636, 30640).
+ 14.12 kullanıcı YouTube videosu attı: 50 cm bobinli basit PI (IRF640+NE555+TL081) tepsiyi ~1–1,5 m'de, küçük
+  kepçeyi ~50 cm'de yakalıyor (havada, toprak yok). "Bizimki üçte birini bile yakalamıyor" diye kızgın.
+
+KALDIĞIMIZ YER / SIRADAKİ TEK ADIM (verildi, cevap bekleniyor):
+ ADIM_GERI_TEPME_20uS.jpg — AKÜ BAĞLI. Osiloskop prob 30591'deki yerde (bobin D noktası), zaman 500uS → 20uS,
+ 20V, X10, AUTO'ya basma. Vmin'i fotoğrafla.
+  · Vmin −50…−200 V → verici SAĞLAM → alıcıya geç: −5 V (7660) var mı, NE5534 takılı mı, A0 örnek zamanı (kod gecikmesi).
+  · Vmin ~0 V → geri tepme yok → bobine akım az: darbe sırasında bobin uçları arası V, bobin direnci, IRF9640 tam açılıyor
+    mu (gate 0 V'a iniyor mu), 390 Ω yeri, D noktasında diyot/kısa yol var mı.
+ SONRA: ilk metal testi aynı yöntemle (duvara 50 cm / 1 m / 1,5 m işaret, büyük tepsi + küçük cisim) → video karşılaştırması.
+ SONRA: KUTUYA KOYMA → PI_KUTU_PLANI.png + aşağıdaki plan (tek tek adım resimleriyle).
+
+KUTU PLANI (PI_KUTU_PLANI.png):
+ Kapak: SENSE düğmesi (A1), SIFIRLA (D2), YUKARI (D5), AŞAĞI (D6), AÇ/KAPA anahtarı (12V hattı), SIGNAL LED (A5), buzzer.
+ İç: ana kart tabana 4 vida + 1 cm ayak; IRF + soğutucu hava deliklerinin yanında; UNO uzun yan duvara dik; LM2596 ve F2A
+ sigorta üst şeritte. Sağ kısa duvar: USB deliği (UNO, telefon/OTG için), BOBİN GX16 soketi, AKÜ GX16 soketi.
+ Akü kutuya girmez (dışarıda, GX16 fiş). Bobin kablosu kısa ve UNO'dan uzak.
+ Sıra: 1) delik yerlerini kapağa/duvara işaretle (resim) 2) del 3) kart + UNO + LM2596 vidala 4) GX16 soketleri
+ 5) kapak düğmeleri 6) kabloları TEK TEK bağla (her biri resimli) 7) multimetre genel kontrol 8) aç, test.
+ Kutuya koymadan ÖNCE geri tepme ölçümü bitsin (kart dışarıdayken ölçmek kolay).
+
+DOSYALAR: GitHub PI_DEDEKTOR/ (tasarım, kod, bağlantı resimleri, 07.12 fotoğrafları), PI_DEDEKTOR/DURUM_14122026/
+ (14.12 durumu, videolardan kareler, adım resmi). Videolar kullanıcının telefonunda (30539–30652, 32333, 32338).
