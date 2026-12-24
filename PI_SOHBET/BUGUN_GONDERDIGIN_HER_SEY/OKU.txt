@@ -1,0 +1,16 @@
+07.12.2026 bu sohbette Claude'a gonderdigin HER SEY (18 dosya), gonderdigin sirayla.
+01 Rubezh ekran goruntusu, 02 Rubezh videosu, 03-12 elindeki parcalar (bobin, fis,
+multimetre, Cobra kutusu/karti/paneli, aku) ve eski Rusca liste v0.3.2,
+13-15 ESP32 + UNO + ZK-1002 + GX16, 16 v1.2 liste ekran goruntun,
+17 Rubezh panel (tekrar gonderdigin), 18 TC4429'u kirmiziyla isaretledigin liste.
+19-38 (19:01'de gonderdigin 20 fotograf): aldigin parcalar - DSO152 osiloskop,
+USB kablo, makaron, GX16'lar, direncler, 1N4148, TC4426, TC4427, KSP2222A,
+TMB12A12 buzzer, sigortalar, sogutucular, soketler, ICL7660, IRF9640, NE5534P.
+39-57 (19:09): UNO, ESP32, pertinaks x2, LM2596, kablo, potlar (1M ve B10K), butonlar, dugme kapaklari, ZK-1002, 1000uF, seramik ve diger kondansatorler, 2W direncler.
+58-77: kondansatorler (1000uF, 10uF 16V, ELZET CD263, NDA PET, 104), MLT-2 K39 (390 ohm), 2W direncler (470/330/680), buzzer, LED, 1/4W direncler, cam diyotlar, IRF9640, 7660, NE5534P, pin header.
+78-79: sigorta F2AL 250V (2A hizli) - tamam
+80-82: bobin; olcum REL sonrasi 0.4 ohm (seri kondansator/direnc yok). Mavi bantli yerde diyot olabilir - acilip kontrol edilecek.
+83-90: bobin ek kutusu (eski fotolar): beyaz damar + orgu, 3 direnc seri zincir bobine PARALEL (olcum 0.4 ohm => seri degil). Karar: direncler sokulecek, sonumleme sadece karttaki 470 ohm. (83 = jeoloji tablosu, yanlislikla gelmis olabilir)
+91: kutu acilirken teller koptu, yeniden lehimlenecek
+92-94 (videolar): bobin tarafi beyaz-orgu = 2,7 ohm (REL ile); fis tarafi kablo = OL (dogru, kisa devre yok). ONCEKI 0,4 ohm YANLISTI: eski ek kutusunda kisa devre vardi.
+95 (video): tam baglanti, GX16 fisten = 2,8 ohm. BOBIN + KABLO SAGLAM. Adim 1 TAMAM.
