@@ -1,0 +1,67 @@
+PI DEDEKTOR "RUBEZH TIPI" - SOHBET OZETI  (07.12.2026)
+======================================================
+Bu zip bu sohbetteki her seyi icerir. Eski zip'leri (1.0 - 1.8) silebilirsin.
+Guncel surum: 1.9
+
+1) NE ISTEDIN
+   - PI dedektoru basit yapalim: Golden Mask / Rusya'nin Svarog Rubezh'i gibi.
+   - Rubezh: ekransiz, 4 kontrol (kirmizi SIFIRLA butonu, hedef boyutu,
+     hassasiyet, acma/ses), otomatik toprak takibi, kucuk cop ayiklama.
+     (Golden Mask PI degil, VLF cihazmis.)
+   - Derine insin, her metale otsun (altin, gumus fark etmez), kucuk copleri
+     elesin.
+
+2) ELINDEKILER (fotograflari ELIMDEKILER_FOTOGRAFLAR klasorunde, 13 adet)
+   Arduino UNO, ESP32, ZK-1002 yukseltec, pertinaks 9x15, GX16 fisler,
+   12 V 5 Ah aku, 38 cm bobin, Cobra 5500 kutusu (dugmeleri, LED'leri),
+   VC17B+ multimetre.
+   Cobra 5500'un "GOLD/SILVER" LED'leri maden ayirmaz; sadece kutusu ve
+   dugmeleri kullaniliyor.
+
+3) ALINANLAR (dukkandan, hepsi alindi, bazilari 2'ser)
+   LISTELER klasorundeki resimler: ALINACAKLAR_RU_v1.3.png (ana liste),
+   CERCEVE_BOBIN_1x1m_RU.png (1x1 m cerceve bobin), PANEL_DUGMELER_RU.png
+   (Rubezh gibi sari dugmeler), TC4429_YERINE_RU.png.
+   Surucu cip: TC4429 bulunamadi -> TC4426 alindi (TC4427 yedek).
+
+4) TASARIM (datasheet'lerle kontrol edildi)
+   12 V aku -> sigorta 2 A -> ON/OFF -> IRF9640 + TC4426 (darbe) ;
+   LM2596 5 V -> UNO, NE5534 + ICL7660 (alici kart, +/-5 V).
+   Guvenlik: D9 ile GND arasina 10 kΩ (acilista bobin kapali kalir).
+   Baglanti resimleri: PI_RUBEZH/2_BAGLANTI_RESIMLERI (5 resim).
+
+5) PROGRAM SURUMLERI (PI_RUBEZH/3_KOD)
+   1.1 senin parcalarina gore (12 V, Cobra paneli)
+   1.2 Arduino UNO ile
+   1.3 TC4426 baglantisi
+   1.4 guvenlik direnci
+   1.5 kaba ayrim: kalin / ince ses
+   1.6 parazit azaltma (50 Hz ugultu, otomatik esik, tek sicrama susar)
+   1.7 zemin degisince (toprak/beton/asfalt) kendini sifirlar, 2 "tik"
+   1.8 tugla / seramik filtresi (BALANCE 2 sn = tugla ogret)
+   1.9 ALTIN araligi "di-du" sesi (YUKARI 2 sn = altin ogret);
+       tugla filtresi tuglanin payini cikarir, tugla/kup icindeki metale oter.
+
+6) DURUST NOTLAR
+   - Derinlik: 1x1 m cerceveyle 1 litrelik sise boyunda metal kap icin
+     tahminen 1-1,5 m (toprak temizse 2 m'ye yakin). Kesin degil.
+   - PI demiri guvenilir ayiramaz. "Di-du" kesin altin degil, "altin olabilir".
+   - Tahtaya PI hic otmez. Ici demir hasirli betonda oter.
+   - Hedef ustunde bobini 2-3 sn hareketsiz tutma (zemin sanip susar).
+   - Kod derleniyor ama gercek parcalarla henuz denenmedi.
+
+7) SIRADAKI ADIMLAR
+   a) Parcalari dizip fotografini at (yazilari okunsun) -> kontrol.
+   b) Bobini multimetreyle olc (Ω), sonucu yaz.
+   c) LM2596'yi 5.0 V'a ayarla.
+   d) UNO'ya programi yukle, paneli bagla, bip sesi.
+   e) Alici kart, darbe kismi, bobin -> ilk deneme (tencere yaklastir).
+   f) Sari dugmeleri aldiysan panel Rubezh gibi 4 kontrole cevrilecek.
+   g) SONRA: ESP32 + Bluetooth ile telefon ekrani (sinyal cubugu, hedef turu,
+      aku, GPS / Cekim Haritasi). Ilk asamada Arduino'ya baska bir sey eklenmez.
+
+8) REFERANS
+   REFERANS klasorunde: senin gonderdigin Rubezh videosu ve ekran goruntusu.
+   Kaynaklar: svarogmd.com (resmi site), hobby-detecting.ru (Rubezh ozellikleri:
+   450 Hz, 60x40 cm bobin, otomatik toprak dengesi), Microchip TC4426,
+   Renesas ICL7660, TI NE5534 datasheet'leri, Hammerhead PI (Carl Moreland).

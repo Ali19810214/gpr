@@ -1,0 +1,612 @@
+=====================================================================
+ >>> EN SON DURUM (10.12.2026 02:20) - YENI CLAUDE ONCE BUNU OKU <<<
+ (zip: PI_SOHBET_10122026_v18 _1_HER_SEY + _2_VIDEOLAR)
+=====================================================================
+BUGUN (10.12 gece) BITENLER:
+  - UNO calisiyor: aku -> LM2596 -> UNO 5V/GND (header deliklerine kalayli tel). ON yesil, L yanip soner.
+  - D9 darbe olcumu: 0,190 V (V=), 438,8 Hz -> UNO darbe uretiyor (kod 450 Hz, 100 us).
+  - Sigorta tutucu (2 kiskac + F2AL): kirmizi makaronlu mavi -> kart +12V (3); beyaz makaronlu mavi -> aku +.
+  - BOBIN ARIZASI BULUNDU: eski GX16 kablo fisi ici kopuktu. Kablo kesildi, bobin 2,6 ohm SABIT.
+    Bobin FISSIZ dogrudan karta: orgu -> kirmizi bobin teli (6), beyaz -> mavi (7), sari makaron.
+  - Ilk enerji (12V + bobin): koku/isi/cizirti YOK, ses duyulmadi.
+ACIK SORUN: bobin darbesi DOGRULANAMADI. Kullanici bobin ucu-GND V= olcumunde ~0,00-0,007 V,
+  bir yerde 12,80 V (muhtemelen +12V ray), bobin uclari arasi "4,548" (birim belirsiz) okudu;
+  video olcum_video_1012_0217.mp4 karisik (modlar degisti). Beklenen: kirmizi bobin teli-GND V= ~0,5 V, Hz 438.
+  ~0 V ise IRF9640 acilmiyor olabilir. SIRADAKI: OSILOSKOP (FNIRSI DSO152) ile sirayla:
+  1) TC4426 pin2 (D9) 438 Hz kare dalga, 2) TC4426 pin5 / IRF gate: 12V'tan 0'a inen 100 us darbeler,
+  3) IRF D (kirmizi bobin teli): 12V darbe + sonunda negatif flyback sivrisi.
+  Ayrica: +12V ray-GND 12,8 V mi, IRF S=12,8 V mi kontrol. Sigorta saglam mi (gozle/bip).
+  TC4426 bacagina bugun bakir tel sarilmisti (cozuldu) - TC4426 hasarli olabilir, yedek TC4427 VAR AMA
+  TC4427 NON-INVERTING -> kodda D9 mantigi ters cevrilmeli (dikkat!).
+-5V SORUNU HALA ACIK (bkz. 23:40 notu). NE5534 cikarik.
+KULLANICI: prob yerlerini MUTLAKA resimle iste (yaziyla kafasi karisiyor). Gece 2'de yorgun.
+=====================================================================
+
+=====================================================================
+ >>> EN SON DURUM (09.12.2026 23:40) - YENI CLAUDE ONCE BUNU OKU <<<
+ (zip: PI_SOHBET_09122026_v17)
+=====================================================================
+KART LEHIMI BITTI (ADIM 1-56) + IC'ler takildi. Ilk enerji yapildi: LM2596 5V OK, kart +5V ~4,x V.
+SORUN (ERTELENDI): -5V cikmiyor (7660 pin5 ~ -0,33/-0,46 V).
+  Denenen: 7660 besleme pin8-pin3 5V OK; osilator pin2 2,49 V OK (calisiyor); pin4 ~0,2 V.
+  Pompa 10uF (pin2+/pin4-) YENISIYLE degistirildi (makaronlu bacaklar), YEDEK 7660 takildi,
+  NE5534 soketten CIKARILDI (hala cikarik, kutusunda), cikis 10uF (ELZET) bacagi kesilip geri lehimlendi.
+  Hepsinde ayni. pin4-pin3 kisa yok. Son olcum: yeni pompa kond. uclari arasi 0 V (bacaklar ayrilmadan once).
+  YAPILACAK: pompa kond. uclari arasi V tekrar (4-5 V beklenir), pin4 baglantisi, arka yuz lehim fotosu,
+  gerekirse pompa kondansatorunu dogrudan soket bacaklarina (pin2/pin4 arka lehimine) koy.
+  Ayrica D9 10k pull-down (M04-S04) bugun kopmustu -> YENISI takildi, D9-GND 9,979k OK.
+DARBE TESTI BASLADI (kullanici -5V'yi sonraya birakti):
+  UNO'ya 3 tel takildi (lehimsiz, kalayli uclar header deliklerine): D9 teli -> D9,
+  LM2596 OUT+ -> UNO 5V, OUT- -> UNO GND (video uno_baglanti_video_0912_2334.mp4).
+  KONTROL BEKLIYOR: 5V = guc sirasi asagidan (Vin tarafi) 4. delik, GND 2./3., D9 = ust dijital sira asagidan 2.
+  (UNO_DELIK_SAYI.png). Dogruysa aku bagla -> UNO ON LED.
+  Bobin GX16 panel soketine kirmizi(6)/mavi(7) lehimlenecek (BOBIN_SOKET.png, yon fark etmez, ~3 ohm).
+  SONRA: kart +12V kirmizi teli -> sigorta tutucu (F2AL 2A) -> aku +; bobin tak; osiloskopla D noktasinda darbe.
+KABLO ISIMLERI: KABLO_ISIMLERI.png (1 GND, 2 +5V, 3 +12V, 4 D9 yesil makaron, 5 A0 beyaz makaron, 6/7 bobin).
+KULLANICI KURALLARI (bugun eklenen): resimler biraz GENIS acidan (tum kart gorunsun), her olcum resimle,
+  tek adim; multimetrede kirmizi fis COM'da gorulmustu -> SIYAH COM, KIRMIZI VΩHz; diyot modu SEL ile.
+  Elinde dupont yok -> tel ucu soy/bur/kalayla, header deligine sok; UNO'ya ASLA lehim yapma.
+  Diger parcalar: ZK-1002 amfi (gereksiz), ESP32 (ileride telefon ekrani, kart degismeyecek), soguturucu + sigorta tutucu var.
+=====================================================================
+
+=====================================================================
+ >>> EN SON DURUM (09.12.2026 19:40) - YENI CLAUDE ONCE BUNU OKU <<<
+ (zip: PI_SOHBET_09122026_v16)
+=====================================================================
+KART NEREDEYSE BITTI. ADIM 55 TAMAM (foto BUGUN.../ADIM55_tum_arka_0912_1939.jpg):
+  ince KIRMIZI tel -> +12V rayi ust ucu (B01), SIYAH -> GND rayi ust ucu (sag ust). Uclar bosta.
+KARTTA KALAN TEK LEHIM: ADIM 56 = +5V dis kablosu (LM2596 cikisindan) -> +5V rayi alt ucu
+  (sol ray, 46-47. sira, ADIM55 fotosunda ~(180,1870) piksel). Renk: mavi tel ya da kirmizi + mavi makaron.
+KULLANICI 19:40'ta "lehimden biktim" dedi. PLAN (ona soylendi):
+  - Ilk test icin PANEL GEREKMEZ (LED/buton/pot sonra). UNO baglantilari DUPONT (lehimsiz) olabilir.
+  - Ilk teste kadar kalan lehim: +5V teli (1), LM2596 giris/cikis (4), sigorta+ON/OFF (2-4), bobin GX16 (2).
+  - Sonra: genel olcum (+12V-GND, +5V-GND, -5V-GND, +12V-+5V surekli otmemeli), IC'leri tak (centik 01'e/sola),
+    osiloskopla ilk test.
+BITEN HER SEY (09.12): diyotlar P36-T36/P38-T38 (pin3 koruma), 10k K35-K39 + 10k J39-F39 (A noktasi),
+  clamp diyotlar J41-F41 (cizgi F41), K43-O43 (cizgi K43), A0 teli (kirmizi, BEYAZ makaron, A lehiminde),
+  104 +5V-GND (arka, row27-row24 GND teli), 104 -5V-GND (arka, P43-R43/S43). Tum olcumler dogru.
+MULTIMETRE: VC17B+; diyot modu = SEL ile ekranda ->|- V. Kirmizi fis COM'da gorulmustu -> SIYAH COM, KIRMIZI VΩHz.
+=====================================================================
+
+=====================================================================
+ >>> YARIN (09.12.2026) ILK IS - YENI CLAUDE ONCE BUNU OKU <<<
+ (zip: PI_SOHBET_08122026_v6, son durum 08.12 21:45)
+=====================================================================
+1) ILK IS: KIRMIZI BOBIN KABLOSU (BOBIN 1) -> 390 ohm'un D ucu.
+   390 ohm (MLT-2 K39, 2W) bacagi oksitli, lehim tutmadi. Kullanici kanifol getirecek.
+   Yontem (resim: YENI_RESIMLER_0712_AKSAM/LEHIM_TUTMUYOR.png): bacagi bicakla kazi (parlasin),
+   havya ucunu temizle, kanifol + kalayla, kablonun kalayli ucunu 1 tur sar, 2-3 sn isit.
+   S lehimine (yaninda, +12V) DEGMESIN. Sonra D-GND yine ~0,39 kOhm, D-S bip otmemeli.
+2) ADIM 23 (verildi, kullanici yapiyor olabilir): 1000uF + bacagi (C23) -> +12V rayi (B23).
+3) ADIM 24: 1000uF - bacagi (E23) -> kahverengi tel 23 hizasi boyunca GND rayina.
+4) Sonra: 2. 1000uF (ayni sekilde, yanina), 104'ler, 1k 0,5W (D -> alici), alici kart
+   (soket2 NE5534, soket3 7660), dis kablolar (12V, 5V, GND, A0), multimetre kontrol, IC'ler EN SON.
+5) GX16 bobin soketinde hangi pin bobinin beyaz / orgu teli -> olcup belirle (orgu -> GND/mavi).
+
+KARTTA BITENLER (08.12 aksam):
+ - 3 soket, 3 ray (+12V B01-24, +5V B26-47, GND C02-47)
+ - TC4426 (soket1): pin6 +12V, pin3 GND, pin2-pin4 kopru, pin2 = D9 girisi (10k pull-down M04-S04 -> GND),
+   D9 teli = kirmizi cok telli 35 cm, uclari yesil makaron, M04 lehiminde (UNO'ya sonra).
+ - Gate: pin5 -> 10k (L11-L15, YANLIS deger) + PARALEL 10 ohm (M11-M15) = ~10 ohm -> G (L19).
+ - IRF9640 yatik L19 G / L20 D / L21 S; S -> +12V ray; 10k G-S (M17-M21) olcum 9,87k.
+ - 390 ohm 2W (470 yerine; 470 yok) N20-W20, D'ye ve GND'ye bagli, D-GND = 393,3 ohm.
+ - MAVI bobin kablosu (30 cm) GND seridinde (BOBIN 2).
+ - 1000uF #1 onden yatik C23 (+) / E23 (-), arkadan henuz baglanmadi (ADIM 23-24).
+KULLANICI KURALLARI: Turkce, her mesajda TEK adim, ONUN FOTOSUNUN ustune ciz (resim), kisa yazi.
+ Multimetre okuma ogrendi: nokta yerine ve birime (Ω/kΩ/MΩ) bak.
+=====================================================================
+
+=====================================================================
+ CLAUDE: BU ZIP'I ALDIYSAN ÖNCE BUNU OKU  (son güncelleme 07.12.2026 19:51)
+=====================================================================
+Bu zip, kullanıcıyla (Xoliyor) başka bir hesapta yapılan sohbetin TAMAMI.
+Limit bittiği için sana geçti. Ona "bu ne?" diye SORMA - her şey burada.
+Direkt kaldığı yerden devam et. BAŞTAN BAŞLATMA, sorulmuş şeyleri tekrar
+sorma, yapılmış işi yeniden yapma. Aynı Claude gibi, aynı üslupla devam et.
+OKUMA SIRASI: 1) bu dosya  2) 01_TAM_SOHBET_GECMISI.txt (tüm konuşma, sırayla)
+3) 02_ELIMDEKI_TUM_PARCALAR.txt (ALIŞVERİŞ BİTTİ - liste yapma!)
+4) YAPILACAKLAR_VE_TUM_ISTEKLER.txt  5) PI_RUBEZH/0_OKU_BENI.txt
+Gönderdiği 91+13 fotoğrafın hepsi zip'te; gerekirse aç bak, tekrar isteme.
+Kullanıcıya ilk cevabında kısaca "nerede kaldığımızı" söyle ve sıradaki adımı ver.
+
+---------------------------------------------------------------------
+1) KULLANICI İÇİN KURALLAR
+---------------------------------------------------------------------
+- Hangi dilde yazıyorsa o dilde cevap ver (genelde TÜRKÇE). İngilizce yazma.
+- Sesle yazıyor, kelimeler bozuk gelebilir (ör. "Swarovski Ruby" = Svarog Rubezh).
+- Alınacak parça listelerini METİN olarak verme -> RUSÇA, RESİM (PNG) olarak ver,
+  sadece alınması gerekenler olsun. ("Ben resim yap resim")
+- Ondan iş yaptırma, her şeyi sen hazırla; o sadece takıp çalıştırsın.
+- Gönderdiği her parça fotoğrafını tek tek incele, ne olduğunu söyle.
+- Lehim/bağlantı fotoğraflarını kontrol et, yanlış varsa söyle.
+- Her yeni istek/sürüm -> GitHub Ali19810214/gpr, NOTLAR/TUM_GECMIS.md'ye ekle.
+- Gönderdiği tüm fotoğraflar: BUGUN_GONDERDIGIN_HER_SEY/ (numaralı) + GitHub.
+- Kısa ve net yaz; telefondan okuyor.
+
+---------------------------------------------------------------------
+2) PROJE: PI (Pulse Induction) METAL DEDEKTÖRÜ - "PI_RUBEZH"
+---------------------------------------------------------------------
+Hedef: Rus "Svarog Rubezh" / "Golden Mask" gibi basit kullanımlı PI dedektör.
+Tüm tasarım: PI_RUBEZH/0_OKU_BENI.txt (sürüm geçmişi), kod sürümü 2.0:
+  PI_RUBEZH/3_KOD/PI_RUBEZH_NANO/PI_RUBEZH_NANO.ino  (Arduino UNO R3'e yüklenecek)
+Bağlantı resimleri: PI_RUBEZH/2_BAGLANTI_RESIMLERI/01..06
+Kullanım: PI_RUBEZH/4_KULLANIM.txt
+Tüm istekler (18+) ve durumu: YAPILACAKLAR_VE_TUM_ISTEKLER.txt
+Bilgisayar bağlanınca yapılacaklar: BILGISAYAR_ACINCA_YAPILACAKLAR.txt
+
+DEVRE ÖZETİ:
+- 12V 5Ah akü -> F2AL sigorta -> LM2596 (5.0V'a ayarlanacak) -> UNO, devre
+- Darbe: UNO D9 -> TC4426 (2+4 giriş birleşik, 7+5 çıkış birleşik) -> IRF9640
+  (P-kanal, high-side) -> bobin -> GND. D9-GND arası 10k pull-down.
+- Sönümleme: bobin uçlarına 470 Ω 2W (KARTTA; bobin kutusunda direnç OLMAYACAK)
+- Alıcı: NE5534P kazanç ~1001 (1M/1k + 10µF), ±5V; -5V = ICL7660 (+5V'tan)
+- Çıkış 10k/10k bölücü -> A0, BAT85 kenetleme
+- Panel: eski Cobra 5500 paneli (BALANCE=sıfırla, YUKARI/ASAGI, SENSE pot,
+  SOUND pot, 8 LED bar), buzzer TMB12A12 + KSP2222A (BUZZER_AKTIF=1)
+- Pinler: D2 BALANCE, D3 buzzer, D5 YUKARI, D6 ASAGI, D9 darbe, A0 sinyal,
+  A1 SENSE, A3 akü (100k/22k), LED: D4 D7 D8 D10 D11 D12 D13 A4, SIGNAL LED A5
+
+---------------------------------------------------------------------
+3) ŞU AN NEREDEYİZ (07.12.2026 19:50)
+---------------------------------------------------------------------
+- TÜM PARÇALAR ALINDI ve fotoğraftan kontrol edildi. EKSİK YOK.
+  (NE5534P, 7660CPA x2, TC4426 (+TC4427 yedek), IRF9640 x2, KSP2222A, buzzer,
+   1000µF 25V, 10µF 16V, 104 seramikler, 470Ω 2W, F2AL 250V sigorta, LM2596,
+   UNO R3, ESP32, pertinaks, soketler, GX16, multimetre VC17B+, osiloskop DSO152)
+- Kontrol edilmesi kalan küçük şeyler: 10µF'den 4 adet var mı; 1/4W
+  dirençleri multimetreyle ayırmak (1k,10k,22k,100k,1M); büyük potlar 1M
+  görünüyor -> SENSE için küçük B10K pot kullanılacak.
+- BOBİN: ölçüldü ~2,7 Ω (iyi). Kablo ek kutusunda bobine paralel 3 direnç
+  vardı (eski sönümleme) -> SÖKÜLDÜ. Açarken teller koptu.
+  >>> GÜNCEL (20:31): BOBİN TAMAM, fişten 2,8 Ω. ŞİMDİKİ ADIM = 2 (LM2596 5,0 V).
+  (eski not:) beyaz damar-beyaza, örgü-örgüye lehim, ayrı ayrı yalıt,
+      fişten tekrar ölç (~2,7 Ω olmalı), fotoğrafını atacak. <<<
+
+SONRAKİ ADIMLAR (sırayla, her birinde fotoğraf iste ve kontrol et):
+  1. Bobin ölçümü (yukarıdaki)          4. Panel bağlantısı
+  2. LM2596'yı tam 5.0V'a ayarla         5. Alıcı kartı (NE5534 + ICL7660)
+     (yükü bağlamadan, multimetreyle)    6. Darbe katı (TC4426 + IRF9640)
+  3. Kodu UNO'ya yükle                   7. İlk test (osiloskopla darbe/sönüm)
+
+İLERİDE: ESP32 Bluetooth ile telefonu ekran yapmak (şimdi değil).
+Bilgisayar bağlanınca: eski ARSIV zip'lerini GitHub ARSIVLER/'e yükle.
+
+---------------------------------------------------------------------
+4) GITHUB
+---------------------------------------------------------------------
+Repo: github.com/Ali19810214/gpr  (public)
+  PI_DEDEKTOR/  -> kod, resimler, listeler, fotoğraflar
+  NOTLAR/TUM_GECMIS.md -> tüm isteklerin geçmişi (önce bunu oku)
+=====================================================================
+
+=====================================================================
+ >>> EN GUNCEL DURUM (07.12.2026 23:50) - ONCE BUNU OKU <<<
+=====================================================================
+ADIM 2 TAMAM: LM2596 cikisi 5,015 V olculdu.
+ADIM 3 TAMAM: PI_RUBEZH_NANO surum 2.0 UNO'ya yuklendi (eski PC DESKTOP-PT9UQ38,
+  C:\Users\Ali\desktop\ARDUINO_ARAC: arduino-cli 1.6.0 + UNO_YUKLE.bat, port COM11).
+  Seri ekranda "PI RUBEZH TIPI surum 2.0" goruldu. GitHub'a yazma izni yoktu ->
+  not: ARDUINO_ARAC\GITHUB_ICIN_NOT.txt (TUM_GECMIS.md'ye eklenecek).
+ADIM 4 (PANEL) DEVAM EDIYOR:
+  - Cobra'nin eski kirmizi kartlari sokuldu, kutu temizlendi.
+  - SENSE potu (ustunde 1M yazar, olcum 93,7 kOhm) -> A1, orta bacak-GND 104.
+  - SES potu 10,16 kOhm -> buzzer ile seri. Paneldeki buzzer AKTIF (5 V'ta otuyor,
+    pot acilinca yuksek). TMB12A12 gerekmez. Kod degismez (BUZZER_AKTIF=1).
+  - LED kablolari tamamen sokuldu; yeni kablo + 1k ile baglanacak.
+  - Iki pimli aku soketlerinden UST (LED'lerin yanindaki) sokuldu, ALT (ON/OFF
+    yanindaki) aku girisi olarak kaldi. Sarj fisi, ON/OFF, GX16 yerinde (12 V tarafi).
+  - Kullanilmayan: METAL/VOID LED, 2x D CHARGH LED, RADAR/LRL anahtari.
+  - UNO kutunun sol ustune (LED'lerin ustu) konacak, altina karton. Bobin GX16
+    fisi kutunun kosesindeki sokete iyi oturuyor.
+  - Pertinaks kart (9x15 cm) kutunun KAPAGININ icine yapistirilacak (kutu dibinde
+    bos yer yok - kullanici dogru uyardi). Kullanici kutuyu temizleyip delik acacak.
+RESIMLER (YENI_RESIMLER_0712_AKSAM/): PANEL_1_BUTONLAR_SENSE, PANEL_2_BUZZER,
+  PANEL_3_LEDLER_AKU, 04_COBRA_PANEL_BAGLANTI_v2, PERTINAKS_KART (darbe+alici
+  yerlesimi, ustten gorunus), OLCME_POT_BUZZER, BUZZER_DEGDIR, KUTU_YERLESIM.
+SIRADAKI: panel kablolarini UNO'ya bagla (PANEL_1 -> 2 -> 3), foto ile kontrol,
+  sonra pertinaks karti lehimle (IC'ler en son), sonra 12 V tarafi resmi
+  (aku -> F2AL sigorta -> ON/OFF -> LM2596 + kart) cizilecek.
+Kullanici "dur, acele etme" der; adim adim, her adimda foto iste. Resim iste-
+  diginde gercek resim (PNG) ciz, yaziyla anlatma.
+
+=====================================================================
+ >>> EN SON DURUM (08.12.2026 01:05) - BUNU EN SON OKU, BURADAN DEVAM <<<
+=====================================================================
+KUTU: kullanici kutunun icini tamamen temizledi (potlar, butonlar, buzzer de
+  sokuldu; geri takilacak). Ic derinlik toplam 5 cm. Plan: UNO kutu dibinde
+  (sol ust, LED'lerin ustu, altina karton), PERTINAKS kart KAPAGIN icinde.
+  Kart alcak olsun: IRF9640 ve 2x1000uF YATIK takilacak (~1,5 cm).
+  Kartin alt yuzu ile UNO arasina karton/plastik.
+PERTINAKS KART: 9x15 cm "PY-09CM*15CM", 48 sutun (01-48 ustte) x 30 satir
+  (A-Z,A-D sagda), tek tek delikli. Yerlesim resmi: PERTINAKS_KART.png
+  (sol yari DARBE 12V, sag yari ALICI 5V). Bir-iki delik kayma sorun degil,
+  baglantilar ayni kalsin.
+SOKETLER (8'li DIP, cip en son takilir, centik/nokta 01 tarafina = SOLA):
+  SOKET 1 TC4426: sutun 06-09, satir I ve L
+  SOKET 2 NE5534: sutun 30-33, satir K ve N
+  SOKET 3 7660  : sutun 40-43, satir S ve V
+  Resimler: PERTINAKS_SOKETLER.png, SOKET_YERLERI_FOTO.png (kullanicinin kart
+  fotosunda), CIP_KAYDIR.png, SOKET1_DOGRU.png.
+  SON ADIM: Soket 1'i karta DIK (90 derece yanlis) takmisti -> YATAY tak
+  dedik (06-07-08-09 / I ve L). 2. ve 3. cipi de 30-33 ve 40-43'e kaydirmasi
+  soylendi. Henuz LEHIM YAPILMADI. Soketler dogru yerlesince lehim.
+KULLANICIYLA CALISMA: her adimi ONUN FOTOSUNUN USTUNE isaretleyip resim olarak
+  gonder (yaziyla "3 delik yukari" anlamadi). Kisa, adim adim. Turkce yaz.
+UNO KODU DEGISTIRILEBILIR: PI_RUBEZH_NANO.ino (surum 2.0) her zaman
+  degistirilip yeniden yuklenebilir. Yontem: UNO'yu eski PC'ye (DESKTOP-
+  PT9UQ38) USB ile tak, Claude yeni .ino'yu C:\Users\Ali\desktop\ARDUINO_ARAC\
+  PI_RUBEZH_NANO\ icine yazar, kullanici UNO_YUKLE.bat'a cift tiklar (Claude
+  tiklayamadi - izin yok). Arduino AVR cekirdegi zaten kurulu, ikinci yukleme
+  hizli. Yeni ozellik istenirse surum numarasini artir (2.1...) ve degisenleri
+  yaz.
+
+=====================================================================
+ >>> EN SON DURUM (08.12.2026 14:30) - BURADAN DEVAM <<<
+=====================================================================
+3 SOKET LEHIMLENDI ve fotodan kontrol edildi: HEPSI DOGRU YERDE.
+  Soket1 06-09 I/L, Soket2 30-33 K/N, Soket3 40-43 S/V. Kopru yok.
+  Kahverengi = kanifol (normal). Soket2-3'te sivri uclar var (zararsiz,
+  istenirse havyayla tekrar isit). Soket1 L sirasi lehimleri az/mat ->
+  1-2 sn tekrar isit, az lehim ekle.
+SIRADAKI ADIM (resim: YENI_RESIMLER_0712_AKSAM/PERTINAKS_ADIM1_RAYLAR.png,
+  kullanicinin alt yuz fotosunun ustune cizildi):
+  3 ciplak tel ALT yuzde: KIRMIZI +12V = B sirasi 01->24; SARI +5V =
+  B sirasi 26->47 (B25 BOS, degmesin); SIYAH GND = sagdaki C sirasi 01->47.
+SONRAKI SIRA: dirençler + diyotlar -> kuçuk kondansatorler (104, 10uF)
+  -> 1000uF ve IRF9640 (YATIK) -> kart ici kablolar -> dis kablolar
+  (D9, A0, bobin, 12V, 5V, GND) -> multimetre kontrol -> IC'ler EN SON.
+08.12 14:35: Kullanici kablo sordu (elindeki kirmizi = cok telli ince). Rusca kablo listesi
+  verildi: LISTELER/PROVODA_RU.png (UTP Cat5e bakir tek damar 1 m kart icin; 0,5 mm2
+  kirmizi/siyah 12V; 0,2 mm2 renkli panel icin; Dupont papa-papa; makaron).
+  Raylar icin: tek damarli bakir (UTP icinden) ya da kesilmis direnc bacaklari.
+08.12 14:36: Kullanicinin elinde: kirmizi-siyah ikiz cok telli kablo (buyuk makara) +
+  bir torba renkli makaron. KARAR: yeni kablo ALINMAYACAK. Raylar = bu kablonun
+  izolesi tamamen soyulup teller burulup bastan sona kalaylanir (ya da direnc
+  bacaklari). Panel/12V/bobin = ayni kablo, ikiz ayrilir, uclar 4-5 mm soyulup
+  kalaylanir. Renk ayrimi = uca renkli makaron. Dupont istege bagli.
+08.12 15:26: Kullanici 2 m UTP (8 damar, tek telli) aldi -> kart ici + 3 ray bununla.
+  Renk kodu: TURUNCU=+12V, MAVI=+5V, KAHVERENGI=GND, YESIL=sinyal, beyaz-cizgili=diger.
+  Bakir mi kontrol: ucu kes, ici bastan sona bakir rengi olmali (gumus ise CCA).
+  Kirmizi-siyah ikiz kablo = dis baglantilar (aku, bobin, panel).
+08.12 15:33 KULLANICI KURALI: "Hepsini karistirip soyleme." HER MESAJDA SADECE TEK ADIM,
+  RESIM olarak (onun fotosunun ustune), kisa yazi. O yapip foto atinca sonraki adim.
+  Verilen: ADIM_1_TURUNCU.png (turuncu ciplak tel B01->B24). Sonra: ADIM 2 mavi
+  B26->B47, ADIM 3 kahverengi C(sag)01->47, sonra parcalar tek tek.
+08.12 15:50: ADIM 1 turuncu B01-B24 TAMAM (foto kontrol). Verilen: ADIM_2_MAVI.png (B26->B47).
+08.12 15:55: ADIM 2 mavi B26-B47 TAMAM (B25 bos, kontrol edildi). Verilen: ADIM_3_KAHVERENGI.png (sagdaki C 01->47).
+08.12 16:05: ADIM 3 kahverengi GND TAMAM ama sagdaki C sirasi 02->47 (01 bos; sorun degil,
+  dis GND kablosu 02'ye). NOT: cizimdeki sag kenar 48. sutun GND dikey teli ray sonu C47'ye
+  baglanacak (ray 48'e gitmiyor). Verilen: ADIM_4_SOKET1_12V.png = alttan kisa izoleli
+  tel: ray B08 -> soket1 pin6 (I08). Sonraki: ADIM 5 soket1 pin3 (L08) -> GND ray (C29 sutun 08).
+08.12 16:16: ADIM 4 TAMAM (B08->I08 pin6, lehim iyi). Verilen ADIM_5: L08 (pin3) -> GND ray, 08 sirasi boyunca alttan izoleli tel.
+08.12 16:33: ADIM 5 TAMAM (L08 pin3 -> GND ray, 08 sirasi). Verilen ADIM_6: pin2 (L07) - pin4 (L09)
+  izoleli kisa tel, 08'in solundan (K tarafi) kivrik. Sonra: ADIM 7 pin7 (I07) - pin5 (I09)
+  ayni sekilde (J tarafi); sonra D9 girisi + 10k pull-down; sonra 10 ohm gate direnci.
+08.12 17:02: ADIM 6 TAMAM (pin2-pin4 izoleli kivrik tel). KARAR: pin7-pin5 (cikislar) BIRLESTIRILMEYECEK
+  (yer dar, kisa devre riski). Sadece pin5 (I09) -> 10 ohm -> gate. Tek kanal 1,5 A yeterli. Pin7 bos.
+  Verilen ADIM_7: 10k direnc ustten, bacaklar N04 ve S04 (cizimdeki pull-down yeri).
+  Sonraki: ADIM 8 S04 bacagi -> GND ray C04 (04 sirasi boyunca); ADIM 9 N04 -> L04 -> L07 (pin2);
+  ADIM 10 L01 = UNO D9 giris teli.
+08.12 17:10: ON/ARKA aciklandi: ON = soketlerin oldugu bakir halkali yuz (parcalar), ARKA = cizgili yuz (lehim+teller; bakir yok, lehim karta yapismaz, sorun degil). ON_YUZ_DIRENC.png verildi. 10k olculdu 9,67k.
+08.12 17:15: ADIM 7 TAMAM ama 10k bacaklari M04 ve S04'te (N04 degil, sorun yok). Verilen ADIM_8: S04 -> GND ray (04 hizasi) kahverengi-beyaz izoleli tel. Sonra ADIM 9: M04 bacagi -> L07 (pin2) (M sutunu boyunca yukari, sonra sola).
+
+=====================================================================
+ >>> EN SON DURUM (08.12.2026 17:15) - YENI SOHBET BURADAN DEVAM <<<
+=====================================================================
+PERTINAKS KART LEHIMI ADIM ADIM gidiyor. Ayrintilar: 01_TAM_SOHBET_GECMISI.txt madde 42-53.
+KULLANICI SU AN ADIM 8'i yapiyor: 10k direncin S04 bacagi -> GND ray (kahverengi-beyaz tel).
+Ilk mesajinda muhtemelen ADIM 8'in fotosunu atacak -> kontrol et, sonra ADIM 9 ver.
+YONLER (cok onemli): ARKA yuz (cizgili) fotolarinda: harfler A..D (A bir kenarda), sayilar 01-48.
+  Kullanici fotoyu farkli acilarla/dondurerek atiyor; her seferinde etiketleri okuyarak yeri bul,
+  soket pinlerini referans al (soket1: I ve L sutunlari, 06-09 satirlari).
+  Soket1 (TC4426) pinleri: L06=1(bos) L07=2(giris) L08=3(GND) L09=4(giris) |
+                           I06=8(bos) I07=7(bos) I08=6(+12V) I09=5(CIKIS -> 10 ohm -> gate)
+SIRADAKI ADIMLAR (her biri ayri mesaj, kendi fotosunun ustune ciz):
+  ADIM 9 : M04 bacagi -> L07 (pin2) [M sutunu boyunca ciplak bacak; L05/L06 lehimlerine degmesin,
+           gerekirse izoleli tel]
+  ADIM 10: UNO D9 giris teli (L01 civari -> L07/pin2 hattina)
+  ADIM 11: 10 ohm (pin5 I09 -> IRF9640 gate); sonra IRF9640 YATIK, 1000uF x2 YATIK,
+           470 ohm 2W, 1k 0,5W, diyotlar, bobin cikislari (PERTINAKS_KART.png cizimine gore)
+  Sonra ALICI (soket2 NE5534) ve 7660 (soket3) kismi, sonra multimetre kontrolu, IC'ler EN SON.
+  Cizim: YENI_RESIMLER_0712_AKSAM/PERTINAKS_KART.png (ustten gorunus, sutun=sayi, satir=harf).
+  GND rayi C02-C47; cizimdeki 48. sutun GND dikey teli ray sonu C47'ye baglanacak.
+Kullanici "ben resim isterim, karistirma" der: her mesajda TEK adim.
+
+=====================================================================
+ >>> EN SON DURUM (08.12.2026 17:25) - BURADAN DEVAM <<<
+=====================================================================
+ADIM 8 TAMAM (foto BUGUN_GONDERDIGIN_HER_SEY/ADIM8_foto_0812_1722.jpg): S04 -> GND ray, lehim iyi.
+Verilen ADIM 9 (YENI_RESIMLER_0712_AKSAM/ADIM_9_DIRENC_PIN2.png): M04'teki uzun bacak M sirasi
+  boyunca yukari kivrilir (M05-M06-M07), makaron gecirilir, L07 (pin2) lehimine lehimlenir.
+  pin3 (L08, GND) degmesin. Kisa gelirse yesil damardan 3 cm tel.
+SIRADAKI: ADIM 10 = UNO D9 giris teli (yesil damar, L07/pin2 hattina, kartin kenarindan cikar).
+  Sonra ADIM 11: 10 ohm pin5 (I09) -> IRF9640 gate.
+08.12 17:35: ADIM 9 TAMAM (M04 bacagi siyah makaronlu, L07 pin2'ye lehimli, L08'e degmiyor).
+  Verilen ADIM 10 (ADIM_10_D9_TELI.png): ikiz kablodan tek damar 35 cm, bir ucu M04 lehimine,
+  yesil makaron = D9; obur uc bosta (UNO'ya sonra). SIRADAKI: ADIM 11 = 10 ohm, pin5 (I09) -> IRF9640 gate.
+08.12 17:50: ADIM 10 TAMAM: D9 teli = kirmizi cok telli ~35 cm, iki ucunda yesil makaron, M04 lehiminde. Obur uc bosta.
+  Verilen ADIM 11 (ADIM_11_10OHM.png): 10 ohm ONDEN yatik, bacaklar I11 ve I15; I15 kisa kes, I11 UZUN birak.
+  SIRADAKI ADIM 12: I11 uzun bacagi -> I09 (pin5) (I sirasi boyunca asagi, I10 uzerinden). Sonra IRF9640 YATIK.
+08.12 18:08: ADIM 11: 10 ohm takildi ama L11-L15'e (I yerine, soket1'in pin4 tarafi). SOKULMEDI.
+  Verilen ADIM 12 (ADIM_12_DIRENC_PIN5.png): L11 uzun bacagi makaronlu -> 11 sirasi boyunca saga I11 -> asagi I10 -> I09 (pin5).
+  10 ohm'un obur ucu = L15 (gate tarafi). Bundan sonra IRF9640 gate baglantisi L15'ten alinacak.
+08.12 18:16: ADIM 12 TAMAM (10 ohm L11 bacagi makaronlu -> I11 -> I09 pin5). Pin5 ve pin6 lehimleri cok yakin ->
+  Verilen ADIM 13 (ADIM_13_KISA_DEVRE.png): multimetre bip, pin5-pin6 arasi OTMEMELI. Sonra: IRF9640 YATIK (gate = L15 tarafi).
+08.12 18:20: ADIM 13 TAMAM: pin5-pin6 bip OTMEDI, digerleri de kontrol edildi, kisa devre yok.
+  Verilen ADIM 14 (ADIM_14_IRF9640.png, on yuz fotosu ustune): IRF9640 YATIK, yazi yukari, bacaklar L sutunu
+  (10 ohm ile ayni sira) 19=G, 20=D, 21=S; govde A tarafina dogru yatik. Lehimle, bacaklari simdilik KESME.
+  SONRAKI: arkadan L15 (10 ohm ucu) -> L19 (G) makaronlu tel; sonra S -> +12V ray; 10k gate-+12V; D -> bobin/470 ohm.
+08.12 18:35: ADIM 14: IRF9640 onden DOGRU (L19 G, L20 D, L21 S, yazi yukari, metal uc A tarafina). Arkada bacaklar
+  bukulmus ama LEHIMSIZ -> verilen ADIM_14b_IRF_LEHIM.png: ayri ayri lehimle, kopru yok, bip G-D/G-S otmemeli.
+  SONRAKI: ADIM 15 = arkadan L15 (10 ohm ucu) -> L19 (G) makaronlu tel/bacak.
+08.12 18:37: ADIM 14b TAMAM: IRF 3 bacak lehimli, dik duruyor, kopru yok. Verilen ADIM 15 (ADIM_15_G_10OHM.png):
+  G bacagi (10 ohm'a en yakin) yatirilip L15 (10 ohm ucu) lehimine lehimlenir. SONRAKI: S -> +12V ray; 10k G-S (gate pull-up).
+08.12 18:53: ADIM 14b bip: G-D, G-S otmedi. ADIM 15 TAMAM (G bacagi yatirildi, 10 ohm L15 lehimine). Verilen ADIM 16
+  (ADIM_16_S_12V.png): turuncu 4 cm tel, S bacagi (L21) -> +12V ray (B, 21 hizasi, ciplak tele). D bos.
+  SONRAKI: 10k gate pull-up (G ile S arasi), sonra D -> 470 ohm 2W + bobin cikisi + 1k 0,5W.
+08.12 18:58: ADIM 16 TAMAM (S L21 -> +12V ray, ciplak tel, 21 hizasi). Verilen ADIM 17 (ADIM_17_10K_GS.png):
+  10k gate pull-up ONDEN yatik M17-M21 (IRF bacaklarinin yanindaki sira, govdenin olmadigi taraf); arkadan M17 -> G teli (L17),
+  M21 -> S (L21). SONRAKI: D (L20) -> 470 ohm 2W + 1k 0,5W + BOBIN 1 cikisi; bobin 2 -> GND.
+08.12 19:08 !!! HATA BULUNDU: gate direnci (L11-L15, "10 ohm" sanilan) olcumde 9,87 kOhm = 10k. Pull-down (M04-S04) 9,85k dogru.
+  COZUM (sokme yok): yanina 10 ohm PARALEL: onden M11-M15, arkadan bacaklar yandaki L11 ve L15 lehimlerine
+  (10||10k = ~10 ohm). 10 ohm yoksa ayni yere duz tel kopru. Resim: ADIM_16b_10OHM_DUZELT.png.
+  ADIM 17 (10k G-S, M17-M21) bundan sonra. Poşette 10 ohm oldugu kesin degil (liste: 1k,10k,22k,100k,1M).
+08.12 19:31: 10 ohm bulundu (10,2 ohm). ADIM 16b ile M11-M15'e takiliyor. Sonra ADIM 17 (10k G-S M17-M21).
+08.12 19:42: 10 ohm paralel TAMAM (L11/L15). SIRADAKI: pin5-G olcumu (~10 ohm), sonra ADIM 17.
+08.12 19:50: ADIM 17 TAMAM (10k G-S). Kontrol + uzun bacak kesme verildi (ADIM_17b_KONTROL.png). SIRADAKI: D (L20) tarafi: 470 ohm 2W -> GND, BOBIN 1 cikisi, 1k 0,5W -> alici.
+08.12 20:00: G-S = 9,87 kOhm OK. Verilen ADIM 18 (ADIM_18_470OHM.png): 470 ohm 2W ONDEN, D'nin sirasi (20), bacaklar
+  N20 ve W20 (D'den 2 delik, sonra 8 delik), govde 2-3 mm yukarida; arkadan lehim, bacaklar KESILMEZ.
+  SONRAKI ADIM 19: arkadan N20 bacagi -> D (L20) bacagina (2 delik); W20 bacagi -> 20 sirasi boyunca GND rayina (C).
+  Sonra: BOBIN 1 kablosu D'ye (N20/D noktasi), BOBIN 2 -> GND; 1k 0,5W D -> alici.
+08.12 20:22: ADIM 18 TAMAM ama 470 yerine 390 ohm 2W (МЛТ-2 К39, 393,7 ohm) takildi (470 yok; diger 2W >550 ohm).
+  Osiloskop testinde sonum kontrol edilecek, gerekirse degistirilir. 390 bacaklari N20 ve W20, lehimli, uzun.
+  Verilen ADIM 19 (ADIM_19_390_D.png): N20 bacagi makaronlu -> D (L20), G ve S'ye degmeden. SONRAKI ADIM 20: W20 bacagi -> GND rayi (C).
+08.12 20:27: ADIM 19 TAMAM. Verilen ADIM 20 (ADIM_20_390_GND.png): 390 W20 bacagi -> GND rayi.
+08.12 20:42: D-GND = 393,3 ohm OK (ADIM 20 TAMAM). Verilen ADIM 21 (ADIM_21_BOBIN_KABLO.png): kalin kirmizi-mavi
+  kablodan 30'ar cm: KIRMIZI = BOBIN 1 -> 390'in D ucu (N20 lehimi), MAVI = BOBIN 2 -> GND seridi (W20..C). Obur uclar bosta.
+  SONRAKI: GX16 bobin soketinde hangi pin bobinin beyaz/orgu teli - olcup belirle (orgu -> GND/mavi). Sonra 1k 0,5W D -> alici.
+  Beyaz tel: masadaki kopuk tel, kartla ilgisi yok (cevaplandi).
+08.12 21:33: ADIM 21 (bobin kirmizi kablosu -> 390 D ucu) YARINA KALDI: 390 bacagi oksitli, lehim tutmadi; kullanici
+  yarin kanifol getirecek (LEHIM_TUTMUYOR.png: kazi + kalayla). Mavi kablo (GND) durumu bilinmiyor.
+  Bu gece devam: ADIM 22 (ADIM_22_1000UF.png): 1000uF ONDEN yatik, + (uzun) C23 (+12V rayina komsu), - E23,
+  govde 24-30 numara yonunde C-E harfleri uzerinde. SONRAKI ADIM 23: arkadan + bacak -> B23 (+12V ray, 1 delik);
+  - bacak -> kahverengi tel 23 numara boyunca GND rayina (C29). Sonra 2. 1000uF, 104'ler, alici kart.
+08.12 21:42: ADIM 22 TAMAM: 1000uF onden yatik, + C23, - E23 (cizgi E tarafinda). MAVI bobin kablosu GND seridine lehimli (BOBIN 2 TAMAM).
+  Verilen ADIM 23 (ADIM_23_1000UF_ARTI.png): + bacak -> +12V ray (B23). SONRAKI ADIM 24: - bacak (E23) -> kahverengi tel 23 hizasi -> GND rayi.
+  KIRMIZI bobin kablosu (BOBIN 1 -> 390 D ucu) hala YARIN (kanifol).
+
+=====================================================================
+ >>> EN SON DURUM (08.12.2026 21:45) - YENI SOHBET BURADAN DEVAM <<<
+=====================================================================
+KART DURUMU (darbe kismi neredeyse bitti):
+  TC4426 soketi, D9 teli (kirmizi+yesil makaron, M04), 10k pull-down (M04-S04), 10 ohm || 10k gate (L/M 11-15),
+  IRF9640 yatik (L19 G, L20 D, L21 S), 10k G-S (M17-M21), S -> +12V, 390 ohm 2W (N20-W20) D -> GND,
+  MAVI bobin kablosu (BOBIN 2) GND seridinde, 1000uF #1 onden yatik (+ C23, - E23).
+  Olcumler: G-S 9,87k; D-GND 393,3 ohm; pin5-pin6 ve G-D kisa devre yok.
+KULLANICI SU AN: ADIM 23 yapiyor (1000uF + bacak -> +12V ray, ADIM_23_1000UF_ARTI.png).
+
+>>> YARIN ILK IS (kullanici kanifol getirecek) <<<
+  1) KIRMIZI bobin kablosu (BOBIN 1, 30 cm kalin kirmizi) -> 390 ohm'un D ucu (N20 bacagi / D'ye giden kivrik bacak).
+     Bacak eski MLT, oksitli -> bicakla KAZI, havya ucunu temizle, kanifol + kalayla, kabloyu 1 tur sar, 2-3 sn.
+     Resim: YENI_RESIMLER_0712_AKSAM/LEHIM_TUTMUYOR.png (+ ADIM_21_BOBIN_KABLO.png). S lehimine DEGMESIN.
+     Sonra olc: kirmizi kablo ucu ile GND arasi ~390 ohm.
+  2) Sonra kaldigimiz yerden: ADIM 24 = 1000uF - bacak (E23) -> kahverengi tel 23 hizasi boyunca GND rayina.
+  3) Sonra: 2. 1000uF? (cizimde 2 tane; biri yeterli olabilir), 104 seramikler, 1k 0,5W D -> alici,
+     ALICI kart (NE5534 soket2 30-33 K/N, 7660 soket3 40-43 S/V), BOBIN soketi (GX16) pin olcumu (orgu -> mavi/GND),
+     multimetre genel kontrol, IC'ler EN SON, 12V tarafi (aku -> F2AL -> ON/OFF -> LM2596 + kart), ilk test osiloskopla.
+NOT: 470 ohm yerine 390 ohm 2W takildi (osiloskopta sonum kontrol edilecek).
+08.12 21:48: ADIM 23 TAMAM. Verilen ADIM 24 (ADIM_24_1000UF_EKSI.png). Kullanici: 'bu gece hepsini bitirelim'.
+08.12 22:02 KULLANICI KURALI (tekrar etti, kizdi): HER OLCUMDE probun nereye degecegini (kirmizi/siyah, hangi ray/bacak) RESIMLE goster, yaziyla birakma. Ornek: PROB_12V_GND.png
+08.12 22:04: +12V-GND bip: hic ses yok -> kisa devre yok. ADIM 24 TAMAM (ciplak tel, S'ye yakin; ileride makaron/sicak silikon).
+  ALICI basladi. Pin haritasi: NE5534 soket2 pin1 N30, pin2 N31, pin3 N32, pin4 N33, pin8 K30, pin7 K31, pin6 K32, pin5 K33.
+  7660 soket3: pin1 V40, 2 V41, 3 V42, 4 V43, 8 S40, 7 S41, 6 S42, 5 S43. +5V rayi B26-B47 (mavi), GND rayi C29 (02-47), +12V B01-B24.
+  Devre: 03_ALICI_KART_NE5534_ICL7660.png. Verilen ADIM 25 (ADIM_25_NE5534_5V.png): K31 (pin7) -> B31 +5V, mavi tel.
+  SIRADAKI: ADIM 26 pin4 N33 -> -5V (7660 pin5 S43) ; 7660 pin8 S40 -> +5V ; pin3 V42 -> GND ; 10uF V41(+)/V43 ;
+  10uF -5V (+ ucu GND'ye!) ; 1M K32-N31 ; 1k + 10uF pin2->GND ; 1k 0,5W D -> pin3 ; 2x1N4148 ters pin3-GND ;
+  10k cikis -> A ; 10k A -> +5V ; 2xBAT85/1N4148 A clamp ; 104'ler ; A0 teli.
+08.12 22:11: ADIM 25 TAMAM. Verilen ADIM 26 (ADIM_26_7660_5V.png): 7660 pin8 (S40) -> +5V ray, mavi tel.
+08.12 22:19: ADIM 26 TAMAM. Verilen ADIM 27 (ADIM_27_7660_GND.png): V42 pin3 -> GND.
+08.12 22:31: ADIM 27 TAMAM. Verilen ADIM 28 (ADIM_28_7660_10UF.png): 10uF + W41 - W43 -> pin2/pin4.
+08.12 22:36 KURAL: yakin cekim resim atarken YANINA tum kartin resmini koy ve hangi parca/soket oldugunu kirmizi kareyle goster (kullanici 3 soketi karistiriyor). Ornek ADIM_28c_HANGI_SOKET.png
+08.12 22:52 KURAL: olcum resminde HER olcum ayri kutu, problar cizili (kirmizi/siyah prob gorseli), ust baslikta OTMELI/OTMEMELI. Ornek OLCUM_4_7660.png
+08.12 22:53: ADIM 28 TAMAM (olcumle). Verilen ADIM 29 (ADIM_29_EKSI5V.png). SONRAKI ADIM 30: -5V 10uF (+ ucu GND'ye!) S43/N33 hattina.
+
+=====================================================================
+ >>> EN SON DURUM (08.12.2026 23:27) - YARIN BURADAN DEVAM <<<
+=====================================================================
+KULLANICI BU GECE DURDU. Yarin devam.
+BUGUN BITENLER (fotoyla+olcumle kontrol edildi):
+  DARBE: TC4426 soketi, D9 teli, 10k pull-down, 10 ohm||10k gate, IRF9640, 10k G-S, S->+12V,
+         390 ohm 2W D->GND, MAVI bobin kablosu (GND), 1000uF (+ -> +12V, - -> GND ciplak tel).
+         Olcumler: G-S 9,87k, D-GND 393,3 ohm, +12V-GND bip YOK.
+  ALICI: NE5534 pin7 -> +5V (ADIM 25), 7660 pin8 -> +5V (26), 7660 pin3 -> GND (27),
+         10uF 7660 pin2(+)/pin4(-) (28, bip 1-2 ve 3-4 otuyor, GND'ye otmuyor),
+         -5V teli 7660 pin5 -> NE5534 pin4 (29, GND'ye otmuyor).
+KULLANICI SU AN ADIM 30'da (ADIM_30_EKSI5V_10UF.png): 2. 10uF onden 7660 solunda, - bacak pin5'in
+  hemen solu (R43), + bacak 2 delik daha solda (P43). Takip takmadigini sor, foto iste.
+
+>>> YARIN SIRA <<<
+  0) ACIK SORU: 1. 10uF (7660 pin2/4) govdedeki gri serit UST bacak (pin4) tarafinda mi? Cevap gelmedi.
+  1) ADIM 30 bitir: arkadan - bacak -> 7660 pin5 (S43) kopru; + bacak -> GND rayi (kahverengi tel, 43 sirasi boyunca).
+  2) KIRMIZI bobin kablosu (BOBIN 1) -> 390'in D ucu (kanifol + kazima, LEHIM_TUTMUYOR.png).
+  3) Alici kalan: 1M pin6(K32)-pin2(N31); 1k + 10uF pin2 -> GND (10uF + ucu 1k'ya); 1k 0,5W IRF D -> pin3 (N32);
+     2x1N4148 ters pin3-GND; cikis pin6 -> 10k -> A; A -> 10k -> +5V; A clamp (2x BAT85/1N4148); A -> UNO A0 teli;
+     104 (100nF) her cipin besleme bacagina -> GND; 7660 icin degil gerek yok ama NE5534 pin7 ve pin4.
+  4) 12V/5V besleme kablolari (aku -> F2AL -> ON/OFF -> kart +12V; LM2596 -> +5V; GND), UNO baglantilari (D9, A0, GND, 5V).
+  5) Multimetre genel kontrol, IC'leri tak (centik dogru), ilk test osiloskopla.
+KURALLAR (kullanici tekrar tekrar soyledi): TEK ADIM, KENDI FOTOSUNUN USTUNE RESIM, yaninda TUM KART + kirmizi kare,
+  her olcumde problar resimde (kirmizi/siyah, OTMELI/OTMEMELI ayri kutularda). Turkce, kisa.
+09.12 13:31: BOBIN kablolari ikisi de TAMAM (kirmizi D-GND 396,8 ohm, +12V'ye kisa yok). 10uF(-5V) kisa bacak pin5'te. Verilen ADIM 31 (ADIM_31_10UF_GND.png).
+09.12 13:45: ADIM 30/31 TAMAM. Verilen ADIM 32 (1M arkadan pin6-pin2). SONRAKI: pin2 -> 1k -> 10uF -> GND; IRF D -> 1k 0,5W -> pin3; 2x1N4148 ters pin3-GND; pin6 -> 10k -> A0 hatti; clamp; A0 teli.
+
+=====================================================================
+ >>> EN SON DURUM (09.12.2026 14:25) - BURADAN DEVAM <<<
+=====================================================================
+09.12 BUGUN BITENLER:
+  - KIRMIZI bobin kablosu (BOBIN 1) 390'in D ucuna lehimlendi. Olcum: +12V'ye otme yok, GND'ye 396,8 ohm. TAMAM.
+  - ADIM 30/31: 2. 10uF (-5V): kisa(-) -> 7660 pin5, uzun(+) -> kahverengi tel -> 7660 pin3 (GND).
+    Olcum: uzun-GND otuyor, pin5-GND otmuyor. TAMAM.
+  - ADIM 32: 1M ARKADAN NE5534 pin6 <-> pin2 arasina lehimlendi (foto ADIM32_bitti_0912_1424.jpg, gorunus dogru).
+    KONTROL EDILECEK: pin6-pin7 lehimleri cok yakin (bip otmemeli); pin2-pin3 otmemeli; pin6-pin2 ~1 MOhm.
+>>> SIRADAKI <<<
+  ADIM 33: pin2 -> 1k -> 10uF -> GND (10uF + ucu 1k tarafina, - GND).
+  ADIM 34: IRF D (bobin kirmizi kablo noktasi) -> 1k 0,5W -> NE5534 pin3.
+  ADIM 35: 2x1N4148 ters paralel pin3 <-> GND.
+  ADIM 36: pin6 -> 10k -> A noktasi; A -> 10k -> +5V; A clamp (2 diyot: A->+5V, GND->A); A -> UNO A0 teli.
+  Sonra: 100nF NE5534 pin7-GND ve pin4-GND, besleme kablolari, UNO, IC'ler, ilk test.
+YENI KURAL (09.12): parca adi gecince parcanin RESMINI de at; HER BACAGIN nereye gittigini acik soyle (kisa/uzun);
+  yakin resmin yaninda TUM KART + kirmizi kare.
+09.12 14:38 !!! KUTU DEGISTI: Cobra 5500 kutusu YERINE yeni gri plastik proje kutusu alindi
+  (dis ~19,5 x 13,5 x 8,5 cm, ic diplerde vida direkleri). Plan: kart dibe vidayla, UNO ustte 3-4 cm direkle,
+  yanda ~4 cm LM2596/sigorta/GX16, onde panel (Cobra'nin LED/dugme/pot'lari bu kutuya tasinacak).
+  AKU ICERI SIGMAZ (10 cm) -> disarida, fisle. Delik/panel plani KART BITINCE (ilk testten once) yapilacak.
+
+=====================================================================
+ >>> EN SON DURUM (09.12.2026 14:58) - BURADAN DEVAM <<<
+=====================================================================
+ADIM 33 TAMAM: onden 1k (kahve-siyah-kirmizi) pin2 sirasinda (pin2'den 2 delik sonra baslar, 4 delik uzun),
+  10uF (ELZET CD263) + uzun bacak 1k'nin hemen yaninda, - kisa bacak 2-3 delik yukarida. Arkadan 4 bacak lehimli, UZUN birakildi.
+  Fotolar: ADIM33_on_0912_1457.jpg, ADIM33_arka_0912_1457.jpg.
+KULLANICI SU AN: ADIM 34 (ADIM_34_1K_PIN2.png): arkadan 1k'nin pin2'ye yakin bacagi yatir -> pin2 lehimi (1M'nin ucu).
+  pin1 ve pin3'e degmesin.
+SIRADAKI:
+  ADIM 35: arkadan 1k'nin diger bacagi <-> 10uF + (uzun) bacak birlestir (yan yana, kopru). Fazlalari kes.
+  ADIM 36: 10uF - (kisa) bacak -> GND rayi (arka fotoda SOL uzun ray = GND; 7660 pin3 kahverengi teli de oraya gider;
+           SAG ray = +5V, mavi teller oraya gider). Kahverengi izoleli tel ~4 cm.
+  ADIM 37: IRF D (bobin kirmizi kablo noktasi) -> 1k 1/4W -> NE5534 pin3 (koruma diyotlariyla birlikte).
+  ADIM 38: 2x1N4148 ters paralel pin3 <-> GND.
+  ADIM 39: pin6 -> 10k -> A; A -> 10k -> +5V? (devre 03_ALICI_KART resmine bak); A clamp diyotlari; A -> UNO A0 teli.
+  Sonra: 100nF pin7-GND ve pin4-GND, besleme kablolari, UNO, KUTU (yeni gri kutu) delik plani, IC'ler, ilk test.
+
+>>> EN SON (09.12.2026 15:10) <<<
+KURAL (kullanici istedi): adim resmini HER ZAMAN kullanicinin EN SON gonderdigi fotonun ustune ciz (eski fotoya degil).
+ADIM 34 TAMAM (1k -> pin2, pin1/pin3'e otmuyor). ADIM 35 TAMAM (1k diger bacak <-> 10uF +).
+KULLANICI SU AN: ADIM 36 (ADIM_36_10UF_GND.png): once uzun kalan bacaklari kes; 10uF - (kisa) -> kahverengi tel ~5 cm
+  -> arka fotoda SOL uzun ray = GND (7660 kahverengi telinin gittigi ray). Mavi tellerin gittigi ray +5V, ORAYA DEGIL.
+  Kullanici yeni foto gonderecek -> resmi onun ustune yeniden ciz.
+SIRADAKI: ADIM 37 IRF D (bobin kirmizi kablo noktasi) -> 1k 1/4W -> NE5534 pin3; ADIM 38 2x1N4148 ters pin3<->GND;
+  ADIM 39 pin6 -> 10k -> A, A clamp, A -> UNO A0; sonra 100nF'ler, besleme, UNO, yeni kutu, IC'ler, ilk test.
+
+>>> EN SON (09.12.2026 15:19) - BURADAN DEVAM <<<
+ADIM 36 TAMAM: 10uF(-) -> kahverengi tel -> SOL GND rayi. Olcum: 10uF- -GND otuyor, pin2-GND otmuyor. 
+  (NE5534 pin2 devresi bitti: 1M pin6-pin2, 1k + 10uF pin2 -> GND.)
+EN SON FOTO: BUGUN_GONDERDIGIN_HER_SEY/ADIM36_0912_1516.jpg (arka) ve ADIM35_tum_arka_0912_1511.jpg (tum arka).
+SIRADAKI ADIM 37: IRF9640 D (bobin kirmizi kablo noktasi) -> 1k 1/4W -> NE5534 pin3. 1k ONDEN takilir, sonra arkadan
+  bir ucu pin3'e, obur ucu D noktasina izoleli tel. Resmi KULLANICININ EN SON FOTOSUNA ciz, yanina tum kart + kirmizi kare,
+  1k parca resmi de (1k = kahve-siyah-kirmizi, 0.99 kOhm).
+Sonra ADIM 38: 2x1N4148 ters paralel pin3 <-> GND (diyot resmi + cizgi yonu goster).
+Sonra ADIM 39: pin6 -> 10k -> A; A clamp; A -> UNO A0. Sonra 100nF'ler, besleme, UNO, yeni kutu, IC'ler, ilk test.
+09.12 15:22 KURAL: resimde KARTIN HARF/NUMARA koordinatlarini yaz (or. L26, P26). Satir no = sagdaki 01-48, harf = alttaki A..D.
+  Verilen ADIM 37 (ADIM_37_1K.png): 1k ONDEN L26-P26 yatik. SONRAKI ADIM 38: arkadan izoleli tel L26 -> IRF D (kirmizi bobin kablosu lehimi),
+  P26 -> NE5534 pin3 (N32). Sonra 2x1N4148 pin3-GND.
+
+>>> EN SON (09.12.2026 15:52) - BURADAN DEVAM <<<
+ADIM 37 TAMAM: 1k ONDEN L26-P26. ADIM 38 TAMAM: arkadan L26 -> mavi izoleli tel -> D (kirmizi bobin kablosu lehimi).
+  Olcum: L26-D otuyor, L26-S(+12V) otmuyor.
+KULLANICI SU AN: ADIM 39 (ADIM_39_1K_PIN3.png, foto ADIM38_0912_1549.jpg ustune): P26 uzun bacagini kes;
+  UTP yesil damar ~4 cm: P26 lehimi -> NE5534 pin3 (N32 = pin2 [1M ucu] ile pin4 [beyaz -5V teli] arasindaki kucuk lehim).
+  Sonra KONTROL: pin3-pin2, pin3-pin4 otmemeli; pin3-D (L26) ~1 kOhm.
+SIRADAKI ADIM 40: 2x1N4148 ters paralel pin3 <-> GND (diyot resmi + siyah cizgi yonu: biri cizgi pin3'te, biri cizgi GND'de).
+ADIM 41: pin6 -> 10k -> A noktasi; A clamp (1N4148 A->+5V, GND->A); A -> UNO A0 teli. Sonra 100nF, besleme, UNO, yeni kutu, IC'ler, test.
+KURALLAR: en son fotoya ciz, harf/numara koordinatlari yaz, tum kart+kirmizi kare, parca resmi, her olcum resimli.
+
+>>> EN SON (09.12.2026 16:12) - YENI SOHBET BURADAN DEVAM <<<
+ADIM 39 TAMAM: 1k P26 -> beyaz tel -> NE5534 pin3. Olcum: pin3-L26 ~0.99k, pin3-pin4 ve pin3-pin2 otmuyor.
+  (NE5534 giris devresi bitti: D -> mavi tel -> 1k (L26-P26) -> pin3.)
+EN SON FOTO (arka): BUGUN_GONDERDIGIN_HER_SEY/ADIM39_0912_1609.jpg ; on: ADIM37_on_0912_1542.jpg
+SIRADAKI ADIM 40: 2x1N4148 ters paralel pin3 <-> GND. Onden takilir (pin3 yakininda bos delikler), arkadan:
+  diyot1: siyah cizgi pin3 tarafinda, diger ucu GND; diyot2: siyah cizgi GND tarafinda, diger ucu pin3.
+  Once 1N4148 RESMI gonder (kucuk cam, kirmizi-turuncu govde, siyah cizgi). Yeni sohbette once KULLANICIDAN guncel
+  ON fotograf iste ve resmi onun ustune ciz (harf/numara koordinatlariyla).
+ADIM 41: pin6 -> 10k -> A; A clamp (1N4148: A->+5V, GND->A); A -> UNO A0 teli. Sonra 100nF'ler (pin7-GND, pin4-GND),
+  besleme kablolari, UNO, yeni gri kutu delik plani, IC'leri tak (centik), ilk test osiloskopla.
+
+>>> EN SON (09.12.2026 16:40) - BURADAN DEVAM <<<
+Verilen ADIM 40 (YENI_RESIMLER_0712_AKSAM/ADIM_40_DIYOTLAR.png, on foto ADIM37_on_0912_1542.jpg ustune;
+  ADIM 38/39 arkadan oldugu icin on foto hala guncel): 2x1N4148 ONDEN yatik, soketin sol-alti:
+  DIYOT 1: O35 - S35, siyah cizgi O35'te (sokete yakin).  DIYOT 2: O37 - S37, siyah cizgi S37'de (TERS).
+  Arkadan 4 bacak ayri lehim, bacaklar KESILMEZ.
+SIRADAKI ADIM 41 (arkadan): O35 + O37 bacaklari birlestir (O36 uzerinden kopru) -> izoleli tel -> pin3 (N32), pin2/pin4'e degmesin.
+ADIM 42 (arkadan): S35 + S37 birlestir -> kahverengi tel -> GND rayi. Sonra olcum: pin3-GND diyot modunda iki yonde ~0,6 V
+  (bip modunda kisa bip olabilir), pin3-pin4 otmemeli.
+Sonra: pin6 -> 10k -> A; A clamp (1N4148 A->+5V, GND->A); A -> UNO A0 teli; 100nF'ler; besleme; UNO; yeni kutu; IC'ler; test.
+09.12 16:38: ADIM 40 TAMAM (foto ADIM40_on_0912_1638.jpg): diyotlar 1 delik kaymis -> DIYOT1 P36-T36 (cizgi P36, sokete yakin),
+  DIYOT2 P38-T38 (cizgi T38). Yonler DOGRU. Govdede "85" yaziyor (BAT85 olabilir) -> koruma icin sorun yok.
+  A0 kenetleme icin kalan 1N4148'ler kullanilacak. Kontrol resmi ADIM_40_KONTROL.png. ARKA foto istendi.
+SIRADAKI ADIM 41 (arkadan, kullanicinin arka fotosuna ciz): P36 + P38 bacaklari birlestir (P37 uzerinden) -> izoleli tel -> pin3 (N32).
+ADIM 42: T36 + T38 birlestir -> kahverengi tel -> GND rayi. Sonra olcum.
+09.12 16:44: ARKA fotolar geldi (ADIM40_arka_yakin_0912_1644.jpg, ADIM40_tum_arka_0912_1644.jpg). Diyot bacaklari arkada lehimli, uzun.
+  Arka yakin fotoda: P38 (550,1100), P36 (580,1212), T38 (322,1088), T36 (328,1220), pin3 (650,1430) piksel.
+  Verilen ADIM 41 (ADIM_41_P38_P36.png): P38 bacagi asagi kivrilip P36 lehimine (kopru), fazlasi kesilir. P36 uzun bacagi KALSIN.
+SIRADAKI ADIM 42: P36 uzun bacagina makaron -> P sutunu boyunca asagi (P35..P32) -> saga pin3 (N32) lehimine. pin4/pin2'ye degmesin.
+ADIM 43: T36 + T38 kopru -> kahverengi tel -> GND rayi. Sonra olcum (pin3-GND, pin3-pin4).
+09.12 16:50: ADIM 41 TAMAM (foto ADIM41_arka_0912_1650.jpg): P38 bacagi kivrilip P36 lehimine lehimli, kopru iyi.
+  Verilen ADIM 42 (ADIM_42_P36_PIN3.png): P36 uzun bacagina makaron, asagi kivrilip pin3 lehimine; fazlasi kesilir; pin2/pin4 degmesin.
+  Bu fotoda piksel: P36 (605,985), pin3 (660,1240), pin4 (725,1160), pin2 (700,1305).
+SIRADAKI: kontrol (pin3-pin4, pin3-pin2 otmemeli), sonra ADIM 43: T36+T38 kopru -> kahverengi tel -> GND rayi.
+09.12 16:56: ADIM 42 yapildi (foto ADIM42_arka_0912_1656.jpg): P36 -> beyaz-mavi makaronlu tel -> pin3 lehimi. Gorunus dogru,
+  pin3-pin4 lehimleri cok yakin. Verilen KONTROL_42.png: pin3-pin4 OTMEMELI, pin3-pin2 OTMEMELI, pin3-P36 OTMELI.
+SIRADAKI ADIM 43: T36+T38 kopru -> kahverengi tel -> GND rayi.
+09.12 16:58: KONTROL_42 olcumleri dogru -> ADIM 42 TAMAM. Arka yakin fotoda (ADIM42_arka_0912_1656.jpg) T38 ~ (270,855)?, T36 ~ (240,945) uzun bacak sola. Siradaki ADIM 43: T38<->T36 kopru, ADIM 44: T36 -> kahverengi tel -> sol GND rayi. Kullanici kac adim kaldi diye sordu: kart ~12-15 kucuk adim, ilk teste ~25-30.
+09.12 17:02: Verilen ADIM 43 (ADIM_43_T38_T36.png, foto ADIM42_arka_0912_1656.jpg ustune): T38 bacagi makaronlu -> asagi T36 lehimine, fazlasi kesilir; T38-T36 arasindaki kucuk lehime degmesin; T36 uzun sol bacagi KALSIN. SIRADAKI ADIM 44: T36 uzun bacagi / kahverengi tel -> sol GND rayi, sonra olcum (pin3-GND diyot).
+09.12 17:06: ADIM 43 TAMAM (T38-T36 kopru, foto ADIM43_arka_0912_1706.jpg). Kullanici T36 uzun bacagini yanlislikla kesti -> sorun yok, kablo. T38'den sola giden eski uzun bacak hala var (bosta). Verilen ADIM 44 (ADIM_44_T_GND.png): 1) o eski bacagi kes, 2) kahverengi tel T38 lehimi -> sol GND rayi (tum arka fotoda ~ (122,925) lehimi). Sonra olcum: T38-GND OTMELI, pin3-GND diyot modunda ~0,3-0,6 V iki yonde, pin3-GND bip SUREKLI OTMEMELI.
+09.12 17:12: ADIM 44 yapildi (foto ADIM44_arka_0912_1712.jpg): eski T38 bacagi kesildi, beyaz-mavi tel T38 -> sol GND rayi. Verilen KONTROL_44.png: T38-GND OTMELI; pin3-GND SUREKLI OTMEMELI (0,2-0,6 diyot normal). SONRA: ADIM 45 NE5534 cikisi pin6 (K32) -> 10k -> A noktasi (03_ALICI_KART resmine bak), A clamp, A0 teli; 100nF'ler; dis kablolar.
+09.12 17:15: KONTROL_44 dogru (T38-GND otuyor, pin3-GND otmuyor) -> diyotlar (koruma) BITTI. CIKIS PLANI (onden): R1 10k K35-K39 (arkadan K35 -> pin6 K32, K33=pin5 bos oldugu icin degse sorun yok); A noktasi = K39; R2 10k J39-F39 (arkadan K39-J39 kopru, F39 -> +5V rayi B39); clamp diyotlar A->+5V, GND->A; A0 teli. Verilen ADIM 45 (ADIM_45_10K.png, on foto ADIM40_on_0912_1638.jpg ustune): 10k onden yatik K35-K39.
+09.12 17:34: ADIM 45 TAMAM (10k K35-K39, arka foto ADIM45_arka_0912_1734.jpg; kullanici 9,11k olani taktI). Arka fotoda piksel: pin7 (297,1292), pin6 K32 (342,1272, 1M alt ucu), pin5 K33 (387,1272) DIKKAT NE5534 pin5 = kompanzasyon, BAGLANMAMALI, K35 (465,1277), K39 (642,1272). Verilen ADIM 46 (ADIM_46_K35_PIN6.png): K35 bacagi makaronlu -> pin6, pin5'e degmesin, K39 bacagi kalsin. SONRAKI ADIM 47: on yuzde 2. 10k J39-F39 (A -> +5V).
+09.12 17:46: ADIM 46 yapildi (foto ADIM46_arka_0912_1746.jpg): beyaz-mavi U tel pin6 -> K35, pin5 ayri (kopru yok). pin6-pin7 lehimleri cok yakin. Verilen KONTROL_46.png: pin6-K35 OTMELI, pin6-pin7 OTMEMELI, pin6-pin5 OTMEMELI; zorsa ONDEN soket deligine prob (sag sira: 2.=pin7, 3.=pin6, 4.=pin5). Kullanici en zor kismin lehim/kisa devre korkusu oldugunu soyledi.
+09.12 17:49: KONTROL_46 dogru (kisa devre yok). Verilen ADIM 47 (ADIM_47_10K_2.png, on foto ADIM40_on ustune): 2. 10k onden yatik J39-F39. SONRAKI ADIM 48 (arkadan): K39-J39 kopru (A noktasi), ADIM 49: F39 -> +5V rayi (B39, arka fotoda mavi tellerin gittigi ray) izoleli tel. Sonra clamp diyotlar (1N4148: A->+5V cizgi +5V'ta; GND->A cizgi A'da), A0 teli, 100nF'ler.
+09.12 17:54: ADIM 47 TAMAM (2. 10k J39-F39, arka foto ADIM47_arka_0912_1754.jpg, bacaklar henuz lehimsiz). Kullanici J39-K39 birlesmeli mi diye sordu -> EVET. Verilen ADIM 48 (ADIM_48_A_NOKTASI.png): J39 bacagi K39 lehimine (A noktasi), fazlasi kesilir; F39 ayri lehim, bacak kalsin. Arka fotoda piksel K39 (380,1247), J39 (430,1222), F39 (737,1230), +5V rayi row39 ~(1045,1240). SONRAKI ADIM 49: F39 bacagi makaronlu -> saga +5V rayi (B39).
+09.12 17:58: ADIM 48 TAMAM (A noktasi K39+J39 tek lehim; on foto ADIM48_tum_on_0912_1757.jpg: 10k K35-K39 dik, 10k J39-F39 yatay DOGRU). Verilen ADIM 49 (ADIM_49_F39_5V.png): 1) F39 bacagi makaronlu -> saga +5V rayi (row 39), fazlasi kes; 2) A noktasindan inen eski K39 bacagini kisa kes (A0 teli ve clamp diyotlari A lehimine sonra). Arka fotoda piksel: A (482,1028), F39 (800,1045), +5V ray row39 (1082,1050). SONRAKI: clamp diyotlar (1N4148 x2) A->+5V (cizgi +5V), GND->A (cizgi A), sonra A0 teli, 100nF'ler.
+09.12 18:03: ADIM 49 TAMAM (foto ADIM49_arka_0912_1803.jpg): F39 -> siyah makaronlu bacak -> +5V rayi; A noktasi eski bacagi kesildi. Piksel: A (330,1525), +5V ray (385,1095), K35 (545,1510), pin6 (695,1515). Verilen KONTROL_49.png (ohm modu): A-+5V ~9-10k, A-K35 ~9-10k. SONRAKI ADIM 50: clamp diyotlar onden (1N4148).
+09.12 18:07: KONTROL_49 dogru (A-+5V ve A-K35 ~9-10k). Verilen ADIM 50 (ADIM_50_DIYOTLAR_A.png, on foto ADIM48_tum_on ustune): DIYOT3 J41-F41 cizgi F41 (A -> +5V); DIYOT4 K43-O43 cizgi K43 (GND -> A). SONRAKI (arkadan): J41 bacagi -> A (J39/K39 lehimi); F41 bacagi -> F39 lehimi (+5V); K43 bacagi makaronlu -> A (K39); O43 -> P43 kopru (P43 = 10uF(-5V) + bacagi = GND; R43 = -5V DEGMESIN). Sonra A0 teli.
+09.12 18:17: Kullanici diyotlari olcemedi (OL). VC17B+ fotolari: 1) bip, 2) ohm AUTO MΩ, 3) diyot (→|– V) - diyot 3. modda olculur (SEL ile). Fotoda KIRMIZI fis COM'da gorunuyor -> SIYAH COM, KIRMIZI VΩHz dedik. Resim DIYOT_OLCME.png. 1N4148 = 0,5-0,7 V, BAT85 = 0,2-0,35 V.
+09.12 18:25: ADIM 50 TAMAM (on foto ADIM50_on_0912_1824.jpg: diyot3 J41-F41 cizgi F41, diyot4 K43-O43 cizgi K43, DOGRU; olcumde diyotlar saglam, tip ayrimi gereksiz dendi). Verilen ADIM 51 (ADIM_51_BACAKLAR.png, arka foto ADIM50_arka_0912_1824.jpg): F41->F39 (+5V), J41->A, K43->J41, O43->P43 (GND), -5V (R43/S43) degmesin. SONRAKI: kontrol (A-+5V diyot, A-GND diyot, A-pin6 ~10k...), sonra A0 teli A'dan, 100nF'ler, dis kablolar.
+09.12 18:40: ADIM 51 yapildi (fotolar ADIM51_tum_arka/on_0912_1839.jpg): F41->F39, J41+K43->A, O43->P43, -5V ayri. Verilen KONTROL_51.png: +5V-GND bip OTMEMELI; diyot modu kirmizi A siyah +5V 0,5-0,7; kirmizi GND siyah A 0,5-0,7 (BAT85 ise 0,2-0,35). SONRAKI: A0 teli (A'dan, ~35 cm, yesil makaron), 100nF NE5534 pin7-GND ve pin4-GND, dis kablolar (+12V, +5V, GND), IC'ler.
+09.12 18:52: KONTROL_51 dogru -> CIKIS DEVRESI BITTI (alici kart elemanlari tamam). Verilen ADIM 52 (ADIM_52_A0.png): A0 teli ~35 cm, J41/K43 lehimine (A), iki ucu SARI makaron, ucu bosta. SONRAKI: 100nF NE5534 pin7-GND (K31) ve pin4-GND (N33), sonra dis kablolar (+12V, +5V, GND), multimetre genel kontrol, IC'ler.
+09.12 19:00: ADIM 52 TAMAM (A0 teli kirmizi, BEYAZ makaron, J41/K43 A lehiminde; foto ADIM52_tum_arka_0912_1900.jpg). KARAR 104'ler: NE5534 pinlerine yakin GND yok -> 104 #1 +5V rayi (B27-28) ile 23. sira ciplak GND teli (E23 sagi) arasina ARKADAN, iki bacak makaronlu, +12V (B22-24 kumesi) degmesin. Verilen ADIM 53 (ADIM_53_104.png). SONRAKI ADIM 54: 104 #2 -5V icin: 7660 cikisindaki 10uF yanina R43(-5V)-P43(GND) paralel. Sonra dis kablolar (+12V, +5V, GND), genel kontrol, IC'ler.
+09.12 19:13: ADIM 53 yapildi (foto ADIM53_arka_0912_1913.jpg): 104 mavi makaronlu, +5V rayi (row27) - row24 GND teli. Verilen KONTROL_53.png: +5V-GND ve +12V-GND bip kisa bip sonra susmali (surekli = kisa devre). SONRAKI ADIM 54: 104 #2 -5V: R43 (-5V) - P43 (GND) arasi (7660 cikis 10uF'na paralel).
+09.12 19:16: KONTROL_53: hic ses yok (kisa devre yok). Verilen ADIM 54 (ADIM_54_104_EKSI5V.png, foto ADIM51_tum_arka ustune): 2. 104 arkadan GND (kahve tel/P43 lehimi) - -5V (beyaz tel lehimi, R43/S43), makaronlu. SONRAKI: dis kablolar: +12V (kirmizi kalin) -> +12V rayi, GND (siyah) -> GND rayi, +5V (LM2596'dan) -> +5V rayi; sonra genel olcum, IC'ler.
+09.12 19:22: ADIM 54 yapildi (foto ADIM54_arka_0912_1922.jpg): 104 mavi makaronlu GND-(-5V). KART UZERINDEKI PARCALAR BITTI. Verilen KONTROL_54.png (-5V-GND surekli otmemeli). SONRAKI: dis kablolar (+12V, +5V, GND) + genel kontrol + IC'ler.
+09.12 19:24: KONTROL_54 ses yok OK. Verilen ADIM 55 (ADIM_55_12V_GND.png): kalin ikiz kablo ~30 cm: KIRMIZI -> +12V rayi ust ucu (B01, sol ust), SIYAH -> GND rayi ust ucu (C02, sag ust); obur uclar bosta. SONRAKI ADIM 56: +5V dis kablosu (LM2596 cikisindan) -> +5V rayi (B26-47) ucu, renk: kirmizi + mavi makaron (veya baska tel). Sonra genel olcum (+12V-GND, +5V-GND, -5V-GND, +12V-+5V hepsi surekli otmemeli), IC'ler, UNO/kutu.
+09.12 19:43: Kullanici BUGUN BITIRMEK istiyor (meraktan). Verilen ADIM 56 (ADIM_56_5V.png): +5V teli (mavi ~30 cm) -> +5V rayi 44. sira (sol alt). SONRAKI: genel olcum, LM2596 baglantisi, sigorta/anahtar, IC'ler, UNO dupont, bobin GX16, ilk test.
+09.12 19:51: ADIM 56 TAMAM (mavi +5V teli row44 +5V rayinda). KART LEHIMI BITTI. Verilen KONTROL_GENEL.png: +12V-GND, +5V-GND surekli otmemeli, +12V-+5V otmemeli (IC'siz, akusuz). SONRAKI: IC'leri tak (TC4426 soket1, NE5534 soket2, 7660 soket3; centik/nokta 01 tarafina), sonra LM2596 (giris akuden sigorta+anahtar sonrasi, cikis 5,0V -> mavi tel + UNO 5V), UNO dupont: D9, A0, GND, 5V; bobin kirmizi/mavi -> GX16.
+09.12 19:55: KONTROL_GENEL dogru (sadece ilk olcumde kisa bip, 1000uF). Verilen ADIM 57 (ADIM_57_CIPLER.png): IC'leri tak, centik YUKARI (01 tarafi), pin1 sol ust: soket1 TC4426, soket2 NE5534P, soket3 ICL7660. SONRAKI: LM2596 + sigorta + anahtar + akü baglanti plani (resim), UNO dupont (D9, A0, GND, 5V), bobin -> GX16, ilk enerji: once karta sadece +5V verip 7660 -5V olcumu, sonra 12V.
+09.12 20:11: ADIM 57 TAMAM: 3 IC takili, centikler yukari (TC4426 centik, NE5534 nokta sol ust, 7660 centik gorundu). Verilen ADIM 58 (ADIM_58_ILK_ENERJI.png): aku -> LM2596 IN (sigortadan tercihen), OUT+ -> mavi +5V teli, OUT- -> siyah GND teli; kartin kirmizi +12V teli BOSTA bantli; bobin/UNO yok. Sonra olcum: +5V~5,0; 7660 pin5 -5V ~ -4,5..-5; A ~0,5-4,5.
+09.12 20:16: LM2596 zaten aku ile bagli (IN+ kirmizi, IN- siyah; kirmizi kesik = enerji yok). Verilen ADIM_58_LM2596_BAGLANTI.png: kart MAVI -> OUT+ (trimpot/220uF kosesi), SIYAH -> OUT-, kart KIRMIZI +12V bosta bantli. Sonra kirmizi aku tekrar baglanip olcum.
+09.12 20:23: ADIM_58_ISARETLI.png verildi (genel fotoda: kart mavi +5V (row44) -> OUT+, siyah GND (sol alt) -> OUT-; +12V, D9, A0, bobin kablolari bosta).
+09.12 20:27: ADIM 58 TAMAM (kart mavi -> OUT+, siyah -> OUT-). Verilen ADIM 59 (ADIM_59_OLCUM.png): aku kirmizisini birlestir, V= ile +5V ~5,0; -5V (beyaz tel lehimi) -4,5..-5,0; A (A0 kirmizi tel lehimi) 0,5..4,5; siyah prob kahve tel lehimi GND.
+09.12 20:36: ILK ENERJI OLCUMU: +5V=0,222, -5V=1,086, A=0,260 (oynuyor) -> karta 5V GELMIYOR. Supheler: aku kirmizisi baglanmamis/kopuk, multimetre mV/yanlis mod, LM2596 cikisi yok, ya da kartta yuk kisa devresi (LM akim sinirinda, isinir). Verilen LM2596_OLCUM.png: IN+/IN- 12-13V, OUT+/OUT- 5,0V olc.
+09.12 20:45: Sorun bulundu: akunun kirmizisi baglanmamisti (aku 12V olculdu). AKU_BAGLA.png: aku + -> LM2596 IN+ kirmizi teli. Sigorta ilk 5V testinde opsiyonel, 12V/bobin testinden once eklenecek.
+09.12 20:52 !!! Kullanici aku + 'yi YESIL MAKARONLU kirmiziya (= D9 TELI) baglamis. Hemen cikar dendi (YANLIS_TEL.png). Dogru: aku + -> LM2596 IN+ kirmizisi (alttaki bantli kesik yer). Sonra kontrol: TC4426 zarar gormus olabilir mi -> D9 hattinda 10k pull-down var, +12V rayi bosta; kisa sure ise muhtemelen saglam; ileride D9-GND ~10k olc.
+09.12 21:00: Olcumler: LM OUT 5V; kart +5V ~4,x V; -5V = -0,465 V (7660 CALISMIYOR / yanlis). Supheler: 7660 pin8 besleme yok, pompa 10uF (pin2/pin4) ters (eski acik soru!), 7660 ters/arizali, ya da yanlis nokta. Verilen OLCUM_2b.png: onden 7660 pin8-pin3 olcumu (4-5 V beklenir).
+09.12 21:02: Kullanici video: 'kopmus, oynuyor' - parmak kartin GND kosesinde (siyah GND teli / D9). -5V'nin -0,46 cikmasi GND kopuklugu ile aciklanabilir. KOPUK_GND.png verildi: once aku kirmizisi cikar, siyah GND telini GND rayi ucuna lehimle.
+09.12 21:11 !!! D9 10k PULL-DOWN (M04-S04) KOPMUS (kullanici diyot saniyor). Yeni 10k ayni yere M04-S04 onden; arkadan M04 -> D9 teli + L07 (pin2) baglantisi, S04 -> GND kahve-beyaz tel. PULLDOWN_YENI.png verildi. Not: kullanici once TC4426 bacagina bakir sarmisti - cozuldu.
+09.12 21:20: Yeni 10k M04-S04 takildi (on foto). Arka belirsiz -> KONTROL_PULLDOWN.png: ohm modunda D9 lehimi - GND ~10k olmali.
+09.12 21:32: -5V hala 0,469; 7660 pin8-pin3 = 5V+ (besleme var). Verilen OLCUM_2c.png: pin5-pin3 dogrudan olc. Supheler: pompa 10uF (pin2+/pin4-) baglantisi/yonu, 7660 bacagi soket disinda, cikis 10uF ters.
+09.12 21:33: 7660 pin5-pin3 = 0,467 -> cip pompalamiyor. Verilen OLCUM_2d.png: pin2-pin3 (~2,5V calisiyor / 0 veya 5V calismiyor -> yedek 7660, elde 2 adet var).
+09.12 21:35: 7660 pin2-pin3 = 2,486V -> osilator CALISIYOR. Sorun pompa 10uF (pin2-pin4) veya cikis. Verilen OLCUM_2e.png: pin4-pin3.
+09.12 21:36: 7660 pin4-pin3 = 0,225 -> pompa 10uF calismiyor (ters/kopuk/bozuk). Verilen POMPA_10UF.png: cizgi (eksi) alt bacak (pin4) tarafinda olmali, foto istendi.
+09.12 21:38: Pompa 10uF fotosu (cizgi gorunmuyor, arka tarafta). Foto dondurulmus: 7660 centik solda, alt sira = pin1..4 (soldan saga), ust sira = pin8..5. Pompa bacaklari pin2 ve pin4 altinda. Verilen POMPA_BIP.png: aku cikarilmis bip: pin2-sol bacak, pin4-sag bacak otmeli.
+09.12 21:42: Pompa 10uF bacaklari pin2/pin4'e bagli (bip OK) -> kondansator ters/bozuk. Verilen POMPA_DEGISTIR.png: eskiyi govdeye yakin kes, kok kalsin, yeni 10uF onden: uzun(+) sol kok (pin2), kisa(-) sag kok (pin4).
+09.12 21:51: Kullanici yeni 10uF'u eskisinin uzerine/paralel lehimledi (eski kesilmedi). pin2-pin3 kisa yok. Verilen OLCUM_SON.png: aku bagla, pin5-pin3 olc.
+09.12 21:54: pin5 hala 0,46 (once -0,465 de okundu). Analiz: pin2 2,49V osilator OK, pin4 ~0 -> cikis (-5V) kenetli/yuklu: ters cikis 10uF (pin5 yaninda) veya NE5534/104 yukluyor. Yeni pompa kondansatoru eskinin govdesine dokunuyor, elektriksel bagli degil gibi. Verilen TEST_NE_CIKAR.png: NE5534 soketten cikar, -5V tekrar olc.
+09.12 21:57: NE5534 cikarilinca pin5 = 0,337 -> sorun NE5534 degil. Supheli: cikis 10uF (ELZET, pin5 yani, R43/P43) TERS. TEST_CIKIS_KOND.png: ust bacagi kes, pin5 olc.
+09.12 22:00: NE5534 cikik + cikis 10uF ust bacagi kesik iken bile pin5 = 0,333. SONUC: pompa 10uF (pin2-pin4) ACIK/BOZUK (pin4 ~0 bunu gosteriyor); yeni 10uF eskinin govdesine degiyor, elektriksel bagli degil. Verilen: POMPA_DEGISTIR.png tekrar - eskiyi kes, yeniyi koklere lehimle. SONRA: cikis 10uF kesik bacagini geri lehimle (kisa(-) pin5/R43, uzun(+) GND/P43 kontrol), NE5534 geri tak.
+09.12 22:03: yeni pompa 10uF baglandi, pin5 hala 0,335. Suphe: pompa kokleri/lehim blobu pin4'u pin3'e (GND, komsu V42-V43) kopruluyor. KISA_PIN4.png: aku cikik, bip pin4-pin3.
+09.12 22:05: pin4-pin3 kisa yok. Verilen YEDEK_7660.png: yedek ICL7660 tak (ayni yon), pin5 olc. Kullanici: resimleri biraz uzaktan (genel gorunum) istiyor.
+09.12 22:11: Yedek 7660 takildi. Verilen YEDEK_OLC.png (genis + yakin): pin5-pin3 olc.
+09.12 22:14: YEDEK 7660 ile de pin5 = 0,331 -> cip degil. Sistemik: pompa kond. devrede degil gibi. POMPA_GERILIM.png: yeni 10uF bacaklari arasi V olc (4-5 V bekle). Kullanici yorgun (22:14).
+09.12 22:16: yeni pompa 10uF uclari arasi 0 V -> kondansator bagli degil. POMPA_HANGI.png: aku cik, bip uzun-pin2, kisa-pin4.
+09.12 22:17: Kullanici kesik ELZET (cikis 10uF) bacagini sordu -> geri lehimle dendi (gerekli, ama sebep degildi: kesikken de 0,33). Yeni pompa 10uF iki uzun bacagi birbirine cok yakin - degiyor olabilir (0V bunu aciklar). POMPA_HANGI.png bip testi bekleniyor.
+09.12 22:24: Pompa 10uF makaronlu bacaklarla yeniden lehimlendi, ELZET bacagi geri lehimli. NE5534 henuz takilmadi - once -5V olcumu.
+09.12 22:30: -5V ERTELENDI (pompa 10uF yenilendi, 2 cip denendi, hala ~0,33; NE5534 cikarili). Kullanici darbe testine gecmek istedi. Verilen DARBE_1_UNO.png: D9 teli -> UNO D9, LM2596 OUT+ -> UNO 5V, OUT- -> UNO GND (dupont), USB yok. SONRA: +12V kart teli -> sigorta -> aku+, bobin GX16, osiloskop D'de darbe.
+09.12 22:33: KABLO_ISIMLERI.png verildi: 7 kablo adi/yeri (1 GND->OUT-, 2 +5V->OUT+, 3 +12V->sigorta->aku, 4 D9->UNO D9, 5 A0->UNO A0, 6/7 bobin).
+09.12 22:39: Kullanici UNO'ya nasil takilacagini bilmiyor (dupont yok gibi). UNO_NASIL_TAKILIR.png: tel ucu soy-bur-kalayla, header deligine sok; D9 ve GND (AREF yanindaki) delikleri isaretli.
+09.12 23:11: UNO_KABLOLAR.png: UNO'ya simdi 3 kablo (D9, 5V<-OUT+, GND<-OUT-), A0 sonra. Kullanici D9 telini (yesil makaron) UNO'ya dogru uzatmis.
+09.12 23:12: BOBIN_SOKET.png: GX16 panel soketi 2 pin -> kart kirmizi (BOBIN1/D) ve mavi (BOBIN2/GND); yon fark etmez; makaron; olcum kirmizi-mavi ~3 ohm (bobin 2,8 ohm).
+09.12 23:26 !!! Kullanici UNO'ya 3 teli header deligine sokmak yerine UNO kartinin USTUNE (ATmega yanina/ustune) lehimlemis gibi gorunuyor. DUR dendi, aku baglama; teller cozulsun, lehim temizlensin, header deliklerine sokulsun. UNO_YANLIS.png.
+10.12 00:42: ADIM A TAMAM: aku bagli, UNO ON yesil yaniyor, L kisa yanip soniyor (program calisiyor). Verilen ADIM_B_D9.png: D9-GND V= ~0,1-0,3 V, Hz ~400-450 Hz (kod: DARBE 100us, PERIYOT 2222us=450Hz).
+10.12 00:46: ADIM B TAMAM: D9 0,190 V, 438,8 Hz -> UNO darbe uretiyor. Verilen ADIM_C_SIGORTA.png: sigorta tutucu kiskaclari + F2AL; aku+ teli -> kiskac1, kiskac2 -> kart +12V (3). Aku+ henuz baglanmayacak, once foto.
+10.12 01:15: Sigorta tutucu baglandi: kirmizi makaronlu mavi -> kart +12V (3); beyaz makaronlu mavi ucu aku yaninda BOSTA. Bobin soketi kart bobin tellerine bagli (lehim teyit). BOBIN_OLC.png: fis takili, soket pinleri arasi ~3 ohm olc. SONRA: beyaz uc -> aku + (ilk darbe), osiloskop D noktasi.
+10.12 01:54: BOBIN ARIZASI COZULDU: eski GX16 kablo fisinin ici kopuktu (soket uzerinden 388 ohm = sadece 390R gorunuyordu, fiste olcum zipliyordu). Kablo fisten kesildi, bobin 2,6 ohm sabit. Bobin kablosu FISSIZ dogrudan kart bobin tellerine lehimlendi (orgu->kirmizi 6, beyaz->mavi 7), sari makaronla izole. Ileride yeni GX16 fis. Verilen ADIM_E_ILK_DARBE.png: aku bagla, ses, 10 sn, Hz kirmizi bobin telinde ~438, sonra IRF/390R isi. UYARI: flyback ~-200V, D/bobin/IRF sirtina dokunma.
+10.12 02:02: Ilk darbe enerjisi verildi(?): koku/isi/cizirti yok, ses duyulmadi. Verilen ADIM_F_BOBIN_HZ.png: kirmizi bobin teli lehimi - GND, Hz ~438 beklenir. Kullanici: problarin yeri HER ZAMAN resimle (yaziyla kafasi karisiyor).
