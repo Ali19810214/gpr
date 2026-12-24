@@ -997,3 +997,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı (01:33): "Google Earth'ün 3D'sini izle, otomatik yapsın, beni uğraştırma". 38.849055 66.584626 Google Earth web'de bakıldı: yer düz, ortada tek tepe.
 - Terrarium (SRTM) orada tam metre basamaklı, ±3 m oynuyor; Copernicus GLO-30 tepeyi çevresinden ~5–6 m yüksek gösteriyor. uc_arazi.demParca artık önce Copernicus (planetarycomputer SAS + geotiff.js), 14 sn'de gelmezse eski kaynak. Hücre merkezi tam derece kesri (PixelIsPoint).
 - Ortancadan 1 m'den az sapma silinir, 2,5 m'den çok olan aynen kalır. Yüzey modelidir: sık ağaç/bina da "yüksek" çıkar (yazıldı).
+
+## s285 (24.12.2026) — TOPRAK DİRENÇ 1.5.4
+- ELDE 2 ÇUBUK düzeni. Ayrıntı: NOTLAR/OTURUM_NOTU_2026-12-24_TOPRAK_DIRENC_1.5.4.txt

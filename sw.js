@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s285 (24.12.2026): TOPRAK DİRENÇ 1.5.4 — ELDE 2 ÇUBUK düzeni.
 // s284 (24.12.2026): 3D arazi + JEOLİDAR Copernicus GLO-30 (olmazsa Terrarium), 🏔 kendiliğinden tepe etiketi.
 // s283 (24.12.2026): 3D arazi ×1 açılır, ✋ elle yükseklik düzeltme, 3D’de seyrek ızgara.
 // s282 (24.12.2026): BÜTÜN PROGRAM DENETİMİ — GPR analiz hızı (FFT/Stolt), RADAR+ boş ekran, 3D/metre kapanma, AKINCI/MAGPRO NaN, oynatma, STÜDYO özet.

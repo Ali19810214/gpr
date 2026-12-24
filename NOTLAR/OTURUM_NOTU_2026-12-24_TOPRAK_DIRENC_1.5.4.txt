@@ -1,0 +1,7 @@
+24.12.2026 — TOPRAK DİRENÇ 1.5.4
+- İstek: çakılı iki kazık verici, eldeki iki 40 cm pirinç çubuk alıcı; metalin üstünde tepki versin. Çubuk uçları toprağa değecek (kullanıcı havada çalışmadığını biliyor).
+- ELDE 2 ÇUBUK (gradient dizi): A, B sabit; a = A–B arası (6/10/20/30 m), M–N = çubuk arası (1 m). x = 0, A'dan a/4 içeride; x 0..a/2 gezilir; y = 0 A–B hattı.
+- K = 2pi / (1/AM - 1/BM - 1/AN + 1/BN), kazık boyu düzeltmeli. Derinlik yaklaşık 0,19 a (ortada).
+- 5 kayıttan sonra ortancaya göre yüzde; %20 ve fazla düşüşte ses + titreşim. Şönt sayısı kayıttan sonra kalır.
+- Hesap (iletken küre, 1 m derinde): 60 cm çap yaklaşık %5, 30 cm çap %1'den az fark yapar. Küçük ve derin hedef bu düzende görülmez.
+- Denendi: tarayıcıda 16 konumda 50 -> 50,0; 35 noktalık çekim, alarm, CSV gidiş dönüş; eski düzenlerin testleri. Gerçek telefon, devre ve toprakta DENENMEDİ.
