@@ -1008,3 +1008,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sıradaki tek adım: 7660 pin5 −5 V ölçümü (PI_eksi5V_olcum.png). Malzeme kullanıcıdan uzakta, müsait olunca ölçecek.
 - Kod 2.0'da bulundu: sinyal ~2,4 sn sabit kalırsa kendini sıfırlayıp susuyor (testte kapağı sabit tutma).
 - Yeni istek: gönderici ayrı / alıcı ayrı sistem (5x5 m halka + elde alıcı), her metale tepki.
+
+## 24.12.2026 23:55 — PI kod 2.0.1: hızlı geçiş sesi
+- Aktif buzzer yeni hedefte bazen sessiz yarıdan başlıyordu; hızlı geçen zayıf hedefler duyulmuyordu. Düzeltildi.
+- Gerçek kodla bilgisayar denemesi: orta sinyal 2 m/s %50 -> %100. UNO için derlendi, cihazda henüz denenmedi.
+- Eski 2.0: 3_KOD/ESKI_2_0. 2.1'de aynı hata duruyor (not düşüldü). 20 cm sorunu bundan ayrı, kartta.

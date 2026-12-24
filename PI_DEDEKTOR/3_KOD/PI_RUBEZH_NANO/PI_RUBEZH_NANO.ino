@@ -1,6 +1,6 @@
 /*
   PI RUBEZH TIPI - basit PI dedektor (Arduino Nano)
-  SURUM 2.0  (07.12.2026)  - Arduino UNO ve Nano ikisinde de calisir (pinler ayni)
+  SURUM 2.0.1  (24.12.2026)  - Arduino UNO ve Nano ikisinde de calisir (pinler ayni)
 
   Senin elindekilerle: 12 V aku, 38 cm bobin, Cobra 5500 kutusu ve paneli.
   Cobra panelindeki dugmeler soyle kullanilir:
@@ -24,6 +24,9 @@
   Seri port 115200: her 0.1 sn "PI;sinyal;gecikme;hassasiyet;aku;gecSinyal;YAVAS/HIZLI"
 
   DEGISIKLIKLER:
+    2.0.1 - HIZLI GECIS SESI: bobin hedefin ustunden hizli gecince bip bazen
+          sessiz yaridan basliyor, zayif hedefi hic duyurmuyordu. Artik her yeni
+          hedefte ses HEMEN baslar. Olcum, esik ve filtreler 2.0 ile ayni.
     2.0 - Aldigin parcalara gore: buzzer TMB12A12 (12 V AKTIF) -> BUZZER_AKTIF = 1.
           Aktif buzzer'da sesler bip hiziyla ayrilir: ALTIN = hizli cift bip,
           INCE = orta, KALIN = yavas uzun bip. Transistor KSP2222A (2N2222 ile ayni).
@@ -71,7 +74,7 @@
 */
 #include <EEPROM.h>
 
-const char SURUM[] = "2.0";
+const char SURUM[] = "2.0.1";
 
 // Buzzer tipi: 0 = pasif buzzer / hoparlor (ses incelir)
 //              1 = aktif buzzer (12 V'ta kendi oter) -> bip hizlanir
@@ -104,6 +107,7 @@ float platoRef = 0; uint8_t platoSay = 0;   // zemin degisimi takibi
 const uint8_t PLATO_SURE = 60;              // 60 x 40 ms = ~2.4 sn
 unsigned long sonSeri = 0, sonPot = 0, sonLed = 0, sonBip = 0;
 bool ledDurum = true, bipDurum = false;
+bool sesAcik = false;                       // 2.0.1: false = siradaki ses yeni hedefin ilk sesi
 
 const uint8_t GEC_EK = 40;            // ikinci (gec) ornek: +40 us sonra
 uint16_t sonGec = 0;
@@ -143,6 +147,7 @@ void bipler(uint8_t n) {               // kademe bildirimi
 void sesCal(float s, unsigned long simdi) {
   if (s <= 0) {
     if (BUZZER_AKTIF) digitalWrite(PIN_SES, LOW); else noTone(PIN_SES);
+    sesAcik = false; bipDurum = false;
     return;
   }
   if (!BUZZER_AKTIF) {
@@ -157,7 +162,9 @@ void sesCal(float s, unsigned long simdi) {
     tone(PIN_SES, f);                  // kalin = yavas, ince = hizli, di-du = altin
   } else {                             // aktif buzzer: yavas sonum = uzun bip
     long ara = (sinif == 2 ? 450 : (sinif == 1 ? 120 : 250)) - (long)(s * 6.0); if (ara < 30) ara = 30;
-    if (simdi - sonBip > (unsigned long)ara) {
+    if (!sesAcik) {                    // yeni hedef: beklemeden ot
+      sesAcik = true; bipDurum = true; sonBip = simdi; digitalWrite(PIN_SES, HIGH);
+    } else if (simdi - sonBip > (unsigned long)ara) {
       sonBip = simdi; bipDurum = !bipDurum; digitalWrite(PIN_SES, bipDurum);
     }
   }

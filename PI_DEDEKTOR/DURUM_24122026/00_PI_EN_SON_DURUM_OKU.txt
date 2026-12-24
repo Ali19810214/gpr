@@ -1,4 +1,4 @@
-PI DEDEKTÖR (PI_RUBEZH) — EN SON DURUM 24.12.2026 21:15 (Taşkent)
+PI DEDEKTÖR (PI_RUBEZH) — EN SON DURUM 24.12.2026 23:55 (Taşkent)
 =====================================================================
 YENİ CLAUDE: PI İÇİN İLK BUNU OKU. Eski notların (09, 10, 14 Aralık) hepsinden yenidir.
 
@@ -7,7 +7,7 @@ YENİ CLAUDE: PI İÇİN İLK BUNU OKU. Eski notların (09, 10, 14 Aralık) heps
  - TAM ARŞİV (zipler + videolar, dosya dosya): aynı depo, "pi-arsiv" dalı. Listesi: ICINDEKILER.txt
      git clone --depth 1 -b pi-arsiv https://github.com/Ali19810214/gpr pi_arsiv
    Ayrı dalda, çünkü siteyi (main) yavaşlatmasın. O dalı main'e BİRLEŞTİRME.
- - Kod: PI_DEDEKTOR/3_KOD/PI_RUBEZH_NANO (2.0) ; KENARDA_2_1 (2.1, hiç denenmedi)
+ - Kod: PI_DEDEKTOR/3_KOD/PI_RUBEZH_NANO (2.0.1, UNO'ya HENÜZ YÜKLENMEDİ) ; ESKI_2_0 (2.0) ; KENARDA_2_1 (2.1, hiç denenmedi)
  - 07–10.12 yazışma: pi-arsiv dalı PI_SOHBET/00_... ve 01_TAM_SOHBET_GECMISI.txt (10.12 20:55'te biter)
 
 1) KAYIP OLAN KISIM (dürüst kayıt)
@@ -57,7 +57,11 @@ YENİ CLAUDE: PI İÇİN İLK BUNU OKU. Eski notların (09, 10, 14 Aralık) heps
      sayıyı yaz. Kulakla değil SAYIYLA ayar yapılacak.
   d) Sonra gecikme/kademe (kademe 1 = 12 us, 3 = 25 us) denenir.
 
-7) KODDA BULUNAN TUZAK (2.0)
+7a) YENİ KOD 2.0.1: hızlı geçişte zayıf hedefin sesini kaçırma hatası düzeltildi (3_KOD/SURUM_2_0_1_NOTU.txt).
+  Bilgisayarda denendi, cihazda denenmedi. −5 V ve geri tepme ölçümlerinden sonra UNO'ya yüklenecek.
+  Kart düzelince HIZ TESTİ: kapak yerde, bobin 20 hızlı geçiş, kaçında öttü; sonra 30/50/80 cm yükseklikten aynı.
+
+7) KODDA BULUNAN TUZAK (2.0 ve 2.0.1)
   PLATO_SURE = 60 x 40 ms: sinyal ~2,4 sn değişmezse "zemin değişti" deyip kendini sıfırlar ve SUSAR.
   Testte kapağı sabit tutma, yaklaştırıp uzaklaştır. 2.1'de test modu / kapatma düşünülecek.
 

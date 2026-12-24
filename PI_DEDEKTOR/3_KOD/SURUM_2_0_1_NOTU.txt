@@ -1,0 +1,19 @@
+PI RUBEZH 2.0.1 (24.12.2026) - HIZLI GECIS SESI
+================================================
+SORUN (2.0): aktif buzzer'da bip, yeni hedefte bazen sessiz yaridan basliyordu.
+ Hizli gecen zayif hedef o sessiz arada geciyor, ses hic cikmiyordu.
+COZUM: hedef bitince bip durumu sifirlanir, yeni hedefte ses hemen baslar.
+ Olcum, esik, tugla filtresi, pinler, ayarlar 2.0 ile AYNI.
+
+DENEME: bilgisayarda, gercek kod calistirilarak (cihazda DEGIL). 38 cm bobin, hiz basina 500 gecis, otme orani:
+                 0,5 m/s  1 m/s  1,5 m/s  2 m/s  3 m/s
+ orta sinyal 2.0    %100    %67     %50     %50    %50
+ orta sinyal 2.0.1  %100   %100    %100    %100   %100
+ zayif sinyal 2.0    %85    %50     %50     %50    %44
+ zayif sinyal 2.0.1 %100   %100    %100    %100    %87
+ Guclu sinyalde ikisi de %100. Hedefsiz 10 dakikada ikisi de hic otmedi.
+ Arduino UNO icin derlendi: 9,8 KB (sinir 32 KB). UNO'YA HENUZ YUKLENMEDI.
+
+DIKKAT: Bu, 20 cm sorununu COZMEZ. O kartta aranacak (once -5 V olcumu). Derinligi artirmaz.
+DOSYALAR: PI_RUBEZH_NANO/PI_RUBEZH_NANO.ino (2.0.1) | PI_RUBEZH_NANO_2_0_1_UNO.hex (derlenmis) | ESKI_2_0 (eski hali)
+YAPILACAK: Kenardaki 2.1'de ayni ses hatasi var, 2.1 denenmeden once orada da duzeltilmeli.
