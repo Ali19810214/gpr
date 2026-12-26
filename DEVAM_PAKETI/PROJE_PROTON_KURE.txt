@@ -26,3 +26,6 @@ GÜNCELLEME 14.12.2026 21:15 — KÜRE+ kaydı orijinal Küre'de: Küre'nin Aç'
 GÜNCELLEME 19.12.2026 22:55 — KÜRE+ 4.4→4.8 CANLI KAMERA (AR): AR'da ▶ Taramayı Başlat, çekilen yer kamerada yumuşak lekeyle (yeşil taranan, kırmızı +, mavi −),
  Proton nişanı lazer gibi (taramasız da, güç çubuklu), en güçlü 3 halka (Halka: 3/hepsi/gizli), 👁 Sade (varsayılan) yazıları gizler, Kamera hep açık.
  Gerçek Proton + telefonla kullanıcı denedi (evde, mutfak: çok mavi çıktı = ev demiri). Dışarıda (test yeri kavanoz+kola) denenmedi. Ayrıntı: NOTLAR/TUM_GECMIS.md s238–s242.
+
+GÜNCELLEME 27.12.2026 01:30 — KÜRE+ 4.19 (s286): kerteriz.js = 🚩 İşaretle, 📐 çapraz kerteriz (kesişim ± m, kesişime git, KML),
+ 🎓 hedef öğren (% çubuğu), 〰 30 sn şerit, ⏱ otomatik işaret. Gerçek Proton ile KULLANICI DENEYECEK.

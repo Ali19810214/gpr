@@ -1013,3 +1013,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Aktif buzzer yeni hedefte bazen sessiz yarıdan başlıyordu; hızlı geçen zayıf hedefler duyulmuyordu. Düzeltildi.
 - Gerçek kodla bilgisayar denemesi: orta sinyal 2 m/s %50 -> %100. UNO için derlendi, cihazda henüz denenmedi.
 - Eski 2.0: 3_KOD/ESKI_2_0. 2.1'de aynı hata duruyor (not düşüldü). 20 cm sorunu bundan ayrı, kartta.
+
+## s286 (27.12.2026) — KÜRE+ 4.19: çapraz kerteriz, hedef öğren, 30 sn şerit, otomatik işaret
+- Kullanıcı "Long Lzr Demo 2.0.0" (ASSUVA, com.assuva.longlazer.demo) APK'sını attı. Demo: Bluetooth izni yok, ASVLONGLZR adlı cihaz bekler; Proton'a bağlanmaz. Dart kodu açılmadı (araç izin vermedi). Dört özellik kendi kodumuzla yazıldı: kerteriz.js.
+- 🚩 İşaretle: son 1 sn'nin ortalama yönü + GPS. 📐 Kesişim: en küçük kareler, en az 15° açı, önde kesişmeli; ± = 400 deneme (yön 5°, GPS hatası), %68. Yalnız hesapla denendi: hedef (20,30) m, 3 duruş → tam yerinde, ±4 m.
+- 🎓 Hedef öğren: 2,5 sn boş + 2 sn metal, tüp farkı; oynarsa/doyarsa kabul etmez. Çubuk örnek sinyale göre %; metal cinsi demek değildir.
+- ⏱ Otomatik: taramada eşiğin üstünde >1 sn; en güçlü an; kerterizde kullanılmaz (listeden açılır). Kayıt zip'inde isaretler_kerteriz.csv.
+- GERÇEK PROTON İLE DENENMEDİ (benzetim verisiyle denendi).
