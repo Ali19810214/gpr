@@ -29,3 +29,6 @@ GÜNCELLEME 19.12.2026 22:55 — KÜRE+ 4.4→4.8 CANLI KAMERA (AR): AR'da ▶ T
 
 GÜNCELLEME 27.12.2026 01:30 — KÜRE+ 4.19 (s286): kerteriz.js = 🚩 İşaretle, 📐 çapraz kerteriz (kesişim ± m, kesişime git, KML),
  🎓 hedef öğren (% çubuğu), 〰 30 sn şerit, ⏱ otomatik işaret. Gerçek Proton ile KULLANICI DENEYECEK.
+
+GÜNCELLEME 27.12.2026 03:30 — KÜRE+ 4.20 (s287): cift.js = 🔁 iki çekimi karşılaştır, ✋ oynama denetimi, 🆕 açılışta kendiliğinden güncelleme.
+ SIRADAKİ: bilgisayar bağlanınca aynı özellikler PROTON BİRLEŞİK'e (Windows) eklenecek. Gerçek Proton ile KULLANICI DENEYECEK.

@@ -1020,3 +1020,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 🎓 Hedef öğren: 2,5 sn boş + 2 sn metal, tüp farkı; oynarsa/doyarsa kabul etmez. Çubuk örnek sinyale göre %; metal cinsi demek değildir.
 - ⏱ Otomatik: taramada eşiğin üstünde >1 sn; en güçlü an; kerterizde kullanılmaz (listeden açılır). Kayıt zip'inde isaretler_kerteriz.csv.
 - GERÇEK PROTON İLE DENENMEDİ (benzetim verisiyle denendi).
+
+## s287 (27.12.2026) — KÜRE+ 4.20: iki çekim karşılaştırma, oynama denetimi, açılışta kendiliğinden güncelleme
+- cift.js. 🔁 İki kayıt (ya da ekrandaki + kayıt): aynı işaretli, en çok 6° uzak yerler "ikisinde de çıkan"; 10° içindeki aynı işaretli tepeler tek yer. Resimde renk = iki çekimin küçük olanı. "Rastgele tutma" = yerler rastgele kaydırılınca kaçı yine tutuyor.
+- ✋ Kaydet açıkken cihaz 3°'den çok oynarsa uyarır (veri tarama durunca donar, bozulmaz). Bitirirken hızlı indirilirse (gyro > SALLANMA, eğim > 10°, en çok 3 sn) son parça hesaba katılmaz, 0_BILGI.txt'ye yazılır, ham veride durur.
+- 🆕 KÜRE+ açılışın ilk 40 sn'sinde, boştaysa yeni sürümü kendiliğinden açar (iş varken yenilemez). Kullanıcı isteği 27.12.2026: "açtığımda yüklensin"; önemli güncellemeler sorulmadan yüklensin.
+- Telefon ve bilgisayar aynı siteyi açar. Windows'taki ayrı programlara (PROTON BİRLEŞİK / PRO / Çekim) bu özellikler EKLENMEDİ (bilgisayar bağlı değildi).
+- ASSUVA videosu (34385.mp4) yazıya döküldü: "VLF Sender" 2,4 GHz veriyor diyorlar; bilgisayar en az 1,5 m uzak, kaydederken cihaz oynatılmaz.
+- Benzetim verisiyle denendi, GERÇEK PROTON İLE DENENMEDİ.
