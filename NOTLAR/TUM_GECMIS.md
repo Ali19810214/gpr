@@ -1028,3 +1028,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Telefon ve bilgisayar aynı siteyi açar. Windows'taki ayrı programlara (PROTON BİRLEŞİK / PRO / Çekim) bu özellikler EKLENMEDİ (bilgisayar bağlı değildi).
 - ASSUVA videosu (34385.mp4) yazıya döküldü: "VLF Sender" 2,4 GHz veriyor diyorlar; bilgisayar en az 1,5 m uzak, kaydederken cihaz oynatılmaz.
 - Benzetim verisiyle denendi, GERÇEK PROTON İLE DENENMEDİ.
+
+## s288 (27.12.2026) — 📍 Konumum bütün uydu haritalarında
+- İstek: UZAKTAN İZ'de "nerede olduğumu bulacak" düğme yoktu; "hepsine ekle".
+- konum.js: KONUM(har, {git, mesgul, dugme, oto}). Basınca GPS, mavi nokta + hata dairesi; alan ve harita oraya gider. İlk okuma kabaysa 25 sn içinde iyileşince alan bir daha taşınır; haritaya dokununca alan yerinde kalır. Tarama sürerken alan taşınmaz. İzin önceden varsa nokta kendiliğinden çıkar, alan oynamaz. Ekran kapanınca GPS durur.
+- UZAKTAN İZ 16, AKINCI 1.16 (yeni) · UYDU TEK 12, UYDU İZ 2.11, ARAZİ TARAMA 29, SURFER OTO 35 (eski GPS düğmesi de aynı işi yapar) · ORBİTRA 20 (◎ → 📍). UYDU ANALİZ'de ve çekim programlarında konum zaten vardı.
+- Benzetim GPS ile denendi (izin var / izin kapalı / kaba → ince), telefonda gerçek GPS ile DENENMEDİ.

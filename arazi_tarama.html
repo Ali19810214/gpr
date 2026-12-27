@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 28</title>
+<title>ARAZİ TARAMA · Sürüm 29</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 28</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 29</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -199,6 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 29 (27.12.2026):</b> 📍 Konumum: haritadaki düğme bulunduğun yeri bulur, yürüdükçe nokta gelir.</li>
   <li><b>Sürüm 28 (24.12.2026):</b> 3D arazi Copernicus yükseklik verisiyle; tepeler kendiliğinden işaretlenir.</li>
   <li><b>Sürüm 27 (24.12.2026):</b> 3D arazi gerçek yüksekliğiyle (×1) açılır · ✋ Elle düzelt.</li>
   <li><b>Sürüm 26 (24.12.2026):</b> Denetim: 3D ve metre açıkken kapatınca çıkan hatalar düzeldi, 📷 ekranı dondurmaz.</li>
@@ -288,7 +289,7 @@ function alanSinir(A) { A = A || ALAN; const dl = A.h / 2 / 111320, dn = A.w / 2
 function alanKay() { LS.set("alan", ALAN); $("aW").value = ALAN.w; $("aH").value = ALAN.h; alanCiz(); oncekiGoster(); cpAlanaBagla(); magpYap(); clearTimeout(netSec.t); netSec.t = setTimeout(netSec, 600); }
 
 // ---------------- sonuç haritası ----------------
-const har = L.map("sonHar", {zoomControl: true, maxZoom: 25, attributionControl: false}).setView([ALAN.lat, ALAN.lon], 18); window.U3O = {har, ad: "tarama", cevre: 2, alan: () => [ALAN.lat, ALAN.lon, ALAN.w, ALAN.h], foto: () => { const k = fotoAl(FO.sec || FO.net); return k && {f: k.f, mx: Math.min(19, k.mx || 19)}; }, once: "▶ TAM TARAMA"};
+const har = L.map("sonHar", {zoomControl: true, maxZoom: 25, attributionControl: false}).setView([ALAN.lat, ALAN.lon], 18); window.U3O = {har, konum: {git: (la, lo) => { merkezYap(la, lo, true); yerTasi(); }, dugme: document.getElementById("gps"), oto: !/motor=1/.test(location.search)}, ad: "tarama", cevre: 2, alan: () => [ALAN.lat, ALAN.lon, ALAN.w, ALAN.h], foto: () => { const k = fotoAl(FO.sec || FO.net); return k && {f: k.f, mx: Math.min(19, k.mx || 19)}; }, once: "▶ TAM TARAMA"};
 
 const yerAd = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom: 25, maxNativeZoom: 19, opacity: .8}).addTo(har);
 const hamK = L.layerGroup(), kumK = L.layerGroup().addTo(har);
@@ -1083,6 +1084,6 @@ window.AT = {dvTara, dv: () => dvSon, uydudanTara, yilUst, yil: () => YIL, ALAN,
 navigator.serviceWorker.addEventListener("message",function(e){var d=e.data;if(ok||!d||d.tip!=="yeniHazir"||(d.sayfa&&d.sayfa!==sayfa))return;if(window.AT&&(window.AT.durum().CAL||window.AT.durum().CEK))return;ok=true;
 var b=document.createElement("div");b.style.cssText="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;border-radius:10px;padding:9px 14px;font:700 14px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.5)";b.textContent="🆕 Yeni"+(d.surum?" Sürüm "+d.surum:"")+" indi, açılıyor…";document.body.appendChild(b);setTimeout(function(){location.reload()},800);});})();
 </script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=284"></script><script>UCA.kur(U3O);</script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=284"></script><script>UCA.kur(U3O);</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(U3O.har, U3O.konum);</script>
 </body>
 </html>
