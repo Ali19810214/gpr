@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 25</title>
+<title>MAGPRO GİBİ · Sürüm 26</title>
 <link rel="icon" href="magpro-192.png">
 <link rel="manifest" href="magpro.webmanifest">
 <script>
@@ -12,10 +12,11 @@
 </script>
 <script src="uydu_ortak.js"></script>
 <style>
+:root{--ust:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#0b1220;color:#e2e8f0;font:14px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column}
-#bas{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#0f1a2e;border-bottom:1px solid #1e3a5f}
+#bas{display:flex;align-items:center;gap:8px;padding:calc(8px + var(--ust)) 10px 8px;background:#0f1a2e;border-bottom:1px solid #1e3a5f}
 #bas b{font-size:16px;letter-spacing:2px;color:#00e5ff}
 #bas small{color:#64748b}
 .surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
@@ -80,10 +81,11 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 .uy:not(.tam) .uyYan .yt,.uy.tam [data-k=tam]{display:none}
 .uyYan{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .uyYan button,.uyOrta{width:44px;height:44px;border-radius:12px;border:1px solid #1e3a5f;background:rgba(11,18,32,.86);color:#fff;font:700 18px system-ui;cursor:pointer;padding:0}
+.uyBen{position:absolute;right:8px;bottom:8px;z-index:2;height:42px;padding:0 11px;border-radius:12px;border:1px solid #8ab8ff;background:#1a73e8;color:#fff;font:700 14px system-ui;cursor:pointer}.uy.tam .uyBen{display:none}
 .uyYan button.ac{background:#0e7490;border-color:#22d3ee}
 .uyHar{position:relative;flex:1;min-height:0}
 .uyYaz{position:absolute;left:8px;bottom:8px;right:60px;pointer-events:none;font:700 13px system-ui;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
-.uy.tam{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.uy.tam{position:fixed;inset:0;z-index:30;margin:0;border-radius:0;display:flex;flex-direction:column;padding-top:var(--ust);padding-bottom:env(safe-area-inset-bottom)}
 .uy.tam .uyCer{position:absolute!important;inset:0;height:100%!important;min-height:0}
 .uyUst{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#0f1a2e;border-bottom:1px solid #1e3a5f}
 .uyUst .dg{font:800 26px ui-monospace,Consolas,monospace;color:#00ffe1;white-space:nowrap}
@@ -115,7 +117,8 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </style>
 </head>
 <body>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 25</span><a href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a href="index.html">⌂ Menü</a></div>
+<script>/* s289: uygulama ekranın tamamını kaplayınca saat / pil yazısı başlığın üstüne biniyordu */(function(){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:env(safe-area-inset-top,0px)";document.body.appendChild(d);function o(){var tam=innerHeight>=screen.height-2&&!document.fullscreenElement&&/Android/.test(navigator.userAgent);document.documentElement.style.setProperty("--ust",tam&&d.offsetHeight<24?"36px":"env(safe-area-inset-top,0px)")}o();addEventListener("resize",o);document.addEventListener("fullscreenchange",o)})()</script>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 26</span><a href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -308,8 +311,8 @@ body.uyTam #bildir{bottom:auto;top:130px}
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
 <script src="qrcode.js"></script>
-<script src="magpro_gibi.js?v=282"></script>
-<script src="magpro_uydu.js"></script>
+<script src="magpro_gibi.js?v=289"></script>
+<script src="magpro_uydu.js?v=289"></script>
 <script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script>
 <script src="yeni.js" defer></script><script src="basla.js" data-b="bBas" data-alt="#sekme"></script>
 </body>

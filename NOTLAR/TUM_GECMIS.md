@@ -1034,3 +1034,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - konum.js: KONUM(har, {git, mesgul, dugme, oto}). Basınca GPS, mavi nokta + hata dairesi; alan ve harita oraya gider. İlk okuma kabaysa 25 sn içinde iyileşince alan bir daha taşınır; haritaya dokununca alan yerinde kalır. Tarama sürerken alan taşınmaz. İzin önceden varsa nokta kendiliğinden çıkar, alan oynamaz. Ekran kapanınca GPS durur.
 - UZAKTAN İZ 16, AKINCI 1.16 (yeni) · UYDU TEK 12, UYDU İZ 2.11, ARAZİ TARAMA 29, SURFER OTO 35 (eski GPS düğmesi de aynı işi yapar) · ORBİTRA 20 (◎ → 📍). UYDU ANALİZ'de ve çekim programlarında konum zaten vardı.
 - Benzetim GPS ile denendi (izin var / izin kapalı / kaba → ince), telefonda gerçek GPS ile DENENMEDİ.
+
+## s289 (27.12.2026) — 📍 Konumum MAGPRO, ÇEKİM HARİTASI, TOPRAK DİRENÇ
+- Kullanıcı: "neden buraya koymadın" (MAGPRO ÇEKİM haritası). "Hepsine ekle" = konumu olan ama DÜĞMESİ görünmeyen haritalar da.
+- MAGPRO 26: küçük haritada sağ altta 📍 (📍 yalnız tam ekranda vardı). ÇEKİM: "Bana getir" ile aynı, çekim sürerken ızgara oynamaz. GPS geç gelirse gelince kendisi yapar. --ust: uygulama tam ekran kaplayınca başlık durum çubuğunun altında kalmaz.
+- ÇEKİM HARİTASI 56: ◎ → 📍. TOPRAK DİRENÇ 1.5.5: haritada 📍 (yalnız site; TOPRAK_DIRENC.apk 1.5.4 kaldı, içi gömülü).
+- Zaten düğmesi olanlar: PROTON, KÜRE+ (📍 Konumum), GR-4 / GPR / DEDEKTÖR (◎ Takip), UYDU ANALİZ, ORBİTRA. ORTAK HARİTA yalnız dosya noktası çizer, GPS yok.
+- Benzetim GPS ile denendi, telefonda gerçek GPS ile DENENMEDİ.
