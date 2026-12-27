@@ -23,7 +23,7 @@ UY.Harita = function (cv, ayar) {
   const ucv = document.createElement("canvas"); H.ustCv = ucv; cer.appendChild(ucv);
   const st = (e, o) => { for (const q in o) e.style.setProperty(q, o[q], "important"); }, RAD = Math.PI / 180, egik = () => H.don || H.egim;
   st(cv, {position: "absolute", "min-height": "0", "max-width": "none", "touch-action": "none", inset: "auto"}); st(ucv, {position: "absolute", left: "0", top: "0", width: "100%", height: "100%", "min-height": "0", "pointer-events": "none"});
-  const tabK = () => Math.min(2, devicePixelRatio || 1), k = () => H.egim ? Math.min(1.3, tabK()) : H.don ? Math.min(1.6, tabK()) : tabK();
+  const tabK = () => Math.min(2, devicePixelRatio || 1), k = () => H._hiz ? 1 : H.egim ? Math.min(1.3, tabK()) : H.don ? Math.min(1.6, tabK()) : tabK();
   const P0 = () => 2 * cer.clientHeight || 1;
   // ekran (clientX, clientY) → düz haritada ortadan uzaklık (css px)
   const duzlem = (X, Y) => { const r = cer.getBoundingClientRect(), sx = X - r.left - r.width / 2, u = -(Y - r.top - r.height / 2), p = P0(), c = Math.cos(H.egim * RAD), s = Math.sin(H.egim * RAD), y = u * p / Math.max(0.05, p * c - u * s), x = sx * (p + y * s) / p, a = -H.don * RAD; return [x * Math.cos(a) + y * Math.sin(a), x * Math.sin(a) - y * Math.cos(a)]; };
@@ -53,11 +53,16 @@ UY.Harita = function (cv, ayar) {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < 0 || y >= Math.pow(2, zi)) continue; const i = UY.karo(zi, x, y), X = W / 2 + (x * 256 - cx) * sc * K, Y = Hh / 2 + (y * 256 - cy) * sc * K;
       if (i.complete && i.naturalWidth) g.drawImage(i, X, Y, ts + 1, ts + 1); }
     for (const f of H.ciz) f(g, K);
-    const uK = tabK(), uW = Math.round(cer.clientWidth * uK), uH = Math.round(cer.clientHeight * uK); if (ucv.width !== uW || ucv.height !== uH) { ucv.width = uW; ucv.height = uH; } const ug = ucv.getContext("2d"); ug.clearRect(0, 0, uW, uH); for (const f of H.ust) f(ug, uK, uW, uH); };
+    H.ustCizim(); };
+  // s290: yalnız üst katman (ölçek, yön yazıları, konum noktası): pusula dönerken bütün harita yeniden boyanmaz
+  H.ustYenile = () => { if (H._raf || H._uraf) return; H._uraf = requestAnimationFrame(() => { H._uraf = 0; H.ustCizim(); }); };
+  H.ustCizim = () => { const uK = tabK(), uW = Math.round(cer.clientWidth * uK), uH = Math.round(cer.clientHeight * uK); if (ucv.width !== uW || ucv.height !== uH) { ucv.width = uW; ucv.height = uH; } const ug = ucv.getContext("2d"); ug.clearRect(0, 0, uW, uH); for (const f of H.ust) f(ug, uK, uW, uH); };
   // dokunma: sürükle / iki parmak (yakınlaştır + çevir; birlikte yukarı-aşağı = yatır) / uzun bas / kare çiz. 🔄 açıkken ya da farenin sağ tuşuyla tek parmak çevirir-yatırır
   const P = new Map(); let d0 = 0, z0 = 0, top = null, bas = null, ut = null, hare = false, iki = null, sagT = false;
   const aci = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / RAD, fark = a => ((a + 180) % 360 + 360) % 360 - 180;
   cv.addEventListener("contextmenu", e => e.preventDefault());
+  // s290: parmak oynarken harita kaba çizilir (hızlı), durunca 0,2 sn içinde yine net çizilir
+  let hizT = 0; const hizli = () => { if (tabK() <= 1) return; H._hiz = true; clearTimeout(hizT); hizT = setTimeout(() => { H._hiz = false; H.yenile(); }, 180); };
   cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 1) { hare = false; bas = [e.clientX, e.clientY]; sagT = e.button === 2 || e.ctrlKey; }
     if (P.size === 2) { hare = true; const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = H.z; iki = {a: a.slice(), b: b.slice(), ac: aci(a, b), don: H.don, egim: H.egim, tur: "", dondu: false}; clearTimeout(ut); if (H.kareCiz) { H.kareCiz = null; H.yenile(); } }
     else if (P.size === 1) { top = H.yerel(e.clientX, e.clientY);
@@ -65,6 +70,7 @@ UY.Harita = function (cv, ayar) {
       clearTimeout(ut); if (!sagT && !H.cevirMod) ut = setTimeout(() => { if (!hare && H.uzunBas) H.uzunBas(H.ll(...top)); }, 650); } });
   cv.addEventListener("pointermove", e => { if (!P.has(e.pointerId)) return; const o = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
     if (Math.hypot(e.clientX - bas[0], e.clientY - bas[1]) > 6) { hare = true; clearTimeout(ut); }
+    if (hare) hizli();
     if (H.kareMod && H.kareCiz && P.size === 1) { H.kareCiz.b = H.ll(...H.yerel(e.clientX, e.clientY)); H.yenile(); return; }
     if (P.size === 1 && (sagT || H.cevirMod)) { if (hare) H.cevir(H.don + (e.clientX - o[0]) * 0.5, H.egim - (e.clientY - o[1]) * 0.3); H.oynadi && H.oynadi(); }
     else if (P.size === 1 && H.tasiMod && H.tasi) { if (hare) H.tasi(H.ll(...H.yerel(...o)), H.ll(...H.yerel(e.clientX, e.clientY))); }   // s219: ✋ Kaydır açıkken parmak haritayı değil çizilen alanı taşır

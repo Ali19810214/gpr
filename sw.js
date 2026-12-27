@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s290 (27.12.2026): MAGPRO 27 — tam ekranda 📍 Konumum / izleme, harita hızı (uydu_ortak.js), çekimdeki gerçek ölçü.
 // s289 (27.12.2026): MAGPRO 26 küçük haritada 📍 Konumum + üst boşluk; ÇEKİM HARİTASI 56, TOPRAK DİRENÇ 1.5.5.
 // s288 (27.12.2026): konum.js — 📍 Konumum bütün uydu haritalarında (UZAKTAN İZ 16, UYDU TEK 12, UYDU İZ 2.11, ARAZİ TARAMA 29, AKINCI 1.16, SURFER OTO 35, ORBİTRA 20).
 // s287 (27.12.2026): KÜRE+ 4.20 — cift.js: iki çekim karşılaştırma, oynama denetimi, açılışta kendiliğinden güncelleme.

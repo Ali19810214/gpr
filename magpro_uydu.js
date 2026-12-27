@@ -8,7 +8,8 @@
 
   // ---------- pusula: telefonun mutlak yönü; yoksa (telefon yatık) manyetometrenin X/Y'sinden ----------
   const yonKoy = a => { a = (a % 360 + 360) % 360; if (yon == null) yon = a; else yon = (yon + (((a - yon + 540) % 360) - 180) * 0.2 + 360) % 360; };
-  addEventListener("deviceorientationabsolute", e => { if (e.alpha == null || !e.absolute) return; yonT = performance.now(); yonKoy(360 - e.alpha + ((screen.orientation && screen.orientation.angle) || 0)); });
+  addEventListener("deviceorientationabsolute", e => { if (e.alpha == null || !e.absolute) return; yonT = performance.now(); yonKoy(360 - e.alpha + ((screen.orientation && screen.orientation.angle) || 0)); if (yonT - yonC > 50 && AKTIF === "s_cek" && gorunum === "uydu" && C.gpsSon && Math.abs((yon - yonCd + 540) % 360 - 180) > 1) { yonC = yonT; yonCd = yon; CH.ustYenile && CH.ustYenile(); } });
+  let yonC = 0, yonCd = 0;
   function yonOku() { if (performance.now() - yonT > 2000 && S.xy && performance.now() - S.son < 1000 && Math.hypot(...S.xy) > 5) yonKoy(Math.atan2(-S.xy[0], S.xy[1]) / DR); return yon; }
 
   // ---------- plan: seçili modun alanı (metre) ----------
@@ -32,6 +33,10 @@
   function ben(g, H, K) { const p = C.gpsSon; if (!p) return; const q = H.px(p.lat, p.lon), r = p.acc / UY.mpp(H.lat, H.z) * K; g.fillStyle = "rgba(59,130,246,.12)"; g.strokeStyle = "rgba(96,165,250,.75)"; g.lineWidth = 1.2 * K; g.beginPath(); g.arc(q[0], q[1], r, 0, 7); g.fill(); g.stroke();
     const a = yonOku(); if (a != null) { g.save(); g.translate(...q); g.rotate(a * DR); g.fillStyle = "rgba(59,130,246,.85)"; g.beginPath(); g.moveTo(0, -26 * K); g.lineTo(-8 * K, -10 * K); g.lineTo(8 * K, -10 * K); g.fill(); g.restore(); }
     g.fillStyle = "#fff"; g.beginPath(); g.arc(q[0], q[1], 9 * K, 0, 7); g.fill(); g.fillStyle = "#2563eb"; g.beginPath(); g.arc(q[0], q[1], 6.5 * K, 0, 7); g.fill(); }
+  // s290: konum noktası üst katmanda (ekrana göre)
+  function benUst(g, H, K) { const p = C.gpsSon; if (!p) return; const q = H.ekran(p.lat, p.lon, 0), r = p.acc / UY.mpp(H.lat, H.z) * K, a = yonOku(); g.save(); g.translate(q[0], q[1]); g.fillStyle = "rgba(59,130,246,.12)"; g.strokeStyle = "rgba(96,165,250,.75)"; g.lineWidth = 1.2 * K; g.beginPath(); g.ellipse(0, 0, r, r * Math.cos(H.egim * DR), 0, 0, 7); g.fill(); g.stroke();
+    if (a != null) { g.save(); g.rotate((a + H.don) * DR); g.fillStyle = "rgba(59,130,246,.9)"; g.beginPath(); g.moveTo(0, -26 * K); g.lineTo(-8 * K, -10 * K); g.lineTo(8 * K, -10 * K); g.fill(); g.restore(); }
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(0, 0, 9 * K, 0, 7); g.fill(); g.fillStyle = "#2563eb"; g.beginPath(); g.arc(0, 0, 6.5 * K, 0, 7); g.fill(); g.restore(); }
   function olcek(g, H, K) { const mp = UY.mpp(H.lat, H.z) / K, en = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(m => m / mp > 50 * K) || 10000, w = en / mp, x = 10 * K, y = 18 * K; g.strokeStyle = "#000"; g.lineWidth = 5 * K; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); g.strokeStyle = "#fff"; g.lineWidth = 2.5 * K; g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.stroke(); etiket(g, K, en < 1000 ? en + " m" : en / 1000 + " km", x + w / 2, y + 14 * K); }
   // s218: KUZEY / DOĞU / GÜNEY / BATI haritanın kenarında hep yazar; harita çevrilince yazılar da gerçek yöne kayar
   const yonler = M => (g, K, W, Hh) => { const tam = M.kok.classList.contains("tam"), cx = W / 2, cy = Hh / 2, sol = 44 * K, sag = W - (tam ? 100 : 44) * K, ust = 14 * K, alt = Hh - (tam ? 40 : 14) * K;
@@ -62,9 +67,11 @@
     M.tam = a => { kok.classList.toggle("tam", a); document.body.classList.toggle("uyTam", !!document.querySelector(".uy.tam")); b.tam.textContent = a ? "🗗" : "⛶"; cv.style.pointerEvents = a || GENIS() ? "" : "none"; M.gez = false; if (a) gpsIzle(); requestAnimationFrame(() => { M.sig(); H.yenile(); }); };
     cv.style.pointerEvents = GENIS() ? "" : "none"; kok.querySelector(".uyHar").addEventListener("click", e => { if (!GENIS() && !kok.classList.contains("tam") && !e.target.closest("button")) M.tam(true); });   // küçükken sayfa kayar, dokununca tam ekran
     b.tam.onclick = () => M.tam(!kok.classList.contains("tam")); b.kapat.onclick = () => M.tam(false);
-    b.arti.onclick = () => { M.gez = true; H.z = Math.min(ZEN, H.z + 0.7); H.yenile(); }; b.eksi.onclick = () => { M.gez = true; H.z = Math.max(3, H.z - 0.7); H.yenile(); }; b.sig.onclick = () => { M.gez = false; M.sig(); };
-    b.ben.onclick = () => { gpsIzle(); if (!C.gpsSon) { C.gpsBek = () => b.ben.onclick(); bildir("📍 Konumun aranıyor…"); return; } M.gez = true; H.lat = C.gpsSon.lat; H.lon = C.gpsSon.lon; H.yenile(); M.benim && M.benim(); }; b.benK.onclick = () => b.ben.onclick();   // küçük haritadaki 📍 Konumum
-    b.say.onclick = () => { M.say = M.say > 0.7 ? 0.5 : M.say > 0.4 ? 0.25 : 0.8; H.sayd = M.say; H.yenile(); }; H.sayd = M.say; H.oynadi = () => { M.gez = true; };
+    b.arti.onclick = () => { M.gez = true; H.z = Math.min(ZEN, H.z + 0.7); H.yenile(); }; b.eksi.onclick = () => { M.gez = true; H.z = Math.max(3, H.z - 0.7); H.yenile(); }; b.sig.onclick = () => { M.takKoy(false); M.gez = false; M.sig(); };
+    b.ben.onclick = () => { gpsIzle(); if (!C.gpsSon) { C.gpsBek = () => b.ben.onclick(); bildir("📍 Konumun aranıyor…"); return; } M.gez = true; H.lat = C.gpsSon.lat; H.lon = C.gpsSon.lon; M.takKoy(true); H.yenile(); M.benim && M.benim(); };
+    // s290: 📍'a basınca harita yürüdükçe sizi izler; parmakla kaydırınca bırakır
+    M.takKoy = a => { M.takip = a; b.benK.classList.toggle("ac", a); b.benK.textContent = a ? "📍 İzliyor" : "📍 Konumum"; }; M.izle = () => { const q = C.gpsSon; if (M.takip && q && UY.mesafe(H.lat, H.lon, q.lat, q.lon) > 0.3) { H.lat = q.lat; H.lon = q.lon; H.yenile(); } }; b.benK.onclick = () => b.ben.onclick();   // küçük haritadaki 📍 Konumum
+    b.say.onclick = () => { M.say = M.say > 0.7 ? 0.5 : M.say > 0.4 ? 0.25 : 0.8; H.sayd = M.say; H.yenile(); }; H.sayd = M.say; H.oynadi = () => { M.gez = true; if (M.takip && !H.cevirMod) M.takKoy(false); };
     M.uc = false; M.ucAc = a => { M.uc = a; b.uc.classList.toggle("ac", a); H.cevir(H.don, a ? 45 : 0); kay("uc3", a); }; b.uc.onclick = () => M.ucAc(!M.uc); return M; }
 
   // ================= ÇEKİM =================
@@ -80,7 +87,8 @@
   CH.ciz.push((g, K) => { const gg = canliG(), p = canliP(), k = yerGor(), X = (p.nx - 1) * p.dx, Y = (p.ny - 1) * p.dy;
     if (gg && !CK.uc && !CH.tasiMod) { const F = gg.v.filter(Number.isFinite), m = Math.max(AY.span / 100, ...F.map(Math.abs)), c = renkli(gg, gg.v, 0, m, 0); donusum(g, CH, k, {nx: gg.nx, ny: gg.ny, dx: gg.dx, dy: gg.dy}, x => { x.globalAlpha = CK.say; x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0); }); }
     g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = K;
-    if (p.hucre) { for (let i = 0; i <= p.nx; i++) cizgi(g, CH, k, (i - 0.5) * p.dx, -0.5 * p.dy, (i - 0.5) * p.dx, Y + 0.5 * p.dy); for (let j = 0; j <= p.ny; j++) cizgi(g, CH, k, -0.5 * p.dx, (j - 0.5) * p.dy, X + 0.5 * p.dx, (j - 0.5) * p.dy); }
+    if (p.hucre) { const mp = UY.mpp(CH.lat, CH.z), sey = d => { const q = d / mp; return q >= 5 ? 1 : q >= 2.5 ? 2 : q >= 1 ? 5 : 10; }, sx = sey(p.dx), sy = sey(p.dy), at = (x, y) => CH.px(...yerLL(k, (x - 0.5) * p.dx, (y - 0.5) * p.dy)), o = at(0, 0), a = at(p.nx, 0), b = at(0, p.ny), ux = [(a[0] - o[0]) / p.nx, (a[1] - o[1]) / p.nx], uy = [(b[0] - o[0]) / p.ny, (b[1] - o[1]) / p.ny]; g.beginPath();   // s290: bütün çizgiler tek seferde; hücre çok küçük görünüyorsa 2 / 5 / 10 hücrede bir
+      for (let i = sx; i < p.nx; i += sx) { const x = o[0] + ux[0] * i, y = o[1] + ux[1] * i; g.moveTo(x, y); g.lineTo(x + uy[0] * p.ny, y + uy[1] * p.ny); } for (let j = sy; j < p.ny; j += sy) { const x = o[0] + uy[0] * j, y = o[1] + uy[1] * j; g.moveTo(x, y); g.lineTo(x + ux[0] * p.nx, y + ux[1] * p.nx); } g.stroke(); }
     else for (let i = 0; i < p.nx; i++) cizgi(g, CH, k, i * p.dx, 0, i * p.dx, Y);
     const ck = p.hucre ? 0.5 : 0; g.strokeStyle = "#22d3ee"; g.lineWidth = 2.5 * K; const A = [[-ck, -ck], [p.nx - 1 + ck, -ck], [p.nx - 1 + ck, p.ny - 1 + ck], [-ck, p.ny - 1 + ck]].map(([a, b]) => CH.px(...yerLL(k, a * p.dx, b * p.dy))); g.beginPath(); A.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke();
     // GPS çekimi: her örnek gerçek konumunda
@@ -90,11 +98,12 @@
     if (h >= 0 && h < p.nx) { const a = p.hucre ? sy : dev ? p.ny - 1 : 0, b = dev ? 0 : p.ny - 1; if (a !== b) ok(g, K, CH.px(...yerLL(k, h * p.dx, a * p.dy)), CH.px(...yerLL(k, h * p.dx, b * p.dy)), "#facc15", 2.5);
       const c = CH.px(...yerLL(k, h * p.dx, a * p.dy)); if (p.hucre) donusum(g, CH, k, p, x => { x.beginPath(); x.rect(h, a, 1, 1); x.restore(); x.save(); x.strokeStyle = "#fff"; x.lineWidth = 3.5 * K; x.stroke(); }); else { g.fillStyle = "#facc15"; g.beginPath(); g.arc(c[0], c[1], 6 * K, 0, 7); g.fill(); }
       etiket(g, K, C.aktif ? "HAT " + (h + 1) + (dev && !p.zig ? " ↩" : "") : "BAŞLA", c[0], c[1] + 20 * K, "#facc15"); }
-    ben(g, CH, K); });
+    });
   CH.ust.push((g, K) => { if (CK.uc && !CH.tasiMod) { const gg = canliG(), k = yerGor(); if (gg) { const F = gg.v.filter(Number.isFinite); if (F.length) sutunlar(g, K, CH, k, gg, gg.v, 0, Math.max(AY.span / 100, ...F.map(Math.abs))); }
       if (C.aktif && C.mod === "gps" && C.gps.length) { const m = Math.max(AY.span / 100, ...C.gps.map(q => Math.abs(q.v))), pal = boyaPal(); for (const q of C.gps) { const t = 0.5 + 0.5 * q.v / m, a = CH.ekran(q.lat, q.lon, 0), b = CH.ekran(q.lat, q.lon, 6 + t * 70); g.strokeStyle = g.fillStyle = `rgb(${pal(t)})`; g.lineWidth = 3 * K; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.beginPath(); g.arc(b[0], b[1], 5 * K, 0, 7); g.fill(); } } }
     olcek(g, CH, K); });
   CH.ust.push(yonler(CK));
+  CH.ust.push((g, K) => benUst(g, CH, K));
   CH.dokun = ll => { if (C.aktif && C.konum && C.mod === "grid" && G) { if (G.yol === "c") return; const [X, Y] = llYer(C.konum, ...ll), x = Math.round(X / G.dx), y = Math.round(Y / G.dy); if (x < 0 || y < 0 || x >= G.nx || y >= G.ny) return; C.sec = siraK(G, gIdx(G, x, y)); C.hat = x; sayacYaz(); CK.ciz(); return; }   // sıradaki hücreyi seç
     if (C.aktif && (C.konum || C.mod === "gps")) return; const k = yerGor(); YER = {lat: ll[0], lon: ll[1], aci: k.aci}; oto = false; if (C.aktif) { C.konum = YER; if (G) G.konum = YER; } kay("yer", YER); CK.ciz(); };
   CH.kareBit = A => { CH.kareMod = false; CK.b.alan.classList.remove("ac"); const kB = Math.round((BAK === "pus" ? yer() ? yer().aci : 0 : +BAK) / 90) % 4, yan = kB % 2, dB = UY.mesafe(A.g, A.b, A.g, A.d), kG = UY.mesafe(A.g, A.b, A.k, A.b), W = yan ? kG : dB, L = yan ? dB : kG, yz = (i, v) => $(i).value = v, y1 = v => Math.round(v * 10) / 10; let ek = 0;
@@ -104,8 +113,8 @@
     YER = [{lat: A.g, lon: A.b}, {lat: A.k, lon: A.b}, {lat: A.k, lon: A.d}, {lat: A.g, lon: A.d}][kB]; YER.aci = kB * 90; const q = yerLL(YER, ek, ek); YER.lat = q[0]; YER.lon = q[1]; oto = false; kay("yer", YER); sayacYaz(); CK.gez = false; CK.sig(); CK.ciz(); bildir(`${W.toFixed(1)} m × ${L.toFixed(1)} m`); };
   CK.b.alan.onclick = () => { CH.kareMod = !CH.kareMod; CK.b.alan.classList.toggle("ac", CH.kareMod); if (CH.kareMod) bildir("Haritada parmakla dikdörtgen çizin"); };
   kaydirKur(CK, CH, () => C.aktif && !C.konum ? null : yerGor(), k => { YER = k; oto = false; CK.sab = null; if (C.aktif) { C.konum = YER; if (G) G.konum = YER; } CK.gez = true; CK.ciz(); }, () => { if (YER) kay("yer", YER); });
-  CK.b.bana.onclick = () => { oto = true; CK.gez = false; sonYon = null; gpsIzle(); if (!C.gpsSon) { C.gpsBek = CK.b.bana.onclick; bildir("📍 Konumun aranıyor…"); } CK.sig(); CK.ciz(); };
-  CK.b.benK.onclick = () => (C.aktif ? CK.b.ben : CK.b.bana).onclick();   // çekim sürerken ızgara yerinde kalır, yalnız harita size döner
+  CK.b.bana.onclick = () => { CK.takKoy(false); oto = true; CK.gez = false; sonYon = null; gpsIzle(); if (!C.gpsSon) { C.gpsBek = CK.b.bana.onclick; bildir("📍 Konumun aranıyor…"); } CK.sig(); CK.ciz(); };
+  CK.b.benK.onclick = () => { if (C.aktif || CK.kok.classList.contains("tam") || GENIS()) return CK.takip ? CK.takKoy(false) : CK.b.ben.onclick(); CK.b.bana.onclick(); };   // çekim sürerken ızgara yerinde kalır, yalnız harita size döner
   // yön değişince: elle konmuş alan yerinde durur (ortası sabit), GPS'liyse başlangıç köşesi sizde kalır; yürüyüş yönü ekranda yukarı bakar
   function bakKoy(v) { const k = yerGor(), p = canliP(), [W, L] = boyut(p), o = yerLL(k, W / 2, L / 2); BAK = v; kay("bakis", v); sonYon = null; if (v !== "pus" && !(oto && C.gpsSon)) { const q = yerLL({lat: o[0], lon: o[1], aci: +v}, -W / 2, -L / 2); if (YER) { YER = {lat: q[0], lon: q[1], aci: +v}; kay("yer", YER); } else CK.sab = {lat: q[0], lon: q[1]}; } bakGor(); if (!CK.gez) CK.sig(); CK.ciz(); }
   function bakGor() { const v = String(BAK); for (const s of [CK.b.bak, $("cBak")]) { const e = s.querySelector('[value="elle"]'), var_ = ["0", "90", "180", "270", "pus"].includes(v); e.hidden = var_; if (!var_) e.textContent = "Elle: " + yonAd(+v); s.value = var_ ? v : "elle"; } if (BAK !== "pus") CH.cevir(-BAK, CH.egim); }
@@ -113,11 +122,14 @@
   CK.b.yon.oninput = () => kay("yonSecildi", true) || bakKoy(+CK.b.yon.value);
   CK.b.ana.onclick = () => { sesHazir(); if (!C.aktif) cekBaslat(); else if (C.dur) duraklat(); else if (C.mod === "grid" && $("gKip").value === "m") ornekAl(); else if (C.mod !== "grid") sonrakiHat(); };
   CK.b.tare.onclick = () => $("tare").click(); CK.b.hat.onclick = sonrakiHat; CK.b.geri.onclick = geriAl; CK.b.dur.onclick = duraklat; CK.b.kay.onclick = cekKaydet;
-  CK.ciz = () => { const k = C.aktif, gr = C.mod === "grid", elM = gr && $("gKip").value === "m", y = yer(), kn = CK.b; kn.ana.textContent = !k ? "▶ ÇEKİME BAŞLA" : C.dur ? "▶ DEVAM ET" : elM ? "● ÖRNEK AL" : gr ? "● OTOMATİK ÇEKİM…" : "● KAYITTA · SONRAKİ HAT ➔"; kn.ana.className = "d ana " + (k && !C.dur ? "v" : "y"); kn.kay.className = "d";
+  let izS = ""; CK.ciz = hafif => { const k = C.aktif, gr = C.mod === "grid", elM = gr && $("gKip").value === "m", y = yer(), kn = CK.b; kn.ana.textContent = !k ? "▶ ÇEKİME BAŞLA" : C.dur ? "▶ DEVAM ET" : elM ? "● ÖRNEK AL" : gr ? "● OTOMATİK ÇEKİM…" : "● KAYITTA · SONRAKİ HAT ➔"; kn.ana.className = "d ana " + (k && !C.dur ? "v" : "y"); kn.kay.className = "d";
     ["geri", "dur", "kay"].forEach(i => kn[i].style.display = k ? "" : "none"); kn.hat.style.display = k && gr ? "" : "none"; kn.geri.style.display = k && C.mod !== "gps" ? "" : "none"; kn.dur.textContent = C.dur ? "▶ Devam" : "⏸ Dur"; CK.kok.querySelector(".uyKur").style.display = k ? "none" : "";
     const a = y ? y.aci : 0; if (document.activeElement !== kn.yon) kn.yon.value = Math.round(a); kn.yonY.textContent = yonAd(a); CK.bilgi();
-    if (!CK.gez && !k && oto && y && UY.mesafe(CH.lat, CH.lon, y.lat, y.lon) > 0.3) CK.sig(); CH.yenile(); };
-  CK.bilgi = () => { const p = plan(), [W, L] = boyut(p), q = C.gpsSon; CK.dg.textContent = (S.var ? S.deg.toFixed(1) : "—") + " µT"; CK.bl.innerHTML = `${$("sayac").textContent}<br>${p.acik ? p.nx + " hat" : (C.mod === "grid" ? p.nx * p.dx : W).toFixed(1) + " × " + (C.mod === "grid" ? p.ny * p.dy : L).toFixed(1) + " m"} · ${q ? "GPS ±" + Math.round(q.acc) + " m" + (!p.acik && q.acc > Math.max(W, L) ? " (alandan büyük: köşeyi elle koyun)" : "") : "GPS bekleniyor"}<br>🧭 Yürüyüş: <b style="color:#fde68a">${yonTam((C.aktif && C.konum || yerGor()).aci)}</b>${(a => a == null ? "" : ` · telefon: ${yonTam(a)} ${Math.round(a) % 360}°`)(pusTaze())}`;
+    if (!CK.gez && !k && oto && y && UY.mesafe(CH.lat, CH.lon, y.lat, y.lon) > 0.3) CK.sig();
+    // s290: saniyede 4 kez gelen yenilemede çizilecek bir şey değişmediyse harita yeniden boyanmaz, yalnız konum noktası
+    const s = [k, C.dur, C.hat, C.kc, C.sec, C.sonI, G && k ? G.sira.length : 0, C.hatV.length, C.hatlar.length, C.gps.length, y && [y.lat, y.lon, a], JSON.stringify(plan()), CK.say, CK.uc, CH.tasiMod].join(); if (hafif === true && s === izS && CH.ustYenile) CH.ustYenile(); else CH.yenile(); izS = s; };
+  const yazD = (e, t) => { if (e._t !== t) e.innerHTML = e._t = t; };
+  CK.bilgi = () => { const p = C.aktif ? canliP() : plan(), [W, L] = boyut(p), q = C.gpsSon; yazD(CK.dg, (S.var ? S.deg.toFixed(1) : "—") + " µT"); yazD(CK.bl, `${$("sayac").textContent}<br>${p.acik ? p.nx + " hat" : (C.mod === "grid" ? p.nx * p.dx : W).toFixed(1) + " × " + (C.mod === "grid" ? p.ny * p.dy : L).toFixed(1) + " m"} · ${q ? "GPS ±" + Math.round(q.acc) + " m" + (!p.acik && q.acc > Math.max(W, L) ? " (alandan büyük: köşeyi elle koyun)" : "") : "GPS bekleniyor"}<br>🧭 Yürüyüş: <b style="color:#fde68a">${yonTam((C.aktif && C.konum || yerGor()).aci)}</b>${(a => a == null ? "" : ` · telefon: ${yonTam(a)} ${Math.round(a) % 360}°`)(pusTaze())}`);
     CK.yaz.textContent = C.aktif && C.mod !== "gps" && !C.konum ? "📍 Çekim yeri için haritaya dokunun" : ""; };
 
   // ================= ANALİZ =================
@@ -218,7 +230,7 @@
   // ================= köprü =================
   window.UCEK = {yonSor, ayarAnlat, tus, CK, AK, bakKoy, yonAd, yonOku, katman, burada, sensorYok, koorOku, planAl, planYaz, planOku, planLink, indir: (ad, b) => indir(ad, b, b.type),
     konumAl: () => { const k = yer(true); return k ? {lat: k.lat, lon: k.lon, aci: k.aci} : null; },
-    basladi: () => { if (C.konum && C.gpsSon && C.mod !== "gps") { const u = UY.mesafe(C.gpsSon.lat, C.gpsSon.lon, C.konum.lat, C.konum.lon); if (u > 50 + C.gpsSon.acc + Math.hypot(...boyut(plan()))) bildir(`Çekim alanı sizden ${u < 1000 ? Math.round(u) + " m" : (u / 1000).toFixed(1) + " km"} uzakta`, 5); } if (gorunum === "uydu" && AKTIF === "s_cek") { CK.gez = false; CK.tam(true); } const k = C.konum; if (k) karoSakla(k.lat, k.lon); CK.ciz(); },
+    basladi: () => { CH.kareMod = false; CK.b.alan.classList.remove("ac"); if (CH.tasiMod) CK.b.tasi.click(); if (C.konum && C.gpsSon && C.mod !== "gps") { const u = UY.mesafe(C.gpsSon.lat, C.gpsSon.lon, C.konum.lat, C.konum.lon); if (u > 50 + C.gpsSon.acc + Math.hypot(...boyut(plan()))) bildir(`Çekim alanı sizden ${u < 1000 ? Math.round(u) + " m" : (u / 1000).toFixed(1) + " km"} uzakta`, 5); } if (gorunum === "uydu" && AKTIF === "s_cek") { CK.gez = false; CK.tam(true); } const k = C.konum; if (k) karoSakla(k.lat, k.lon); CK.ciz(); },
     ciz: () => { if (gorunum !== "uydu") return false; CK.ciz(); return true; },
     analiz: () => { $("anUyduK").style.display = G ? "" : "none"; if (!G || !AN.P) return; if (!AN.H.includes(secH)) { const e = secH; secH = e ? AN.H.find(h => h.ad === e.ad) || null : null; } const v = AN.P.v, F = v.filter(Number.isFinite), m0 = medyan(F), mx = Math.max(...F.map(q => Math.abs(q - m0)), enAzRenk(G)); acV = {v, m0, span: Math.max(1e-6, mx * AN.span / AN.gain), bos: AN.P.bos}; ac = renkli(G, v, m0, acV.span, AN.db, AN.P.bos); const a = G.ad + G.tarih; if (a !== acA) { acA = a; nokta = null; secH = null; gitM = false; AH.cevir(0, AH.egim); AK.b.git.classList.remove("ac"); const k = konumOf(G); if (!k && C.gpsSon) { AH.lat = C.gpsSon.lat; AH.lon = C.gpsSon.lon; AH.z = 19; } requestAnimationFrame(AK.sig); } AK.ciz(); }};
   function gorunumYaz() { const u = gorunum === "uydu"; $("gorU").classList.toggle("ac", u); $("gorI").classList.toggle("ac", !u); $("cekUydu").style.display = u ? "" : "none"; $("canliHar").style.display = u ? "none" : ""; kay("gorunum", gorunum); canliHarCiz(); }
@@ -227,7 +239,7 @@
   document.querySelectorAll("#modlar button").forEach(b => b.addEventListener("click", () => { if (!C.aktif) { CK.sab = null; CK.gez = false; CK.sig(); canliHarCiz(); } }));
   document.querySelectorAll("#s_cek input, #s_cek select").forEach(e => e.addEventListener("input", () => { if (!C.aktif && !CK.kok.contains(e)) { sayacYaz(); if (!CK.gez) CK.sig(); canliHarCiz(); } }));
   let ilk = true; setInterval(() => { if (document.hidden) return; if (C.gpsSon && ilk) { ilk = false; karoSakla(C.gpsSon.lat, C.gpsSon.lon); DM.lat = C.gpsSon.lat; DM.lon = C.gpsSon.lon; if (AKTIF === "s_cek" && oto) CK.sig(); }
-    if (AKTIF === "s_cek" && gorunum === "uydu") CK.ciz(); else if (AKTIF === "s_an" && gitM) AK.ciz(); }, 250);
+    if (AKTIF === "s_cek" && gorunum === "uydu") { CK.izle(); CK.ciz(true); } else if (AKTIF === "s_an" && gitM) AK.ciz(); }, 250);
   const e0 = oku("yer", null); if (e0 && Number.isFinite(e0.lat)) { CH.lat = e0.lat; CH.lon = e0.lon; }
   bakGor(); if (oku("uc3", false)) CK.ucAc(true);
   gorunumYaz(); if (gorunum === "uydu") gpsIzle(); requestAnimationFrame(() => { CK.sig(); });

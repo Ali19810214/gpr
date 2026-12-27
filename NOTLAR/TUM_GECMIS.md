@@ -1041,3 +1041,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - ÇEKİM HARİTASI 56: ◎ → 📍. TOPRAK DİRENÇ 1.5.5: haritada 📍 (yalnız site; TOPRAK_DIRENC.apk 1.5.4 kaldı, içi gömülü).
 - Zaten düğmesi olanlar: PROTON, KÜRE+ (📍 Konumum), GR-4 / GPR / DEDEKTÖR (◎ Takip), UYDU ANALİZ, ORBİTRA. ORTAK HARİTA yalnız dosya noktası çizer, GPS yok.
 - Benzetim GPS ile denendi, telefonda gerçek GPS ile DENENMEDİ.
+
+## s290 (27.12.2026) — MAGPRO 27: konum düğmesi, kasma, yanlış ölçü yazısı
+- Kullanıcı (tam ekran ÇEKİM resmi): "burada da konumu yok, hem de kasıyor".
+- 📍 yalnız simgeydi → sağ altta yazılı "📍 Konumum"; basınca harita GPS'i izler ("İzliyor"), parmakla kaydırınca bırakır, ızgara oynamaz.
+- Kasma: harita saniyede 4 kez boştan yeniden boyanıyordu → değişiklik yoksa yalnız üst katman (H.ustYenile); ızgara çizgileri tek yol, sık hücrede seyrek; parmak oynarken kaba, durunca net (H._hiz); tam ekranda alttaki sinyal grafiği çizilmez. Bilgisayar denemesi (işlemci 4 kat yavaş): kaydırma 31 → 60 kare/sn. TELEFONDA ÖLÇÜLMEDİ.
+- HATA: üst yazı (alan, HAT x / n) çekimin ızgarasından değil ayar kutularından okunuyordu; resimde 74×27 hücre 60 cm (44,4×16,2 m) çizili iken "30.0 × 74.0 m, HAT 1/30" yazıyordu. Kutuların neden farklı olduğu bilinmiyor (çekim başladıktan sonra değişmiş). Artık çekimden okunur, çekim sürerken kutular kilitli; Alan çiz / Kaydır açık kaldıysa çekim başlarken kapanır. Hücre kaydı ve konumu etkilenmiyordu (Izgara modu).

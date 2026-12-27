@@ -71,10 +71,10 @@ Kazanç      : ${kazanc().toFixed(2)} (${AY.auto ? "otomatik" : "elle"})
 Tarayıcı    : ${navigator.userAgent}</pre>`);
 // canlı değer + sinyal grafiği
 function canliDong() {
-  $("canli").textContent = (S.var ? S.deg.toFixed(1) : "0.0") + " µT";
-  if (AKTIF === "s_cek") { const [g, W, Hh, K] = tuval($("sinyal"), 90); g.fillStyle = "#050b16"; g.fillRect(0, 0, W, Hh); g.strokeStyle = "#1e3a5f"; g.beginPath(); g.moveTo(0, Hh / 2); g.lineTo(W, Hh / 2); g.stroke();
-    const A = S.akis, m = Math.max(1, ...A.map(Math.abs)); g.strokeStyle = "#00ffe1"; g.lineWidth = 1.5 * K; g.beginPath(); A.forEach((v, i) => { const x = W - (A.length - 1 - i) * W / 400, y = Hh / 2 - v / m * (Hh / 2 - 4); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
-  requestAnimationFrame(canliDong); }
+  requestAnimationFrame(canliDong); const t = performance.now(); if (t - (canliDong.t || 0) < 30) return; canliDong.t = t;   // s290: tam ekran haritada altta kalan grafik çizilmez
+  if (AKTIF !== "s_cek" || document.body.classList.contains("uyTam")) return; $("canli").textContent = (S.var ? S.deg.toFixed(1) : "0.0") + " µT";
+  { const [g, W, Hh, K] = tuval($("sinyal"), 90); g.fillStyle = "#050b16"; g.fillRect(0, 0, W, Hh); g.strokeStyle = "#1e3a5f"; g.beginPath(); g.moveTo(0, Hh / 2); g.lineTo(W, Hh / 2); g.stroke();
+    const A = S.akis, m = Math.max(1, ...A.map(Math.abs)); g.strokeStyle = "#00ffe1"; g.lineWidth = 1.5 * K; g.beginPath(); A.forEach((v, i) => { const x = W - (A.length - 1 - i) * W / 400, y = Hh / 2 - v / m * (Hh / 2 - 4); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); } }
 
 // ---------------- ızgara modeli ----------------
 // G = {ad, tarih, nx, ny, dx, dy (m), v: Array(nx*ny) değer (NaN = ölçülmedi), r: ham Δ (isteğe bağlı), kaynak, lat, lon, yuk (cm), sira: ölçüm sırası indeksleri}
@@ -104,8 +104,9 @@ document.querySelectorAll("#modlar button").forEach(b => b.onclick = () => { if 
 function sahaGeo() { const w = +$("sW").value, n = +$("sN").value, d = n > 1 ? w / (n - 1) : w, a = +$("sAd").value / 100; $("sGeo").textContent = Math.abs(d - a) < 0.01 ? `✅ Kare Grid: Hatlar arası ${d.toFixed(2)} m` : `⚠️ Asimetrik Grid: Hatlar arası ${d.toFixed(2)} m (adım ${a.toFixed(2)} m)`; }
 ["sW", "sN", "sAd"].forEach(i => $(i).oninput = sahaGeo);
 const durumYazi = () => !C.aktif ? "HAZIR / BEKLEMEDE" : C.dur ? (C.mod === "grid" ? "DURAKLATILDI" : `HAT ${C.hat + 1} BİTTİ - BEKLİYOR`) : `● KAYITTA - HAT ${C.hat + 1} / ${hedefHat()}`;
-const hedefHat = () => C.mod === "grid" ? +$("gX").value : C.mod === "saha" ? +$("sN").value * ($("sYol").value === "c" ? 2 : 1) : C.mod === "logger" ? +$("lN").value : +$("pN").value;
-function sayacYaz() { const orn = C.mod === "grid" ? (G && C.aktif ? cift(G) ? C.kc : G.sira.length : 0) : C.hatlar.reduce((a, h) => a + h.length, 0) + C.hatV.length + (C.mod === "gps" ? 0 : 0);
+const hedefHat = () => C.mod === "grid" ? (C.aktif && G ? G.nx : +$("gX").value) : C.mod === "saha" ? +$("sN").value * ($("sYol").value === "c" ? 2 : 1) : C.mod === "logger" ? +$("lN").value : +$("pN").value;
+function sayacYaz() { if (sayacYaz.k !== C.aktif) { sayacYaz.k = C.aktif; document.querySelectorAll("#ayGrid input,#ayGrid select,#aySaha input,#aySaha select,#ayLog input,#ayLog select,#ayGps input,#ayGps select").forEach(e => e.disabled = C.aktif); }   // s290: çekim sürerken alan ölçüsü değiştirilemez
+  const orn = C.mod === "grid" ? (G && C.aktif ? cift(G) ? C.kc : G.sira.length : 0) : C.hatlar.reduce((a, h) => a + h.length, 0) + C.hatV.length + (C.mod === "gps" ? 0 : 0);
   $("sayac").textContent = `HAT: ${C.aktif ? Math.min(C.hat + 1, hedefHat()) : 0} / ${hedefHat()} | ÖRNEK: ${!C.aktif ? 0 : C.mod === "gps" ? C.gps.length : orn}`; $("durum").textContent = durumYazi(); $("canliA").textContent = durumYazi();
   $("bBas").textContent = C.aktif ? (C.dur ? "▶ DEVAM ET" : "● ÇEKİM…") : "▶ ÇEKİME BAŞLA"; $("bDur").textContent = C.dur ? "▶ DEVAM ET" : "⏸ DURAKLAT"; }
 function zamanYaz() { if (!C.aktif) { $("zaman").textContent = ""; return; } const s = Math.round((performance.now() - C.t0) / 1000), hs = Math.round((performance.now() - C.hatT0) / 1000), kil = +$("lKil").value;
@@ -186,7 +187,7 @@ function cekKaydet() {
   let g = C.mod === "grid" ? G : C.mod === "gps" ? gpsdenG() : hatlardanG(); cekBitir();
   if (g && C.mod !== "gps" && C.konum) g.konum = C.konum; ciftBitir(g); if (g) g.gur = S.gur;
   if (!g || !g.v.some(Number.isFinite)) { bildir("Kaydedilecek veri yok!"); return; }
-  const plan = hedefHat(), alinan = C.mod === "grid" ? Math.ceil(g.sira.length / g.ny) : C.mod === "gps" ? new Set(C.gps.map(p => p.hat)).size : C.hatlar.length + (C.hatV.length > 1 ? 1 : 0);
+  const plan = C.mod === "grid" ? g.nx : hedefHat(), alinan = C.mod === "grid" ? Math.ceil(g.sira.length / g.ny) : C.mod === "gps" ? new Set(C.gps.map(p => p.hat)).size : C.hatlar.length + (C.hatV.length > 1 ? 1 : 0);
   const ad = prompt(`Planlanan: ${plan} Hat | Alınan: ${alinan} Hat\nProje Adı:`, g.ad); if (ad === null) { bildir("Kaydetme iptal — veri ANALİZ ekranında"); } else g.ad = ad.trim() || g.ad;
   G = g; if (ad !== null && AY.otoKay) { arsEkle(G); bildir("Voxler & Analiz Verisi Kaydedildi"); } anAc(G); }
 function tarihAd() { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; }

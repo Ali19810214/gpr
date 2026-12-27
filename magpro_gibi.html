@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 26</title>
+<title>MAGPRO GİBİ · Sürüm 27</title>
 <link rel="icon" href="magpro-192.png">
 <link rel="manifest" href="magpro.webmanifest">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
-<script src="uydu_ortak.js"></script>
+<script src="uydu_ortak.js?v=290"></script>
 <style>
 :root{--ust:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -81,7 +81,8 @@ pre.r{white-space:pre-wrap;font:13px/1.5 ui-monospace,Consolas,monospace;margin:
 .uy:not(.tam) .uyYan .yt,.uy.tam [data-k=tam]{display:none}
 .uyYan{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
 .uyYan button,.uyOrta{width:44px;height:44px;border-radius:12px;border:1px solid #1e3a5f;background:rgba(11,18,32,.86);color:#fff;font:700 18px system-ui;cursor:pointer;padding:0}
-.uyBen{position:absolute;right:8px;bottom:8px;z-index:2;height:42px;padding:0 11px;border-radius:12px;border:1px solid #8ab8ff;background:#1a73e8;color:#fff;font:700 14px system-ui;cursor:pointer}.uy.tam .uyBen{display:none}
+.uyBen{position:absolute;right:8px;bottom:8px;z-index:2;height:42px;padding:0 11px;border-radius:12px;border:1px solid #8ab8ff;background:#1a73e8;color:#fff;font:700 14px system-ui;cursor:pointer}.uy.tam .uyDon{top:auto!important;bottom:8px;flex-direction:row!important}
+.uyBen.ac{background:#15803d;border-color:#4ade80}.uyYan [data-k=ben]{display:none!important}
 .uyYan button.ac{background:#0e7490;border-color:#22d3ee}
 .uyHar{position:relative;flex:1;min-height:0}
 .uyYaz{position:absolute;left:8px;bottom:8px;right:60px;pointer-events:none;font:700 13px system-ui;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
@@ -118,7 +119,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </head>
 <body>
 <script>/* s289: uygulama ekranın tamamını kaplayınca saat / pil yazısı başlığın üstüne biniyordu */(function(){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:env(safe-area-inset-top,0px)";document.body.appendChild(d);function o(){var tam=innerHeight>=screen.height-2&&!document.fullscreenElement&&/Android/.test(navigator.userAgent);document.documentElement.style.setProperty("--ust",tam&&d.offsetHeight<24?"36px":"env(safe-area-inset-top,0px)")}o();addEventListener("resize",o);document.addEventListener("fullscreenchange",o)})()</script>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 26</span><a href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 27</span><a href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 <!-- ================= ÇEKİM ================= -->
@@ -311,8 +312,8 @@ body.uyTam #bildir{bottom:auto;top:130px}
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
 <script src="qrcode.js"></script>
-<script src="magpro_gibi.js?v=289"></script>
-<script src="magpro_uydu.js?v=289"></script>
+<script src="magpro_gibi.js?v=290"></script>
+<script src="magpro_uydu.js?v=290"></script>
 <script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script>
 <script src="yeni.js" defer></script><script src="basla.js" data-b="bBas" data-alt="#sekme"></script>
 </body>
