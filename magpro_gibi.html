@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 27</title>
+<title>MAGPRO GİBİ · Sürüm 28</title>
 <link rel="icon" href="magpro-192.png">
 <link rel="manifest" href="magpro.webmanifest">
 <script>
  if("serviceWorker"in navigator&&isSecureContext){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
 </script>
-<script src="uydu_ortak.js?v=290"></script>
+<script src="uydu_ortak.js?v=291"></script>
 <style>
 :root{--ust:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -114,19 +114,68 @@ body.uyTam #bildir{bottom:auto;top:130px}
 #s_dem>.grid2>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .demCer{height:calc(100vh - 290px)}#demUc{height:calc(100vh - 345px);min-height:280px}
 }
+
+/* s291: ana menü, şelale, asistan, 4D kesit */
+#ibre[hidden]{display:none}
+#s_men{background:radial-gradient(120% 60% at 80% 0,#0b3b47 0,#0b1220 55%,#100f14 100%)}
+.mB{display:flex;align-items:center;gap:9px;margin:2px 2px 12px}.mB>div{flex:1;min-width:0}.mB b{display:block;font-size:24px;letter-spacing:4px;color:#facc15}.mB span{font:700 10.5px system-ui;letter-spacing:.5px;color:#22d3ee}
+.yuv{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid #2b4263;background:#0c1a2c;color:#5eead4;font:800 19px system-ui;cursor:pointer;padding:0}
+.asB{border-color:#5eead4!important}
+.mK{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--r);border-radius:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--r) 20%,#0d1626),#0d1420 70%);color:#dbe7f5;padding:16px 14px;margin-bottom:11px;cursor:pointer;font:13px/1.4 system-ui;min-width:0}
+.mK b{display:block;color:var(--r);font-size:16.5px;margin-bottom:3px;line-height:1.25}.mK i{font-style:normal;font-size:30px;flex:none}.mK u{margin-left:auto;color:var(--r);text-decoration:none;font-size:26px}
+.mI{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mI .mK{display:block;padding:13px 12px;margin:0;font-size:12px}.mI .mK b{font-size:14px}.mI .mK i{font-size:18px;margin-right:5px}
+.hz{border:1px solid #2b3d57;border-radius:18px;background:#101a2b;padding:13px;margin-top:12px}.hz h4{margin:0;color:#facc15;font-size:13.5px;flex:1}
+.hzS{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0}.hzS>div{border:1px solid #1e3a5f;border-radius:12px;padding:8px 5px;text-align:center;font-size:10.5px;color:#94a3b8}.hzS p{display:flex;align-items:center;justify-content:space-between;margin:6px 0 0}.hzS b{color:#fff;font-size:17px}.hzS button{width:34px;height:34px;border-radius:9px;border:1px solid #2b3d57;background:#17243a;color:#5eead4;font:800 18px system-ui}
+.ustK{position:fixed;inset:0;z-index:32;display:none;flex-direction:column;background:#060b14;padding-top:var(--ust)}.ustK.ac{display:flex}
+.ustB{display:flex;align-items:center;gap:8px;padding:8px 10px;min-width:0}.ustB h2{flex:1;min-width:0;margin:0;font-size:14px;letter-spacing:.5px;color:#2dd4bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#slC{position:absolute;inset:0;width:100%;height:100%}.slP{position:relative;margin:0 10px;padding:9px 11px;border-radius:16px;background:rgba(4,40,28,.86);border:1px solid rgba(94,234,212,.25)}
+#slD{font:800 25px ui-monospace,Consolas,monospace;color:#fff}#slE{border:1px solid rgba(94,234,212,.4);border-radius:999px;padding:3px 10px;font:700 11px system-ui}#slH{font:700 12.5px ui-monospace,monospace;color:#facc15;background:rgba(0,0,0,.3);border-radius:7px;padding:5px 8px;margin-top:6px}
+#slR{position:absolute;right:14px;top:40%;width:26px;height:170px;border-radius:12px;background:rgba(4,20,16,.85);padding:20px 8px}#slR div{height:100%;border-radius:5px;background:linear-gradient(#d21414,#ff6e00,#ffdc00,#00d278,#008cff,#0a1e8c)}#slR:before,#slR:after{position:absolute;left:0;right:0;text-align:center;font:800 10px system-ui}#slR:before{content:"+M";top:4px;color:#fca5a5}#slR:after{content:"−V";bottom:4px;color:#7dd3fc}
+.slD{display:flex;gap:7px;margin-top:8px}.slD button{flex:1;min-width:0;padding:12px 4px;white-space:normal;font-size:11.5px}
+#asis{z-index:45;background:rgba(0,0,0,.6);padding:calc(var(--ust) + 34px) 10px 16px}#asK{flex:1;min-height:0;display:flex;flex-direction:column;background:#0a0d13;border-radius:16px;overflow:hidden;max-width:620px;width:100%;margin:0 auto;border:1px solid #1f2d42}
+#asK header{display:flex;align-items:center;gap:11px;padding:11px 13px;background:#151d2c;border-bottom:1px solid #14b8a6}#asK header div{flex:1}#asK header b{display:block;font-size:15.5px}#asE{color:#2dd4bf;font-size:11.5px;font-weight:700}
+#asM{flex:1;overflow:auto;padding:14px}.bal{background:#171f2e;border-radius:14px 14px 14px 4px;padding:12px 14px;margin:0 34px 11px 0;line-height:1.55;font-size:14.5px;width:fit-content;max-width:90%;overflow-wrap:anywhere}.bal.ben{background:#0a4436;border:1px solid #0f766e;border-radius:14px 14px 4px 14px;margin:0 0 11px auto}
+#asH{display:flex;flex-wrap:wrap;gap:7px;padding:10px 13px;background:#121a28;border-top:1px solid #1f2d42}#asH button{background:#0f2430;border:1px solid #1d6b66;color:#dbe7f5;border-radius:999px;padding:8px 12px;font:600 12.5px system-ui}
+#asF{display:flex;gap:8px;padding:10px 13px 13px;background:#121a28}#asF input{flex:1;padding:12px;font-size:16px}#asF button{border:0;border-radius:11px;background:#14f5d9;color:#04111f;font:800 14px system-ui;padding:0 17px}
+#k4U{flex:1;min-height:0;touch-action:none}.k4K{display:flex;align-items:center;gap:8px;margin:5px 0}.k4K button{flex:0 0 66px;padding:9px 3px}.k4K b{flex:0 0 58px;text-align:right;font:700 13px ui-monospace,monospace}.k4K .son{flex:0 0 58px}.k4K input{min-width:50px}
+#k4B{font:700 12.5px ui-monospace,monospace;text-align:center;padding:0 8px 7px;color:#dbe7f5}
+.tur{display:table;border:1px solid #facc15;color:#facc15;border-radius:999px;font:800 10px system-ui;letter-spacing:.8px;padding:3px 9px;margin-bottom:6px}
+.yayB.ac{background:#15803d!important;color:#fff!important}
+@media(min-width:1000px){#s_men.ac{display:block}#s_men>*{max-width:900px;margin-left:auto;margin-right:auto}.ustB{padding:10px 20px}#okuyucu .icO{max-width:1000px;margin:0 auto;width:100%}}
 @media print{body *{visibility:hidden}#rapor,#rapor *{visibility:visible}#rapor{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff}}
 </style>
 </head>
 <body>
 <script>/* s289: uygulama ekranın tamamını kaplayınca saat / pil yazısı başlığın üstüne biniyordu */(function(){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:env(safe-area-inset-top,0px)";document.body.appendChild(d);function o(){var tam=innerHeight>=screen.height-2&&!document.fullscreenElement&&/Android/.test(navigator.userAgent);document.documentElement.style.setProperty("--ust",tam&&d.offsetHeight<24?"36px":"env(safe-area-inset-top,0px)")}o();addEventListener("resize",o);document.addEventListener("fullscreenchange",o)})()</script>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 27</span><a href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 28</span><button class="yuv asB" style="width:34px;height:34px;font-size:15px;margin-left:auto" aria-label="Asistan">?</button><a style="margin:0" href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a style="margin:0" href="index.html">⌂ Menü</a></div>
 <div id="govde">
+
+
+<!-- ================= ANA MENÜ (s291) ================= -->
+<div class="sayfa" id="s_men">
+ <div class="mB"><div><b>MAGPRO</b><span>MANYETİK YERALTI GÖRÜNTÜLEME</span></div><button class="yuv" id="mPus" aria-label="Pusula">🎯</button><button class="yuv" id="mKil" aria-label="Kılavuz">☰</button><button class="yuv asB" aria-label="Asistan">?</button></div>
+ <button class="mK" style="--r:#facc15" data-git="grid"><i>▦</i><span><b>3D / 2D GRİD SAHA TARAMASI</b>Adımlı Z/P matris ölçümü, canlı ısı haritası ve PC akışı</span><u>›</u></button>
+ <button class="mK" style="--r:#22d3ee" data-git="selale"><i>〰</i><span><b>CANLI TARAMA (ŞELALE)</b>Tam ekran canlı akış, 30 m tek hat kayıt ve okuyucu</span><u>›</u></button>
+ <div class="mI">
+  <button class="mK" style="--r:#fbbf24" data-git="ar"><b><i>📷</i>AR PHOTO-GRID</b>Kamerada gerçek zemin üzerinde şeritli tarama</button>
+  <button class="mK" style="--r:#22c55e" data-git="saha"><b><i>📐</i>ÖLÇEKLİ SAHA MODU</b>Sınırlı arazi boyutlarına göre kilitli çekim</button>
+  <button class="mK" style="--r:#f43f5e" data-git="gps"><b><i>🛰</i>GPS LOGGER</b>Uydu koordinatlı rota ve harita kaydı</button>
+  <button class="mK" style="--r:#eab308" data-git="logger"><b><i>⏱</i>HASSAS LOGGER</b>Ayarlanan hızda kesintisiz zaman tabanlı kayıt</button>
+  <button class="mK" style="--r:#a78bfa" data-git="yayin"><b><i>📡</i>PC YAYIN</b>Ölçüm bilgisayarda canlı, internetsiz</button>
+  <button class="mK" style="--r:#38bdf8" data-git="s_uy"><b><i>🌍</i>UYDU / DEM</b>Uydu analizi, parsel, 25 m mikro odak</button>
+ </div>
+ <div class="hz"><div class="sat" style="margin:0"><h4>⚙️ HIZLI SAHA GRİD &amp; ÇEKİM AYARI</h4><button class="d y" id="hzU" style="border-radius:999px">UYGULA</button></div>
+  <div class="hzS"><div>X (KOLON)<p><button data-hz="x" data-d="-1">−</button><b id="hzX"></b><button data-hz="x" data-d="1">+</button></p></div><div>Y (SATIR)<p><button data-hz="y" data-d="-1">−</button><b id="hzY"></b><button data-hz="y" data-d="1">+</button></p></div><div>ADIM (CM)<p><button data-hz="a" data-d="-1">−</button><b id="hzA"></b><button data-hz="a" data-d="1">+</button></p></div></div>
+  <div class="mI" style="gap:8px"><button class="d" id="hzK" style="padding:13px 4px;color:#fbbf24;white-space:normal"></button><button class="d" id="hzZ" style="padding:13px 4px;color:#22d3ee;white-space:normal"></button></div></div>
+ <div class="mI" style="margin-top:11px"><button class="d buyuk" data-git="s_ars" style="color:#5eead4">📄 ARŞİV &amp; ANALİZ</button><button class="d buyuk" data-git="s_ay" style="color:#facc15">🔧 AYARLAR</button></div>
+</div>
 
 <!-- ================= ÇEKİM ================= -->
 <div class="sayfa ac" id="s_cek">
  <div class="kutu">
   <div id="canli">0.0 µT</div>
   <div id="canliA">SİSTEM HAZIR</div>
+  <canvas id="ibre" hidden style="width:100%;height:250px"></canvas>
   <canvas id="sinyal" style="width:100%;height:90px;margin-top:6px"></canvas>
   <div class="sat"><button class="d" id="tare">⚖ SIFIRLA (Tare)</button><button class="d" id="sesB">🔈 Ses</button><button class="d" id="csvAc">📥 CSV aç</button><span class="not" id="sensDur"></span></div>
  </div>
@@ -138,6 +187,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
    <button class="d" data-m="logger">〰 Sürekli Logger</button>
    <button class="d" data-m="gps">🛰 GPS Logger</button>
   </div>
+  <div class="sat"><button class="d" onclick="MEK.selAc()">〰 CANLI ŞELALE</button><button class="d" onclick="MEK.arSor()">📷 AR PHOTO-GRID</button><button class="d yayB">📡 PC YAYIN</button></div>
   <div id="ayGrid">
    <div class="sat"><label>Yan hat sayısı (X) <input type="number" id="gX" min="2" max="80" value="10"></label><label>İleri adım sayısı (Y) <input type="number" id="gY" min="2" max="120" value="10"></label></div>
    <div class="sat"><label>Adım aralığı (cm) <input type="number" id="gAd" min="5" max="500" value="50"></label>
@@ -149,7 +199,9 @@ body.uyTam #bildir{bottom:auto;top:130px}
    <div class="sat"><label>X Genişlik (m) <input type="number" id="sW" min="1" max="200" step="0.5" value="10"></label><label>Y Uzunluk (m) <input type="number" id="sL" min="1" max="200" step="0.5" value="10"></label><label>Hat sayısı <input type="number" id="sN" min="2" max="100" value="10"></label></div>
    <div class="sat"><select id="sAd"><option value="25">Hassas (25 cm - 4 nokta/m)</option><option value="50" selected>Standart (50 cm - 2 nokta/m)</option><option value="100">Hızlı (100 cm - 1 nokta/m)</option></select>
     <select id="sYol"><option value="z">Zigzag (S-Walk)</option><option value="p">Paralel (P-Walk)</option><option value="c">⇅ İki yön (gidiş + dönüş)</option></select>
-    <label>Hız (Hz) <input type="number" id="sHz" min="1" max="10" value="5"></label></div>
+    <button class="d" id="zfix">⊓⊔ Z-FIX</button></div>
+   <div class="sat"><b id="sHzY" style="color:#2dd4bf;font-size:13px"></b><input type="range" id="sHz" min="1" max="10" value="10"></div>
+   <div class="not" id="zfixY"></div>
    <div class="not" id="sGeo"></div>
   </div>
   <div id="ayLog" style="display:none">
@@ -214,7 +266,8 @@ body.uyTam #bildir{bottom:auto;top:130px}
 
 <!-- ================= 3D ================= -->
 <div class="sayfa" id="s_3d">
- <div class="kutu"><div class="sat"><button class="d ac" data-u="yuzey">3D (YÜZEY)</button><button class="d" data-u="iso">3D İZOYÜZEY</button><button class="d" data-u="4d">4D KATMAN</button><button class="d" id="ucSif">⟲ Kamera</button></div>
+ <div class="kutu"><div class="sat"><button class="d ac" data-u="yuzey">3D (YÜZEY)</button><button class="d" data-u="iso">3D İZOYÜZEY</button><button class="d" data-u="4d">4D KATMAN</button><button class="d y" id="k4Ac">🧊 4D KESİT (X / Y / Z)</button></div>
+  <div class="sat"><span id="uc3Y" style="font:700 12px ui-monospace,monospace;color:#60a5fa;flex:1 1 100%"></span><button class="d ac" id="uIz">IZGARA</button><button class="d" id="uDe">DEĞERLER</button><button class="d ac" id="uDr">DERİNLİK</button><button class="d" id="uTop">TOP</button><button class="d" id="ucSif">SIFIRLA</button></div>
   <div id="ucY"><div id="uc"></div></div>
   <div class="sat">Z-Scale <input type="range" id="ucZ" min="5" max="300" value="80"><b id="ucZY">0.8×</b></div>
   <div class="sat" id="isoSat">İzo eşik (|µT|) <input type="range" id="ucIso" min="0" max="100" value="40"><b id="ucIsoY"></b></div>
@@ -263,7 +316,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </div>
 
 <!-- ================= ARŞİV ================= -->
-<div class="sayfa" id="s_ars"><div class="kutu"><h3>ARŞİV VE ANALİZ</h3><div id="arsL" class="not">Arşiv boş.</div></div></div>
+<div class="sayfa" id="s_ars"><div class="kutu"><h3>ARŞİV VE ANALİZ</h3><div class="sat"><button class="d" id="arsHat">〰 ŞELALE HATLARI</button><button class="d" id="yedAl">💾 YEDEKLE</button><button class="d" id="yedVer">📥 YEDEKTEN AL</button></div><div id="arsL" class="not">Arşiv boş.</div></div></div>
 
 <!-- ================= AYARLAR ================= -->
 <div class="sayfa" id="s_ay">
@@ -295,6 +348,10 @@ body.uyTam #bildir{bottom:auto;top:130px}
  <h4>Hazırlık</h4><ul><li>Üzerinizde kemer tokası, saat, anahtar gibi metal olmasın.</li><li>Telefonu bel hizasında, yere paralel tutun; SIFIRLA'ya basıp 2 saniye sabit tutun.</li><li>Tarama boyunca telefonun baktığı yönü değiştirmeyin.</li><li>Değerler takılırsa telefonu havada "8" çizerek sallayın.</li></ul>
  <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere oturur; 🧭 ile bakış yönünü seçin (güneye bakarak = kuzey arkada, kuzeye bakarak = güney arkada, doğu, batı, pusula). 3D düğmesi ölçümleri haritanın üstünde sütun olarak yükseltir. ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür. ⇅ İki yön: aynı hat önce gidiş, sonra dönüş ölçülür, ikisinin ortalaması alınır.</li></ul>
  <h4>Yönler (kuzey / güney)</h4><p>Çekim ve analiz haritalarının kenarında KUZEY, DOĞU, GÜNEY, BATI hep yazar; haritayı parmakla çevirince yazılar da gerçek yöne kayar. Çekim başlarken telefonun pusulası seçilen yöne uymuyorsa program sorar. Eski bir çekimde yön yanlışsa ANALİZ haritasının altındaki yön düğmesine dokunun.</p>
+ <h4>Canlı şelale</h4><p>🏠 MENÜ → CANLI TARAMA. Ölçülen değer renk olarak akar; ⏺ ile bir hattı kaydedersiniz, bitince gerçek uzunluğu yazarsanız metreler düzelir. 📂 KAYIT OKUYUCU'da hatları açar, yan yana hatları tek haritada birleştirirsiniz.</p>
+ <h4>AR PHOTO-GRID</h4><p>MAGPRO 7 uygulaması gerekir. Kamerayı yere gezdirin → ZEMİNİ KİLİTLE → TARAMAYI BAŞLAT → şerit boyunca yürüyün → kırmızı kare sonraki hattın başıdır. Bitince ısı haritası zeminin üstünde görünür, kayıt arşive düşer.</p>
+ <h4>PC yayın</h4><p>MAGPRO 7 uygulaması gerekir. Telefon ve bilgisayar aynı Wi-Fi'de olsun; telefonda çıkan adresi bilgisayarın tarayıcısına yazıp kodu girin.</p>
+ <h4>4D kesit</h4><p>3D sekmesi → 🧊 4D KESİT. X-CUT, Y-CUT, Z-CUT kesitleri gezdirir. Hacim, ölçülen haritanın o derinlikteki bir kaynağa uyumunu (%) gösterir.</p>
  <h4>Tuşlar / Bluetooth kumanda</h4><p>Boşluk, Enter ya da kumanda düğmesi: örnek al / sonraki hat. S başlat, Q duraklat, T sıfırla, R kaydet.</p>
  <h4>Uydu analizi</h4><p>UYDU sekmesinde haritaya uzun basın: analizler, hedef, kayıtlı nokta ve 🧲 BURADA MANYETİK ÇEKİM. Uydu analizinin izleri çekim haritasında da görünür; çekiminizin sonucu da UYDU haritasında görünür.</p>
  <h4>Analiz</h4><ul><li>Kırmızı/sıcak: yüksek manyetik (metal / dipol). Mavi/soğuk: düşük manyetik (boşluk, yapı ya da manyetiği düşük dolgu).</li><li>Haritaya dokununca X, Y, değer ve o noktadan geçen X/Y kesitleri görünür.</li><li>Filtreler: Medyan (gürültü), Düşey türev (kenar), Analitik sinyal (çift kutupları birleştirir), Kalıntı (bölgesel eğimi çıkarır), Tilt (derin, zayıf hedefleri dengeler).</li><li>Derinlik, anomalinin yarı-genişliğinden tahmin edilir (sensör yüksekliği düşülür). Hedef ne kadar derinse anomali o kadar geniş ve yayvan görünür.</li><li>Yüksek gerilim hatları, trafo, araba ve demir çit yakınında ölçümler yanıltıcı olabilir.</li></ul>
@@ -305,16 +362,27 @@ body.uyTam #bildir{bottom:auto;top:130px}
 
 </div>
 <div id="sekme">
- <button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_uy"><i>🌍</i>UYDU</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
+ <button data-s="s_men"><i>🏠</i>MENÜ</button><button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_uy"><i>🌍</i>UYDU</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
 </div>
+<!-- s291: tam ekranlar -->
+<div class="ustK" id="selale"><canvas id="slC"></canvas><div id="slR"><div></div></div>
+ <div class="slP" style="margin-top:8px"><div class="ustB" style="padding:0"><button class="yuv" data-kapa="selale" style="border-radius:12px;width:40px;height:40px" aria-label="Geri">⏮</button><h2>CANLI ŞELALE</h2><button class="d yayB">📡 PC YAYIN</button><button class="yuv asB" style="width:40px;height:40px" aria-label="Asistan">?</button></div>
+  <div class="sat" style="margin:7px 0 0"><span id="slD">— µT</span><span id="slE"></span></div><div id="slH"></div></div>
+ <div class="slP" style="margin:auto 10px 14px"><div class="sat" style="margin:0"><b>EŞİK</b><input type="range" id="slEs" min="5" max="500" step="5"><b id="slEsY" style="font-family:ui-monospace,monospace;color:#5eead4"></b><button class="d" id="slAy" aria-label="Ayar">⚙</button></div>
+  <div class="slD"><button class="d" id="slOto"></button><button class="d" id="slSes"></button><button class="d y" id="slTar">TARE (SIFIRLA)</button></div>
+  <div class="slD"><button class="d" id="slKay" style="color:#f87171"></button><button class="d" id="slOku" style="color:#60a5fa">📂 KAYIT OKUYUCU</button></div></div></div>
+<div class="ustK" id="okuyucu" style="overflow:auto"><div class="ustB"><button class="yuv" data-kapa="okuyucu" aria-label="Geri">↩</button><h2>📂 KAYIT OKUYUCU</h2><button class="yuv asB" aria-label="Asistan">?</button></div><div class="icO" style="padding:0 10px 20px"><div class="kutu" id="okDet"><canvas id="okC" style="width:100%;height:260px;touch-action:pan-y"></canvas><div id="okY" style="text-align:center;font-weight:700;color:#facc15;margin:7px 0"></div><div id="okZ"></div></div><div id="okL"></div></div></div>
+<div class="ustK" id="k4"><div class="ustB"><h2>MAGPRO 4D</h2><button class="d" data-kam="3d">3D</button><button class="d" data-kam="top">TOP</button><button class="d" data-kam="side">SIDE</button><button class="yuv" id="k4Sif" style="width:38px;height:38px" aria-label="Sıfırla">⟲</button><button class="yuv asB" style="width:38px;height:38px" aria-label="Asistan">?</button><button class="yuv" data-kapa="k4" style="width:38px;height:38px;color:#f87171" aria-label="Kapat">✕</button></div><div id="k4B"></div><div id="k4U"></div>
+ <div style="padding:7px 12px calc(12px + env(safe-area-inset-bottom,0px));background:#0a1220;border-top:1px solid #17324a"><div class="k4K"><button class="d" id="k4bx" style="color:#f87171">X-CUT</button><input type="range" id="k4x" min="0" max="100" style="accent-color:#f87171"><b id="k4xY" style="color:#f87171"></b><button class="d son" id="k4Ay" aria-label="Ayar">⚙</button></div><div class="k4K"><button class="d" id="k4by" style="color:#2dd4bf">Y-CUT</button><input type="range" id="k4y" min="0" max="100" style="accent-color:#2dd4bf"><b id="k4yY" style="color:#2dd4bf"></b><button class="d son" id="k4Tep" aria-label="En güçlü nokta">🎯</button></div><div class="k4K"><button class="d" id="k4bz" style="color:#facc15">Z-CUT</button><input type="range" id="k4z" min="0" max="100" style="accent-color:#facc15"><b id="k4zY" style="color:#facc15"></b><button class="d son" id="k4Core">CORE</button></div></div></div>
+<div class="ustK" id="asis"><div id="asK"><header><span style="font-size:24px">🤖</span><div><b>MAGPRO Asistan</b><span id="asE"></span></div><button class="yuv" data-kapa="asis" style="border-radius:12px;width:40px;height:40px" aria-label="Kapat">✕</button></header><div id="asM"></div><div id="asH"></div><form id="asF"><input type="text" id="asI" placeholder="Bu ekran hakkında sorunuzu yazın" autocomplete="off"><button>Gönder</button></form></div></div>
 <div id="surukle">📥 CSV dosyasını bırakın</div>
 <div id="bildir"></div>
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
 <script src="qrcode.js"></script>
-<script src="magpro_gibi.js?v=290"></script>
-<script src="magpro_uydu.js?v=290"></script>
-<script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script>
+<script src="magpro_gibi.js?v=291"></script>
+<script src="magpro_uydu.js?v=291"></script>
+<script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script><script src="magpro_hesap.js?v=291"></script><script src="magpro_ek.js?v=291"></script>
 <script src="yeni.js" defer></script><script src="basla.js" data-b="bBas" data-alt="#sekme"></script>
 </body>
 </html>

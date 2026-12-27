@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 29</title>
+<title>ARAZİ TARAMA · Sürüm 30</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 29</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 30</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -199,7 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
-  <li><b>Sürüm 29 (27.12.2026):</b> 📍 Konumum: haritadaki düğme bulunduğun yeri bulur, yürüdükçe nokta gelir.</li>
+  <li><b>Sürüm 30 (27.12.2026):</b> 📍 Konumum: haritadaki düğme bulunduğun yeri bulur, yürüdükçe nokta gelir.</li>
   <li><b>Sürüm 28 (24.12.2026):</b> 3D arazi Copernicus yükseklik verisiyle; tepeler kendiliğinden işaretlenir.</li>
   <li><b>Sürüm 27 (24.12.2026):</b> 3D arazi gerçek yüksekliğiyle (×1) açılır · ✋ Elle düzelt.</li>
   <li><b>Sürüm 26 (24.12.2026):</b> Denetim: 3D ve metre açıkken kapatınca çıkan hatalar düzeldi, 📷 ekranı dondurmaz.</li>
@@ -984,7 +984,7 @@ function magOku() { try { const w = pW("mag"), f = F.mag; if (!w || !w.UCEK || !
 const telTar = !window.Android && /Android/i.test(navigator.userAgent), bilgis = !window.Android && !/Android|iPhone|iPad/i.test(navigator.userAgent);
 const planLink = () => new URL("magpro_gibi.html", location.href).href.split("?")[0] + "?p=" + cpYaz();
 async function cekimAc() { cpDuzelt(); cpKay(); try { const acik = magAktif(); await goster("mag"); if (acik) return; const w = await magPlan(true); if (telTar) { for (let i = 0; i < 15 && !w.eval("S.var"); i++) await bekle(100); if (!w.eval("S.var")) uygAc(); } else if (bilgis && !w.eval("S.var")) qrAc(); } catch (e) { msj("⚠ " + e.message); } }
-function uygAc() { const apk = encodeURIComponent(new URL("MAGPRO.apk", location.href).href); $("penQi").innerHTML = `<h2>🧲 Nasıl ölçelim?</h2><p style="color:var(--mut)">Chrome manyetik sensörü kapalı tutuyor. Bir kerelik ayarla açılır, çekim bu sayfada yapılır.</p><button id="uygAy" class="cBg" style="width:100%">🧲 BU SAYFADA ÖLÇ (bir kerelik ayar)</button><button id="uygPc" class="cBg" style="width:100%;background:#18231b;color:#e9f1e7">🛰 Ölçmeden, uydudan hemen tara</button><a class="cBg" style="background:#18231b;color:#e9f1e7" href="intent://plan?p=${cpYaz()}#Intent;scheme=magpro;package=uz.xoliyor.magpro;S.browser_fallback_url=${apk};end">📱 MAGPRO uygulamasında aç / indir</a>`; $("penQ").style.display = "flex"; $("uygPc").onclick = uydudanTara; $("uygAy").onclick = () => { $("penQ").style.display = "none"; pW("mag").UCEK.ayarAnlat(); }; }
+function uygAc() { const apk = encodeURIComponent(new URL("MAGPRO.apk", location.href).href); $("penQi").innerHTML = `<h2>🧲 Nasıl ölçelim?</h2><p style="color:var(--mut)">Chrome manyetik sensörü kapalı tutuyor. Bir kerelik ayarla açılır, çekim bu sayfada yapılır.</p><button id="uygAy" class="cBg" style="width:100%">🧲 BU SAYFADA ÖLÇ (bir kerelik ayar)</button><button id="uygPc" class="cBg" style="width:100%;background:#18231b;color:#e9f1e7">🛰 Ölçmeden, uydudan hemen tara</button><a class="cBg" style="background:#18231b;color:#e9f1e7" href="intent://plan?p=${cpYaz()}#Intent;scheme=magpro;package=uz.xoliyor.magpro2;S.browser_fallback_url=${apk};end">📱 MAGPRO uygulamasında aç / indir</a>`; $("penQ").style.display = "flex"; $("uygPc").onclick = uydudanTara; $("uygAy").onclick = () => { $("penQ").style.display = "none"; pW("mag").UCEK.ayarAnlat(); }; }
 async function uydudanTara() { $("penQ").style.display = "none"; magOku(); await goster("sonuc"); const a = {W: CP.W, L: CP.L, ad: CP.ad, aci: CP.aci, lat: CP.lat, lon: CP.lon}; if (CP.mod === "logger" || CP.mod === "gps") a.ad = kis(Math.max(a.W, a.L) * 2, 10, 50); yc.querySelector('[data-yer="pc"]').click(); Object.assign(CP, a, {mod: "grid"}); cpDuzelt(); cpKay(); cpForm(); cpSigdir(); pcTara(); }   // aynı alan, aynı yer
 function qrAc() { const l = planLink(), q = qrcode(0, "M"); q.addData(l); q.make(); const n = q.getModuleCount(), s = n + 8; let y = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) y += `M${c + 4} ${r + 4}h1v1h-1z`;
   $("penQi").innerHTML = `<h2>📱 Telefonla okutun</h2><svg viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" style="display:block;width:min(100%,50vh);margin:0 auto;background:#fff;border-radius:10px"><path d="${y}" fill="#000"/></svg><p style="text-align:center">Telefon kamerası → <b>MAGPRO UYGULAMASINDA AÇ</b>. Çekim bitince uygulamada ARŞİV → Paylaş (CSV), burada 📥 CSV aç.</p><button id="qrLk">🔗 Linki kopyala</button> <button id="qrCs">📥 Telefon çekimini aç (CSV)</button>`; $("penQ").style.display = "flex";

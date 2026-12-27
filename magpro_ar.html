@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>MAGPRO AR · Sürüm 1</title>
+<link rel="icon" href="magpro-192.png">
+<script src="magpro_hesap.js?v=291"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#0b1220;color:#e2e8f0;font:15px system-ui,Roboto,sans-serif;overflow:hidden}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+#gir{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:20px;max-width:520px;margin:0 auto}
+#gir h1{margin:0;font-size:24px;letter-spacing:2px;color:#facc15}
+#gir p{margin:0;line-height:1.5;color:#cbd5e1}
+#olc{font:800 34px ui-monospace,monospace;color:#00ffe1}
+button,a.b{font:800 15px system-ui;border:0;border-radius:12px;padding:15px 10px;color:#04111f;background:#14f5d9;text-align:center;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.45}
+.kirm{background:#c81e2e;color:#fff}.sari{background:#facc15;color:#111}.lac{background:#17233c;color:#93c5fd;border:1px solid #24406b}
+#kat{position:fixed;inset:0;display:none;pointer-events:none}
+#kat.ac{display:block}
+#ust{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(6,12,24,.82);font-weight:700;font-size:15px}
+#ustS{color:#2dd4bf}#ustG{color:#facc15;font-variant-numeric:tabular-nums;white-space:nowrap}
+#deg{position:absolute;top:calc(52px + env(safe-area-inset-top,0px));left:14px;font:800 22px ui-monospace,monospace;color:#00ffe1;text-shadow:0 0 5px #000,0 0 5px #000}
+#arti{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;color:#ef4444;font:900 26px/26px system-ui;text-align:center;text-shadow:0 0 3px #000}
+#nisan{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;display:none}
+#alt{position:absolute;left:0;right:0;bottom:0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:rgba(6,12,24,.9);border-radius:18px 18px 0 0;pointer-events:auto}
+#msj{text-align:center;color:#facc15;font-weight:700;margin:2px 0 10px;min-height:20px}
+.say{display:flex;align-items:center;justify-content:space-between;margin:7px 0;font-weight:600}
+.say span{display:flex;align-items:center;background:#1b2536;border-radius:10px}
+.say button{background:none;color:#fff;padding:9px 17px;font-size:19px}
+.say b{min-width:74px;text-align:center;color:#2dd4bf}
+.dg{display:flex;gap:8px;margin-top:9px}.dg>*{flex:1;min-width:0;font-size:14px;padding:14px 6px}
+#cub{height:5px;border-radius:3px;background:#1f2937;overflow:hidden}#cub i{display:block;height:100%;width:0;background:#22e06b}
+#renk{position:absolute;right:12px;top:32%;width:15px;height:30%;display:none;border:1px solid rgba(255,255,255,.5)}
+#renk span{position:absolute;right:20px;font:700 11px ui-monospace,monospace;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000}
+.kay{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}.kay label{flex:0 0 150px}
+input[type=range]{flex:1;min-width:0;accent-color:#2dd4bf;height:28px}
+.ac{outline:2px solid #2dd4bf}
+</style>
+</head>
+<body>
+<div id="gir">
+ <h1>MAGPRO AR <span class="surumNo">Sürüm 1</span></h1>
+ <p>Yeşil şeritler gerçek zeminin üzerine yapışır. Şerit boyunca yürürsün, her ölçüm yürüdüğün yere yazılır.</p>
+ <div id="olc">— µT</div>
+ <p id="sens">Manyetik sensör bekleniyor…</p>
+ <button id="basla" disabled>📷 KAMERAYI AÇ</button>
+ <a class="b lac" id="don" href="#">↩ MAGPRO'ya dön</a>
+</div>
+<div id="kat">
+ <div id="ust"><span id="ustS">Aşama 1: Zemin aranıyor</span><span id="ustG">0.00 / 5.0 m</span></div>
+ <div id="deg"></div><div id="arti">+</div>
+ <svg id="nisan" viewBox="0 0 38 38"><g fill="none" stroke="#ffe600" stroke-width="2.6"><circle cx="19" cy="19" r="10"/><path d="M19 1v36M1 19h36"/></g></svg>
+ <div id="renk"><span id="rU" style="top:-6px"></span><span id="rO" style="top:46%"></span><span id="rA" style="bottom:-6px"></span></div>
+ <div id="alt">
+  <div id="msj"></div>
+  <div id="p1">
+   <div class="say">Hat Sayısı<span><button data-a="n" data-d="-1">−</button><b id="yn"></b><button data-a="n" data-d="1">+</button></span></div>
+   <div class="say">Hat Uzunluğu (m)<span><button data-a="L" data-d="-1">−</button><b id="yL"></b><button data-a="L" data-d="1">+</button></span></div>
+   <div class="say">Hat Aralığı (m)<span><button data-a="a" data-d="-1">−</button><b id="ya"></b><button data-a="a" data-d="1">+</button></span></div>
+   <div class="say">Yürüyüş<span><button id="yol" style="font-size:14px;color:#2dd4bf"></button></span></div>
+   <div class="dg"><button class="kirm" id="iptal">İPTAL</button><button class="sari" id="kilit">📍 ZEMİNİ KİLİTLE</button><button id="tara">▶ TARAMAYI BAŞLAT</button></div>
+  </div>
+  <div id="p2" hidden><div id="cub"><i></i></div><div class="dg"><button class="kirm" id="iptal2">İPTAL</button><button class="lac" id="atla">HATTI ATLA</button><button id="bitir">⏺ BİTİR VE KAYDET</button></div></div>
+  <div id="p3" hidden>
+   <div class="kay"><label id="saY"></label><input type="range" id="sa" min="0" max="100" value="60"></div>
+   <div class="kay"><label id="haY"></label><input type="range" id="ha" min="50" max="600" value="100"></div>
+   <div class="dg"><button class="lac" id="bDeg">123 DEĞERLER</button><button class="lac" id="bDer" style="color:#facc15">📏 DERİNLİK</button></div>
+   <div class="dg"><button id="bPay">📤 PAYLAŞ (PC)</button><button class="sari" id="bKap">KAPAT</button></div>
+  </div>
+ </div>
+</div>
+<script src="magpro_ar.js?v=291"></script>
+</body>
+</html>

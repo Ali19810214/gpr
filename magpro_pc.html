@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAGPRO CANLI YAYIN · Sürüm 1</title>
+<link rel="icon" href="magpro-192.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#05080f;color:#dbe7f5;font:14px system-ui,Segoe UI,sans-serif}
+body{display:flex;flex-direction:column}
+.surumNo{display:inline-block;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:11px;font-weight:700}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid #17324a}
+header b{letter-spacing:3px;font-size:18px}header .e{margin-left:auto;font-weight:700}
+#ana{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 190px;gap:10px;padding:10px}
+.k{border:1px solid #1d5a5a;border-radius:8px;background:#070d17;padding:10px;min-width:0;min-height:0;display:flex;flex-direction:column}
+.k h3{margin:0 0 6px;font-size:12px;letter-spacing:1px;color:#5eead4}
+.k canvas{flex:1;min-height:0;width:100%;display:block}
+.sut{display:grid;gap:10px;min-height:0}
+#deg{font:800 54px ui-monospace,Consolas,monospace;color:#3b9dff;text-align:center;white-space:nowrap}
+.mm{display:flex;justify-content:space-between;font:800 15px ui-monospace,monospace}.mm span:first-child{color:#3b9dff}.mm span:last-child{color:#ef4444;text-align:right}
+#bag{height:5px;border-radius:3px;background:#7f1d1d;margin:6px 0}#bag.ac{background:linear-gradient(90deg,#14b8a6,#3b9dff)}
+#sag{display:flex;flex-direction:column;gap:7px;overflow:auto}
+#sag button,#gir button{background:#071a1c;color:#5eead4;border:1px solid #14b8a6;border-radius:7px;padding:10px 6px;font:700 12px system-ui;cursor:pointer}
+#sag button:hover{background:#0f2f33}#sag .bil{font:12px/1.6 ui-monospace,monospace;color:#94a3b8}
+#gir{position:fixed;inset:0;background:rgba(3,6,12,.94);display:flex;align-items:center;justify-content:center;z-index:5}
+#gir form{background:#0b1524;border:1px solid #14b8a6;border-radius:14px;padding:26px;width:340px;text-align:center}
+#gir input{width:100%;font:800 34px ui-monospace,monospace;text-align:center;letter-spacing:8px;background:#05080f;color:#fff;border:1px solid #1d5a5a;border-radius:10px;padding:10px;margin:14px 0}
+#gir button{width:100%;padding:14px;font-size:15px;background:#14b8a6;color:#04111f}
+@media(max-width:900px){#ana{grid-template-columns:1fr;overflow:auto}.k{min-height:260px}}
+</style>
+</head>
+<body>
+<header><b>MAGPRO</b><span>CANLI YAYIN</span><span class="surumNo">Sürüm 1</span><span id="ekran" style="color:#facc15"></span><span class="e" id="dur">bağlı değil</span></header>
+<div id="ana">
+ <div class="sut" style="grid-template-rows:1fr 1fr">
+  <div class="k"><h3>CANLI ŞERİT (ölçülen µT · soldan sağa zaman)</h3><canvas id="ser"></canvas></div>
+  <div class="k"><h3 id="hB">ISI HARİTASI (ANLIK)</h3><canvas id="har"></canvas></div>
+ </div>
+ <div class="sut" style="grid-template-rows:auto 1fr 1fr">
+  <div class="k"><div class="mm"><span>MIN<br><i id="mn" style="font-style:normal">—</i></span><span>MAX<br><i id="mxY" style="font-style:normal">—</i></span></div><div id="deg">— µT</div><div id="bag"></div><div class="bil" id="sayac" style="text-align:center;color:#facc15;font-weight:700"></div></div>
+  <div class="k"><h3>DEĞER GRAFİĞİ</h3><canvas id="gra"></canvas></div>
+  <div class="k"><h3>HAM SİNYAL (|B| µT)</h3><canvas id="ham"></canvas></div>
+ </div>
+ <div class="k" id="sag">
+  <button id="sif">⚖ SIFIRLA (bu ekran)</button><button id="dond">⏸ DONDUR</button><button id="ren">🎨 RENK: MAVİ-BEYAZ-KIRMIZI</button><button id="degB">123 DEĞERLER</button><button id="has">HASSASİYET 1×</button><button id="csv">💾 CSV KAYDET (harita)</button><button id="csvC">💾 CSV KAYDET (canlı akış)</button><button id="png">⇩ PNG</button><button id="mag">🚀 MAGPRO'DA AÇ (analiz)</button><button id="tam">⛶ TAM EKRAN</button><div class="bil" id="bil"></div>
+ </div>
+</div>
+<div id="gir"><form id="gf"><b style="letter-spacing:3px;font-size:20px">MAGPRO</b><div>Telefonda yazan 6 haneli kodu girin</div><input id="kod" inputmode="numeric" maxlength="6" autocomplete="off" autofocus><button>BAĞLAN</button><div id="gh" style="color:#f87171;margin-top:10px;min-height:20px"></div></form></div>
+<script src="magpro_hesap.js"></script><script src="magpro_pc.js"></script>
+</body>
+</html>

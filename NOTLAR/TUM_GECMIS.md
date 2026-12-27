@@ -1047,3 +1047,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 📍 yalnız simgeydi → sağ altta yazılı "📍 Konumum"; basınca harita GPS'i izler ("İzliyor"), parmakla kaydırınca bırakır, ızgara oynamaz.
 - Kasma: harita saniyede 4 kez boştan yeniden boyanıyordu → değişiklik yoksa yalnız üst katman (H.ustYenile); ızgara çizgileri tek yol, sık hücrede seyrek; parmak oynarken kaba, durunca net (H._hiz); tam ekranda alttaki sinyal grafiği çizilmez. Bilgisayar denemesi (işlemci 4 kat yavaş): kaydırma 31 → 60 kare/sn. TELEFONDA ÖLÇÜLMEDİ.
 - HATA: üst yazı (alan, HAT x / n) çekimin ızgarasından değil ayar kutularından okunuyordu; resimde 74×27 hücre 60 cm (44,4×16,2 m) çizili iken "30.0 × 74.0 m, HAT 1/30" yazıyordu. Kutuların neden farklı olduğu bilinmiyor (çekim başladıktan sonra değişmiş). Artık çekimden okunur, çekim sürerken kutular kilitli; Alan çiz / Kaydır açık kaldıysa çekim başlarken kapanır. Hücre kaydı ve konumu etkilenmiyordu (Izgara modu).
+
+## s291 (27.12.2026) — MAGPRO 28 + MAGPRO 7 uygulaması: orijinalin 4 videosundaki her şey
+- Kullanıcı 4 MagPro videosu attı (34402 AI asistan + yeni ekranlar, 34403 DEM mikro odak, 34404 AR, 34405 arazi / PC canlı): "hepsini yap, tam aynısı olsun".
+- magpro_ek.js: 🏠 MENÜ (kartlar, hızlı ayar), CANLI ŞELALE (eşik, oto sıfır 1–3, tare, 30 m kayıt; metre = sabit hız ya da adım, kayıt sonunda gerçek uzunlukla ölçeklenir), KAYIT OKUYUCU (hatları birleştir → ızgara), ibre + yürüyüş çizimi, Z-FIX (AN.zig), 3D yan yüzler / DEĞERLER / DERİNLİK / TOP, 4D KESİT, ? asistan (telefonda, kural tabanlı; yapay zekâ servisi YOK), arşiv yedeği (JSON).
+- 4D hacim uydurma değil: her derinlikteki nokta kaynağın yüzey örneğiyle ilinti (Patella olasılık tomografisi), "uyum %". Yapay kaynak: 0,6→0,78 · 1,0→1,00 · 1,5→1,67 · 2,2→2,33 m.
+- Şelale gerçek µT'dir; radar kesiti gibi çizilmez (kullanıcıya söylendi, kabul etti).
+- AR: MAGPRO 7 telefonda http://localhost:8770 açar (güvenli bağlam → WebXR), Chrome'da magpro_ar.html; ölçüm SSE /akis, kayıt POST /kayit → uygulamaya dönünce MAGPRO_DON arşive alır. WebView'de WebXR yok, o yüzden Chrome. Yön = AR'da ölçülen manyetik yatay bileşen + WMM sapması. Şeritten çıkınca / takip kaybolunca yazılmaz.
+- PC YAYIN: 0.0.0.0:8771, 6 haneli kod, 20 yanlışta kapanır, yalnız izletir. magpro_pc.html.
+- APK kaynağı android/magpro (derle.sh; Ubuntu paketleriyle, Gradle yok, targetSdk 33). Paket uz.xoliyor.magpro2: eski uygulamanın (uz.xoliyor.magpro) hata ayıklama anahtarı eski PC'de, üzerine kurulamadı → YANINA kurulur; arşiv 💾 YEDEKLE / 📥 YEDEKTEN AL ile taşınır. İmza anahtarı depoda YOK, kullanıcıya arşiv zip'inde verildi (ANAHTAR_GIZLI); yeni sürümde aynı anahtar şart.
+- AR / yayın sayfaları siteden kendiliğinden yenilenir (Android.dosyaKoy).
+- Deneme: Chromium'da sahte WebXR ve bilgisayarda çalışan gerçek Sunucu.java ile. GERÇEK TELEFONDA DENENMEDİ (APK açılışı, kamera, Wi-Fi yayını).
