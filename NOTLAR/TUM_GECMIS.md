@@ -1072,3 +1072,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
   Yapay deneme (300 MHz, gürültülü): 1 m'de Ø30 → 29 cm (5–55); 0,8 m'de Ø50 → 49 cm (28–70); 3,5 m'de Ø60 → "kesin değil"; hız hatası noktada %0,2. GERÇEK TORK DOSYASIYLA DENENMEDİ.
 - Eklenmeyenler: NISAR L bandı (ham veri NASA hesabı ister), AlphaEarth (Earth Engine hesabı), Proton Elic M5 / M6 yenilikleri (yeni sensör donanımı; bizim BRN-I KOP-4S'e yazılımla gelmez).
 - Satıcı sayfalarına göre Tork GPR Pro'da "TORK PRO X" + "GROUND X 3D" yeni yazılımları var, güncelleme isteyene ücretsiz deniyor → kullanıcı satıcısından istesin.
+
+## s294 (28.12.2026) — canlı deneme + küçük düzeltme
+- Canlı sitede gerçek sunucularla denendi (Şahrisabz, 1667 × 1462 m): Radar VV 84 tarih, 12 tarih ortalaması indi; yollar koyu, binalar parlak, fotoğrafla çakışıyor. Mevsim ayrımı 24 görüntü indirdi.
+- Panel kapalıyken Mevsim ayrımı bitince haber; sekme başlığındaki eski numara düzeldi (ORBİTRA 22, UYDU ANALİZ 23).

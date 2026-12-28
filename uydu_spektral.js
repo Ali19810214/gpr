@@ -232,7 +232,7 @@ async function mevsimAyir() { try { const K1 = [katBul("sr"), katBul("ndmi")], A
   durumYaz("⏳ Mevsim ayrımı: gruplar hesaplanıyor…"); await new Promise(r => setTimeout(r, 30));
   const S = [2, 3].map(k => kumele(X, tam.length, m, k)).sort((a, c) => c.sil - a.sil)[0], N = new Array(S.k).fill(0); for (const e of S.E) N[e]++;
   const sira = N.map((x, i) => i).sort((a, c) => N[c] - N[a]), v = new Float32Array(n).fill(NaN); tam.forEach((i, q) => { v[i] = sira.indexOf(S.E[q]) + 1; });   // 1 = en yaygın zemin, en büyük no = en seyrek
-  birak(); TEPE = []; SP.islem = "deger"; KATMAN = {katId: "mevsim", sinif: S.k, A, w, h, wM, hM, v, tarih: `${b} görüntü, ${new Set(ist.map(x => x.s.gun)).size} tarih`}; SP.islem = "deger"; SP.pal = "jet"; kayS(); goster(); panYaz();
+  birak(); TEPE = []; SP.islem = "deger"; KATMAN = {katId: "mevsim", sinif: S.k, A, w, h, wM, hM, v, tarih: `${b} görüntü, ${new Set(ist.map(x => x.s.gun)).size} tarih`}; SP.islem = "deger"; SP.pal = "jet"; kayS(); goster(); panYaz(); if (!$s("spDur")) bildir("🧭 Mevsim ayrımı hazır");
   durumYaz(`✅ Mevsim ayrımı: ${S.k} grup · ${sira.map((c, i) => `${i + 1}: %${Math.round(100 * N[c] / tam.length)}`).join(" · ")} · ayrışma ${S.sil.toFixed(2)} (${S.sil >= 0.5 ? "net" : S.sil >= 0.25 ? "orta" : "zayıf"}). Mavi = yaygın zemin, kırmızı = yıl boyu farklı davranan seyrek yer.`); return S; } catch (e) { durumYaz("⚠ " + e.message); } }
 KAT.push({id: "mevsim", ad: "🧭 Mevsim ayrımı", pal: "jet", birim: "grup"});
 async function birlesik(secili) { if (!secili.length) { durumYaz("En az bir katman seçin"); return; } const A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, 10), top = new Float32Array(w * h), say = new Uint8Array(w * h);

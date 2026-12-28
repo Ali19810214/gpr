@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s294 (28.12.2026): ORBİTRA 22 / UYDU ANALİZ 23 — Mevsim ayrımı bitti haberi, sekme başlığı.
 // s293 (28.12.2026): ORBİTRA 21 / UYDU ANALİZ 22 — Sentinel-1 radar, mevsim ayrımı, SR; RADAR+ 16 — bütün koldan hız, çap tahmini.
 // s292 (28.12.2026): MAGPRO 29 — şelale ve 3D derinlik yazısı: çok yakında “yüzeye yakın”.
 // s291 (27.12.2026): MAGPRO 28 + MAGPRO 7 uygulaması — ana menü, canlı şelale, AR şeritli çekim, PC yayın, 4D X/Y/Z kesit, asistan, yedek.
