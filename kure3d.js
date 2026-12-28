@@ -1,4 +1,4 @@
-// KÜRE+ 4.21 (s297, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
+// KÜRE+ 4.22 (s298, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
 // İNTERPOLASYON sağ üstte küçük pencere, orijinal anlamlarıyla (Eşik / Güç = IDW üssü / Yumuşat) ve ayrı iş parçacığında · orijinal kayıt açma penceresi.
 // Kendi çizimimiz. tepegoz_birlesik.html'den sonra yüklenir.
 "use strict";
@@ -99,14 +99,14 @@ function sahne() {
   if (!SON_AN.length && HUC.size) SON_AN = anomaliler();
   const bas = [P, N].filter(Boolean), diger = SON_AN.map(a => L.find(c => c.a === a.yon && c.e === Math.round(a.egim))).filter(c => c && !bas.some(b => Math.hypot(fark(b.a, c.a), b.e - c.e) < 5));
   const uz = Math.max(1, ...bas.map(c => c.d)), adim = guzel(uz * 1.45 / 5), M = adim * Math.ceil(uz * 1.45 / adim), Rb = M * 1.3, dm = Math.max(.01, ...bas.map(c => c.der)), zk = dm < .3 * M ? .45 * M / dm : dm > .9 * M ? .9 * M / dm : 1;
-  const G = {ap: [], an: [], zp: [], zn: []}; for (const c of yer) { if (c.d > Rb || !c.n) continue; const g = c.n >= .6 ? "ap" : c.n <= -.6 ? "an" : !H3.tum || Math.abs(c.n) < .12 ? null : c.n > 0 ? "zp" : "zn"; if (!g) continue;
+  const G = {ap: [], an: [], zp: [], zn: []}; for (const c of yer) { if (c.d > Rb || !c.n) continue; const g = c.n >= .72 ? "ap" : c.n <= -.72 ? "an" : !H3.tum || Math.abs(c.n) < .12 ? null : c.n > 0 ? "zp" : "zn"; if (!g) continue;
     const a = rad(c.a), s = Math.min(.085 * M, Math.max(.055 * M, c.d * c.d / TG.YUK * .0175 * .7)) * (H3.boyut || 1); G[g].push([Math.sin(a) * c.d, Math.cos(a) * c.d, -c.der * zk, s]); }
   const U = []; for (const g in G) if (G[g].length) kutle(G[g], g, U);
   SAH = {huc: HUC, k: anh, L, P, N, diger, M, adim, Rb, zk, U, mx, mn, zem, dm}; panelYaz(); return SAH; }
 // ölçülen hücrelerden kütle: her hücre kendi yerinde (yön, uzaklık, derinlik) küçük top; toplar birleşince dış yüzeyi köşeli çizilir
 function kutle(T, tur, U) {
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of T) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i] - p[3] * 1.6); hi[i] = Math.max(hi[i], p[i] + p[3] * 1.6); }
-  const smin = Math.min(...T.map(p => p[3])), h = Math.max(smin * .72, Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 44), n = lo.map((l, i) => Math.ceil((hi[i] - l) / h) + 2), F = new Float32Array(n[0] * n[1] * n[2]), ix = (i, j, k) => (k * n[1] + j) * n[0] + i;
+  const smin = Math.min(...T.map(p => p[3])), h = Math.max(smin * .85, Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / (tur[0] === "z" ? 26 : 34)), n = lo.map((l, i) => Math.ceil((hi[i] - l) / h) + 2), F = new Float32Array(n[0] * n[1] * n[2]), ix = (i, j, k) => (k * n[1] + j) * n[0] + i;
   for (const p of T) { const r = p[3] * 1.6, a = [0, 1, 2].map(i => Math.max(0, Math.floor((p[i] - r - lo[i]) / h))), b = [0, 1, 2].map(i => Math.min(n[i] - 1, Math.ceil((p[i] + r - lo[i]) / h)));
     for (let k = a[2]; k <= b[2]; k++) for (let j = a[1]; j <= b[1]; j++) for (let i = a[0]; i <= b[0]; i++) { const w = Math.exp(-.5 * ((lo[0] + i * h - p[0]) ** 2 + (lo[1] + j * h - p[1]) ** 2 + (lo[2] + k * h - p[2]) ** 2) / (p[3] * p[3])), q = ix(i, j, k); if (w > F[q]) F[q] = w; } }
   const ISO = .6, KS = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]], DT = [[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]];

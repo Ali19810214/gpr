@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s298 (28.12.2026): KÜRE+ 4.22 — 3D kütle sınırı ve hızı, gerçek .dat ile denendi.
 // s297 (28.12.2026): KÜRE+ 4.21 — kure3d.js: orijinal gibi 3D harita, İnterpolasyon, .dat / .elic açma.
 // s296 (28.12.2026): ana sayfa “Ne yapacaksın?”; RADAR+ 17 — hız / çap ölçme sıkılaştırıldı.
 // s295 (28.12.2026): ORBİTRA 23 / UYDU ANALİZ 24 — NASA NISAR L bandı radar (GIBS).

@@ -1095,3 +1095,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Boşta (cihaz bağlı değil) ekran 0,7 sn'de bir çizilir; dokununca hemen.
 - 3D HARİTA: hücre yeri = yön, IMU/Gyro uzaklığı, orijinal derinlik formülü; |n| ≥ 0,6 dolu kütle, "Veriyi İncele" açıkken 0,12–0,6 saydam. Uzaklığı 60 m'den çok olan (ufka yakın) hücreler çizilmez. Sığ hedefte derinlik ekseni büyütülür, cetvel gerçek değeri yazar. Hedef adı "Yüksek / Düşük Sinyal" kaldı ("Metal" denmez).
 - Bilgisayar bağlı değildi: PC'deki PROTON BİRLEŞİK'e eklenmedi.
+
+## s298 (28.12.2026) — KÜRE+ 4.22: gerçek orijinal .dat ile deneme
+- Kullanıcının dosyası "1 (2).dat" (Küre'den Voxler Grid): 16386 nokta, 8065 dolgu (-3867.954, Z > 0), 8321 ölçüm Z ≤ 0 → dikey eksen Z DOĞRULANDI. Yön = atan2(Y, −X). En yüksek 357° / −6° (+6350), en düşük 31° / −15° (−5928).
+- Aynı çekimin .elic'i (2848 bayt, 16'nın katı, entropi 7,93) şifreli; kırılmaz, "ne yapılır" penceresi çıkar.
+- 3D dolu kütle sınırı |n| ≥ 0,72 (0,6 geniş alanı tek parça yapıyordu), ağ seyrek.
