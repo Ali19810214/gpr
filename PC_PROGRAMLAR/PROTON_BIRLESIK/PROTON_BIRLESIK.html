@@ -110,7 +110,7 @@ body.orj .orjGizle{display:none!important}body:not(.orj) .orjGos{display:none!im
 <body>
 <div id="kok">
  <div id="sol">
-  <div id="solust"><div id="logo"></div><div id="ad"><b>PROTON BİRLEŞİK</b><small id="surumEt" style="color:#ffd257;cursor:pointer;font-weight:700">sürüm B2.7 · 29.12.2026 ›</small></div><button id="menuDug" title="Menü (Tüp Bul, Ayarlar)">☰</button></div>
+  <div id="solust"><div id="logo"></div><div id="ad"><b>PROTON BİRLEŞİK</b><small id="surumEt" style="color:#ffd257;cursor:pointer;font-weight:700">sürüm B2.8 · 29.12.2026 ›</small></div><button id="menuDug" title="Menü (Tüp Bul, Ayarlar)">☰</button></div>
   <div id="solkay">
    <div class="dug" id="kureDug" style="background:linear-gradient(90deg,#17604a,#1b5f8c);border:1px solid #5fffcd"><div class="ik">🌐</div><div class="m"><b>KÜRE+ aç</b><small>orijinal gibi Küre · Sonar · 3D Harita · renkler</small></div><div class="ok">›</div></div>
    <div class="bas" data-d="GORUNTULEME">GÖRÜNTÜLEME</div>
@@ -516,11 +516,8 @@ async function otoBaglan(){let iptal=false;modal("Otomatik Bağlan","⚡",`<div 
 async function uygulamaKapat(){if(P.cekimde&&!confirm("Tarama sürüyor, yine de kapatılsın mı?"))return;if(cekim.length>=10&&!confirm("Kaydedilmemiş tarama olabilir. Kapatılsın mı?"))return;try{await api("/api/kapat")}catch(e){}window.close();document.body.innerHTML="<div style='padding:40px;font:20px Segoe UI;color:#9fb0ba'>PROTON BİRLEŞİK kapatıldı. Bu pencereyi kapatabilirsin.</div>"}
 async function cihazSec(){const d=await api("/api/portlar");const sec=localStorage.getItem("pp_port")||d.proton;let h="<div style='color:#9fb0ba;margin-bottom:8px'>Proton genelde "+d.proton+" (kalibrasyon.json). GPS: "+d.gps+".</div>";
  h+=d.portlar.map(p=>`<div class="dug" data-p="${p.port}"><div class="ik">◉</div><div class="m"><b>${p.port}${p.port===sec?"  ✓":""}</b><small>${p.ad}</small></div></div>`).join("")||"<div>Hiç COM port yok. Proton açık ve eşleşmiş mi?</div>";
- h+=`<div class="dug" data-p="DEMO"><div class="ik">◇</div><div class="m"><b>DEMO</b><small>Cihaz olmadan deneme</small></div></div>`;
  modal("Cihaz seç","◉",h,[]);document.querySelectorAll("#mic [data-p]").forEach(e=>e.onclick=()=>{localStorage.setItem("pp_port",e.dataset.p);$("cihazAd").textContent="PROTON ("+e.dataset.p+")";modalKapat();if(bagli){api("/api/kes").then(()=>{bagli=false;baglan()})}else baglan()})}
-function satir(s,z){if(s.startsWith("#DEMO")){const a=s.split(",").map(Number);P.protonVar=true;P.yon=a[1];P.egim=a[2];P.kat=a[3];P.gyro=a[4];ISL.ofsetHazir=true;P.satir15=true;satSay++;
-  const o={t:z,p:[],yon:a[1],egim:a[2],yana:0,gyro:a[4],deger:a[3]*150,kat:Math.abs(a[3]),duz:[0,0,0,0],uzaklik:yerUzak(a[2]),lat:NaN,lon:NaN};isle2(o);return}
- const alan=s.split(",");TER.paket++;TER.alan=alan.length;HAMK.push(Math.round(performance.now())+";"+alan.length+";"+s.trim());if(HAMK.length>12000)HAMK.splice(0,2000);{const e=$("tbSatir");if(e&&HAMK.length%10===0)e.textContent="Cihazdan gelen satır: "+alan.length+" sayı · toplam "+HAMK.length+" satır hafızada";}
+function satir(s,z){ const alan=s.split(",");TER.paket++;TER.alan=alan.length;HAMK.push(Math.round(performance.now())+";"+alan.length+";"+s.trim());if(HAMK.length>12000)HAMK.splice(0,2000);{const e=$("tbSatir");if(e&&HAMK.length%10===0)e.textContent="Cihazdan gelen satır: "+alan.length+" sayı · toplam "+HAMK.length+" satır hafızada";}
  if(alan.length>=64){const v=alan.map(Number);if(v.some(isNaN))return;TER.kanal=64;termalKare(v.slice(-64),v.length>=73?v.slice(0,9):null,z);return}
  TER.kanal=alan.length===15?4:0;
  const p=ISL.coz(s);if(!p)return;P.satir15=p.length===15;if(TB&&p.length===15)TB(p);
@@ -847,7 +844,7 @@ document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||$("modal").style
 let koprusuz=0;setInterval(()=>fetch("/api/nabiz",{cache:"no-store"}).then(()=>koprusuz=0).catch(()=>{if(++koprusuz>=3){try{window.close()}catch(e){}}}),3000);
 addEventListener("pagehide",()=>{try{navigator.sendBeacon("/api/sayfa_kapandi")}catch(e){}});
 (async()=>{ayarYukle();try{modAyarla(P.mod||"man",true)}catch(e){}try{const k=await api("/api/kalib");ISL.kalibYukle(k);egimTemel=ISL.egimOfset;magTemel=ISL.magOfset.slice();if(!localStorage.getItem("pp_port")&&k.proton_port)$("cihazAd").textContent="PROTON ("+k.proton_port+")";
- const d=await api("/api/durum");if(d.demo)localStorage.setItem("pp_port","DEMO");bagli=d.bagli}catch(e){bildir("Köprü kapalı: PROTON_PRO.pyw ile aç")}
+ const d=await api("/api/durum");if(/^(DEMO|SIM)$/.test(localStorage.getItem("pp_port")||""))localStorage.removeItem("pp_port");bagli=d.bagli}catch(e){bildir("Köprü kapalı: PROTON_PRO.pyw ile aç")}
  kalibUygula();zeminGoster();$("paletAd").textContent=P.palet;$("sNo").textContent=sonar.no+4;if(localStorage.getItem("pp_port"))$("cihazAd").textContent="PROTON ("+localStorage.getItem("pp_port")+")";dilUygula();boyut();akisAc();bagGuncelle();
  if(!bagli)setTimeout(()=>{if(!bagli)baglan()},700)})();
 

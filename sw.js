@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s303 (29.12.2026): GPR OTOMATİK 83 — uydu üstünde canlı dilim, yalnız ölçülen, VAR/YOK; bütün programlardan yapay veri (Deneme / Demo) kaldırıldı.
 // s302 (29.12.2026): KÜRE+ 4.26 — Sonar kartı, resimli toprak, X/Y/Z yön kalibrasyonu, Değer Tablosu.
 // s301 (28.12.2026): KÜRE+ 4.25 — .dat birebir çizim, yön +180° düzeltme, her gösterge bakılan yöne göre.
 // s300 (28.12.2026): KÜRE+ 4.24 — renk ve İnterpolasyon Düz Küre’de, 3D Küre’de, kayıt resminde de.

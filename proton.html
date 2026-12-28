@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>PROTON TELEFON · Sürüm 3.5</title>
+<title>PROTON TELEFON · Sürüm 3.6</title>
 <link rel="manifest" href="proton.webmanifest"><link rel="icon" href="proton-192.png"><link rel="apple-touch-icon" href="proton-180.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -102,7 +102,7 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.5</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>PROTON</b><span class="surum">TELEFON 3.6</span><button id="asistanBtn" onclick="asistanAc()" style="background:#e8202a;color:#fff;border:0;border-radius:8px;padding:6px 9px;font-weight:800;margin-left:6px">🎯 7 Hata</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="ana">
@@ -181,7 +181,6 @@ input[type=text],input[type=number],select{background:#0b1730;color:var(--yazi);
   <button class="mb" id="mGuney"><span class="ik">⬇</span><div>Güneyi Ayarla<small>Cihazı tam güneye çevir, bas</small></div></button>
   <div class="bas">Diğer</div>
   <button class="mb" id="mAyar"><span class="ik">⚙</span><div>Gelişmiş Ayarlar<small>İç/dış, yükseklik, kanallar, ses</small></div></button>
-  <button class="mb" id="mDeneme"><span class="ik">🧪</span><div>Deneme Modu<small>Cihazsız örnek veri (gerçek değil)</small></div></button>
   <button class="mb" id="mEgitim"><span class="ik">🎓</span><div>Eğitim<small>Kalibrasyon ve tarama nasıl yapılır</small></div></button>
   <button class="mb" id="mYukle"><span class="ik">📲</span><div>Telefona yükle<small>Ana ekrana PROTON simgesi</small></div></button>
   <button class="mb" id="mTani"><span class="ik">ⓘ</span><div>Tanılama / Hakkında</div></button>
@@ -948,27 +947,9 @@ async function baglantiTesti() {
 // veri gelmiyor bekçisi
 setInterval(() => { if (SERI_OK && performance.now() / 1000 - sonVeriT > 4 && IS.son) { bagDurum("Bağlı · VERİ GELMİYOR (cihazda Manyetik Sensör ekranı açık mı?)", false); SERI_OK = true; } }, 1500);
 
-// ================= DENEME MODU (örnek veri, gerçek değil) =================
-let DENEME = false, denemeZ = null;
-function DENEME_DUR() { DENEME = false; clearInterval(denemeZ); }
-function denemeBaslat() {
-  baglantiKes(); DENEME = true; IS.hazir = true; IS.sifirT = Date.now(); for (const k of KAN) { IS.gurultu[k] = 150; IS.gurHam[k] = 150; }
-  bagDurum("DENEME MODU (örnek veri)", true);
-  let t0 = performance.now() / 1000, satirNo = 0, faz = 0;
-  const hedefler = [{a: 205, e: -2, g: 14}, {a: 171, e: -9, g: 7}];
-  denemeZ = setInterval(() => {
-    for (let n = 0; n < 2; n++) {
-      const t = performance.now() / 1000; faz += 0.025; satirNo = Math.floor(faz / Math.PI) % 5;
-      const yon = 190 + 45 * Math.sin(faz) + (Math.random() - 0.5), egim = 8 - satirNo * 5 + (Math.random() - 0.5) * 1.5;
-      const temiz = {};
-      let sig = 0; for (const h of hedefler) { const d1 = Math.hypot(fark(yon, h.a), egim - h.e), d2 = Math.hypot(fark(yon, h.a), egim - (h.e - 5)); sig += h.g * Math.exp(-d1 * d1 / 8) - 0.6 * h.g * Math.exp(-d2 * d2 / 8); }
-      for (const k of KAN) temiz[k] = (sig * (k === 13 ? 0.7 : 1) + (Math.random() - 0.5) * 2.2) * 150;
-      const s = {t, p: new Array(15).fill(0), egim, yana: 0, yon: ((yon % 360) + 360) % 360, ham_yon: yon, gyro: 40, temiz, hamd: temiz, doymus: [], manyetik: true, deneme: true};
-      s.uzaklik = egim < -1 ? AY.yuk / Math.tan(rad(-egim)) : null; sonVeriT = t; ornekGeldi(s);
-    }
-  }, 50);
-  uyar("Deneme modu: ekrandaki her şey ÖRNEK veridir, gerçek ölçüm değil", 5);
-}
+// s303 (29.12.2026): Deneme Modu (cihazsız örnek veri) KALDIRILDI: ekranda yalnız cihazdan gelen ölçüm görünür.
+const DENEME = false;
+function DENEME_DUR() {}
 
 // ================= KONUM =================
 let konumIzle = null;
@@ -1189,7 +1170,6 @@ $("mSif").onclick = () => sifirla(); $("mTam").onclick = () => sifirla(false, "t
 $("mPus").onclick = () => { $("pusAdim").textContent = "—"; pAc("pPus"); }; $("pusBasla").onclick = pusulaAyari;
 $("mGuney").onclick = () => { if (!IS.son) { uyar("Önce bağlan"); return; } KAL.yon_ofset = (KAL.yon_ofset || 0) + fark(180, IS.son.yon); yaz("proton_kal", KAL); uyar("Güney ayarlandı (şu anki yön = 180°)"); soyle("Güney ayarlandı"); };
 $("mAyar").onclick = () => { ayarYaz(); pAc("pAyar"); };
-$("mDeneme").onclick = () => { if (DENEME) { DENEME_DUR(); bagDurum("Bağlı değil", false); } else denemeBaslat(); };
 $("mTani").onclick = () => { $("taniIc").innerHTML = `PROTON TELEFON ${SURUM} (02.12.2026) – bilgisayardaki PROTON_CEKIM 1.1.37'nin telefon hali.<br><br>
   Tarayıcı Bluetooth seri: <b>${"serial" in navigator ? "VAR" : "YOK (Chrome 137+ ve https gerekli)"}</b><br>
   Bağlantı: <b>${SERI_OK ? "bağlı" : "yok"}</b> · gelen satır ${IS.satir} · bozuk satır ${IS.hatali}<br>
@@ -1260,7 +1240,7 @@ $("rapor").onclick = () => { RAPOR_KUCUK = !RAPOR_KUCUK; raporCiz(); };
 if (window.speechSynthesis) speechSynthesis.getVoices();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { CEVRIMDISI = true; }).catch(() => {});
-if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Deneme modu ve kayıt açma çalışır.", 7), 800);
+if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Kayıt açma çalışır.", 7), 800);
 // ================= DEĞER TABLOSU (Tepe Göz) + ÖĞRET =================
 const TABLO = [{ad: "Altın", ren: "#e8a33a", min: 550, max: 900}, {ad: "Gümüş", ren: "#e8ecf4", min: 450, max: 550},
   {ad: "Bakır / Bronz", ren: "#a0582a", min: 300, max: 450}, {ad: "Demirli Cisimler", ren: "#4b5568", min: 0, max: 30}];

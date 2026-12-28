@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.26</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.27</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.26</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.27</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -278,7 +278,6 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <button class="mb" id="mGuney"><span class="ik">⬇</span><div>Güneyi Ayarla<small>Cihazı tam güneye çevir, bas</small></div></button>
   <div class="bas">Diğer</div>
   <button class="mb" id="mAyar"><span class="ik">⚙</span><div>Gelişmiş Ayarlar<small>İç/dış, yükseklik, kanallar, ses</small></div></button>
-  <button class="mb" id="mDeneme"><span class="ik">🧪</span><div>Deneme Modu<small>Cihazsız örnek veri (gerçek değil)</small></div></button>
   <button class="mb" id="mEgitim"><span class="ik">🎓</span><div>Eğitim<small>Kalibrasyon ve tarama nasıl yapılır</small></div></button>
   <button class="mb" id="mYukle"><span class="ik">📲</span><div>Telefona yükle<small>Ana ekrana KÜRE+ simgesi</small></div></button>
   <button class="mb" id="mTeshis"><span class="ik">🩺</span><div>TEŞHİS<small>Veri hızı, gelen satırlar, ekran FPS, sensör durumu</small></div></button>
@@ -302,7 +301,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
   <b>Çekim</b>: Başlat → cihazı yavaşça yatay süpür → Durdur. Bitince <b>KAYIT RAPORU</b> çıkar: çekimin %80'i doğru pozisyondaysa DOĞRU, %55–80 ŞÜPHELİ, altı YANLIŞ. “İdeal koşullarda yapılmamış” yazıyorsa çekimi tekrarla.<br><br>
   <b>Ekranlar</b>: Küre · 3D Küre · Sonar · Harita · 3D Harita · Termal · AR · Manyetik · Ham veri · Sonuç (bulunan yerler tek tek).<br><br>
   <b>Termal ekranı</b>: SIFIRLA = şu anki görüntü referans · Canlı/Jeofaz Termal · <b>Analog Termal</b> = tek nokta (merkez) sıcaklığı yöne göre 16 sütuna yazılır; cihazı hedef bölgede YATAY yavaşça süpür, sıcak yönler kırmızı görünür (32° genişlik, eski sütunlar yavaşça söner). Alttaki satır sıcak hedefin hareketini gösterir: <b>SAĞA ▶ / SOLA ◀ / YATAY SABİT</b> ve <b>YAKLAŞIYOR ▲ / UZAKLAŞIYOR ▼ / MESAFE SABİT</b> (mesafe sıcak lekenin genişliğinden tahmin, 0,5 m hedef kabulü — kesin değildir).<br><br>
-  <b>Menü</b>: Bağlan · Kes · Bağlantı Testi · Yeni · Aç · Kaydet · İnterpolasyon · Değer Tablosu · Sıfırla · Tam Ayar · Pusula Ayarı · Güneyi Ayarla · Gelişmiş Ayarlar (iç/dış: iç mekânda GPS çalışmaz) · Deneme Modu (gerçek değil) · Eğitim · TEŞHİS · Kılavuz.<br><br>
+  <b>Menü</b>: Bağlan · Kes · Bağlantı Testi · Yeni · Aç · Kaydet · İnterpolasyon · Değer Tablosu · Sıfırla · Tam Ayar · Pusula Ayarı · Güneyi Ayarla · Gelişmiş Ayarlar (iç/dış: iç mekânda GPS çalışmaz) · Eğitim · TEŞHİS · Kılavuz.<br><br>
   <span class="not">Bu kılavuz KÜRE+ için yazıldı; orijinal Tepegöz uygulaması ve PROTON TELEFON sayfası değiştirilmedi.</span>
 </div></div></div>
 <!-- İnterpolasyon -->
@@ -1198,27 +1197,9 @@ async function baglantiTesti() {
 // veri gelmiyor bekçisi
 setInterval(() => { if (SERI_OK && performance.now() / 1000 - sonVeriT > 4 && IS.son) { bagDurum("Bağlı · VERİ GELMİYOR (cihazda Manyetik Sensör ekranı açık mı?)", false); SERI_OK = true; VERI_YOK = true; } }, 1500);
 
-// ================= DENEME MODU (örnek veri, gerçek değil) =================
-let DENEME = false, denemeZ = null;
-function DENEME_DUR() { DENEME = false; clearInterval(denemeZ); }
-function denemeBaslat() {
-  baglantiKes(); DENEME = true; IS.hazir = true; IS.sifirT = Date.now(); for (const k of KAN) { IS.gurultu[k] = 150; IS.gurHam[k] = 150; }
-  bagDurum("DENEME MODU (örnek veri)", true);
-  let t0 = performance.now() / 1000, satirNo = 0, faz = 0;
-  const hedefler = [{a: 205, e: -2, g: 14}, {a: 171, e: -9, g: 7}];
-  denemeZ = setInterval(() => {
-    for (let n = 0; n < 2; n++) {
-      const t = performance.now() / 1000; faz += 0.025; satirNo = Math.floor(faz / Math.PI) % 5;
-      const yon = 190 + 45 * Math.sin(faz) + (Math.random() - 0.5), egim = 8 - satirNo * 5 + (Math.random() - 0.5) * 1.5;
-      const temiz = {};
-      let sig = 0; for (const h of hedefler) { const d1 = Math.hypot(fark(yon, h.a), egim - h.e), d2 = Math.hypot(fark(yon, h.a), egim - (h.e - 5)); sig += h.g * Math.exp(-d1 * d1 / 8) - 0.6 * h.g * Math.exp(-d2 * d2 / 8); }
-      for (const k of KAN) temiz[k] = (sig * (k === 13 ? 0.7 : 1) + (Math.random() - 0.5) * 2.2) * 150;
-      const s = {t, p: new Array(15).fill(0), egim, yana: 0, yon: ((yon % 360) + 360) % 360, ham_yon: yon, gyro: 40, temiz, hamd: temiz, doymus: [], manyetik: true, deneme: true};
-      s.uzaklik = egim < -1 ? AY.yuk / Math.tan(rad(-egim)) : null; sonVeriT = t; ornekGeldi(s);
-    }
-  }, 50);
-  uyar("Deneme modu: ekrandaki her şey ÖRNEK veridir, gerçek ölçüm değil", 5);
-}
+// s303 (29.12.2026): Deneme Modu (cihazsız örnek veri) KALDIRILDI: ekranda yalnız cihazdan gelen ölçüm görünür.
+const DENEME = false;
+function DENEME_DUR() {}
 
 // ================= KONUM =================
 let konumIzle = null;
@@ -1487,7 +1468,6 @@ $("mSif").onclick = () => sifirla(); $("mTam").onclick = () => sifirla(false, "t
 $("mPus").onclick = () => { $("pusAdim").textContent = "—"; pAc("pPus"); }; $("pusBasla").onclick = pusulaAyari;
 $("mGuney").onclick = () => { if (!IS.son) { uyar("Önce bağlan"); return; } KAL.yon_ofset = (KAL.yon_ofset || 0) + fark(180, IS.son.yon); yaz("proton_kal", KAL); uyar("Güney ayarlandı (şu anki yön = 180°)"); soyle("Güney ayarlandı"); };
 $("mAyar").onclick = () => { ayarYaz(); pAc("pAyar"); };
-$("mDeneme").onclick = () => { if (DENEME) { DENEME_DUR(); bagDurum("Bağlı değil", false); } else denemeBaslat(); };
 $("mTani").onclick = () => { $("taniIc").innerHTML = `PROTON TELEFON ${SURUM} (02.12.2026) – bilgisayardaki PROTON_CEKIM 1.1.37'nin telefon hali.<br><br>
   Tarayıcı Bluetooth seri: <b>${"serial" in navigator ? "VAR" : "YOK (Chrome 137+ ve https gerekli)"}</b><br>
   Bağlantı: <b>${SERI_OK ? "bağlı" : "yok"}</b> · gelen satır ${IS.satir} · bozuk satır ${IS.hatali}<br>
@@ -1562,7 +1542,7 @@ $("rapor").onclick = () => { RAPOR_KUCUK = !RAPOR_KUCUK; raporCiz(); };
 if (window.speechSynthesis) speechSynthesis.getVoices();
 
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { CEVRIMDISI = true; }).catch(() => {});
-if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Deneme modu ve kayıt açma çalışır.", 7), 800);
+if (!("serial" in navigator)) setTimeout(() => uyar("Bluetooth seri yok: Android Chrome 137+ ile ali19810214.github.io/gpr adresinden aç. Kayıt açma çalışır.", 7), 800);
 // ================= DEĞER TABLOSU (Tepe Göz) + ÖĞRET =================
 // KÜRE+ 3.9: orijinal Tepe Göz APK'sındaki (theme.pyc) İKİ tablo birebir; renkler orijinalin RGB'si.
 // Manyetik: "V-1 Serileri — Manyetik Sensör", ölçek 0–40000 (_METALS, _VT_MAX). Termal: "64 Px — Termal Değerleri", ölçek 0–900 (_METALS_TERM, _VT_MAX_TERM).
@@ -2502,7 +2482,7 @@ setTimeout(basla, 0);
     <div class="tgBol">BİZİM (KÜRE+)</div>
     ${satir("tgFilt", "⧩", '<span class="filtD">Kapalı</span>', "ARAZİ FİLTRELERİ")}${satir("tgAci", "∠", '<span class="aciD">Kapalı</span>', "TARAMA AÇISI UYARISI")}${satir("tgHedef", "🎯", "Hedefe git · KML", "KONUM")}
     <div class="tgEkr"><button data-git="ekSonar" data-har="1">🗺 Harita</button><button data-git="ekKure3">🌐 3D Küre</button><button data-git="ekTer">🌡 Termal</button><button data-git="ekAr">📷 AR</button><button data-git="ekSonuc">☰ Sonuç</button><button data-git="ekHam">⌨ Ham Veri</button><button data-git="ekKureDuz">▦ Düz Küre</button></div>
-    ${satir("tgBizim", "+", "Bizim özellikler", "Deneme · Teşhis · Kılavuz · Pusula · Sıfırla")}
+    ${satir("tgBizim", "+", "Bizim özellikler", "Teşhis · Kılavuz · Pusula · Sıfırla")}
     <div id="tgDurumYer"></div>`;
   yan.insertBefore(d, yan.firstChild);
   const orjTasi = () => { const o = $("orijinalAc"); if (o && o.parentNode !== $("tgYan")) $("tgDurumYer").before(o); }; setTimeout(orjTasi, 300); addEventListener("load", orjTasi);

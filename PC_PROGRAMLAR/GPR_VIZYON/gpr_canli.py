@@ -9,7 +9,6 @@ KULLANIM
   1) Bu dosyayı GPR_VIZYON.html ile AYNI klasöre koy.
   2) Kurulum YOK: kablo sürücüsü (pyserial) bu dosyanın içinde gömülü, İNTERNET GEREKMEZ.
   3) Çalıştır:  python gpr_canli.py          → tarayıcı kendiliğinden açılır
-     Denemek (cihaz yokken):  python gpr_canli.py --demo
   4) Sayfada "0 · Canlı çekim" sekmesi: Kablo / Wi-Fi seç → Bağlan → Başlat → Durdur (her durdurma = 1 hat)
   Telefonda (Android): Pydroid 3 ile aynı şekilde çalıştır, telefonun Wi-Fi'ını cihazın ağına bağla,
   sonra tarayıcıda http://127.0.0.1:8765 aç.
@@ -1904,13 +1903,11 @@ class Cihaz:
     def __init__(self):
         self.tip = None; self.baglanti = None; self.kos = False; self.ok = False
         self.buf = bytearray(); self.izler = []; self.dinleyici = []; self.kilit = threading.Lock()
-        self.tw = 150.0; self.mesaj = "bağlı değil"; self.demo = False; self.son = 0; self.sayac = 0; self.nesil = 0; self.demo_nesil = 0
+        self.tw = 150.0; self.mesaj = "bağlı değil"; self.son = 0; self.sayac = 0; self.nesil = 0
 
     # ---------- bağlantı ----------
     def baglan(self, tip, adres):
         self.kes()
-        if tip == "demo":
-            self.tip = "demo"; self.demo = True; self.ok = True; self.mesaj = "DEMO (cihaz yok, sahte veri)"; return True, self.mesaj
         if tip == "tcp":
             h, _, p = (adres or "192.168.4.1:8080").replace("tcp://", "").partition(":")
             try:
@@ -1945,7 +1942,7 @@ class Cihaz:
                 return False, f"{port} açılamadı ({e}). Bulunan portlar: {hep}. Başka program (Tork Gpr) açıksa kapat, kabloyu çıkar-tak, tekrar dene."
             adres = port
             time.sleep(0.3)
-        self.tip = tip; self.ok = True; self.demo = False
+        self.tip = tip; self.ok = True
         try:
             self.yaz(b"v\r"); time.sleep(0.3); cev = self.oku(256)
             ham = cev.decode("latin1", "ignore").strip()
@@ -1988,7 +1985,7 @@ class Cihaz:
         self.baglanti = None; self.mesaj = "bağlı değil"
 
     def yaz(self, b):
-        if self.demo or not self.baglanti: return
+        if not self.baglanti: return
         if self.tip == "tcp": self.baglanti.sendall(b)
         else: self.baglanti.write(b); self.baglanti.flush()
 
@@ -2013,7 +2010,7 @@ class Cihaz:
         except Exception:
             tw = 150.0
         self.tw = tw; self.izler = []; self.buf.clear(); self.sayac = 0
-        if not self.demo:
+        if True:
             try:
                 self.yaz(b"777777" if abs(self.tw - 75) <= 0.5 else b"111111"); time.sleep(0.04); self.yaz(b"444444"); time.sleep(0.05)
                 self.yaz(b"START\n")
@@ -2021,16 +2018,12 @@ class Cihaz:
                 self.mesaj = f"bağlantı koptu: {e}"; self.ok = False
                 return False, self.mesaj
         self.kos = True
-        if self.demo:
-            self.demo_nesil += 1   # önceki demo iş parçacığı dursun (iki kez BAŞLAT = iki kat veri olmasın)
-            threading.Thread(target=self._demo, args=(self.demo_nesil,), daemon=True).start()
         return True, "çekiliyor"
 
     def pencere(self, tw):
         """3.18: çekim sürerken pencereyi değiştir (çift ekran: cihaz sırayla iki pencerede ölçer). İzler silinmez."""
         if not self.ok: return False, "cihaz bağlı değil"
         if not self.kos: return False, "çekim durmuş"
-        if self.demo: return True, "demo"
         try:
             tw = float(tw)
             self.yaz(b"STOP\n"); time.sleep(0.06)
@@ -2046,7 +2039,7 @@ class Cihaz:
         except Exception: pass
 
     def _okuyucu(self, nesil):
-        while self.ok and not self.demo and nesil == self.nesil:
+        while self.ok and nesil == self.nesil:
             try:
                 d = self.oku(4096)
             except Exception as e:
@@ -2064,20 +2057,6 @@ class Cihaz:
                 if len(self.buf) < PAKET: break
                 pk = bytes(self.buf[:PAKET]); del self.buf[:PAKET]
                 self._iz(pk[-NS:])
-
-    def _demo(self, nesil=0):
-        import math, random
-        k = 0
-        while self.kos and self.demo and nesil == self.demo_nesil:
-            x = []
-            for j in range(NS):
-                v = 128 + 70 * math.exp(-((j - 40) / 4) ** 2) * math.cos((j - 40) * 1.1)
-                for (c0, t0, a) in ((150, 120, 60), (330, 210, 45), (520, 160, 55)):
-                    t = math.sqrt(t0 ** 2 + ((k - c0) * 0.76) ** 2)   # 0.76 → v≈0.10 m/ns
-                    v += a * math.exp(-((j - t) / 3) ** 2) * math.cos((j - t) * 1.3) * math.exp(-j / 400)
-                v += random.gauss(0, 3) + 12 * math.sin(j / 25 + k / 40) * math.exp(-j / 300)
-                x.append(int(max(0, min(255, v))))
-            self._iz(bytes(x)); k += 1; time.sleep(0.02)
 
     def _iz(self, b):
         with self.kilit:
@@ -2488,7 +2467,7 @@ class H(BaseHTTPRequestHandler):
                 b = base64.b64decode("".join(_IKON_ICO.split())); self.send_response(200); self.send_header("Content-Type", "image/x-icon")
                 self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
             if u.path == "/api/durum":
-                return self._json({"ok": C.ok, "kos": C.kos, "mesaj": C.mesaj, "iz": C.sayac, "tip": C.tip, "pyserial": serial is not None, "demo": ARGS.demo})
+                return self._json({"ok": C.ok, "kos": C.kos, "mesaj": C.mesaj, "iz": C.sayac, "tip": C.tip, "pyserial": serial is not None})
             if u.path == "/api/portlar":
                 return self._json({"portlar": C.portlar(), "pyserial": serial is not None})
             if u.path == "/api/baglan":
@@ -2762,7 +2741,7 @@ def kisayol_ikon():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--demo", action="store_true"); ap.add_argument("--port", type=int, default=PORT); ap.add_argument("--acma", action="store_true"); ap.add_argument("--html", default="", help="GPR_VIZYON.html yolu"); ap.add_argument("--kendikapan", action="store_true", help="sayfa kapanınca kapan")
+    ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=PORT); ap.add_argument("--acma", action="store_true"); ap.add_argument("--html", default="", help="GPR_VIZYON.html yolu"); ap.add_argument("--kendikapan", action="store_true", help="sayfa kapanınca kapan")
     ARGS = ap.parse_args()
     adr = f"http://127.0.0.1:{ARGS.port}/"
     GIZLI = sys.stdout is None or os.path.basename(sys.executable).lower().startswith("pythonw")
@@ -2798,7 +2777,7 @@ if __name__ == "__main__":
         while True:
             time.sleep(2)
             try:
-                if ARGS.demo or not OTO_KABLO[0] or ACIK_SAYFA[0] <= 0 or C.ok or C.kos or serial is None:
+                if not OTO_KABLO[0] or ACIK_SAYFA[0] <= 0 or C.ok or C.kos or serial is None:
                     continue
                 if any(port_turu(p) == "usb" for p in serial.tools.list_ports.comports()):
                     ok, m = C.baglan("serial", "")

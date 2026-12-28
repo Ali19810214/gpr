@@ -6,7 +6,7 @@ surum 1.4 (26.11.2026): pencere kapaninca port 0,5 sn icinde birakilir, program 
 surum 1.2 (26.11.2026): Proton Cekim'den TAM AYAR / PUSULA AYARI (kalibrasyon.json'a yazar: /api/kalib_yaz), IZGARA (yuruyerek),
   Kp manyetik firtina (/api/kp), Google Earth KML, Cekim Yerleri'nde izgaralar (konum.json). ACILIS: pencere hemen acilir
   (eski programlari kapatma arkada yapilir), sayfa gec gelirse kopru kapanmaz (60 sn bekler, 15. sn pencereyi tekrar acar).
-  Gunluk artik program klasorunde: PROTON_BIRLESIK_GUNLUK.txt (hata olursa oraya yazar). --sim = cihazsiz 15 sayili deneme.
+  Gunluk artik program klasorunde: PROTON_BIRLESIK_GUNLUK.txt (hata olursa oraya yazar).
 surum 1.0 (26.11.2026): PROTON PRO 1.25 (kopru 1.6) tabanli; Proton Cekim'den Dedektor, Cekim Yerleri haritasi (/api/yerler),
   Klasik Cekim dugmesi (/api/klasik_ac: portu birakir, PROTON_CEKIM.py'yi acar). Port 8769. PROTON PRO ve Proton Cekim ayri duruyor.
 --- asagisi PROTON PRO koprusunun gecmisi ---
@@ -21,7 +21,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B2.7"
+SURUM = "B2.8"
 
 import os, sys, time, json, threading, queue, base64, glob, subprocess, argparse, math, random, shutil, datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -39,10 +39,7 @@ GUNLUK = os.path.join(KLASOR, "PROTON_BIRLESIK_GUNLUK.txt")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=8769)
-ap.add_argument("--demo", action="store_true")
-ap.add_argument("--termal", action="store_true", help="demo: termal paket de gonder")
 ap.add_argument("--acma", action="store_true", help="tarayiciyi acma")
-ap.add_argument("--sim", action="store_true", help="cihazsiz deneme: 15 sayili gercekci satirlar")
 ARGS = ap.parse_args()
 
 try:
@@ -315,76 +312,6 @@ class Proton(threading.Thread):
         yayinla({"t": "durum", "m": "baglanti kesildi", "ok": False, "port": self.port})
 
 
-class Demo(threading.Thread):
-    """Cihaz olmadan deneme: sentetik yon/egim/sinyal (#DEMO satirlari)."""
-    def __init__(self):
-        super().__init__(daemon=True); self.dur = False
-    def run(self):
-        D.bagli = True
-        yayinla({"t": "durum", "m": "DEMO (cihaz yok)", "ok": True, "port": "DEMO"})
-        t0 = time.time()
-        while not self.dur:
-            t = time.time() - t0
-            yon = 180 + 40 * math.sin(t * 0.45)
-            egim = -10 - 6 * math.sin(t * 0.05) - 2
-            v = random.gauss(0, 1)
-            for (a, e, g) in ((195, -14, 14), (172, -11, -9), (205, -20, 7)):
-                v += g * math.exp(-(((yon - a) / 4) ** 2 + ((egim - e) / 3) ** 2))
-            l = [f"#DEMO,{yon:.2f},{egim:.2f},{v:.2f},{20 + 30 * abs(math.cos(t * 0.45)):.1f}"]
-            if ARGS.termal:
-                sic = 6 * math.exp(-((yon - 190) / 6) ** 2)
-                l.append(",".join(f"{24 + random.gauss(0, .2) + (sic if 5 <= i % 16 <= 10 else sic * .3):.2f}" for i in range(64)))
-            yayinla({"t": "s", "l": l, "z": time.time()})
-            time.sleep(0.04)
-
-class Sim(threading.Thread):
-    """1.2 --sim: cihaz yokken gercek Proton gibi 15 sayili satir uretir (ivme, jiroskop, pusula, 4 tup).
-    Cihaz yavasca saga-sola doner, 195 derecede bir demir var; yuruyuste adim sarsintisi da vardir."""
-    def __init__(self):
-        super().__init__(daemon=True); self.dur = False
-    def run(self):
-        D.bagli = True
-        yayinla({"t": "durum", "m": "Bagli: SIM (cihazsiz deneme)", "ok": True, "port": "SIM"})
-        t0 = time.time(); n = 0
-        while not self.dur:
-            t = time.time() - t0; n += 1
-            yon = math.radians(180 + 40 * math.sin(t * 0.35)); eg = math.radians(-12 + 4 * math.sin(t * 0.11))
-            adim = 120 * max(0.0, math.sin(t * 2 * math.pi * 1.6)) ** 8
-            u = math.radians(17.4) - eg
-            ax, ay, az = 0.0 + random.gauss(0, 3), 1000 * math.cos(u) + adim, 1000 * math.sin(u) + random.gauss(0, 3)
-            gx, gy, gz = (random.gauss(0, 2) + 14 * math.cos(t * 0.35), random.gauss(0, 2), random.gauss(0, 2))
-            mx, my, mz = 300 * math.cos(yon) - 100, 300 * math.sin(yon) - 175, 450 + 609
-            metal = 2500 * math.exp(-((math.degrees(yon) - 195) / 5) ** 2)
-            tup = [1200 + 0.8 * mx + random.gauss(0, 60) + metal, 0.0, 0.0, -800 + 0.5 * my + random.gauss(0, 60) + metal * .7,
-                   300 + random.gauss(0, 60), 500 + 0.3 * mz + random.gauss(0, 60) + metal * .5]
-            p = [ax, ay, az, gx, gy, gz, mx, my, mz] + tup
-            yayinla({"t": "s", "l": [",".join(f"{v:.1f}" for v in p)], "z": time.time()})
-            time.sleep(0.03)
-
-# ------------------------------------------------------------------ GPS
-def _nmea_derece(v, yon):
-    d = float(v); der = int(d // 100); x = der + (d - der * 100) / 60.0
-    return -x if yon in ("S", "W") else x
-
-def nmea_coz(s):
-    try:
-        s = s.strip()
-        if not s.startswith("$"):
-            return None
-        govde = s[1:].split("*", 1)[0]
-        p = govde.split(",")
-        tur = p[0][-3:]
-        if tur == "GGA" and len(p) > 8 and p[6] not in ("", "0") and p[2] and p[4]:
-            return (_nmea_derece(p[2], p[3]), _nmea_derece(p[4], p[5]), max(2.0, 4.0 * float(p[8] or 2)), int(p[7] or 0))
-        if tur == "RMC" and len(p) > 6 and p[2] == "A" and p[3] and p[5]:
-            return (_nmea_derece(p[3], p[4]), _nmea_derece(p[5], p[6]), -1.0, 0)
-    except Exception:
-        return None
-    return None
-
-def ortak_yol():
-    return os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "GPS_ORTAK", "konum.json")
-
 class Gps(threading.Thread):
     def __init__(self, port):
         super().__init__(daemon=True); self.port, self.dur = port, False
@@ -558,7 +485,7 @@ class H(BaseHTTPRequestHandler):
                 self.send_response(200); self.send_header("Content-Type", "image/jpeg"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return
             if u.path == "/api/durum":
                 k = D.konum
-                return json_cevap(self, {"surum": SURUM, "bagli": D.bagli, "mesaj": D.bag_mesaj, "port": D.port, "demo": ARGS.demo,
+                return json_cevap(self, {"surum": SURUM, "bagli": D.bagli, "mesaj": D.bag_mesaj, "port": D.port,
                                          "seri": serial is not None, "gps": D.gps_mesaj,
                                          "konum": None if not k or time.time() - k[4] > 15 else {"lat": k[0], "lon": k[1], "acc": k[2], "uydu": k[3]}})
             if u.path == "/api/kalib":
@@ -575,17 +502,14 @@ class H(BaseHTTPRequestHandler):
                 if D.proton:
                     D.proton.dur = True
                     time.sleep(0.4)
-                if ARGS.sim or port == "SIM":
-                    D.proton = Sim()
-                elif ARGS.demo or port == "DEMO":
-                    D.proton = Demo()
-                else:
-                    if serial is None:
-                        return json_cevap(self, {"ok": False, "m": "pyserial yok: KURULUM.py'yi calistir"})
-                    D.proton = Proton(port)
+                if port in ("SIM", "DEMO"): port = ""   # B2.8: yapay veri kaldirildi, yalniz gercek cihaz
+                if serial is None:
+                    return json_cevap(self, {"ok": False, "m": "pyserial yok: KURULUM.py'yi calistir"})
+                port = port or kalib_oku().get("proton_port", "COM3")
+                D.proton = Proton(port)
                 D.port = port
                 D.proton.start()
-                if not ARGS.demo and serial and not D.gps:
+                if serial and not D.gps:
                     D.gps = Gps(kalib_oku().get("gps", "COM9")); D.gps.start()
                 return json_cevap(self, {"ok": True})
             if u.path == "/api/sayfa_kapandi":
@@ -598,10 +522,6 @@ class H(BaseHTTPRequestHandler):
                 threading.Timer(0.5, lambda: os._exit(0)).start()
                 return
             if u.path == "/api/otobul":
-                if ARGS.sim:
-                    return json_cevap(self, {"port": "SIM", "alan": 15})
-                if ARGS.demo:
-                    return json_cevap(self, {"port": "DEMO", "alan": 15})
                 if serial is None:
                     return json_cevap(self, {"port": None})
                 # 2.6.1: zaten bagli ve veri akiyorsa baglantiyi KOPARMA, ayni portu dondur
@@ -1149,7 +1069,7 @@ def main():
         threading.Timer(0.3, tarayici_ac, args=(url,)).start()
         threading.Timer(4.0, kisayol_yap).start()
     # 1.7: GPS kendi portunda (ornek COM9) HEMEN baslar; Proton'a / GPR'a dokunmaz
-    if serial is not None and not ARGS.demo and not ARGS.sim and not D.gps:
+    if serial is not None and not D.gps:
         D.gps = Gps(kalib_oku().get("gps", "COM9")); D.gps.start()
     # eski PROTON PRO / Proton Cekim (COM3'u tutuyorsa) arkada kapatilir; pencere beklemez
     threading.Thread(target=eskileri_kapat, daemon=True).start()

@@ -1127,3 +1127,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Soldaki "KÜRE+ aç": yerel /kure/ sayfası + kopru_pc.js (programın COM bağlantısını kullanır, kayıtları PROTON_CEKIMLER'e yazar, Aç'ta bilgisayardaki çekimleri listeler). İnternet varsa KURE_PLUS klasörünü siteden kendisi yeniler (yeni sürüm sonraki açılışta).
 - voxlerYukle düzeltildi: orijinal Küre .dat'ında dikey eksen Z, +180°, dolgu değeri atılır; dosya KÜRE+'da da açılır.
 - Deneme: yalnız --sim ve gerçek .dat ile. GERÇEK PROTON İLE DENENMEDİ. HP (DESKTOP-PT9UQ38) henüz güncellenmedi. Siteden kendini yenileme sandbox'ta internet kapalı olduğu için denenemedi.
+
+## s303 (29.12.2026) — GPR OTOMATİK 83, GPR VİZYON 3.54, PROTON TELEFON 3.6, KÜRE+ 4.27, PROTON BİRLEŞİK B2.8
+- KALICI KURAL (kullanıcı, BÜTÜN programlar için: GPR, Proton, GR-4, uydu): "hayal şeysi vermesin, gerçek çekimde ne aldıysa onu göstersin, varsa var yoksa yok". Programlara yapay / örnek veri üreten düğme KONMAZ.
+- Video 34458 = Proceq GS8000, Avenches Roma amfitiyatrosu (Free Path, RTK GPS). Alınan: ölçüm dilimi uydu fotoğrafının üstünde (canliAlanJs içinde cizU). Yer: 🎯 iki dokunma ya da telefon GPS + yön (±m yazar). Yer bilinmiyorsa çizilmez. Ölçek gerçek metre, köşeden çekiştirme yok. Serbest yürüyüş RTK ister, YAPILMADI.
+- ▤ Yalnız ölçülen (varsayılan açık): her hattın iki yanında 20 cm (anten 40 cm); arası boş kalır.
+- Sonuç yazısı: kırmızı eşiği + çekimin kendi oynaklığı (ortanca + 7 × sakin taraf sapması, en az 1,6×), en az iki komşu hat.
+- HATA düzeltildi: işaretler dosya adına bağlıydı (y1…y7 her yerde aynı) → parmak izi (gpIz_, gpAlanIz_). Eski işaretler (gpAlanIs_) yeni sürümde görünmez.
+- KALDIRILDI: proton.html + KÜRE+ Deneme Modu, GPR VİZYON Demo (sayfa + gpr_canli.py), PROTON BİRLEŞİK DEMO / --sim. Deneme gerekirse git geçmişindeki B2.7'den bakılır.
+- Deneme: yapay GPR (yalnız sınama betiğinde): 20 boş alan × 6 derinlik = 120 / 120 YOK; hedef 1,40 / 3,00 m yerinde. GERÇEK TORK, GERÇEK UYDU KAROSU VE GERÇEK PROTON İLE DENENMEDİ. PC'lere konmadı (bilgisayar bağlı değildi).

@@ -1,4 +1,9 @@
-GPR VIZYON 3.53 (28.12.2026) - kurulum
+GPR VIZYON 3.54 (29.12.2026) - kurulum
+
+3.54'TE YENI (29.12.2026):
+- CANLI ALAN uydu fotografinin ustunde: "Uydu ustunde" dugmesi, sonra "Alanin yeri" ile 1. hattin iki ucuna tikla.
+- "Yalniz olculen": yalniz antenin gectigi serit boyanir, hatlarin arasi doldurulmaz.
+- Ustte VAR / ZAYIF / YOK sonucu. Demo (cihazsiz yapay veri) kaldirildi.
 
 3.53'TE YENI (28.12.2026):
 - HIPERBOL araci: tepeye dokun, butun kolu kendisi izler (mavi noktalar = gercek veri). Hiz, derinlik ve boru / kup CAPI yazar

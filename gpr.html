@@ -140,7 +140,7 @@ html body #z5dKat button{padding:7px 6px!important;font-size:12px!important}html
 <body>
 <header>
   <div>
-    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 82</span></h1>
+    <h1>GPR OTOMATİK<span class="surumNo" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#1f9d55;color:#fff;font-size:12px;font-weight:700;vertical-align:middle;letter-spacing:0">Sürüm 83</span></h1>
     <div class="alt">GPR · GR-4 · Proton — ayarları kendisi okur · internetsiz çalışır</div>
   </div>
 </header>
@@ -5564,7 +5564,7 @@ var C5CSS='.c5izg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margi
    (kaç kat); ekrana göre esnetilmez, sakin yer mavi kalır. Kayıt sürerken hat içi yer iz/metreden TAHMİN (~), DURDUR'da hat boyuna göre kesinleşir. */
 (function(){
 var PC=window.ALAN_HOST||null,G=PC||window.GP_CANLI;if(!G)return;var D=G.D,A=G.A,$=function(i){return document.getElementById(i)},T=PC?document.body:$('gpTam');
-var DZ=0.05,DS=0.05,UST=0.15,S={gor:'yarim',oto:true,yon:'y',z:0.5,kal:0,es:4,boyX:0,nY:0,nX:0,sag:false};
+var DZ=0.05,DS=0.05,UST=0.15,S={gor:'yarim',oto:true,yon:'y',z:0.5,kal:0,es:4,boyX:0,nY:0,nX:0,sag:false,olc:true,uydu:false,uSay:85};
 try{Object.assign(S,JSON.parse(localStorage.getItem('gpAlan')||'{}'))}catch(e){}S.yon='y';
 function yaz(){try{localStorage.setItem('gpAlan',JSON.stringify(S))}catch(e){}}
 function vr(n,d){return (+n).toFixed(d==null?2:d).replace('.',',')}
@@ -5624,19 +5624,107 @@ function kesit(){if(!M)return;var kl=M.L.map(function(l){return l.p.kor}).sort(f
     /* hat boyunca 15 cm yumuşatma */
     var o2=new Float32Array(p.ks).fill(NaN);for(i=0;i<p.ks;i++){if(o[i]!==o[i])continue;var ss=0,w=0;for(var g=-1;g<=1;g++){var q=o[i+g];if(q===q&&q!==undefined){var ww=g?1:2;ss+=q*ww;w+=ww}}o2[i]=ss/w;hep.push(o2[i])}
     l.o=o2;l.d=d});
-  if(hep.length){hep.sort(function(a,b){return a-b});M.taban=Math.max(hep[hep.length>>1],1e-3)}else M.taban=1;M.L.forEach(function(l){for(var i=0;i<l.o.length;i++)l.o[i]/=M.taban})}
+  if(hep.length){hep.sort(function(a,b){return a-b});M.taban=Math.max(hep[hep.length>>1],1e-3)}else M.taban=1;M.L.forEach(function(l){for(var i=0;i<l.o.length;i++)l.o[i]/=M.taban});M.son=sonucHesap()}
 function setDeger(yon,dik,boyuna){ /* dik: hatlara dik konum (m), boyuna: hat boyunca → {v,d} ya da null; komşu iki hat arası doğrusal */
   var ar=M.ar,u=dik/ar-M.of,j=Math.floor(u+1e-6),f=u-j,A0=null,A1=null;for(var q=0;q<M.L.length;q++){var l=M.L[q];if(l.yon!==yon)continue;if(l.j===j)A0=l;else if(l.j===j+1)A1=l}
   var i=Math.floor(boyuna/DS),g=function(l){return l&&i>=0&&i<l.o.length&&l.o[i]===l.o[i]?l.o[i]:NaN},a=g(A0),b=g(A1);
+  if(S.olc){var da=f*ar,db=(1-f)*ar;if(a===a&&da<=.2001&&(da<=db||b!==b))return {v:a,d:A0.d[i]};if(b===b&&db<=.2001)return {v:b,d:A1.d[i]};return null} /* yalnız ölçülen: antenin eni 40 cm */
   if(a===a&&b===b)return {v:a*(1-f)+b*f,d:(f<.5?A0:A1).d[i]};if(a===a&&f<=.5)return {v:a,d:A0.d[i]};if(b===b&&f>=.5)return {v:b,d:A1.d[i]};return null}
 function deger(x,y){var a=setDeger('y',x,y),b=setDeger('x',y,x);return a&&b?(a.v>=b.v?a:b):a||b}
 function renk(v){var t=Math.max(0,Math.min(1,(v-0.8)/(S.es-0.8))),r=Math.min(1,Math.max(0,1.5-Math.abs(4*t-3))),g=Math.min(1,Math.max(0,1.5-Math.abs(4*t-2))),b=Math.min(1,Math.max(0,1.5-Math.abs(4*t-1)));return [r*255|0,g*255|0,b*255|0]}
 /* ---- çizim ---- */
 var YER=null,isaret=[],sec=null,boruAcik=false,borular=[],bcv=document.createElement('canvas');
-function anahtar(){return 'gpAlanIs_'+(D.mod==='dosya'?'d'+kaynak().map(function(h){return h.ad}).join('|').slice(0,160):(D.kimlik||0))}
-var anS='';function isOku(){var a=anahtar();if(a===anS)return;anS=a;isaret=[];borular=[];sec=null;try{var v=JSON.parse(localStorage.getItem(a)||'null');if(v){isaret=v.i||[];borular=v.b||[]}}catch(e){}}
-function isYaz(){try{localStorage.setItem(anS,JSON.stringify({i:isaret,b:borular}))}catch(e){}}
-function ciz(c,Wp,Hp,dp,resim){var g=c.getContext('2d');c.width=Math.round(Wp*dp);c.height=Math.round(Hp*dp);g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#0b0f14';g.fillRect(0,0,Wp,Hp);if(!M)return;
+/* s303: işaretler ve alanın yeri çekimin KENDİ verisine bağlı (ilk hattın parmak izi). Eskiden dosya adına bağlıydı: başka yerde çekilen y1…y7'de eski işaretler görünüyordu. */
+var bosKayit=false;
+function anahtar(){var HL=kaynak();return HL.length?'gpAlanIz_'+parmak(HL[0]):''}
+var anS=null;function isOku(){var a=anahtar();if(D.kayit&&!a)bosKayit=true;if(a===anS)return;var tasi=anS===''&&a&&bosKayit&&D.mod==='canli'&&kaynak().length===1;anS=a;if(tasi){bosKayit=false;isYaz();return}if(a)bosKayit=false;isaret=[];borular=[];sec=null;U.yer=null;U.adim=0;U.n1=null;U.mesaj='';if(!a)return;
+  try{var v=JSON.parse(localStorage.getItem(a)||'null');if(v){isaret=v.i||[];borular=v.b||[];U.yer=v.y||null}}catch(e){}}
+function isYaz(){if(!anS)return;try{localStorage.setItem(anS,JSON.stringify({i:isaret,b:borular,y:U.yer}))}catch(e){}}
+/* ===== 🛰 UYDU ÜSTÜNDE DİLİM (29.12.2026, Proceq "Free Path" görünüşü) =====
+   Uydu fotoğrafı yalnız altlıktır; renk yalnız GPR ölçümünden gelir. Alanın yeri: 1. hattın başına ve sonuna dokunarak ya da telefon GPS'i + yönü ile. Yeri bilinmeyen alan çizilmez.
+   Ölçek gerçek metredir; resim köşelerden çekiştirilmez. */
+var CEV=40075016.686,U={img:{},mx:null,my:null,z:12,yer:null,adim:0,n1:null,mesaj:''};
+function mer(lat,lon){var s=Math.sin(lat*Math.PI/180);return [(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]}
+function geo(a,b){return [Math.atan(Math.sinh(Math.PI*(1-2*b)))*180/Math.PI,a*360-180]}
+function mB(b){return CEV*Math.cos(geo(0,b)[0]*Math.PI/180)} /* 1 birim kaç metre */
+/* çekimin kendi parmak izi: ilk hattın iz sayısı + sinyal örneği (SGY'ye yazılıp geri açılınca ölçek biraz değişir → ilinti ile karşılaştırılır) */
+function parmak(h){var z=h.izler||[],n=z.length;if(n<5)return '0';if(h._fp&&h._fp[0]===n)return h._fp[1];var V=[],T0=48,K0=12;for(var i=0;i<T0;i++)for(var k=0;k<K0;k++)V.push(z[Math.floor((i+.5)/T0*n)][Math.min(z[0].length-1,60+k*28)]);
+  for(k=0;k<K0;k++){var o=0;for(i=0;i<T0;i++)o+=V[i*K0+k];o/=T0;for(i=0;i<T0;i++)V[i*K0+k]=Math.round(V[i*K0+k]-o)}
+  var ad='gpIz_'+n,L=[];try{L=JSON.parse(localStorage.getItem(ad)||'[]')}catch(e){}var b=-1;L.forEach(function(q,x){var ab=0,aa=0,bb=0;for(var t=0;t<V.length;t++){ab+=V[t]*q[t];aa+=V[t]*V[t];bb+=q[t]*q[t]}if(aa&&bb&&ab/Math.sqrt(aa*bb)>.95)b=x});
+  if(b<0){b=L.length;L.push(V);try{localStorage.setItem(ad,JSON.stringify(L))}catch(e){}}Object.defineProperty(h,'_fp',{value:[n,n+'_'+b],writable:true,configurable:true,enumerable:false});return h._fp[1]}
+function gpsYer(){if(PC||D.mod!=='canli'||(U.yer&&U.yer.kay!=='gps'))return;var k=D.konumBas,a=D.yonGps!=null?D.yonGps:D.yonBas;if(!k||a==null||!isFinite(a)||!(D.kayit||(D.hatlar||[]).length))return;
+  if(U.yer&&U.yer.lat===k.lat&&U.yer.aci===a)return;U.yer={lat:k.lat,lon:k.lon,aci:a,kay:'gps',acc:k.acc||0};var m=mer(k.lat,k.lon);U.mx=m[0];U.my=m[1];if(anS)isYaz()}
+function sagmi(){return !!S.sag===!!S.ustB?1:-1} /* +x, yürüme yönünün sağında mı */
+function cerceve(){var y=U.yer;if(!y||!M)return null;var m=mer(y.lat,y.lon),t=mB(m[1]),r=y.aci*Math.PI/180,q=sagmi(),yx=Math.sin(r),yy=Math.cos(r),xx=q*Math.cos(r),xy=-q*Math.sin(r);
+  return {ab:function(x,v){return [m[0]+(x*xx+v*yx)/t,m[1]-(x*xy+v*yy)/t]},ters:function(a,b){var e=(a-m[0])*t,n=-(b-m[1])*t;return {x:e*xx+n*xy,y:e*yx+n*yy}}}}
+function gorunum(Wp,Hp){if(U.mx==null){var v=null;try{v=JSON.parse(localStorage.getItem('gpUydu')||'null')}catch(e){}var k=U.yer||(!PC&&D.konumBas)||null,m=k?mer(k.lat,k.lon):v?[v.x,v.y]:mer(41.31,69.27);U.mx=m[0];U.my=m[1];U.z=k?U.z:v?v.z:.02}
+  var f=U.z*mB(U.my);return {f:f,s:function(p){return [Wp/2+(p[0]-U.mx)*f,Hp/2+(p[1]-U.my)*f]},g:function(px,py){return [U.mx+(px-Wp/2)/f,U.my+(py-Hp/2)/f]}}}
+var uT=0;function uTekrar(){clearTimeout(uT);uT=setTimeout(function(){if(S.uydu&&acik())cizE()},60)}
+function karoAl(z,x,y){var n=Math.pow(2,z);if(y<0||y>=n)return null;x=((x%n)+n)%n;var k=z+'/'+y+'/'+x,im=U.img[k];if(im)return im;im=U.img[k]=new Image();im.crossOrigin='anonymous';im.onload=function(){im._ok=1;uTekrar()};im.onerror=function(){im._h=1;uTekrar()};
+  var kok='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+k,url=kok+'?blankTile=false';
+  if(PC&&typeof karoGetir==='function')karoGetir(url).then(function(r){return r||(navigator.onLine===false?karoOku(kok).then(function(b){return b?{blob:b}:null}):null)}).then(function(r){if(r&&r.blob)im.src=URL.createObjectURL(r.blob);else{im._h=1;uTekrar()}}).catch(function(){im._h=1});
+  else im.src=url;return im}
+function karoCiz(g,G0,Wp,Hp){var z=Math.max(2,Math.min(19,Math.round(Math.log2(G0.f/256)))),n=Math.pow(2,z),a=G0.g(0,0),b=G0.g(Wp,Hp),var0=0,top=0;
+  for(var ty=Math.floor(a[1]*n);ty<=Math.floor(b[1]*n);ty++)for(var tx=Math.floor(a[0]*n);tx<=Math.floor(b[0]*n);tx++){if(ty<0||ty>=n)continue;top++;var p=G0.s([tx/n,ty/n]),w=G0.f/n;
+    for(var u=0;u<=6&&z-u>=2;u++){var im=karoAl(z-u,tx>>u,ty>>u);if(im&&im._ok){var q=im.width/(1<<u),m=(1<<u)-1;g.drawImage(im,(tx&m)*q,(ty&m)*q,q,q,p[0],p[1],w+.6,w+.6);var0++;break}if(im&&!im._h)break}}
+  U.eksik=top>0&&!var0;var ks=Object.keys(U.img);if(ks.length>500)ks.slice(0,200).forEach(function(k){delete U.img[k]})}
+function cizU(c,Wp,Hp,dp,resim){var g=c.getContext('2d');c.width=Math.round(Wp*dp);c.height=Math.round(Hp*dp);g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#0b0f14';g.fillRect(0,0,Wp,Hp);gpsYer();
+  var G0=gorunum(Wp,Hp),K=cerceve(),f=resim?14:PC?13:10;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';karoCiz(g,G0,Wp,Hp);YER={uydu:G0,K:K};g.textBaseline='middle';g.font='600 '+f+'px system-ui';
+  if(K&&M){var R=function(x,y){return G0.s(K.ab(x,y))},p0=R(0,0),px=R(M.W,0),py=R(0,M.H);
+    var res=Math.max(DS,Math.sqrt(M.W*M.H/40000)),nx=Math.max(2,Math.round(M.W/res)),ny=Math.max(2,Math.round(M.H/res));bcv.width=nx;bcv.height=ny;var bg=bcv.getContext('2d'),im=bg.createImageData(nx,ny);
+    for(var j=0;j<ny;j++)for(var i=0;i<nx;i++){var r=deger((i+.5)/nx*M.W,(j+.5)/ny*M.H);if(!r)continue;var cc=renk(r.v),o=(j*nx+i)*4;im.data[o]=cc[0];im.data[o+1]=cc[1];im.data[o+2]=cc[2];im.data[o+3]=255}
+    bg.putImageData(im,0,0);g.save();g.globalAlpha=Math.max(.1,Math.min(1,(S.uSay||85)/100));g.transform((px[0]-p0[0])/nx,(px[1]-p0[1])/nx,(py[0]-p0[0])/ny,(py[1]-p0[1])/ny,p0[0],p0[1]);g.drawImage(bcv,0,0);g.restore();
+    var cz=function(P,renkS,kal,das){g.strokeStyle=renkS;g.lineWidth=kal;g.setLineDash(das||[]);g.beginPath();P.forEach(function(q,i){i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])});g.stroke();g.setLineDash([])};
+    var pq=R(M.W,M.H);cz([p0,px,pq,py,p0],'rgba(255,255,255,.75)',1,[5,4]);
+    var no=function(x,y,t,b,z){var q=R(x,y);g.fillStyle=b;g.beginPath();g.arc(q[0],q[1],f*.8,0,7);g.fill();g.fillStyle=z;g.textAlign='center';g.fillText(t,q[0],q[1]+.5)};
+    M.L.forEach(function(l){var d=(l.j+M.of)*M.ar,b=l.p.boy;cz(l.yon==='y'?[R(d,0),R(d,b)]:[R(0,d),R(b,d)],'rgba(255,255,255,.45)',1)});
+    var ar=Math.hypot(px[0]-p0[0],px[1]-p0[1])/M.W*M.ar,ad=Math.max(1,Math.ceil(f*2/Math.max(.01,ar)));for(i=0;i<M.nY;i+=ad)no((i+M.of)*M.ar,-f*1.2/U.z,i+1,'#fff','#0b0f14');for(i=0;i<M.nX;i+=ad)no(-f*1.2/U.z,(i+M.of)*M.ar,i+1,'#cbd5e1','#0b0f14');
+    borular.forEach(function(b){if(b.length>1){var P=b.map(function(q){return R(q.x,q.y)});cz(P,'#422006',7);cz(P,'#fde047',4)}});
+    isaret.forEach(function(p,i){var q=R(p.x,p.y);g.fillStyle='#f59e0b';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],f*.85,0,7);g.fill();g.stroke();g.fillStyle='#111';g.textAlign='center';g.fillText(i+1,q[0],q[1]+.5);var t=Math.round(p.d*100)+' cm',w=g.measureText(t).width+6;g.fillStyle='rgba(0,0,0,.72)';g.fillRect(q[0]+f,q[1]-f*.75,w,f*1.5);g.fillStyle='#fff';g.textAlign='left';g.fillText(t,q[0]+f+3,q[1]+.5)});
+    if(sec&&!resim){var s=R(sec.x,sec.y);cz([[s[0]-11,s[1]],[s[0]+11,s[1]]],'#fff',2);cz([[s[0],s[1]-11],[s[0],s[1]+11]],'#fff',2)}
+    if(M.canli&&!resim){var q=M.canli,d=(q.j+M.of)*M.ar,k=q.yon==='y'?R(d,q.s):R(q.s,d);g.fillStyle='#22d3ee';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(k[0],k[1],7,0,7);g.fill();g.stroke()}}
+  if(U.n1&&!resim){var n1=G0.s(U.n1);g.fillStyle='#facc15';g.strokeStyle='#111';g.lineWidth=2;g.beginPath();g.arc(n1[0],n1[1],7,0,7);g.fill();g.stroke()}
+  var st=[.5,1,2,5,10,20,50,100,200,500,1000,5000,20000].find(function(s){return s*U.z>=50})||100000,yb=resim?Hp-72:26,sx=Wp-14;g.strokeStyle='#fff';g.fillStyle='#fff';g.lineWidth=2.5;g.beginPath();g.moveTo(sx-st*U.z,yb);g.lineTo(sx,yb);g.stroke();g.textAlign='right';g.shadowColor='#000';g.shadowBlur=4;g.fillText(st>=1000?st/1000+' km':vr(st,st<1?1:0)+' m',sx,yb-11);g.fillText('Uydu: Esri',sx,yb+12);
+  g.textAlign='center';g.fillText('K',18,12);g.shadowBlur=0;g.beginPath();g.moveTo(18,20);g.lineTo(24,38);g.lineTo(18,33);g.lineTo(12,38);g.closePath();g.fill();
+  if(resim){g.textAlign='left';g.fillStyle='rgba(0,0,0,.72)';g.fillRect(0,Hp-44,Wp,44);g.fillStyle='#fff';g.font='700 15px system-ui';g.fillText((A.ad||'GPR')+' · '+derYazi()+' · hat arası '+A.aralik+' cm · '+(S.olc?'yalnız ölçülen şerit':'hat arası ara değer')+' · '+(U.yer?(U.yer.kay==='gps'?'yer: telefon GPS ±'+Math.round(U.yer.acc)+' m':'yer: elle'):'yer yok'),52,Hp-30);g.font='500 13px system-ui';g.fillText((M&&M.son?M.son.t+' · ':'')+'kırmızı ≥ '+vr(S.es,1)+'× yansıma gücü',52,Hp-12)}}
+/* VAR / ZAYIF / YOK: seçili derinlikte yansıma kaç yerde. İki eşik: kırmızı eşiği (S.es kat) ve bu çekimin KENDİ oynaklığı (ortanca + 7 × sakin tarafın sapması, en az 1,6 kat).
+   En az iki komşu hatta görünen sayılır; tek hatta kalan "tek hat" yazılır. Saf gürültüde YOK demesi ve zayıf hedefi YOK saymaması denendi. */
+function kume(es){var K=[],v=0,s=0;M.L.forEach(function(l){var b=-1;for(var i=0;i<=l.o.length;i++){var e=i<l.o.length&&l.o[i]>=es;if(e&&b<0)b=i;if(!e&&b>=0){if(i-b>=3)K.push({y:l.yon,j:l.j,a:b*DS,b:i*DS,g:K.length});b=-1}}});
+  var kok=function(i){while(K[i].g!==i)i=K[i].g;return i};K.forEach(function(p,i){for(var q=0;q<i;q++){var o=K[q];if(o.y===p.y&&Math.abs(o.j-p.j)<=1&&p.a<o.b+.3&&o.a<p.b+.3){var x=kok(q),y=kok(i);K[y].g=x}}});
+  var G2={};K.forEach(function(p,i){var k=kok(i);(G2[k]=G2[k]||{})[p.j]=1});Object.keys(G2).forEach(function(k){Object.keys(G2[k]).length>1?v++:s++});return {v:v,s:s}}
+function sonucHesap(){var r={t:'',c:'#334155'};if(!M||!M.L.length)return r;if(S.kal&&M.kor>UST&&S.z-S.kal/2<M.kor-.03){r.t='ÖLÇÜLEMEZ · antenin kendi sinyali';r.c='#b45309';return r}
+  var a=[];M.L.forEach(function(l){for(var i=0;i<l.o.length;i++)if(l.o[i]===l.o[i])a.push(l.o[i])});if(a.length<20)return r;a.sort(function(x,y){return x-y});var m=a[a.length>>1],sp=(m-a[a.length>>2])*1.4826, /* yalnız sakin taraftan ölçülür: büyük hedef kendi eşiğini yükseltmesin */
+    ez=Math.min(.8+.5*(S.es-.8),Math.max(1.6,m+7*sp)),g=kume(S.es) /* ekranda yeşil-sarı görünen yer sayıya da girer */,z=ez<S.es?kume(ez):{v:0,s:0};r.ez=ez;
+  if(g.v){r.t='VAR · '+g.v+' yerde güçlü yansıma'+(z.v>g.v?' + '+(z.v-g.v)+' zayıf':'');r.c='#b91c1c'}
+  else if(z.v){r.t='ZAYIF · '+z.v+' yerde yansıma';r.c='#a16207'}
+  else if(g.s||z.s){r.t='TEK HATTA · '+Math.max(g.s,z.s)+' iz, komşu hatlarda yok';r.c='#b45309'}
+  else{r.t='YOK · bu derinlikte yansıma yok';r.c='#15803d'}return r}
+/* dokunma: tek parmak kaydırır, iki parmak yakınlaştırır, kısa dokunma seçer / yer koyar */
+var prm={},tas=null;function konumE(e){var c=$('caCv'),r=c.getBoundingClientRect(),don=!PC&&T.classList.contains('acik')&&matchMedia('(orientation: portrait)').matches;return don?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]}
+function gSakla(){try{localStorage.setItem('gpUydu',JSON.stringify({x:U.mx,y:U.my,z:U.z}))}catch(e){}}
+function yakin(p,k){var c=$('caCv'),G0=gorunum(c.offsetWidth,c.offsetHeight),a=G0.g(p[0],p[1]);U.z=Math.max(.0005,Math.min(120,U.z*k));var G1=gorunum(c.offsetWidth,c.offsetHeight),b=G1.g(p[0],p[1]);U.mx+=a[0]-b[0];U.my+=a[1]-b[1];gSakla();cizE()}
+function uBas(e){try{$('caCv').setPointerCapture(e.pointerId)}catch(x){}prm[e.pointerId]=konumE(e);var n=Object.keys(prm).length;if(n===1)tas={b:prm[e.pointerId],o:0};else if(tas)tas.o=1}
+function uOyna(e){if(!S.uydu||!prm[e.pointerId])return;var y=konumE(e),k=Object.keys(prm),o=prm[e.pointerId];if(k.length===1){if(!tas.o&&Math.hypot(y[0]-tas.b[0],y[1]-tas.b[1])<8)return;if(!tas.o){tas.o=1;o=tas.b}var f=gorunum(1,1).f;U.mx-=(y[0]-o[0])/f;U.my-=(y[1]-o[1])/f;prm[e.pointerId]=y;cizE()}
+  else if(k.length===2){var d=prm[k[0]==e.pointerId?k[1]:k[0]],u0=Math.hypot(o[0]-d[0],o[1]-d[1]),u1=Math.hypot(y[0]-d[0],y[1]-d[1]);prm[e.pointerId]=y;if(u0>5&&u1>5)yakin([(y[0]+d[0])/2,(y[1]+d[1])/2],u1/u0)}}
+function uBirak(e){if(!prm[e.pointerId])return;var son0=Object.keys(prm).length===1;delete prm[e.pointerId];if(!son0||!S.uydu)return;gSakla();var t=tas;tas=null;if(e.type==='pointercancel'||!t||t.o)return;var c=$('caCv'),G0=gorunum(c.offsetWidth,c.offsetHeight),p=G0.g(t.b[0],t.b[1]);
+  if(U.adim===1){U.n1=p;U.adim=2;U.mesaj='Şimdi 1. hattın BİTTİĞİ uca dokun';cizE();return}
+  if(U.adim===2){var m=mB(p[1]),ex=(p[0]-U.n1[0])*m,ny=-(p[1]-U.n1[1])*m,u=Math.hypot(ex,ny);if(u<.3)return;var X1=M&&M.L.length&&!M.L.some(function(l){return l.yon==='y'}),ilk=M&&M.L.filter(function(l){return l.j===0&&l.yon===(X1?'x':'y')})[0],az=Math.atan2(ex,ny)*180/Math.PI,q=sagmi();yerKoy(U.n1,(az-(X1?90*q:0)+720)%360,X1);
+    var b=ilk&&!ilk.canli?ilk.p.boy:0;U.adim=0;U.n1=null;U.mesaj='Yer konuldu. Dokunduğun iki uç arası '+vr(u,1)+' m'+(b?', hat boyu '+vr(b,1)+' m'+(Math.abs(u-b)>Math.max(1,b*.15)?' ⚠ uymuyor, uçları kontrol et':''):'');cizE();return}
+  U.mesaj='';var K=cerceve();if(!K||!M){sec=null;cizE();return}var v=K.ters(p[0],p[1]);if(v.x<0||v.y<0||v.x>M.W||v.y>M.H){sec=null;cizE();return}if(boruAcik){var rr=deger(v.x,v.y);borular[borular.length-1].push({x:v.x,y:v.y,d:rr?rr.d:0});isYaz()}else sec=v;cizE()}
+function yerKoy(p,aci,x1){var r=aci*Math.PI/180,q=sagmi(),k=M?M.of*M.ar:0,t=mB(p[1]),e=x1?Math.sin(r):q*Math.cos(r),n=x1?Math.cos(r):-q*Math.sin(r),ll=geo(p[0]-k*e/t,p[1]+k*n/t);U.yer={lat:ll[0],lon:ll[1],aci:aci,kay:'el',acc:0};isYaz()}
+function sigdir(){var K=cerceve();if(!K)return;var c=$('caCv'),P=[[0,0],[M.W,0],[0,M.H],[M.W,M.H]].map(function(q){return K.ab(q[0],q[1])}),a=P.map(function(p){return p[0]}),b=P.map(function(p){return p[1]}),x0=Math.min.apply(null,a),x1=Math.max.apply(null,a),y0=Math.min.apply(null,b),y1=Math.max.apply(null,b);U.mx=(x0+x1)/2;U.my=(y0+y1)/2;var t=mB(U.my);U.z=Math.max(.5,Math.min(120,.72*Math.min(c.offsetWidth/Math.max(1,(x1-x0)*t),c.offsetHeight/Math.max(1,(y1-y0)*t))));gSakla()}
+function uyduKur(){var dk=pan.querySelector('.caD'),ek=function(id,yazi,ad,fn){var b=document.createElement('button');b.id=id;b.title=ad;b.textContent=PC?yazi+' '+ad:yazi;b.onclick=fn;dk.insertBefore(b,$('caIs'));return b};
+  ek('caUyd','🛰','Uydu üstünde',function(){S.uydu=!S.uydu;U.adim=0;U.n1=null;U.mesaj='';sec=null;yaz();if(S.uydu){yenile();gpsYer();if(U.yer)sigdir()}yenile()});
+  ek('caYer','🎯','Alanın yeri',function(){if(!S.uydu){S.uydu=true;yaz()}U.adim=U.adim?0:1;U.n1=null;U.mesaj=U.adim?'1. hattın BAŞLADIĞI uca dokun':'';yenile()});
+  ek('caOlc',PC?'▤':'▤','Yalnız ölçülen',function(){S.olc=!S.olc;yaz();cizE()});
+  var r=document.createElement('div');r.id='caSon';r.style.cssText='position:absolute;left:50%;transform:translateX(-50%);top:4px;z-index:1;pointer-events:none;color:#fff;font-weight:800;border-radius:8px;padding:3px 10px;white-space:nowrap;font-size:'+(PC?15:11)+'px';pan.querySelector('.caH').appendChild(r);
+  var c=$('caCv');c.addEventListener('pointermove',uOyna);c.addEventListener('pointerup',uBirak);c.addEventListener('pointercancel',uBirak);c.addEventListener('wheel',function(e){if(!S.uydu)return;e.preventDefault();yakin(konumE(e),e.deltaY<0?1.25:.8)},{passive:false})}
+function uyduArac(){$('caUyd').classList.toggle('on',!!S.uydu);$('caYer').classList.toggle('on',U.adim>0);$('caOlc').classList.toggle('on',!!S.olc);var r=$('caSon'),s=M&&M.son;r.style.display=s&&s.t?'':'none';if(s){r.textContent=s.t+(D.kayit?' (şimdiye kadar)':'');r.style.background=s.c}}
+function uyduBilgi(){if(!S.uydu)return '';if(U.mesaj)return U.mesaj;if(U.eksik)return navigator.onLine===false?'İnternet yok: bu yerin uydu resmi kayıtlı değil. Ölçüm yine kaydedilir.':'Uydu resmi yükleniyor…';if(!U.yer)return 'Alanın yeri seçilmedi: haritada yeri bul → 🎯 → 1. hattın iki ucuna dokun';if(!sec&&!D.kayit&&U.yer.kay==='gps')return 'Yer telefon GPS\'inden (±'+Math.round(U.yer.acc)+' m) · kesin yer için 🎯';return ''}
+function uyduAyar(p){var d=document.createElement('div');d.innerHTML='<label>🛰 Renk görünürlüğü <input type="number" id="caUs" min="10" max="100" step="5"> %</label><label>Haritada git (enlem, boylam) <input id="caUg" style="flex:1;min-width:120px;background:#0d1520;color:#fff;border:1px solid #3a4b60;border-radius:7px;padding:6px" placeholder="38.8391, 66.5749"></label><label>Hat yönü (0 kuzey, 90 doğu) <input type="number" id="caUa" step="1" min="0" max="359"> °</label>';p.appendChild(d);
+  $('caUs').value=S.uSay||85;$('caUs').onchange=function(){S.uSay=Math.max(10,Math.min(100,+this.value||85));yaz();cizE()};$('caUa').value=U.yer?Math.round(U.yer.aci):'';$('caUa').onchange=function(){if(!U.yer||this.value==='')return;U.yer.aci=((+this.value%360)+360)%360;U.yer.kay='el';isYaz();cizE()};
+  $('caUg').onchange=function(){var m=/(-?\d+(?:[.]\d+)?)\s*[,; ]\s*(-?\d+(?:[.]\d+)?)/.exec(this.value);if(!m||Math.abs(+m[1])>85||Math.abs(+m[2])>180)return;var q=mer(+m[1],+m[2]);U.mx=q[0];U.my=q[1];U.z=Math.max(U.z,6);S.uydu=true;yaz();gSakla();p.style.display='none';yenile()}}
+function ciz(c,Wp,Hp,dp,resim){if(S.uydu){cizU(c,Wp,Hp,dp,resim);return}var g=c.getContext('2d');c.width=Math.round(Wp*dp);c.height=Math.round(Hp*dp);g.setTransform(dp,0,0,dp,0,0);g.fillStyle='#0b0f14';g.fillRect(0,0,Wp,Hp);if(!M)return;
   var sol=resim?52:PC?48:34,ust=resim?88:PC?32:22,sagB=resim?34:PC?34:24,alt=resim?66:PC?64:38,sc=Math.min((Wp-sol-sagB)/M.W,(Hp-ust-alt)/M.H),pw=M.W*sc,ph=M.H*sc,ox=sol+(Wp-sol-sagB-pw)/2,oy=ust+(Hp-ust-alt-ph)/2,X=function(x){return ox+(S.sag?M.W-x:x)*sc},Y=function(y){return S.ustB?oy+y*sc:oy+ph-y*sc};
   if(!resim)YER={ox:ox,oy:oy,pw:pw,ph:ph,sc:sc};
   g.fillStyle='#151b23';g.fillRect(ox,oy,pw,ph);
@@ -5698,13 +5786,13 @@ function ac(g){S.gor=g||S.gor;if(PC){pan.classList.add('pcAcik');document.body.c
 function kapat(){dur();if(PC){pan.classList.remove('pcAcik');document.body.classList.remove('caVar');return}T.classList.remove('caYarim','caTam');yerlestir()}
 function arac(){$('caYon').textContent=(S.yon==='x'?'↔X':'↕Y')+(PC?' hattı':'');if(PC){$('caKy').textContent=D.kayit?'■ DURDUR (R)':'● KAYIT (R)';$('caKy').classList.toggle('on',!!D.kayit);$('caTam').textContent=S.gor==='tam'?'◫ Radar göster':'⛶ Radar gizle'}$('caYon').classList.toggle('on',S.yon==='x');$('caBoru').classList.toggle('on',boruAcik);$('caOyn').textContent=(oyn?'⏹':'▶')+(PC?(oyn?' Dur':' Baştan oynat'):'');$('caKal').textContent=S.kal?'≡ '+Math.round(S.kal*100)+' cm':'≡ Hepsi';
   var zm=M&&M.kz?Math.max(1,M.kz*DZ):5;$('caZ').max=zm;if(S.z>zm)S.z=zm;$('caZ').value=S.z;$('caZ').disabled=!S.kal;$('caZy').textContent=S.kal?derYazi():(M&&M.kor>UST?vr(M.kor)+' m altı':'tüm derinlik')}
-function bilgi(){var t='';if(!M||!M.L.length)t=PC?PC.bos():'● KAYIT → yürü: alan yürüdükçe boyanır';
+function bilgi(){var t='',ub=uyduBilgi();if(ub)t=ub;else if(!M||!M.L.length)t=PC?PC.bos():'● KAYIT → yürü: alan yürüdükçe boyanır';
   else if(sec){var r=deger(sec.x,sec.y);t='x '+vr(PC&&S.sag?M.W-sec.x:sec.x)+' m · y '+vr(PC&&S.ustB?M.H-sec.y:sec.y)+' m · '+(r?vr(r.v,1)+'× · en güçlü '+vr(r.d)+' m':'ölçüm yok')}
   else if(M.canli)t=M.canli.ad+' · '+(M.canli.kesin?'':'~')+vr(M.canli.ters?M.canli.boy-M.canli.s:M.canli.s,1)+' / '+vr(M.canli.boy,1)+' m';
   else if(S.kal&&M.kor>UST&&S.z-S.kal/2<M.kor-.03)t='⚠ İlk '+Math.round(M.kor*100)+' cm antenin kendi sinyali: buradaki kırmızı hedef sayılmaz';
   else t=M.nX&&M.nY?'Y + X ızgara · v='+vr(M.v)+' m/ns':'v='+vr(M.v)+' m/ns · hatla aynı yönde giden boru için ↔X hatları da çek';
   $('caBil').innerHTML='<span></span>';$('caBil').firstChild.textContent=t}
-function cizE(){var c=$('caCv');if(!c.offsetWidth)return;ciz(c,c.offsetWidth,c.offsetHeight,Math.min(3,devicePixelRatio||1));arac();bilgi();if(PC)radCiz()}
+function cizE(){var c=$('caCv');if(!c.offsetWidth)return;ciz(c,c.offsetWidth,c.offsetHeight,Math.min(3,devicePixelRatio||1));arac();uyduArac();bilgi();if(PC)radCiz()}
 function yenile(){if(!acik())return;isOku();topla();cizE()}
 /* oynatma: kayıtlı hatları sanki şimdi çekiliyormuş gibi doldurur */
 function dur(){if(oyn){clearInterval(oyn.t);oyn=null}}
@@ -5718,16 +5806,17 @@ $('caIs').onclick=function(){if(!sec){$('caBil').innerHTML='<span>Önce haritada
 $('caBoru').onclick=function(){boruAcik=!boruAcik;if(boruAcik)borular.push([]);else if(borular.length&&borular[borular.length-1].length<2)borular.pop();isYaz();cizE();if(boruAcik)$('caBil').innerHTML='<span>Borunun üstündeki noktalara sırayla dokun, bitince yine 〰</span>'};
 $('caSil').onclick=function(){var b=borular[borular.length-1];if(b&&(boruAcik||!isaret.length)){b.pop();if(b.length<2&&!boruAcik)borular.pop()}else isaret.pop();isYaz();cizE()};
 $('caOyn').onclick=oynat;
-$('caCv').addEventListener('pointerdown',function(e){if(!M||!YER)return;var c=this,r=c.getBoundingClientRect(),don=!PC&&T.classList.contains('acik')&&matchMedia('(orientation: portrait)').matches,px=don?e.clientY-r.top:e.clientX-r.left,py=don?r.right-e.clientX:e.clientY-r.top;
+$('caCv').addEventListener('pointerdown',function(e){if(S.uydu){uBas(e);return}if(!M||!YER||YER.uydu)return;var c=this,r=c.getBoundingClientRect(),don=!PC&&T.classList.contains('acik')&&matchMedia('(orientation: portrait)').matches,px=don?e.clientY-r.top:e.clientX-r.left,py=don?r.right-e.clientX:e.clientY-r.top;
   var x=(px-YER.ox)/YER.sc,y=(YER.oy+YER.ph-py)/YER.sc;if(S.sag)x=M.W-x;if(S.ustB)y=M.H-y;if(x<0||y<0||x>M.W||y>M.H){sec=null;cizE();return}if(boruAcik){var rr=deger(x,y);borular[borular.length-1].push({x:x,y:y,d:rr?rr.d:0});isYaz()}else sec={x:x,y:y};cizE()});
-$('caPng').onclick=function(){if(!M||!M.L.length)return;var W=1500,H=Math.max(700,Math.min(2200,Math.round((W-58)*M.H/M.W+120))),c=document.createElement('canvas');ciz(c,W,H,2,true);
-  c.toBlob(async function(b){var t=new Date(),ad=(A.ad||'GPR').replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g,'_')+'_ALAN_'+(S.kal?Math.round(S.z*100)+'cm':'TUM_DERINLIK')+'_'+t.toISOString().slice(0,10)+'_'+String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0')+'.png',f=new File([b],ad,{type:'image/png'});
+$('caPng').onclick=function(){if(!M||!M.L.length)return;var W=1500,H=S.uydu?1100:Math.max(700,Math.min(2200,Math.round((W-58)*M.H/M.W+120))),c=document.createElement('canvas');{var _z=U.z;if(S.uydu)U.z*=Math.min(W/$('caCv').offsetWidth,H/$('caCv').offsetHeight);ciz(c,W,H,2,true);U.z=_z;if(S.uydu)cizE()}
+  c.toBlob(async function(b){var t=new Date(),ad=(A.ad||'GPR').replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g,'_')+'_ALAN_'+(S.uydu?'UYDU_':'')+(S.kal?Math.round(S.z*100)+'cm':'TUM_DERINLIK')+'_'+t.toISOString().slice(0,10)+'_'+String(t.getHours()).padStart(2,'0')+'.'+String(t.getMinutes()).padStart(2,'0')+'.png',f=new File([b],ad,{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=ad;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)},'image/png')};
 $('caAyB').onclick=function(){var p=$('caAy');if(p.style.display==='block'){p.style.display='none';return}p.style.display='block';
   p.innerHTML=(PC?'<div style="margin-bottom:6px;color:#94a3b8">Desen, köşe, hat boyu ve hat arası programın kendi ayarlarından gelir.</div>':'')+'<label>Y hat boyu <input type="number" data-a="boy" step="0.5" min="0"> m</label><label>X hat boyu <input type="number" data-s="boyX" step="0.5" min="0"> m (0 = Y hatlarının genişliği)</label><label>Hat arası <input type="number" data-a="aralik" step="5" min="5"> cm</label><label>Planlanan Y hattı <input type="number" data-s="nY" min="0"> X hattı <input type="number" data-s="nX" min="0"></label><label>Desen <select data-a="desen"><option value="zigzag">Zigzag</option><option value="paralel">Paralel</option></select></label><label>Başlangıç <select data-s="sag"><option value="">Sol alt köşe</option><option value="1">Sağ alt köşe</option></select></label><label>Kırmızı eşiği <input type="number" data-s="es" step="0.5" min="1.5" max="12"> kat</label><label><input type="checkbox" data-s="oto"> KAYIT\'ta kendiliğinden açılsın</label>';
   p.querySelectorAll('[data-a],[data-s]').forEach(function(e){var o=e.dataset.a?A:S,k=e.dataset.a||e.dataset.s;if(e.type==='checkbox')e.checked=o[k];else e.value=k==='sag'?(o[k]?'1':''):o[k];
     e.onchange=function(){o[k]=e.type==='checkbox'?e.checked:k==='sag'?!!e.value:k==='desen'?e.value:Math.max(+e.min||0,parseFloat(String(e.value).replace(',','.'))||0);if(o===A){try{localStorage.setItem('gpCanliAyar',JSON.stringify(A))}catch(x){}}else yaz();yenile()}})};
+uyduKur();{var _ay=$('caAyB').onclick;$('caAyB').onclick=function(){_ay();var p=$('caAy');if(p.style.display==='block')uyduAyar(p)}}
 p_gizle();
 function p_gizle(){if(!PC)return;var o=$('caAyB').onclick;$('caAyB').onclick=function(){o();var p=$('caAy');['[data-a=boy]','[data-a=aralik]','[data-a=desen]','[data-s=sag]'].forEach(function(q){var e=p.querySelector(q);if(e)e.closest('label').style.display='none'})}}
 var yz=PC?null:document.querySelector('#gpTam .gp-yuz');if(yz){var b=document.createElement('button');b.id='gp_alan';b.title='Canlı alan: üstten renkli harita';b.textContent='▦';b.style.cssText='border-color:#ef4444;color:#fff;background:linear-gradient(135deg,#1d4ed8,#22c55e,#facc15,#dc2626)';b.onclick=function(){S.oto=true;ac()};yz.insertBefore(b,yz.firstChild)}
@@ -5735,7 +5824,7 @@ if(!PC)$('gp_kapat').addEventListener('click',dur);
 /* canlı döngü */
 var son='',kO=false;setInterval(function(){if(!PC&&!T.classList.contains('acik'))return;if(D.kayit&&!kO){kO=true;dur();sec=null;if(S.oto&&!acik())ac()}if(!D.kayit)kO=false;if(!acik()||oyn)return;
   var a=[D.kayit?(D.kayitIzler||[]).length:-1,D.mod,D.dosyaKimlik,kaynak().length,A.aralik,A.desen,A.boy,G.hiz(),D.kimlik,S.yon].join('|');if(a!==son){son=a;yenile()}},300);
-window.CALAN={genislik:function(){return boyX(duzen(D.hatlar||[]).ny)},acik:acik,ac:ac,kapat:kapat,yenile:yenile,oynat:oynat,deger:deger,S:S,M:function(){return M},
+window.CALAN={genislik:function(){return boyX(duzen(D.hatlar||[]).ny)},acik:acik,ac:ac,kapat:kapat,yenile:yenile,oynat:oynat,deger:deger,S:S,U:U,M:function(){return M},
   yeniHat:function(){var y=yonu(),n=0;(D.hatlar||[]).forEach(function(h){if((h.yon==='x'?'x':'y')===y)n++});return {yon:y,sira:n+1,ad:y+(n+1),boy:y==='x'?boyX(duzen(D.hatlar||[]).ny):0}},
   tekYon:function(HL){var d=duzen(HL),y=d.L.filter(function(q){return q.yon==='y'});return (y.length?y:d.L).map(function(q){return q.h})}};
 })();
