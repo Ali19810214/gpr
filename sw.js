@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s301 (28.12.2026): KÜRE+ 4.25 — .dat birebir çizim, yön +180° düzeltme, her gösterge bakılan yöne göre.
 // s300 (28.12.2026): KÜRE+ 4.24 — renk ve İnterpolasyon Düz Küre’de, 3D Küre’de, kayıt resminde de.
 // s299 (28.12.2026): KÜRE+ 4.23 — orijinal Küre renk şeritleri.
 // s298 (28.12.2026): KÜRE+ 4.22 — 3D kütle sınırı ve hızı, gerçek .dat ile denendi.

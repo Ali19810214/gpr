@@ -1,4 +1,4 @@
-// KÜRE+ 4.24 (s300, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
+// KÜRE+ 4.25 (s301, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
 // İNTERPOLASYON sağ üstte küçük pencere, orijinal anlamlarıyla (Eşik / Güç = IDW üssü / Yumuşat) ve ayrı iş parçacığında · orijinal kayıt açma penceresi.
 // Kendi çizimimiz. tepegoz_birlesik.html'den sonra yüklenir.
 "use strict";
@@ -67,6 +67,43 @@ window.idwAl = function (C, g, y, t, s) { let h = C.length; for (let i = 3; i < 
   if (!ISCI) { const F = idwAc(idwIzgara(C, g, y, t, s, 2), 2); IDW.ince = {k, F}; return F; }
   gonder({k, C, g, y, t, s}); return idwAc(idwIzgara(C.length > 1200 ? sikistir(C, 6) : C, g, y, t, s, 6), 6); };
 
+// ================= ORİJİNAL .dat BİREBİR: 16386 köşenin değeri olduğu gibi (yeniden bulandırılmaz) =================
+window.k3xAcik = () => !!(window.K3X && VERI.length && VERI[0].xyz && !FILT_ON && !document.body.classList.contains("termalMod"));
+function koseDolgu(C, guc, yum, ust, st) { const n = C.length / 4, R = Math.PI / 180, s = Math.max(.35, yum - 2 + .35), Rd = Math.min(30, Math.max(guc >= 3 ? 5 : guc >= 2 ? 9 : 16, 2.6 * s)); if (Rd > 12) st = Math.max(st, 2); else if (Rd > 6) st = Math.max(st, 1);
+  const h = 2 * Math.sin(Rd * R / 2), m = Math.ceil(2 / h) + 2, B = new Map(), K = (x, y, z) => (Math.floor((x + 1) / h) + 1) * 1e6 + (Math.floor((y + 1) / h) + 1) * 1e3 + Math.floor((z + 1) / h) + 1; for (let i = 0; i < n; i++) { const k = K(C[i * 4], C[i * 4 + 1], C[i * 4 + 2]), b = B.get(k); b ? b.push(i * 4) : B.set(k, [i * 4]); }
+  const GW = 360 / st, GH = 180 / st, G = new Float32Array(GW * GH), p2 = guc / 2, s2 = Math.pow(s * R, 2), h2 = h * h, son = Math.min(GH, Math.ceil((ust + 90) / st) + 1);
+  for (let gy = 0; gy < son; gy++) { const el = Math.min(ust, -90 + (gy + .5) * st) * R, ce = Math.cos(el), se = Math.sin(el); for (let gx = 0; gx < GW; gx++) { const az = (gx + .5) * st * R, x = Math.sin(az) * ce, z = Math.cos(az) * ce, k0 = K(x, se, z); let sw = 0, sv = 0;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const L = B.get(k0 + a * 1e6 + b * 1e3 + c); if (!L) continue; for (const o of L) { const dx = C[o] - x, dy = C[o + 1] - se, dz = C[o + 2] - z, d = dx * dx + dy * dy + dz * dz; if (d > h2) continue; const w = Math.pow(d + s2, -p2) * (1 - d / h2); sw += w; sv += w * C[o + 3]; } }
+      G[gy * GW + gx] = sw ? sv / sw : 0; } }
+  for (let gy = son; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) G[gy * GW + gx] = G[(son - 1) * GW + gx]; return {G, st}; }
+function ac720({G, st}, w, h) { if (360 / st === w) return G; const GW = 360 / st, GH = 180 / st, F = new Float32Array(w * h); for (let y = 0; y < h; y++) { const fy = Math.min(GH - 1.001, Math.max(0, (y + .5) * 180 / h / st - .5)), y0 = Math.floor(fy), ty = fy - y0; for (let x = 0; x < w; x++) { const fx = (x + .5) * 360 / w / st - .5, x0 = Math.floor(fx), tx = fx - x0, a = (x0 + GW) % GW, b = (x0 + 1) % GW, i = y0 * GW, j = i + GW; F[y * w + x] = (G[i + a] * (1 - tx) + G[i + b] * tx) * (1 - ty) + (G[j + a] * (1 - tx) + G[j + b] * tx) * ty; } } return F; }
+{ let kose = null, isci = null, mes = null, bek = null, ince = null;
+  try { isci = new Worker(URL.createObjectURL(new Blob([koseDolgu.toString() + ";onmessage=e=>{const d=e.data;postMessage({k:d.k,r:koseDolgu(d.C,d.g,d.y,d.u,.5)})}"], {type: "text/javascript"}))); isci.onerror = () => { isci = null; }; isci.onmessage = e => { mes = null; ince = {k: e.data.k, F: ac720(e.data.r, 720, 360)}; if (bek) { const b = bek; bek = null; yolla(b); } PV.ik = null; ciz(true); }; } catch (e) { isci = null; }
+  const yolla = b => { if (mes) { if (mes.k !== b.k) bek = b; return; } mes = b; isci.postMessage(b); };
+  const koseler = () => { if (kose && kose.v === VERI) return kose; const C = new Float32Array(VERI.length * 4); let u = -90; VERI.forEach((s, i) => { const a = rad(s.yon), e = rad(s.egim); if (s.egim > u) u = s.egim; C.set([Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e), s.temiz[KAN[0]]], i * 4); }); return kose = {v: VERI, C, ust: u + .4, no: Date.now()}; };
+  const _i = window.idwAl; window.idwAl = function (C, g, y, t, s) { if (!k3xAcik()) { PV.hiF = null; return _i(C, g, y, t, s); } const K = koseler(), k = [K.no, g, y].join("|"); PV.hiUst = K.ust;
+    if (ince && ince.k === k) PV.hiF = ince.F; else if (isci) { yolla({k, C: K.C, g, y, u: K.ust}); PV.hiF = ac720(koseDolgu(K.C, g, y, K.ust, 2), 720, 360); } else { const F = ac720(koseDolgu(K.C, g, y, K.ust, .5), 720, 360); ince = {k, F}; PV.hiF = F; }
+    const F = PV.hiF, o = new Float32Array(64800); for (let b = 0; b < 180; b++) for (let a = 0; a < 360; a++) { const i = b * 1440 + a * 2; o[b * 360 + a] = (F[i] + F[i + 1] + F[i + 720] + F[i + 721]) / 4; } return o; };
+  const _p = pvVeri; let sonN = null; pvVeri = function () { const D = _p(); if (!k3xAcik() || !PV.hiF) { PV.hi = null; sonN = null; return D; } if (sonN === PV.renk) return D; sonN = PV.renk;
+    const F = PV.hiF, N = new Float32Array(F.length), t = PV.taban, up = Math.max(1e-6, PV.vmax - t), dn = Math.max(1e-6, t - PV.vmin), es = AY.intEsik || 0; for (let i = 0; i < N.length; i++) { const d = F[i] - t; N[i] = Math.abs(d) < es ? 0 : d >= 0 ? d / up : d / dn; } PV.hi = N; return D; };
+  pvHam = function (az, el) { const F = PV.hi && PV.hiF; if (F) { const x = ((Math.floor(az * 2) % 720) + 720) % 720, y = kis(Math.floor((el + 90) * 2), 0, 359); return F[y * 720 + x]; } const R = PV.raw; if (!R) return 0; return R[kis(Math.round(el) + 90, 0, 179) * 360 + ((Math.round(az) % 360) + 360) % 360]; };
+  const _d = pvDeger; pvDeger = function (az, el) { if (!PV.hi) return _d(az, el); return el > PV.hiUst ? null : pvHam(az, el) / gMax(); }; }
+
+// ================= HER ŞEY BAKILAN YÖNE GÖRE: pusula, kayıt raporu, cetvel, uzaklık, derinlik =================
+const canliMi = () => IS.son && sonVeriT > 0 && performance.now() / 1000 - sonVeriT < 3 && GOR.oto;
+const bakis = () => EKRAN === "ekSonar" && TGS.bak !== null ? {yon: TGS.bak, egim: GOR.el} : EKRAN === "ekKure3" && K3.yaw !== null ? {yon: K3.yaw, egim: K3.pitch} : {yon: GOR.merkez ?? merkezBul(), egim: GOR.el};
+const derece = a => ((a % 360) + 360) % 360, mCm = m => m == null ? "—" : m >= 999 ? "∞" : `${Math.floor(m + .005)} m ${Math.round((m - Math.floor(m + .005)) * 100)} cm`;
+{ const _p = pusulaCiz; pusulaCiz = function () { if (!tgMi() || canliMi() || !HUC.size) return _p(); const o = IS.son, b = bakis(); IS.son = {...(o || {}), yon: derece(b.yon), egim: b.egim}; try { _p(); } finally { IS.son = o; } };
+  window.k3Hud = () => { if (!HUC.size) return false; const b = bakis(), m = tgMesafe(b.egim); tgHucre("hPoz", "ok", "KAYIT"); tgHucre("hYon", "ok", `${Math.round(derece(b.yon)) % 360}° ${tgYonTr(derece(b.yon))}`); tgHucre("hMes", "ok", m == null ? "ufuk üstü" : m >= 999 ? "∞" : m.toFixed(2) + " m"); tgKalYaz(); return true; };
+  const _h = tgHud; tgHud = s => _h(canliMi() || !HUC.size ? s : null); }
+// Düz Küre: orijinaldeki gibi ortada nişan + bilgi yazısı; değer cetveli nişana göre oynar
+function nisanCiz(ctx, Wc, Hc, kk) { const cx = Wc / 2, cy = Hc / 2, az = derece(GOR.merkez), el = GOR.el, gps = KAYIT_GPS || (VERI.find(v => v.gps) || {}).gps, m = tgMesafe(el), hv = pvDeger(az, el), dr = hv === null ? null : tgDerin(hv), Y = [];
+  if (gps) { const h = m != null && m < 999 ? hedefKonum(gps.lat, gps.lon, az, m) : gps, la = h.lat ?? h[0], lo = h.lon ?? h[1]; if (la != null) Y.push("Enlem : " + (+la).toFixed(7), "Boylam : " + (+lo).toFixed(7)); }
+  Y.push("Yön : " + Math.round(az) % 360 + "° " + tgYonTr(az), "Hesaplanan Uzaklık : " + mCm(m), "Derinlik : " + mCm(dr));
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6 * kk; ctx.beginPath(); ctx.arc(cx, cy, 17 * kk, 0, 7); ctx.moveTo(cx - 25 * kk, cy); ctx.lineTo(cx + 25 * kk, cy); ctx.moveTo(cx, cy - 9 * kk); ctx.lineTo(cx, cy + 9 * kk); ctx.stroke();
+  if (PV.surukle) { ctx.fillStyle = "#fff"; for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(i * Math.PI / 2); ctx.beginPath(); [[0, -46], [12, -34], [6, -34], [6, -25], [-6, -25], [-6, -34], [-12, -34]].forEach(([x, y], j) => j ? ctx.lineTo(x * kk, y * kk) : ctx.moveTo(x * kk, y * kk)); ctx.fill(); ctx.restore(); } }
+  ctx.font = `700 ${Math.round(12 * kk)}px system-ui`; ctx.textAlign = "left"; const w = Math.max(...Y.map(t => ctx.measureText(t).width)) + 16 * kk, bx = cx + 54 * kk, by = cy - (Y.length * 16 + 8) * kk; ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(bx, by, w, (Y.length * 16 + 8) * kk); ctx.fillStyle = "#fff"; Y.forEach((t, i) => ctx.fillText(t, bx + 8 * kk, by + (17 + i * 16) * kk)); }
+
 // ================= DÜZ KÜRE + 3D KÜRE + kayıt resmi: aynı dolgu, aynı renk, aynı ayar =================
 // (4.23'te renk ve sürgüler yalnız yuvarlak Küre'de çalışıyordu; düz görünüm eski boyamayla kalıyordu)
 { let icte = false, son = null; const _k = kureResmi, trm = () => document.body.classList.contains("termalMod");
@@ -75,10 +112,17 @@ window.idwAl = function (C, g, y, t, s) { let h = C.length; for (let i = 3; i < 
     const A = arkaHazirla(), g = off.getContext("2d"), im = g.createImageData(W, H), d = im.data, N = PV.renk, C = PV.cov;
     for (let y = 0; y < H; y++) for (let x = 0, i = y * W, o = (H - 1 - y) * W * 4; x < W; x++, i++, o += 4) { const c = C ? C[i] : 1, al = c < .05 ? 0 : Math.min(1, (c - .05) / .12) * .97; let q = (127.5 + N[i] * 127.5) | 0; q = (q < 0 ? 0 : q > 255 ? 255 : q) * 3;
       for (let j = 0; j < 3; j++) d[o + j] = A[i * 3 + j] * (1 - al) + P[q + j] * al; d[o + 3] = 255; }
-    g.putImageData(im, 0, 0); g.drawImage(off, 0, 0, W, H, W, 0, W, H); return D; };
-  const _c = cetvelCiz; cetvelCiz = function (ctx, Wc, Hc, D, kk) { if (!tgMi() || trm() || !PV.renk) return _c(ctx, Wc, Hc, D, kk); const x = 36 * kk, y0 = 40 * kk, h = Hc - 80 * kk, w = 10 * kk, P = PAL || JET_LUT, up = PV.vmax - PV.taban, dn = PV.taban - PV.vmin;
-    for (let i = 0; i < h; i++) { const j = Math.round((1 - i / h) * 255) * 3; ctx.fillStyle = `rgb(${P[j]},${P[j + 1]},${P[j + 2]})`; ctx.fillRect(x, y0 + i, w, 1.5); }
-    ctx.textAlign = "left"; ctx.font = `700 ${Math.round(9 * kk)}px system-ui`; for (let k = 0; k <= 8; k++) { const t = 1 - k / 4, y = y0 + k / 8 * h, v = Math.round(t >= 0 ? t * up : t * dn), m = (v > 0 ? "+" : "") + v; ctx.fillStyle = "#000a"; ctx.fillRect(x + w, y - 6 * kk, ctx.measureText(m).width + 11 * kk, 12 * kk); ctx.fillStyle = "#fff"; ctx.fillRect(x + w, y, 4 * kk, 1); ctx.fillText(m, x + w + 6 * kk, y + 3 * kk); } }; }
+    g.putImageData(im, 0, 0); g.drawImage(off, 0, 0, W, H, W, 0, W, H);
+    if (PV.hi) { const c = PV.offH || (PV.offH = Object.assign(document.createElement("canvas"), {width: 1440, height: 360})), gh = c.getContext("2d"), ih = gh.createImageData(720, 360), dh = ih.data, h = PV.hi; for (let y = 0; y < 360; y++) { const ac = -90 + (y + .5) / 2 <= PV.hiUst; for (let x = 0; x < 720; x++) { const i = y * 720 + x, o = ((359 - y) * 720 + x) * 4, a = ((y >> 1) * 360 + (x >> 1)) * 3; let q = (127.5 + h[i] * 127.5) | 0; q = (q < 0 ? 0 : q > 255 ? 255 : q) * 3; const al = ac ? .97 : 0; for (let j = 0; j < 3; j++) dh[o + j] = A[a + j] * (1 - al) + P[q + j] * al; dh[o + 3] = 255; } } gh.putImageData(ih, 0, 0); gh.drawImage(c, 0, 0, 720, 360, 720, 0, 720, 360); }
+    return D; };
+  const _c = cetvelCiz; cetvelCiz = function (ctx, Wc, Hc, D, kk) { if (!tgMi() || trm() || !PV.renk) return _c(ctx, Wc, Hc, D, kk); const x = 16 * kk, y0 = 52 * kk, h = Hc - 118 * kk, w = 11 * kk, P = PAL || JET_LUT, ek = k3xAcik() ? K3X.orta : 0, mx = PV.vmax + ek, mn = PV.vmin + ek, tb = PV.taban + ek, Y = v => y0 + (mx - kis(v, mn, mx)) / Math.max(1e-9, mx - mn) * h;
+    ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(x - 8 * kk, y0 - 10 * kk, 86 * kk, h + 20 * kk);
+    for (let i = 0; i < h; i++) { const v = mx - i / h * (mx - mn), q = v >= tb ? .5 + .5 * (v - tb) / Math.max(1e-9, mx - tb) : .5 - .5 * (tb - v) / Math.max(1e-9, tb - mn), j = Math.round(kis(q, 0, 1) * 255) * 3; ctx.fillStyle = `rgb(${P[j]},${P[j + 1]},${P[j + 2]})`; ctx.fillRect(x, y0 + i, 5 * kk, 1.5); }
+    const hv = pvDeger(derece(GOR.merkez), GOR.el), sv = hv === null ? null : pvHam(derece(GOR.merkez), GOR.el) + ek, s0 = Y(kis(0, mn, mx)), bx = x + 7 * kk;
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2 * kk; ctx.strokeRect(bx, y0, w, h); if (sv !== null) { const y = Y(sv); ctx.fillStyle = "#e01b24"; ctx.fillRect(bx + kk, Math.min(y, s0), w - 2 * kk, Math.max(1.5 * kk, Math.abs(y - s0))); }
+    ctx.textAlign = "left"; ctx.font = `700 ${Math.round(10 * kk)}px system-ui`; const n = Math.max(6, Math.min(20, Math.floor(h / (19 * kk)))), ys = sv === null ? -99 : Y(sv);
+    for (let k = 0; k <= n; k++) { const v = mx - k / n * (mx - mn), y = Y(v); ctx.fillStyle = "#fff"; ctx.fillRect(bx + w, y, 5 * kk, 1.2 * kk); if (Math.abs(y - ys) > 12 * kk) ctx.fillText(Math.round(v), bx + w + 8 * kk, y + 3.5 * kk); }
+    if (sv !== null) { ctx.fillStyle = "#e01b24"; ctx.fillRect(bx + w + 5 * kk, ys - 8 * kk, 48 * kk, 16 * kk); ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(12 * kk)}px system-ui`; ctx.fillText(Math.round(sv), bx + w + 8 * kk, ys + 4 * kk); } nisanCiz(ctx, Wc, Hc, kk); }; }
 
 { const _n = tgRenkNorm; tgRenkNorm = v => PV.raw && Math.abs(v - (PV.taban || 0)) < (AY.intEsik || 0) ? 0 : _n(v); }   // Eşik Sonar'da da
 
@@ -208,5 +252,6 @@ css.textContent = `#pInt{inset:auto;top:10px;right:10px;padding:0;background:non
 body.tg #ekH3 .altDug{left:auto;right:8px;bottom:8px;width:126px;display:grid;grid-template-columns:repeat(3,38px);gap:4px;justify-content:end}body.tg #ekH3 .altDug button{padding:0;height:34px;margin:0}
 ${[["l", 2, 1], ["u", 1, 2], ["d", 3, 2], ["r", 2, 3], ["-", 3, 1], ["+", 3, 3], ["o", 2, 2]].map(([d, r, c]) => `body.tg #ekH3 [data-h3="${d}"]{grid-row:${r};grid-column:${c}}`).join("")}
 @media(max-height:520px),(max-width:760px){body.tg #ekH3 .altDug{display:none}body.tg #k3Pan{width:142px;max-height:calc(100% - 12px);top:6px;right:6px;gap:4px}#k3Pan>button,.k3Iki button{padding:5px 2px;font-size:11px}}`;
+{ const c = $i("kureC"); let z = 0; const bas = () => { PV.surukle = true; PV.hizli = true; clearTimeout(z); }, bit = () => { clearTimeout(z); z = setTimeout(() => { PV.surukle = false; PV.hizli = false; ciz(true); }, 180); }; c.addEventListener("pointermove", e => { if (e.buttons || e.pressure) bas(); }); for (const t of ["pointerup", "pointercancel"]) c.addEventListener(t, bit); }
 surYaz();
 })();

@@ -1107,3 +1107,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## s300 (28.12.2026) — KÜRE+ 4.24: renk / İnterpolasyon DÜZ KÜRE'de de
 - Kullanıcı (HP, Düz Küre açık): "renkleri değiştirince hiçbir şey değişmiyor". HATA BENDE: 4.23 yalnız yuvarlak Küre'de denenmişti; düz görünüm kureResmi() içinde VB_LUT ile kendi boyuyordu. Artık kureResmi sonucu pvVeri dolgusu + seçili paletle boyanır (Düz Küre, 3D Küre, kayıt PNG, AR). DERS: her görünüm değişikliğini HEM yuvarlak HEM Düz Küre'de dene.
+
+## s301 (28.12.2026) — KÜRE+ 4.25: .dat orijinalle birebir, yön düzeltmesi, göstergeler bakışa göre
+- Kullanıcı iki bilgisayarı yan yana koydu + 34456 videosu: "onunki gibi olmuyor", "imleci oynattığımda soldaki rakamlar değişmeli", "üstteki Kuzeybatı da değişmiyor".
+- HATA 1: .dat zaten Küre'nin IDW sonucu (16386 köşe, ~1,4°); biz ikinci kez IDW yapıp bulandırıyorduk. Artık köşe değeri olduğu gibi (koseDolgu, 0,5° doku, Worker). Zemin = dosyanın boş değeri (-3867.954), renk sınırı dosyanın gerçek en büyük / en küçüğü.
+- HATA 2 (ÖNEMLİ): .dat yönü 180° tersti. Videoda aynı noktalar: sarı nokta orijinal pusulada 52 (S→E) = 128°, bizde 308°; 16 → 164°, bizde ~345°. Düzeltme: yon = atan2(Y, −X) + 180, yani −X = GÜNEY. s222'den (18.12.2026) beri KÜRE+ ile açılan .dat yönleri ve 23.12 "Tura aka arık" .dat analizinin yönleri (atan2(Y,−X)) 180° TERS okunmalı.
+- Doğrulama: aynı noktada Hesaplanan Uzaklık orijinal 4 m 83 cm = bizde 4 m 83 cm.
+- Göstergeler: canlı veri yoksa pusula, KAYIT RAPORU (yön, mesafe), SİNYAL çubuğu, Düz Küre cetveli + nişan bilgisi bakılan yöne göre.
+- DERS: orijinalle aynı dosyayı YAN YANA koymadan "tamam" deme.

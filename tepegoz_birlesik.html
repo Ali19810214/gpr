@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.24</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.25</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.24</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.25</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -411,7 +411,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.24";
+const SURUM = "4.25";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -554,7 +554,7 @@ function tgHucre(id, sinif, yazi, title) { const e = $(id); if (!e) return; e.cl
 function tgHud(s) {
   tgYerlestir();
   const now = performance.now(); if (now - TG.sonT < 200) return; TG.sonT = now;
-  if (!s) { ["hPoz", "hYon", "hMes"].forEach(i => tgHucre(i, "", "—")); tgKalYaz(); return; }
+  if (!s) { if (window.k3Hud && k3Hud()) return; ["hPoz", "hYon", "hMes"].forEach(i => tgHucre(i, "", "—")); tgKalYaz(); return; }
   const posOk = Math.abs(s.yana || 0) <= TG.ROLL && s.egim <= TG.PITCH;
   const d180 = Math.abs((((s.yon - 180 + 540) % 360) + 360) % 360 - 180), kuzeyOk = d180 <= TG.KUZEY; // sırt kuzeye = yüz güneye (pusula 180°); orijinal _d180
   const ic = AY.ortam === "İç", dist = tgMesafe(s.egim);
@@ -787,7 +787,7 @@ function kureCiz(cv, kayit = false) {
   let sx = ((az0 % 360) + 360) % 360, sy = 89 - el1;
   const sw = gen, sh = GOR.yuk;
   const yTop = Math.max(0, sy), yBot = Math.min(H, sy + sh), dy0 = (yTop - sy) / sh * Hc, dyh = (yBot - yTop) / sh * Hc;
-  if (sw <= 360) { let kalan = sw, x = sx, dx = 0; while (kalan > 0) { const parca = Math.min(kalan, 720 - x); ctx.drawImage(off, x, yTop, parca, yBot - yTop, dx, dy0, parca / sw * Wc, dyh); dx += parca / sw * Wc; kalan -= parca; x = 0; } }
+  if (sw <= 360) { let kalan = sw, x = sx, dx = 0; while (kalan > 0) { const parca = Math.min(kalan, 720 - x); PV.offH && PV.hi ? ctx.drawImage(PV.offH, x * 2, yTop * 2, parca * 2, (yBot - yTop) * 2, dx, dy0, parca / sw * Wc, dyh) : ctx.drawImage(off, x, yTop, parca, yBot - yTop, dx, dy0, parca / sw * Wc, dyh); dx += parca / sw * Wc; kalan -= parca; x = 0; } }
   ctx.globalAlpha = 1;
   // ızgara + etiketler
   ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 1; ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.font = `${Math.round(11 * (kayit ? 1.6 : EKRAN_KAT))}px system-ui`;
@@ -801,12 +801,13 @@ function kureCiz(cv, kayit = false) {
   SON_AN.forEach((a, i) => {
     const x = (((a.yon - az0) % 360) + 360) % 360 / gen * Wc, y = (el1 - a.egim) / GOR.yuk * Hc; if (x < 0 || x > Wc || y < 0 || y > Hc) return;
     const r = (kayit ? 1.6 : EKRAN_KAT) * Math.min(7 + a.kat * 0.6, 16);
+    if (!kayit && window.k3xAcik && k3xAcik()) { const q = EKRAN_KAT; ctx.lineWidth = 1.4 * q; ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 5 * q, 0, 7); ctx.stroke(); ctx.font = `700 ${Math.round(10 * q)}px system-ui`; ctx.fillStyle = "#fff"; ctx.fillText(String(i + 1), x + 7 * q, y - 5 * q); return; }   /* 4.25: orijinal görüntüyü kapatmasın */
     ctx.lineWidth = 3 * (kayit ? 1.6 : EKRAN_KAT); ctx.strokeStyle = "#0b3d0b"; ctx.fillStyle = a.isaret > 0 ? "#e00000" : "#1546ff";
     if (a.gecis < 2) ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(12 * (kayit ? 1.6 : EKRAN_KAT))}px system-ui`; ctx.fillText(String(i + 1), x + r + 2, y - r);
   });
-  if (doluMu()) { noktaCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT); cetvelCiz(ctx, Wc, Hc, D, kayit ? 1.6 : EKRAN_KAT); }
+  if (doluMu()) { if (!(window.k3xAcik && k3xAcik())) noktaCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT); cetvelCiz(ctx, Wc, Hc, D, kayit ? 1.6 : EKRAN_KAT); }
   if (kayit || AY.etiket) tepeCiz(ctx, Wc, Hc, az0, gen, el1, kayit ? 1.6 : EKRAN_KAT);   // 2.6: ekranda etiket yok (orijinal gibi); kayıt resminde var
   if (!kayit) secimCiz(ctx, Wc, Hc, az0, gen, el1, EKRAN_KAT);
   if (!kayit) satirCiz(ctx, Wc, Hc, el1, EKRAN_KAT);
@@ -1406,10 +1407,11 @@ function xyzAc(metin, ad) {
   const yer = [ix, iy, iz].filter(k => k !== dik), vs = Q.map(p => p[id]), orta = med(vs), gur = Math.max(1e-6, mad(vs.map(v => v - orta)));
   if (CEKIM) cekimDurdur(); VERI = []; HUC = new Map(); GECIS = 0; sonYonDeg = null; sonYonYon = 0; YB_HAZIR = false; KAYIT_GPS = null;
   Q.forEach((p, i) => { const r = Math.hypot(p[ix], p[iy], p[iz]) || 300, el = Math.asin(Math.max(-1, Math.min(1, p[dik] / r))) * 180 / Math.PI;
-    const yon = dik === iy ? (Math.atan2(p[iz], -p[ix]) * 180 / Math.PI + 360) % 360 : (Math.atan2(p[yer[1]], -p[yer[0]]) * 180 / Math.PI + 360) % 360, d = p[id] - orta, t = {};
+    const yon = dik === iy ? (Math.atan2(p[iz], -p[ix]) * 180 / Math.PI + 360) % 360 : (Math.atan2(p[yer[1]], -p[yer[0]]) * 180 / Math.PI + (dik === iz ? 540 : 360)) % 360 /* 4.25: orijinal Küre pusulasıyla ölçüştürüldü (28.12.2026 videosu): −X = güney */, d = p[id] - orta, t = {};
     for (const k of KAN) t[k] = d; const s = {t: i * 0.02, p: Array(15).fill(0), manyetik: true, xyz: true, doymus: [], gyro: 0, yon, egim: el, yana: 0, temiz: t, hamd: {...t}, duz: {...t}, uzaklik: el < -1 ? AY.yuk / Math.tan(rad(-el)) : null};
     gecisGuncelle(s); VERI.push(s); });
   for (const k of KAN) { IS.gurultu[k] = gur; IS.gurHam[k] = gur; }
+  window.K3X = dik === iz ? {taban: dolgu ? dol - orta : null, orta, mx: Math.max(...vs) - orta, mn: Math.min(...vs) - orta} : null;
   hucreleriYenidenKur(); AKTIF_KAYIT = ad; kaydedildi = true; GOR.oto = true; KUREDATA = null;
   ciz(true); sonucYaz(); uyar(`Açıldı (X Y Z Data): ${VERI.length} ölçüm${dolgu ? ` · ${R.length - Q.length} boş dolgu atıldı` : ""} · dikey eksen ${"XYZ"[[ix, iy, iz].indexOf(dik)]} · ${SON_AN.length} yer`, 4);
 }
@@ -3014,7 +3016,8 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
   let mx = -Infinity, mn = Infinity; const ornek = [];
   for (let i = 0; i < R.length; i++) { if (PV.cov && PV.cov[i] < 0.05) continue; if (R[i] > mx) mx = R[i]; if (R[i] < mn) mn = R[i]; if (!(i % 7)) ornek.push(R[i]); }
   if (!isFinite(mx)) { mx = 1; mn = -1; }
-  const TRM = document.body.classList.contains("termalMod"), taban = TRM ? (terOrjModu() && hucre.length ? hucre.reduce((s, h) => s + h[2], 0) / hucre.length : 0) : orjModu() && hucre.length ? hucre.reduce((s, h) => s + h[2], 0) / hucre.length : (ornek.length ? med(ornek) : 0);   /* 4.16: orijinal: zemin = yazılmış hücrelerin ORTALAMASI */   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
+  const K3 = window.k3xAcik && k3xAcik() ? K3X : null; if (K3) { mx = K3.mx; mn = K3.mn; }   /* 4.25: .dat: renk sınırı dosyadaki gerçek en büyük / en küçük, zemin = dosyanın boş değeri */
+  const TRM = document.body.classList.contains("termalMod"), taban = K3 && K3.taban != null ? K3.taban : TRM ? (terOrjModu() && hucre.length ? hucre.reduce((s, h) => s + h[2], 0) / hucre.length : 0) : orjModu() && hucre.length ? hucre.reduce((s, h) => s + h[2], 0) / hucre.length : (ornek.length ? med(ornek) : 0);   /* 4.16: orijinal: zemin = yazılmış hücrelerin ORTALAMASI */   // zemin (çoğunluk) yeşil; ondan yukarı sapan kırmızı, aşağı sapan mavi — orijinaldeki gibi
   PV.raw = R; PV.vmax = mx; PV.vmin = mn; PV.taban = taban;
   // 4.3: İnterpolasyon ayarları bu görüntüyü de değiştirir — Güç 12 = otomatik (orijinal: en uç ölçüm tam renk), büyük = sönük, küçük = koyu;
   //      Eşik: zemin farkı gürültünün "eşik" katından küçük yerler yeşil kalır (boyanmaz)
@@ -3038,7 +3041,7 @@ function pvYon(kam, nx, ny, asp, tv) {  // ekran (-1..1) → dünya yönü (az°
 function pvCiz(cv) {
   const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, kk = EKRAN_KAT;
   pvVeri(); const A = pvArka(), kam = pvKamera();
-  const rw = Math.max(120, Math.min(360, Math.round(Wc / 3.2))), rh = Math.max(60, Math.round(rw * Hc / Wc)), fov = kis(GOR.yuk || 70, 20, 120), asp = Wc / Hc;
+  const rw = Math.max(120, Math.min(PV.hizli ? 360 : 640, Math.round(Wc / (PV.hizli || !PV.hi ? 3.2 : 1.7)))), rh = Math.max(60, Math.round(rw * Hc / Wc)), fov = kis(GOR.yuk || 70, 20, 120), asp = Wc / Hc;
   if (PV.rw !== rw || PV.rh !== rh) { PV.rw = rw; PV.rh = rh; PV.cv.width = rw; PV.cv.height = rh; PV.img = PV.cv.getContext("2d").createImageData(rw, rh); }
   const tv = Math.tan(rad(fov / 2)), B = pvYon(kam, 0, 0, asp, tv), f = B.f, r = B.r, u = B.u, d = PV.img.data, vk = PV.renk, cov = PV.cov, olc = 127.5, veriVar = vk && HUC.size;
   for (let j = 0; j < rh; j++) { const Y = (1 - (j + 0.5) / rh * 2) * tv;
@@ -3047,7 +3050,9 @@ function pvCiz(cv) {
       let az = Math.atan2(wx, wz) * 57.29578; if (az < 0) az += 360; const el = Math.asin(wy / n) * 57.29578;
       let ax = (az * 2) | 0; if (ax >= 720) ax = 719; let ay = ((90 - el) * 2) | 0; if (ay < 0) ay = 0; if (ay > 359) ay = 359; const ai = (ay * 720 + ax) * 3;
       let R = A[ai], G = A[ai + 1], Bc = A[ai + 2];
-      if (veriVar) { const fx = az - 0.5, fy = el + 89.5; let x0 = Math.floor(fx), y0 = Math.floor(fy); const tx = fx - x0, ty = fy - y0;
+      if (veriVar && PV.hi) { if (el <= PV.hiUst) { const fx = az * 2 - 0.5, fy = Math.max(0, Math.min(358.99, (el + 90) * 2 - 0.5)), x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, xa = (x0 + 720) % 720, xb = (x0 + 721) % 720, h = PV.hi, a = y0 * 720, b = a + 720;
+          const v = (h[a + xa] * (1 - tx) + h[a + xb] * tx) * (1 - ty) + (h[b + xa] * (1 - tx) + h[b + xb] * tx) * ty; let q = (127.5 + v * olc) | 0; q = (q < 0 ? 0 : q > 255 ? 255 : q) * 3; const P = PAL || JET_LUT; R = R * .06 + P[q] * .94; G = G * .06 + P[q + 1] * .94; Bc = Bc * .06 + P[q + 2] * .94; } }
+      else if (veriVar) { const fx = az - 0.5, fy = el + 89.5; let x0 = Math.floor(fx), y0 = Math.floor(fy); const tx = fx - x0, ty = fy - y0;
         if (y0 >= 0 && y0 < 179) { const xa = (x0 + 360) % 360, xb = (x0 + 361) % 360, i00 = y0 * 360 + xa, i10 = y0 * 360 + xb, i01 = i00 + 360, i11 = i10 + 360;
           const c = cov ? (cov[i00] * (1 - tx) + cov[i10] * tx) * (1 - ty) + (cov[i01] * (1 - tx) + cov[i11] * tx) * ty : 1;
           if (c >= 0.05) { const v = (vk[i00] * (1 - tx) + vk[i10] * tx) * (1 - ty) + (vk[i01] * (1 - tx) + vk[i11] * tx) * ty;
@@ -3074,7 +3079,7 @@ function pvCiz(cv) {
   const s = IS.son, egim = kam.pitch, mes = typeof tgMesafe === "function" ? tgMesafe(egim) : null;
   const sat = [["IMU/Gyro Mesafe", mes == null ? "—" : mes >= 999 ? "∞" : mes.toFixed(2) + " m"]];
   if (s && s.p && s.p.length === 15 && s.p[11] > 0 && kam.canli) sat.push(["Lidar", (s.p[11] / 100).toFixed(2) + " m"]);
-  const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null && Math.abs(hv) >= esik()) { const dr = tgDerin(hv); if (dr !== null) sat.push(["Derinlik", dr.toFixed(2) + " m"]); }
+  const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const dr = tgDerin(hv); if (dr !== null) sat.push(["Derinlik", dr.toFixed(2) + " m"]); }
   ctx.font = `${Math.round(13 * kk)}px system-ui`; const bw = 230 * kk, bh = (12 + sat.length * 22) * kk, bx = cx + a + 18 * kk, by = cyy - 26 * kk;
   ctx.fillStyle = "rgba(12,20,30,.86)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 9 * kk) : ctx.rect(bx, by, bw, bh); ctx.fill();
   ctx.strokeStyle = "#5fffcd"; ctx.lineWidth = 1.4 * kk; ctx.beginPath(); ctx.moveTo(bx + 10 * kk, by + 1); ctx.lineTo(bx + bw - 10 * kk, by + 1); ctx.stroke();
@@ -3100,7 +3105,7 @@ function pvCiz(cv) {
     ctx.font = `bold ${Math.round(11 * kk)}px system-ui`; ctx.fillStyle = "#ff6b6b"; ctx.fillText("+" + Math.round(mx), gx + gw + 8 * kk, gy + 9 * kk); ctx.fillStyle = "#7fb0ff"; ctx.fillText(String(Math.round(mn)), gx + gw + 8 * kk, gy + gh);
     ctx.strokeStyle = "#ff3bd6"; ctx.lineWidth = 2.5 * kk; ctx.beginPath(); ctx.moveTo(gx - 3 * kk, y0); ctx.lineTo(gx + gw + 3 * kk, y0); ctx.stroke();
     if (document.body.classList.contains("termalMod") && TER.son) { const v = kis(TER.son.merkez, -10, 10), yv = Y(v); ctx.fillStyle = v >= 0 ? "#e8333a" : "#2f7bff"; ctx.fillRect(gx + 3 * kk, Math.min(yv, y0), gw - 6 * kk, Math.abs(yv - y0)); }
-    if (!kam.canli) { const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const v = pvHam(kam.yaw, kam.pitch), y = Y(kis(v, mn, mx)); ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(14 * kk)}px system-ui`; ctx.fillText((v > 0 ? "+" : "") + Math.round(v), gx + gw + 8 * kk, y - 4 * kk);
+    if (!kam.canli) { const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const v = pvHam(kam.yaw, kam.pitch), y = Y(kis(v, mn, mx)); ctx.fillStyle = v >= 0 ? "#e8333a" : "#2f7bff"; ctx.fillRect(gx + 4 * kk, Math.min(y, y0), gw - 8 * kk, Math.abs(y - y0));   /* 4.25: çubuk nişandaki değere göre oynar */ ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(14 * kk)}px system-ui`; ctx.fillText((v > 0 ? "+" : "") + Math.round(v), gx + gw + 8 * kk, y - 4 * kk);
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 2 * kk; ctx.beginPath(); ctx.moveTo(gx - 3 * kk, y); ctx.lineTo(gx + gw + 3 * kk, y); ctx.stroke(); } } }
   // tarama sürüyor: kırmızı nokta (orijinaldeki kayıt işareti)
   if (CEKIM) { ctx.fillStyle = "#ff3b3b"; ctx.beginPath(); ctx.arc(Wc - 18 * kk, Hc - 18 * kk, 7 * kk, 0, 7); ctx.fill(); }
@@ -3342,9 +3347,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.24"></script>
-<script src="cift.js?v=4.24"></script>
-<script src="kure3d.js?v=4.24"></script>
+<script src="kerteriz.js?v=4.25"></script>
+<script src="cift.js?v=4.25"></script>
+<script src="kure3d.js?v=4.25"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>
