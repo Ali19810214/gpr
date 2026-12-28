@@ -1080,3 +1080,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s295 (28.12.2026) — NASA NISAR eklendi (ORBİTRA 23, UYDU ANALİZ 24)
 - s293 notundaki "NISAR hesap ister" yalnız ham .h5 için doğru. GIBS katmanı NISAR_L2_Geocoded_Polarimetric_Covariance hesapsız ve günlük: R/B = eş kutup (HH/VV), G = çapraz (HV/VH), 0–255 görüntü parlaklığı (dB değil).
 - Tarihler CMR granules.csv'den; liste ekim sonunda bitiyor ama GIBS'te aralık var → 12 günlük geçişle ileri tarihler denenir, boş olan atlanır.
+
+## s296 (28.12.2026) — ana sayfa "Ne yapacaksın?", RADAR+ 17, GPR VİZYON 3.53
+- Kullanıcı: "çok program olduğu için kafam karıştı". index.html üstünde 8 iş kartı (GPR çek, dosya analiz, uydu, Proton, GR-4, telefon manyetik, kazık, harita); eski liste aynen "Bütün programlar" içinde. YENİ PROGRAM EKLEMEK YERİNE var olanın içine ekle.
+- GPR VİZYON'un iki kolu vardı: eski HP 3.50–3.52 (canlı akış düzeltmesi), Alfa 3.49 (Canlı alan). İkisi 3.53'te birleşti. KAYNAK ARTIK DEPODA: PC_PROGRAMLAR/GPR_VIZYON. Yeni sürüm hep oradan ilerlesin; Alfa: OneDrive\Desktop\GPR CLAUDE YANGI INTERNETSIZ SIMGE + Documents\GPR OTOMATIK\GPR_VIZYON. Eski HP'de hâlâ 3.52.
+- 3.53: HB (kol izleme + silindir uydurma) Canlı çekim > Hiperbol ve Radargram > Hiperbol ölç'te. Canlıda 3.52'nin sabit ölçeği (olc / pwD).
+- Gerçek 21.12 çekimi a1–a4 ile: eski kapı (hata 0,8 ns) gürültüye hiperbol uyduruyordu. Yeni kapı (≤ 0,35 ns, kolun %12'si, iki kol dengeli ve %70 dolu): rastgele 400 noktada 1 yanlış. Aynısı RADAR+ 17'de.

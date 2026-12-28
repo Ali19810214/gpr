@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s296 (28.12.2026): ana sayfa “Ne yapacaksın?”; RADAR+ 17 — hız / çap ölçme sıkılaştırıldı.
 // s295 (28.12.2026): ORBİTRA 23 / UYDU ANALİZ 24 — NASA NISAR L bandı radar (GIBS).
 // s294 (28.12.2026): ORBİTRA 22 / UYDU ANALİZ 23 — Mevsim ayrımı bitti haberi, sekme başlığı.
 // s293 (28.12.2026): ORBİTRA 21 / UYDU ANALİZ 22 — Sentinel-1 radar, mevsim ayrımı, SR; RADAR+ 16 — bütün koldan hız, çap tahmini.

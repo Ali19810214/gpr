@@ -1,4 +1,20 @@
-GPR VIZYON 3.48 (07.12.2026) - kurulum
+GPR VIZYON 3.53 (28.12.2026) - kurulum
+
+3.53'TE YENI (28.12.2026):
+- HIPERBOL araci: tepeye dokun, butun kolu kendisi izler (mavi noktalar = gercek veri). Hiz, derinlik ve boru / kup CAPI yazar
+  (sari kesik cizgi). Cap, secili toprak hizina gore tahmindir; araligi da yazilir.
+- Cekerken radar soldan saga, sabit olcekle dolar (eski HP'deki 3.52'nin duzeltmesi).
+- 3.50, 3.51, 3.52 yalniz eski HP'deydi. Alfa'daki 3.49 (Canli alan) dogrudan 3.53 oldu.
+
+3.49'DA YENI (22.12.2026):
+- CANLI ALAN (ustteki renkli "Canli alan" dugmesi; KAYIT'ta kendiliginden acilir): radar solda akar, alan sagda
+  yurudukce ustten renklenir. Kapat ya da Esc ile eski ekrana donulur. R = kayit baslat / durdur.
+- Y ve X (capraz) hatlar canli cekimde birlikte: "Y hatti / X hatti" dugmesi. X hatlari x1, x2... adiyla kaydedilir,
+  analizde izgara karti kendiliginden secilir. Hatla ayni yonde giden boru yalniz capraz hatlarla gorunur.
+- Derinlik ve kalinlik cekim surerken degisir. Yere dokun: x, y, derinlik. Isaretle, Boru ciz, Bastan oynat, Resim kaydet.
+- Acilan eski cekimler: Dosyalar -> ANALIZ ET -> Canli alan.
+- Renk = o derinligin siradan gucune oran; ekrana gore esnetilmez. Yuzeyde sinyalin doydugu bolge "Hepsi"ye girmez.
+- Mesafe tekerlegi olmadigi icin kayit sirasindaki yer tahminidir (~), DURDUR'da hat boyuna gore duzelir.
 
 3.48'DE YENI (07.12.2026):
 - NET artik ANALIZDE de: dosyadan acilan eski cekimler dahil 5-3D, Kesitler, Harita ve 5D goruntusu migrasyon +
