@@ -2,6 +2,7 @@
    Kaynaklar (CORS açık, ham Float32 değer):
    - Sentinel-2 10 m: https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer (bant indeksi: 2 Mavi, 3 Yeşil, 4 Kırmızı, 5 RedEdge, 8 NIR, 9 B8A, 12 SWIR1, 13 SWIR2)
    - Landsat 8-9 30 m (+ termal Band 10 °C): https://landsat2.arcgis.com/arcgis/rest/services/Landsat/MS/ImageServer (4 Kırmızı, 5 NIR, 6 SWIR1, 7 SWIR2)
+   - s293 Sentinel-1 radar 10 m (C bandı, RTC gamma0): Planetary Computer; STAC arama + titiler, üyeliksiz. Tek tarih beneklidir → aynı yörüngeden 12 tarihin ortalaması alınır (dB).
    - Yükseklik: Terrarium karoları (AWS), fotoğraf: Esri (EK.alanResmi)
    uydu_ek.js'den sonra yüklenir; H, UY, EK sayfa değişkenlerini kullanır. */
 "use strict";
@@ -10,7 +11,9 @@ if (typeof H === "undefined" || typeof UY === "undefined" || typeof EK === "unde
 const $s = id => document.getElementById(id), bildir = EK.bildir, panAc = EK.panAc;
 const KAYNAK = {
   s2: {ad: "Sentinel-2 (10 m)", url: "https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer", tar: "acquisitiondate", bul: "cloudcover", oid: "objectid", res: 10},
-  ls: {ad: "Landsat 8-9 (30 m)", url: "https://landsat2.arcgis.com/arcgis/rest/services/Landsat/MS/ImageServer", tar: "AcquisitionDate", bul: "CloudCover", oid: "OBJECTID", res: 30}};
+  ls: {ad: "Landsat 8-9 (30 m)", url: "https://landsat2.arcgis.com/arcgis/rest/services/Landsat/MS/ImageServer", tar: "AcquisitionDate", bul: "CloudCover", oid: "OBJECTID", res: 30},
+  s1: {ad: "Sentinel-1 radar (10 m)", pc: true, res: 10}};
+const PC = "https://planetarycomputer.microsoft.com/api/", S1N = 12;
 const KAT = [
   {id: "isi", ad: "🌡 Yüzey ısısı (°C)", src: "ls", rr: {rasterFunction: "Band 10 Surface Temperature in Celsius"}, birim: "°C", pal: "sicak", alt: -60},
   {id: "ndvi", ad: "🌿 Bitki yeşilliği (NDVI)", src: "s2", ifade: "(B8-B4)/(B8+B4)", pal: "rdyl"},
@@ -23,6 +26,9 @@ const KAT = [
   {id: "lndvi", ad: "🌿 Landsat bitki (30 m)", src: "ls", ifade: "(B5-B4)/(B5+B4)", pal: "rdyl"},
   {id: "lndmi", ad: "💧 Landsat nem (30 m)", src: "ls", ifade: "(B5-B6)/(B5+B6)", pal: "mavi"},
   {id: "lkil", ad: "🧱 Landsat kil (30 m)", src: "ls", ifade: "B6/B7", pal: "jet"},
+  {id: "rvv", ad: "📡 Radar VV (yüzey pürüzü, taş, duvar, nem)", src: "s1", pol: "vv", birim: "dB", pal: "gri"},
+  {id: "rvh", ad: "📡 Radar VH (bitki, kaba yüzey)", src: "s1", pol: "vh", birim: "dB", pal: "gri"},
+  {id: "sr", ad: "🌱 Basit oran SR (gömülü yapı izi)", src: "s2", ifade: "B8/B4", pal: "rdyl"},
   {id: "dem", ad: "⛰ Arazi yüksekliği (m)", ozel: "dem", birim: "m", pal: "jet"},
   {id: "foto", ad: "📷 Fotoğraf parlaklığı", ozel: "foto", pal: "gri"}];
 const ISLEM = [["deger", "Değer"], ["sapma", "Yerel sapma (çevresinden farkı)"], ["z", "Z-skor (sapma ÷ yayılım)"], ["grad", "Gradyan (değişim hızı)"], ["laplace", "Laplace (tepe / çukur)"], ["egim", "Eğim (°)"], ["yumusak", "Düzleştir"]];
@@ -71,11 +77,33 @@ async function demIzgara(A, w, h) { const z = Math.min(15, Math.max(8, Math.floo
   return v; }
 async function fotoIzgara(A, w, h) { const R = await EK.alanResmi(A, Math.min(19, Math.max(12, Math.floor(H.z) + 1))), v = new Float32Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = 4 * (Math.min(R.H - 1, Math.floor(y * R.H / h)) * R.W + Math.min(R.W - 1, Math.floor(x * R.W / w))); v[y * w + x] = 0.3 * R.d[o] + 0.59 * R.d[o + 1] + 0.11 * R.d[o + 2]; } return v; }
-async function izgaraAl(kat, A, w, h, sahneId) { if (kat.ozel === "dem") return demIzgara(A, w, h); if (kat.ozel === "foto") return fotoIzgara(A, w, h); return sunucudan(kat, A, w, h, sahneId); }
+// ---------- s293: Sentinel-1 radar ----------
+async function getir(u, sn, sec) { for (let d = 0; ; d++) { const ac = new AbortController(), z = setTimeout(() => ac.abort(), (sn || 60) * 1000);
+  try { const r = await fetch(u, Object.assign({signal: ac.signal}, sec)); if (!r.ok) { const e = new Error("sunucu " + r.status); e.kesin = r.status >= 400 && r.status < 500 && r.status !== 429; throw e; } return await r.arrayBuffer(); }
+  catch (e) { if (e.kesin || d >= 2) throw e; await new Promise(o => setTimeout(o, 1200 * (d + 1))); } finally { clearTimeout(z); } } }
+async function sirayla(L, n, f) { let i = 0; await Promise.all(Array.from({length: Math.min(n, L.length)}, async () => { while (i < L.length) { const k = i++; await f(L[k], k); } })); }
+// aynı yörünge = aynı bakış açısı; farklı yörüngeler karıştırılırsa yamaç / duvar gölgesi yer değiştirir ve sahte iz çıkar
+async function s1Sahneler() { const p = new URLSearchParams({collections: "sentinel-1-rtc", bbox: [H.lon - 1e-4, H.lat - 1e-4, H.lon + 1e-4, H.lat + 1e-4].join(","), limit: 200, datetime: new Date(Date.now() - 3 * 365 * 864e5).toISOString().slice(0, 10) + "/" + new Date().toISOString().slice(0, 10)});
+  const j = JSON.parse(new TextDecoder().decode(await getir(PC + "stac/v1/search?" + p, 40))), Y = new Map();
+  for (const f of j.features || []) { if (!f.assets.vv || !f.assets.vh) continue; const o = f.properties["sat:relative_orbit"]; if (!Y.has(o)) Y.set(o, []); Y.get(o).push({id: f.id, t: Date.parse(f.properties.datetime), bul: 0, yor: o, yon: f.properties["sat:orbit_state"]}); }
+  const L = [...Y.values()].sort((a, b) => b.length - a.length)[0] || []; return L.sort((a, b) => b.t - a.t); }
+async function s1Tek(kat, A, w, h, id) { await geotiff();
+  const b = await getir(`${PC}data/v1/item/bbox/${[A.b, A.g, A.d, A.k].map(x => x.toFixed(7)).join(",")}/${w}x${h}.tif?${new URLSearchParams({collection: "sentinel-1-rtc", item: id, assets: kat.pol, resampling: "bilinear"})}`);
+  const im = await (await GeoTIFF.fromArrayBuffer(b)).getImage(), r = await im.readRasters(), W = im.getWidth(), Hh = im.getHeight(), s = r[0], m = r[1], v = new Float32Array(w * h);   // 2. bant = maske
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = Math.min(Hh - 1, Math.floor(y * Hh / h)) * W + Math.min(W - 1, Math.floor(x * W / w)); v[y * w + x] = s[i] > 0 && s[i] < 1e4 && !(m && m[i] === 0) ? s[i] : NaN; } return v; }
+const DB = v => 10 * Math.log10(v);
+async function s1Izgara(kat, A, w, h, id) { if (id) return (await s1Tek(kat, A, w, h, id)).map(DB);
+  const L = (await sahneListe(kat)).filter(mevsimde).slice(0, S1N); if (!L.length) throw new Error("bu yer / mevsim için radar görüntüsü yok");
+  const top = new Float64Array(w * h), say = new Uint8Array(w * h); let b = 0, iyi = 0, son = null;
+  await sirayla(L, 4, async s => { try { const v = await s1Tek(kat, A, w, h, s.id); for (let i = 0; i < v.length; i++) if (v[i] > 0) { top[i] += v[i]; say[i]++; } iyi++; } catch (e) { son = e; } durumYaz(`⏳ ${kat.ad}: ${++b}/${L.length} tarih`); });
+  if (!iyi) throw son; kat.sonNot = `${iyi} tarih ortalaması (${L[L.length - 1].gun} → ${L[0].gun})`;
+  return Float32Array.from(top, (t, i) => say[i] >= Math.min(3, iyi) ? DB(t / say[i]) : NaN); }
+async function izgaraAl(kat, A, w, h, sahneId) { if (kat.src === "s1") return s1Izgara(kat, A, w, h, sahneId); if (kat.ozel === "dem") return demIzgara(A, w, h); if (kat.ozel === "foto") return fotoIzgara(A, w, h); return sunucudan(kat, A, w, h, sahneId); }
 
 // ---------- sahneler (tarih listesi) ----------
 async function sahneListe(kat) { const K = KAYNAK[kat.src]; if (!K) return [];
   const anahtar = kat.src + "|" + H.lat.toFixed(3) + "|" + H.lon.toFixed(3) + "|" + SP.bul; if (SAHNE[anahtar]) return SAHNE[anahtar];
+  if (K.pc) { const G = new Set(); return SAHNE[anahtar] = (await s1Sahneler()).map(s => Object.assign(s, {gun: new Date(s.t).toISOString().slice(0, 10)})).filter(s => !G.has(s.gun) && G.add(s.gun)); }
   const p = new URLSearchParams({f: "json", geometry: JSON.stringify({x: H.lon, y: H.lat, spatialReference: {wkid: 4326}}), geometryType: "esriGeometryPoint", spatialRel: "esriSpatialRelIntersects", where: `${K.bul}<=${SP.bul / 100}`, outFields: `${K.oid},${K.tar},${K.bul}`, orderByFields: K.tar + " DESC", returnGeometry: "false", resultRecordCount: 300});
   let j; for (let d = 0; ; d++) { try { j = await (await fetch(K.url + "/query?" + p)).json(); break; } catch (e) { if (d >= 2) throw e; await new Promise(r => setTimeout(r, 1500 * (d + 1))); } } /* s183: koparsa 2 kez daha dene */ if (j.error) throw new Error(j.error.message || "sahne listesi alınamadı");
   const L = (j.features || []).map(f => ({id: f.attributes[K.oid], t: f.attributes[K.tar], bul: f.attributes[K.bul]})).filter(s => s.t);
@@ -118,7 +146,7 @@ function yerelKazanc(a, k) { const p = 1 - 0.75 * k, n = a.length, o = new Float
 // s167: kırmızı kaydır: renk eğrisi (gamma). + = kırmızı/parlak daha erken başlar (zayıflar da kızarır), − = yalnız en güçlüler kırmızı.
 const kirG = () => Math.pow(2, -(SP.kir || 0) / 25);
 function goster() { if (!KATMAN) { GOSTER = null; KONT = []; H.yenile(); return; }
-  const L = KATMAN, kat = katBul(L.katId), a = L.islemli || islemUygula(L, SP.islem, SP.r), d = SP.kuc > 0 ? yerelKazanc(a, SP.kuc / 100) : a, [lo, hi] = yuzdelik(d, [SP.loP, SP.hiP]), pal0 = PAL[SP.pal || L.pal || kat.pal || "jet"] || PAL.jet, gm = kirG(), pal = gm === 1 ? pal0 : t => pal0(Math.pow(Math.min(1, Math.max(0, t)), gm));
+  const L = KATMAN, kat = katBul(L.katId), a = L.islemli || islemUygula(L, SP.islem, SP.r), d = SP.kuc > 0 ? yerelKazanc(a, SP.kuc / 100) : a, [lo, hi] = L.sinif && SP.islem === "deger" ? [1, L.sinif] : yuzdelik(d, [SP.loP, SP.hiP]), pal0 = PAL[SP.pal || L.pal || kat.pal || "jet"] || PAL.jet, gm = kirG(), pal = gm === 1 ? pal0 : t => pal0(Math.pow(Math.min(1, Math.max(0, t)), gm));
   const c = document.createElement("canvas"); c.width = L.w; c.height = L.h; const g = c.getContext("2d"), I = g.createImageData(L.w, L.h);
   for (let i = 0; i < d.length; i++) { const v = d[i]; if (!Number.isFinite(v)) { I.data[4 * i + 3] = 0; continue; } const [r, gg, b] = pal((v - lo) / Math.max(1e-9, hi - lo)); I.data[4 * i] = r; I.data[4 * i + 1] = gg; I.data[4 * i + 2] = b; I.data[4 * i + 3] = 255; }
   g.putImageData(I, 0, 0); GOSTER = {c, a, lo, hi, pal, goreli: SP.kuc > 0}; KONT = SP.kont ? konturlar(d, L.w, L.h, lo, hi, SP.kontN) : []; lejant(); H.yenile(); }
@@ -164,7 +192,7 @@ function profCiz() { const c = $s("spProf"); if (!c || !PROF || PROF.P.length < 
 async function katmanYukle(katId, sahneId, etiket) { const kat = katBul(katId), A = gorunurAlan(), res = kat.ozel === "dem" ? 10 : kat.ozel === "foto" ? 1 : KAYNAK[kat.src].res, [w, h, wM, hM] = boyutBul(A, res);
   durumYaz(`⏳ ${kat.ad} indiriliyor… (${w}×${h})`);
   const v = await izgaraAl(kat, A, w, h, sahneId); let say = 0; for (const x of v) if (Number.isFinite(x)) say++; if (say < v.length * 0.05) throw new Error("bu yer / tarih için değer yok (bulut, kapsam dışı)");
-  return {katId, A, w, h, wM, hM, v, tarih: etiket || "en iyi (otomatik)", sahneId}; }
+  return {katId, A, w, h, wM, hM, v, tarih: etiket || (kat.src === "s1" && kat.sonNot) || "en iyi (otomatik)", sahneId}; }
 async function yukleGoster(katId, sahneId, etiket) { try { birak(); TEPE = []; KATMAN = await katmanYukle(katId, sahneId, etiket); SP.katId = katId; kayS(); goster(); durumYaz(`✅ ${katBul(katId).ad} · ${KATMAN.tarih} · ${KATMAN.w}×${KATMAN.h} hücre · ${Math.round(KATMAN.wM)}×${Math.round(KATMAN.hM)} m`); panYaz(); }
   catch (e) { durumYaz("⚠ " + e.message); } }
 async function farkYap(sahneB, etiketB) { if (!KATMAN) return; const L = KATMAN, kat = katBul(L.katId); try { durumYaz("⏳ ikinci tarih indiriliyor…");
@@ -172,11 +200,41 @@ async function farkYap(sahneB, etiketB) { if (!KATMAN) return; const L = KATMAN,
   KATMAN = Object.assign({}, L, {v, tarih: `${etiketB} − ${L.tarih}`, katId: L.katId, fark: true}); SP.islem = "deger"; SP.pal = "ikiyon"; kayS(); goster(); durumYaz(`✅ Fark: ${KATMAN.tarih} (kırmızı = arttı, mavi = azaldı)`); panYaz(); } catch (e) { durumYaz("⚠ " + e.message); } }
 async function kaliciIz() { const kat = katBul(SP.katId); if (!kat.src) { durumYaz("Bu katmanın tarihleri yok"); return; } try {
   const L0 = (await sahneListe(kat)).filter(mevsimde); if (L0.length < 2) throw new Error("bu mevsimde yeterli bulutsuz tarih yok");
-  const n = Math.min(6, L0.length), sec = Array.from({length: n}, (_, i) => L0[Math.round(i * (L0.length - 1) / Math.max(1, n - 1))]), A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, KAYNAK[kat.src].res), top = new Float32Array(w * h), say = new Uint8Array(w * h);
+  const n = Math.min(kat.src === "s1" ? S1N : 6, L0.length), sec = Array.from({length: n}, (_, i) => L0[Math.round(i * (L0.length - 1) / Math.max(1, n - 1))]), A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, KAYNAK[kat.src].res), top = new Float32Array(w * h), say = new Uint8Array(w * h);
   for (const [j, s] of sec.entries()) { durumYaz(`⏳ Kalıcı iz: ${j + 1}/${n} · ${s.gun}`); try { const v = await izgaraAl(kat, A, w, h, s.id), z = islemUygula({v, w, h, wM}, "z", SP.r); for (let i = 0; i < z.length; i++) if (Number.isFinite(z[i])) { top[i] += z[i]; say[i]++; } } catch (e) {} }
   const v = new Float32Array(w * h); for (let i = 0; i < v.length; i++) v[i] = say[i] >= 2 ? top[i] / say[i] : NaN;
   birak(); KATMAN = {katId: SP.katId, A, w, h, wM, hM, v, tarih: `${n} tarih ortalaması (${sec[sec.length - 1].gun} → ${sec[0].gun})`, islemli: null}; SP.islem = "deger"; SP.pal = "ikiyon"; kayS(); goster();
   durumYaz(`✅ Kalıcı iz: ${KATMAN.tarih}. Her yıl çevresinden farklı duran yerler koyu kırmızı / koyu mavi.`); panYaz(); } catch (e) { durumYaz("⚠ " + e.message); } }
+const idCoz = s => /^\d+$/.test(s) ? +s : s;   // Sentinel-1 sahne adı yazıdır
+// ---------- s293: 🧭 mevsim mevsim ayır (Heritage 2026, 9, 493 yöntemi) ----------
+// Her mevsimden en çok 3 bulutsuz tarih; SR ve NDMI'nin TARLA ORTALAMASINDAN göreli sapması → mevsim ortalaması + oynaması → Z-skor → K-means (k = 2 / 3, silüet seçer).
+const MEV = [["Kış", [12, 1, 2]], ["İlkbahar", [3, 4, 5]], ["Yaz", [6, 7, 8]], ["Sonbahar", [9, 10, 11]]];
+function kumele(X, n, m, k) { let en = null; let tohum = 7; const rnd = () => (tohum = (tohum * 16807) % 2147483647) / 2147483647, u2 = (i, c) => { let s = 0; for (let j = 0; j < m; j++) { const e = X[i * m + j] - c[j]; s += e * e; } return s; };
+  for (let den = 0; den < 4; den++) { const C = [Array.from(X.slice(...(i => [i * m, i * m + m])(Math.floor(rnd() * n))))];
+    while (C.length < k) { const D = new Float64Array(n); let t = 0; for (let i = 0; i < n; i++) { D[i] = Math.min(...C.map(c => u2(i, c))); t += D[i]; } let r = rnd() * t, i = 0; while (i < n - 1 && (r -= D[i]) > 0) i++; C.push(Array.from(X.slice(i * m, i * m + m))); }
+    const E = new Uint8Array(n); let top = 0; for (let tur = 0; tur < 40; tur++) { let deg = 0; top = 0; const S = C.map(() => new Float64Array(m)), N = new Array(k).fill(0);
+      for (let i = 0; i < n; i++) { let b = 0, bd = 1e99; for (let c = 0; c < k; c++) { const q = u2(i, C[c]); if (q < bd) { bd = q; b = c; } } if (E[i] !== b) { E[i] = b; deg++; } top += bd; N[b]++; for (let j = 0; j < m; j++) S[b][j] += X[i * m + j]; }
+      for (let c = 0; c < k; c++) if (N[c]) for (let j = 0; j < m; j++) C[c][j] = S[c][j] / N[c]; if (tur && !deg) break; }
+    if (!en || top < en.top) en = {top, E: E.slice()}; }
+  const O = [], ad = Math.max(1, Math.floor(n / 500)); for (let i = 0; i < n; i += ad) O.push(i); let st = 0, sn = 0;   // silüet: 500 örnek
+  for (const i of O) { const T = new Array(k).fill(0), N = new Array(k).fill(0); for (const j of O) if (j !== i) { let s = 0; for (let q = 0; q < m; q++) { const e = X[i * m + q] - X[j * m + q]; s += e * e; } T[en.E[j]] += Math.sqrt(s); N[en.E[j]]++; }
+    const b = en.E[i]; if (!N[b]) continue; const a = T[b] / N[b]; let q = Infinity; for (let c = 0; c < k; c++) if (c !== b && N[c]) q = Math.min(q, T[c] / N[c]); if (q < Infinity) { st += (q - a) / Math.max(a, q); sn++; } }
+  return {E: en.E, sil: sn ? st / sn : -1, k}; }
+async function mevsimAyir() { try { const K1 = [katBul("sr"), katBul("ndmi")], A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, 10), n = w * h, hepsi = await sahneListe(K1[0]), ist = [];
+  for (const [mi, [ad, ay]] of MEV.entries()) { const L = hepsi.filter(s => ay.includes(new Date(s.t).getUTCMonth() + 1)), N = Math.min(3, L.length); for (let i = 0; i < N; i++) for (const ki of [0, 1]) ist.push({mi, ki, s: L[Math.round(i * (L.length - 1) / Math.max(1, N - 1))]}); }
+  if (new Set(ist.map(x => x.mi)).size < 2) throw new Error("en az 2 mevsimden bulutsuz tarih gerekli (bulut sınırını yükseltin)");
+  const B = Array.from({length: 8}, () => []); let b = 0;
+  await sirayla(ist, 4, async x => { try { const v = await sunucudan(K1[x.ki], A, w, h, x.s.id); let t = 0, c = 0; for (const q of v) if (Number.isFinite(q)) { t += q; c++; } if (c > n * 0.8) { const o = t / c, pay = x.ki ? 1 : Math.abs(o) + 1e-9; /* NDMI sıfıra yakın olabilir: fark; SR: göreli */ B[x.mi * 2 + x.ki].push(v.map(q => (q - o) / pay)); } } catch (e) {} durumYaz(`⏳ Mevsim ayrımı: ${++b}/${ist.length} görüntü`); });
+  const F = []; for (const D of B) { if (!D.length) continue; const o = new Float32Array(n), sp = new Float32Array(n); for (let i = 0; i < n; i++) { let t = 0, k = 0; for (const v of D) if (Number.isFinite(v[i])) { t += v[i]; k++; } o[i] = k ? t / k : NaN; let u = 0; for (const v of D) if (Number.isFinite(v[i])) u += (v[i] - o[i]) ** 2; sp[i] = k > 1 ? Math.sqrt(u / k) : NaN; } F.push(o); if (D.length > 1) F.push(sp); }
+  if (F.length < 2) throw new Error("yeterli görüntü inmedi, tekrar deneyin");
+  const m = F.length, tam = []; for (let i = 0; i < n; i++) if (F.every(f => Number.isFinite(f[i]))) tam.push(i); if (tam.length < 100) throw new Error("ortak dolu alan çok küçük");
+  const X = new Float32Array(tam.length * m); F.forEach((f, j) => { let t = 0; for (const i of tam) t += f[i]; t /= tam.length; let u = 0; for (const i of tam) u += (f[i] - t) ** 2; u = Math.sqrt(u / tam.length) || 1; tam.forEach((i, q) => { X[q * m + j] = (f[i] - t) / u; }); });
+  durumYaz("⏳ Mevsim ayrımı: gruplar hesaplanıyor…"); await new Promise(r => setTimeout(r, 30));
+  const S = [2, 3].map(k => kumele(X, tam.length, m, k)).sort((a, c) => c.sil - a.sil)[0], N = new Array(S.k).fill(0); for (const e of S.E) N[e]++;
+  const sira = N.map((x, i) => i).sort((a, c) => N[c] - N[a]), v = new Float32Array(n).fill(NaN); tam.forEach((i, q) => { v[i] = sira.indexOf(S.E[q]) + 1; });   // 1 = en yaygın zemin, en büyük no = en seyrek
+  birak(); TEPE = []; SP.islem = "deger"; KATMAN = {katId: "mevsim", sinif: S.k, A, w, h, wM, hM, v, tarih: `${b} görüntü, ${new Set(ist.map(x => x.s.gun)).size} tarih`}; SP.islem = "deger"; SP.pal = "jet"; kayS(); goster(); panYaz();
+  durumYaz(`✅ Mevsim ayrımı: ${S.k} grup · ${sira.map((c, i) => `${i + 1}: %${Math.round(100 * N[c] / tam.length)}`).join(" · ")} · ayrışma ${S.sil.toFixed(2)} (${S.sil >= 0.5 ? "net" : S.sil >= 0.25 ? "orta" : "zayıf"}). Mavi = yaygın zemin, kırmızı = yıl boyu farklı davranan seyrek yer.`); return S; } catch (e) { durumYaz("⚠ " + e.message); } }
+KAT.push({id: "mevsim", ad: "🧭 Mevsim ayrımı", pal: "jet", birim: "grup"});
 async function birlesik(secili) { if (!secili.length) { durumYaz("En az bir katman seçin"); return; } const A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, 10), top = new Float32Array(w * h), say = new Uint8Array(w * h);
   for (const [j, id] of secili.entries()) { durumYaz(`⏳ Birleşik: ${j + 1}/${secili.length} · ${katBul(id).ad}`); try { const v = await izgaraAl(katBul(id), A, w, h), z = islemUygula({v, w, h, wM}, "z", SP.r); for (let i = 0; i < z.length; i++) if (Number.isFinite(z[i])) { top[i] += Math.abs(z[i]); say[i]++; } } catch (e) {} }
   const v = new Float32Array(w * h); for (let i = 0; i < v.length; i++) v[i] = say[i] ? top[i] / say[i] : NaN;
@@ -268,8 +326,8 @@ async function ucBoyut() { if (UC) { UC.kap(); return; }
 // ---------- panel ----------
 async function sahneSecenek(kat) { const s = $s("spSah"); if (!s) return; if (!kat.src) { s.innerHTML = `<option value="">— tarih yok —</option>`; $s("spSahB") && ($s("spSahB").innerHTML = ""); return; }
   s.innerHTML = `<option value="">⏳ tarihler…</option>`; try { const L = (await sahneListe(kat)).filter(mevsimde);
-    s.innerHTML = `<option value="">En iyi (otomatik, en yeni bulutsuz)</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun} · bulut %${Math.round((x.bul || 0) * 100)}</option>`).join("");
-    const f = $s("spFark"); if (f) f.innerHTML = `<option value="">— fark için 2. tarih —</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}</option>`).join(""); durumYaz(`${KAYNAK[kat.src].ad}: bu noktada ${L.length} bulutsuz tarih`); }
+    s.innerHTML = `<option value="">${kat.src === "s1" ? `Son ${Math.min(S1N, L.length)} tarihin ortalaması (temiz)` : "En iyi (otomatik, en yeni bulutsuz)"}</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}${kat.src === "s1" ? "" : ` · bulut %${Math.round((x.bul || 0) * 100)}`}</option>`).join("");
+    const f = $s("spFark"); if (f) f.innerHTML = `<option value="">— fark için 2. tarih —</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}</option>`).join(""); durumYaz(`${KAYNAK[kat.src].ad}: bu noktada ${L.length} ${kat.src === "s1" ? "tarih (hepsi aynı yörüngeden)" : "bulutsuz tarih"}`); }
   catch (e) { s.innerHTML = `<option value="">En iyi (otomatik)</option>`; durumYaz("⚠ tarih listesi: " + e.message); } }
 function panYaz() { if (!$s("spPanel")) return; const k = katBul(SP.katId);
   $s("spIs").innerHTML = ISLEM.map(([v, a]) => `<button data-is="${v}" class="${SP.islem === v ? "ac" : ""}">${a}</button>`).join("");
@@ -280,7 +338,7 @@ function panYaz() { if (!$s("spPanel")) return; const k = katBul(SP.katId);
   $s("spPerde").style.display = SP.perde && KATMAN ? "block" : "none"; $s("spPerde").style.left = SP.px * 100 + "%"; lejant(); }
 function spektralPan() { const k = katBul(SP.katId);
   panAc("🌡 Uydu katmanları (ısı, nem, toprak, bitki) · Surfer · 3D", `<div id="spPanel"></div>
-  <div class="ekKutu"><div class="ekSat"><select id="spKat" style="flex:1">${KAT.filter(x => x.id !== "birlesik" && x.id !== "csv").map(x => `<option value="${x.id}" ${x.id === SP.katId ? "selected" : ""}>${x.ad}${x.src ? " — " + KAYNAK[x.src].ad : ""}</option>`).join("")}</select></div>
+  <div class="ekKutu"><div class="ekSat"><select id="spKat" style="flex:1">${KAT.filter(x => x.src || x.ozel).map(x => `<option value="${x.id}" ${x.id === SP.katId ? "selected" : ""}>${x.ad}${x.src ? " — " + KAYNAK[x.src].ad : ""}</option>`).join("")}</select></div>
    <div class="ekSat"><select id="spSah" style="flex:1"></select><select id="spMev">${[["hepsi", "Bütün aylar"], ["ilk", "İlkbahar"], ["yaz", "Yaz"], ["son", "Sonbahar"], ["kis", "Kış"]].map(([v, a]) => `<option value="${v}" ${SP.mevsim === v ? "selected" : ""}>${a}</option>`).join("")}</select></div>
    <div class="ekSat">Bulut en çok <input id="spBul" type="range" min="0" max="60" value="${SP.bul}"><b id="spBulY" style="min-width:42px">%${SP.bul}</b></div>
    <div class="ekSat"><button class="m" id="spYuk" style="flex:1">⬇ Ekrandaki alanı getir</button><button id="spCsv">📥 Kendi ölçümüm (CSV)</button><button id="spSil">✕ Kaldır</button></div>
@@ -297,14 +355,15 @@ function spektralPan() { const k = katBul(SP.katId);
    <div class="ekSat">Çevre yarıçapı <input id="spR" type="range" min="2" max="60" value="${SP.r}"><b id="spRY" style="min-width:56px">${SP.r} hücre</b></div>
    <div class="ekSat"><button id="spGrd">⇩ Surfer .grd</button><button id="spXyz">⇩ XYZ CSV</button><button id="spPng">⇩ PNG</button><button id="spKml">⇩ Google Earth</button></div></div>
   <div class="ekKutu"><b>Zaman</b><div class="ekSat"><select id="spFark" style="flex:1"><option value="">— fark için 2. tarih —</option></select><button id="spFarkB">± Fark</button></div>
-   <div class="ekSat"><button id="spKal" style="flex:1">🔁 Kalıcı iz (aynı mevsimden 6 tarih)</button></div></div>
+   <div class="ekSat"><button id="spKal" style="flex:1">🔁 Kalıcı iz (aynı mevsimden 6 tarih, radarda 12)</button></div>
+   <div class="ekSat"><button id="spMA" style="flex:1">🧭 Mevsim ayrımı (4 mevsim, 24 görüntü)</button></div></div>
   <div class="ekKutu"><b>🧮 Birleşik anomali</b><div class="ekSat">${KAT.filter(x => x.src || x.ozel === "dem").map(x => `<label style="white-space:nowrap"><input type="checkbox" data-bir="${x.id}" ${["isi", "ndre", "ndmi", "bsi", "kil", "dem"].includes(x.id) ? "checked" : ""}> ${x.ad.split(" (")[0]}</label>`).join(" ")}</div>
    <div class="ekSat"><button class="m" id="spBir" style="flex:1">🧮 Hesapla (ekrandaki alan)</button></div><div id="spTepe"></div></div>
   <div class="ekKutu"><div class="ekSat"><button class="m" id="sp3B" style="flex:1">🧊 3D / 4D görünüm</button></div></div>`, () => {
     $s("spKat").onchange = e => { SP.katId = e.target.value; SP.pal = ""; kayS(); sahneSecenek(katBul(SP.katId)); };
     $s("spMev").onchange = e => { SP.mevsim = e.target.value; kayS(); sahneSecenek(katBul(SP.katId)); };
     $s("spBul").oninput = e => { SP.bul = +e.target.value; $s("spBulY").textContent = "%" + SP.bul; }; $s("spBul").onchange = () => { kayS(); sahneSecenek(katBul(SP.katId)); };
-    $s("spYuk").onclick = () => { const v = $s("spSah").value; const [id, gun] = v ? v.split("|") : [null, null]; yukleGoster(SP.katId, id ? +id : null, gun); };
+    $s("spYuk").onclick = () => { const v = $s("spSah").value; const [id, gun] = v ? v.split("|") : [null, null]; yukleGoster(SP.katId, id ? idCoz(id) : null, gun); };
     $s("spCsv").onclick = csvAc; $s("spSil").onclick = () => { birak(); KATMAN = null; TEPE = []; goster(); durumYaz("Katman kaldırıldı"); panYaz(); };
     $s("spLo").oninput = e => { SP.loP = +e.target.value; kayS(); goster(); };
     $s("spKuc").oninput = e => { SP.kuc = +e.target.value; $s("spKucY").textContent = SP.kuc + "%"; kayS(); goster(); };
@@ -316,8 +375,8 @@ function spektralPan() { const k = katBul(SP.katId);
     $s("spKontB").onclick = () => { SP.kont = !SP.kont; kayS(); goster(); panYaz(); }; $s("spKN").onchange = e => { SP.kontN = Math.max(3, Math.min(40, +e.target.value || 12)); kayS(); goster(); };
     $s("spR").oninput = e => { SP.r = +e.target.value; $s("spRY").textContent = SP.r + " hücre"; }; $s("spR").onchange = () => { kayS(); if (KATMAN) KATMAN.islemli = null; goster(); };
     $s("spGrd").onclick = grdVer; $s("spXyz").onclick = csvVer; $s("spPng").onclick = pngVer; $s("spKml").onclick = kmlVer;
-    $s("spFarkB").onclick = () => { const v = $s("spFark").value; if (!KATMAN) { durumYaz("Önce bir katman getirin (⬇)"); return; } if (!v) { durumYaz("2. tarihi seçin"); return; } const [id, gun] = v.split("|"); farkYap(+id, gun); };
-    $s("spKal").onclick = kaliciIz; $s("sp3B").onclick = () => { EK.panKapat(); ucBoyut(); };
+    $s("spFarkB").onclick = () => { const v = $s("spFark").value; if (!KATMAN) { durumYaz("Önce bir katman getirin (⬇)"); return; } if (!v) { durumYaz("2. tarihi seçin"); return; } const [id, gun] = v.split("|"); farkYap(idCoz(id), gun); };
+    $s("spKal").onclick = kaliciIz; $s("spMA").onclick = mevsimAyir; $s("sp3B").onclick = () => { EK.panKapat(); ucBoyut(); };
     $s("spBir").onclick = () => birlesik([...EK.PAN.querySelectorAll("[data-bir]")].filter(c => c.checked).map(c => c.dataset.bir));
     tepeListe(); sahneSecenek(k); panYaz(); }); }
 function tepeListe() { const d = $s("spTepe"); if (!d) return; if (!TEPE.length || !KATMAN) { d.innerHTML = ""; return; }
@@ -331,11 +390,11 @@ EK.GOV.insertAdjacentHTML("beforeend", `<div id="spPerde" style="position:absolu
   const b = () => { if (s) kayS(); s = false; }; t.addEventListener("pointerup", b); t.addEventListener("pointercancel", b); })();
 // düğmeler: sağ sütuna 🌡 ve ✚ Araçlar'a
 const bt = document.createElement("div"); bt.className = "ekY"; bt.id = "spB"; bt.title = "Uydu katmanları: ısı, nem, toprak, bitki · Surfer · 3D"; bt.textContent = "🌡"; const ekB = $s("ekB"); if (ekB) ekB.insertBefore(bt, ekB.lastElementChild); bt.onclick = spektralPan;
-(EK.artiEk = EK.artiEk || []).push({ikon: "🌡", ad: "Isı / nem / toprak", f: spektralPan}, {ikon: "🧊", ad: "3D / 4D", f: () => { EK.panKapat(); ucBoyut(); }}, {ikon: "📥", ad: "Kendi ölçümüm", f: () => kendiPan()}, {ikon: "🧮", ad: "Birleşik anomali", f: spektralPan});
+(EK.artiEk = EK.artiEk || []).push({ikon: "🌡", ad: "Isı / nem / toprak", f: spektralPan}, {ikon: "📡", ad: "Radar uydusu", f: () => { SP.katId = "rvv"; SP.pal = ""; SP.islem = "deger"; kayS(); spektralPan(); }}, {ikon: "🧊", ad: "3D / 4D", f: () => { EK.panKapat(); ucBoyut(); }}, {ikon: "📥", ad: "Kendi ölçümüm", f: () => kendiPan()}, {ikon: "🧮", ad: "Birleşik anomali", f: spektralPan});
 function kendiPan() { panAc("📥 Kendi analizimi / ölçümümü koy", `<div class="ekKutu"><div class="ekSat" style="flex-direction:column;align-items:stretch">
   <button class="m" id="kpCsv">📊 CSV ölçüm → ızgara (GR-4, Proton, RADAR+, PORTAL+, dedektör; enlem-boylam-değer ya da x m - y m - değer)</button>
   <button id="kpRes">🖼 Resim / analiz ekran görüntüsü / GeoTIFF / KMZ bindir (3 noktayla oturt)</button>
   <button id="kpCek">📍 Telefonda kayıtlı çekimlerim (GPR, RADAR+, PORTAL+, Proton)</button>${typeof olcumSec === "function" ? `<button id="kpOl">▦ Yüzeysel tarama alanına ölçüm koy</button>` : ""}</div></div>`, () => {
     $s("kpCsv").onclick = () => { spektralPan(); setTimeout(csvAc, 50); }; $s("kpRes").onclick = () => EK.harPan(); $s("kpCek").onclick = () => EK.cekimPan(); const o = $s("kpOl"); if (o) o.onclick = () => { EK.panKapat(); olcumSec(); }; }); }
-EK.spektral = {sil: () => { birak(); KATMAN = null; TEPE = []; goster(); }, SP, KAT, katmanYukle, yukleGoster, goster, islemUygula, konturlar, csvAc, ucBoyut, spektralPan, get KATMAN() { return KATMAN; }, get GOSTER() { return GOSTER; }, birlesik, kendiPan};
+EK.spektral = {sil: () => { birak(); KATMAN = null; TEPE = []; goster(); }, SP, KAT, katmanYukle, yukleGoster, goster, islemUygula, konturlar, csvAc, ucBoyut, spektralPan, get KATMAN() { return KATMAN; }, get GOSTER() { return GOSTER; }, birlesik, kendiPan, mevsimAyir, kumele};
 })();

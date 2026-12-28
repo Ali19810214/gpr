@@ -1063,3 +1063,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - S25 Ultra'ya kuruldu, açıldı; eski uygulamadan yedekle 10 çekim alındı. CANLI ŞELALE gerçek sensörle denendi (video 34440, pembe dambıl): dambıl yakınken −3,7…−5,3 µT, uzakta −1,4 µT, renk mavi/yeşil akıyor, hat kaydı bitiş penceresi açılıyor. AR ve PC YAYIN telefonda daha DENENMEDİ.
 - HATA: çok yakın kaynakta "DERİNLİK: ~0.0–0.0 m" yazıyordu → "yüzeye yakın" (öbür ekranlarda zaten öyleydi); 3D etiketinde "yüzeyde".
 - Şelalede metre = sabit hız varsayımı: oturarak denemede de metre akar, derinlik ancak yürüyerek çekilince anlamlıdır.
+
+## s293 (28.12.2026) — yenilik araştırması: radar uydusu, mevsim ayrımı, hiperbolden çap
+- İstek: "GPR, Proton, uydu taramasında ne yenilik varsa araştır, bul, ekle." Bilgisayar bağlı değildi; yalnız site güncellendi. PC'deki site klasörü ve GPR VİZYON'a EKLENMEDİ (bağlanınca yapılacak).
+- uydu_spektral.js (ORBİTRA 21, UYDU ANALİZ 22): KAYNAK.s1 = Sentinel-1 RTC (Planetary Computer STAC + titiler, üyeliksiz). Yalnız EN ÇOK sahnesi olan tek yörünge kullanılır (bakış açısı karışmasın); 12 tarih doğrusal güçte ortalanır, sonra dB. Kalıcı iz radarda 12 tarih. Fark / 3D / Surfer işlemleri aynen çalışır.
+- 🧭 Mevsim ayrımı: Heritage 2026, 9, 493 yöntemi (SR + NDMI, mevsim ortalaması + oynaması, Z-skor, K-means k=2/3, silüet). Makalede hangi grubun arkeolojik olduğu yer verisiyle seçildi; bizde grup no yalnız SEYREKLİK sırasıdır.
+- RADAR+ 16 (tork_birlesik.html): kolIzle / silindirUydur / hiperbolCoz. Hız ve yarıçap aynı eğriden ayrılamaz → çap yalnız seçili zemin hızına göre, zemin hızı ±%5 aralığıyla yazılır; alt sınır < 2 cm ise "çap kesin değil".
+  Yapay deneme (300 MHz, gürültülü): 1 m'de Ø30 → 29 cm (5–55); 0,8 m'de Ø50 → 49 cm (28–70); 3,5 m'de Ø60 → "kesin değil"; hız hatası noktada %0,2. GERÇEK TORK DOSYASIYLA DENENMEDİ.
+- Eklenmeyenler: NISAR L bandı (ham veri NASA hesabı ister), AlphaEarth (Earth Engine hesabı), Proton Elic M5 / M6 yenilikleri (yeni sensör donanımı; bizim BRN-I KOP-4S'e yazılımla gelmez).
+- Satıcı sayfalarına göre Tork GPR Pro'da "TORK PRO X" + "GROUND X 3D" yeni yazılımları var, güncelleme isteyene ücretsiz deniyor → kullanıcı satıcısından istesin.
