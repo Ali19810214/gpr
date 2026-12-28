@@ -32,3 +32,5 @@ GÜNCELLEME 27.12.2026 01:30 — KÜRE+ 4.19 (s286): kerteriz.js = 🚩 İşaret
 
 GÜNCELLEME 27.12.2026 03:30 — KÜRE+ 4.20 (s287): cift.js = 🔁 iki çekimi karşılaştır, ✋ oynama denetimi, 🆕 açılışta kendiliğinden güncelleme.
  SIRADAKİ: bilgisayar bağlanınca aynı özellikler PROTON BİRLEŞİK'e (Windows) eklenecek. Gerçek Proton ile KULLANICI DENEYECEK.
+
+GÜNCELLEME 28.12.2026 — KÜRE+ 4.21 (s297): kure3d.js = orijinal gibi 3D Harita, İnterpolasyon (Eşik/Güç/Yumuşat orijinal anlam), .dat eksen + .elic penceresi. KULLANICI DENEYECEK: gerçek .dat ile. Ayrıntı: TUM_GECMIS s297.

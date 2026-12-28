@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.20</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.21</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.20</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.21</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -411,7 +411,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.20";
+const SURUM = "4.21";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1401,12 +1401,13 @@ function xyzAc(metin, ad) {
   const R = govde.map(x => x.trim().split(ay).map(sy)).filter(p => [ix, iy, iz, id].every(k => isFinite(p[k]))); if (R.length < 3) { uyar("Dosyada X Y Z Data satırı yok"); return; }
   const say = new Map(); for (const p of R) say.set(p[id], (say.get(p[id]) || 0) + 1); let dol = null, dn = 0; for (const [v, n] of say) if (n > dn) { dn = n; dol = v; }
   const dolgu = dn > R.length * 0.1 && dn > 20, Q = dolgu ? R.filter(p => p[id] !== dol) : R; let dik = iy;
-  if (dolgu) { const D = R.filter(p => p[id] === dol); for (const k of [iz, iy, ix]) if ((D.every(p => p[k] >= -1e-6) && Q.every(p => p[k] <= 1e-6)) || (D.every(p => p[k] <= 1e-6) && Q.every(p => p[k] >= -1e-6))) { dik = k; break; } }
+  if (dolgu || R.length === 16386) dik = iz;   /* 4.21: orijinal Küre .dat: 16386 noktalık küre, boş yer tek değer, dikey eksen Z */
+  if (dolgu && dik !== iz) { const D = R.filter(p => p[id] === dol); for (const k of [iz, iy, ix]) if ((D.every(p => p[k] >= -1e-6) && Q.every(p => p[k] <= 1e-6)) || (D.every(p => p[k] <= 1e-6) && Q.every(p => p[k] >= -1e-6))) { dik = k; break; } }
   const yer = [ix, iy, iz].filter(k => k !== dik), vs = Q.map(p => p[id]), orta = med(vs), gur = Math.max(1e-6, mad(vs.map(v => v - orta)));
   if (CEKIM) cekimDurdur(); VERI = []; HUC = new Map(); GECIS = 0; sonYonDeg = null; sonYonYon = 0; YB_HAZIR = false; KAYIT_GPS = null;
   Q.forEach((p, i) => { const r = Math.hypot(p[ix], p[iy], p[iz]) || 300, el = Math.asin(Math.max(-1, Math.min(1, p[dik] / r))) * 180 / Math.PI;
     const yon = dik === iy ? (Math.atan2(p[iz], -p[ix]) * 180 / Math.PI + 360) % 360 : (Math.atan2(p[yer[1]], -p[yer[0]]) * 180 / Math.PI + 360) % 360, d = p[id] - orta, t = {};
-    for (const k of KAN) t[k] = d; const s = {t: i * 0.02, p: Array(15).fill(0), manyetik: true, doymus: [], gyro: 0, yon, egim: el, yana: 0, temiz: t, hamd: {...t}, duz: {...t}, uzaklik: el < -1 ? AY.yuk / Math.tan(rad(-el)) : null};
+    for (const k of KAN) t[k] = d; const s = {t: i * 0.02, p: Array(15).fill(0), manyetik: true, xyz: true, doymus: [], gyro: 0, yon, egim: el, yana: 0, temiz: t, hamd: {...t}, duz: {...t}, uzaklik: el < -1 ? AY.yuk / Math.tan(rad(-el)) : null};
     gecisGuncelle(s); VERI.push(s); });
   for (const k of KAN) { IS.gurultu[k] = gur; IS.gurHam[k] = gur; }
   hucreleriYenidenKur(); AKTIF_KAYIT = ad; kaydedildi = true; GOR.oto = true; KUREDATA = null;
@@ -2997,7 +2998,7 @@ function pvIDW(C, guc, yum, taban, sol) {  // orijinal Tepe Göz gibi: tüm kür
   return F;
 }
 function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurma değil); renk: 0 = yeşil, en büyük + = kırmızı, en büyük − = mavi
-  const D = kureResmi(); if (PV.vkKey === KR_ON) return D; PV.vkKey = KR_ON;
+  const D = kureResmi(); const ik = [AY.intEsik || 0, AY.idwGuc, AY.idwYum].join("|"); if (PV.vkKey === KR_ON && PV.ik === ik) return D; PV.vkKey = KR_ON; PV.ik = ik;   /* 4.21: sürgü değişince bütün küre değil yalnız bu dolgu yenilenir */
   PV.dolu = doluMu();   /* 4.3: "Tarama bitince: Sadece taranan" seçilince boş yerler doldurulmaz */   // orijinal: "Durdur ve İşle" → tüm görüntü dolar
   const g = gMax(), raw = new Float32Array(W * H), w = new Float32Array(W * H); let hucre = [];
   for (const h of HUC.values()) { const v = hd(h), i = (h.e + 90) * W + h.a; raw[i] = v; w[i] = 1; hucre.push([h.a, h.e, v]); }
@@ -3006,7 +3007,8 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
     if (hucre.length > 2500) { const B = new Map(); for (const [a, e, v] of hucre) { const k = ((a / 2) | 0) * 100 + ((e + 90) / 2 | 0); const b = B.get(k); if (b) { b[0] += a; b[1] += e; b[2] += v; b[3]++; } else B.set(k, [a, e, v, 1]); }
       hucre = [...B.values()].map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]); }
     const C = new Float32Array(hucre.length * 4); hucre.forEach(([a, e, v], k) => { const ar = rad(a), er = rad(e); C.set([Math.sin(ar) * Math.cos(er), Math.sin(er), Math.cos(ar) * Math.cos(er), v], k * 4); });
-    R = pvIDW(C, AY.idwGuc || 3, (AY.idwYum || 2) * (AY.yum >= 0 ? AY.yum : 1.25) / 1.25, med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)); PV.cov = null;
+    const idwP = [C, AY.idwGuc || 3, AY.idwYum ?? 2, med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)]; R = typeof idwAl === "function" ? idwAl(...idwP) : pvIDW(...idwP);   /* 4.21: Güç = IDW üssü, Yumuşat = IDW yumuşatma (orijinal) */
+    let ust = -90; for (const h of HUC.values()) if (h.e > ust) ust = h.e; ust = Math.max(0, ust + 1); PV.cov = new Float32Array(W * H); for (let y = 0; y < H; y++) PV.cov.fill(Math.max(0, Math.min(1, 1 - (y - 89.5 - ust) / 4)), y * W, y * W + W);   /* 4.21: taranmayan gökyüzü boyanmaz (orijinal) */
   } else {  // tarama sırasında: sadece ölçülen hücreler, az yumuşatma (net)
     const sg = 0.8 * (AY.yum >= 0 ? AY.yum : 1.25) / 1.25, bv = bulanik(raw, sg), bw = bulanik(w, sg); R = new Float32Array(W * H); for (let i = 0; i < R.length; i++) R[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0; PV.cov = bulanik(w, 0.9); }
   let mx = -Infinity, mn = Infinity; const ornek = [];
@@ -3016,7 +3018,7 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
   PV.raw = R; PV.vmax = mx; PV.vmin = mn; PV.taban = taban;
   // 4.3: İnterpolasyon ayarları bu görüntüyü de değiştirir — Güç 12 = otomatik (orijinal: en uç ölçüm tam renk), büyük = sönük, küçük = koyu;
   //      Eşik: zemin farkı gürültünün "eşik" katından küçük yerler yeşil kalır (boyanmaz)
-  const gk = TRM ? 1 : (AY.guc || 12) / 12, esk = TRM ? (terOrjModu() ? -TH_BANT : 0) : AY.esikBoya ? esik() * g : 0,   /* 4.16: orijinal varsayılan Eşik 0 */ olcu = !TRM && AY.renk === "olcu";   /* Renk ölçeği: Gürültüye göre → uç renk = Güç × gürültü */
+  const gk = TRM ? 1 : (AY.guc || 12) / 12, esk = TRM ? (terOrjModu() ? -TH_BANT : 0) : AY.intEsik || 0,   /* 4.21: Eşik = cihaz değeri; |değer − zemin| bunun altındaysa yeşil (orijinal, varsayılan 0) */ olcu = !TRM && AY.renk === "olcu";   /* Renk ölçeği: Gürültüye göre → uç renk = Güç × gürültü */
   const up = TRM ? (terOrjModu() ? Math.max(mx - taban, TH_MIN_DEV) : 10) : olcu ? Math.max(AY.guc * g, 1e-6) : Math.max((mx - taban) * gk, 1e-6), dn = TRM ? (terOrjModu() ? Math.max(taban - mn, TH_MIN_DEV) : 10) : olcu ? Math.max(AY.guc * g, 1e-6) : Math.max((taban - mn) * gk, 1e-6), N = new Float32Array(W * H);   // termal: ±10 (orijinal THERMAL_GAUGE_HALF)
   for (let i = 0; i < N.length; i++) { let d = R[i] - taban; if (esk < 0 && Math.abs(d) < -esk) d = 0;   /* 4.17: orijinal termal gürültü bandı (keskin) */ if (esk > 0) { const ad = Math.abs(d), t = Math.max(0, Math.min(1, (ad - 0.5 * esk) / (0.5 * esk))); d *= t * t * (3 - 2 * t); }   /* yumuşak eşik: keskin kenar yok */ N[i] = Math.max(-1, Math.min(1, d >= 0 ? d / up : d / dn)); }   // −1…+1
   PV.renk = N; PV.vk = Float32Array.from(R, v => v / g); PV.lim = D.lim || AY.guc; return D;
@@ -3340,8 +3342,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.20"></script>
-<script src="cift.js?v=4.20"></script>
+<script src="kerteriz.js?v=4.21"></script>
+<script src="cift.js?v=4.21"></script>
+<script src="kure3d.js?v=4.21"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>
