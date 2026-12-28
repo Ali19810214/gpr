@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.23</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.24</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.23</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.24</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -411,7 +411,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.23";
+const SURUM = "4.24";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1758,7 +1758,7 @@ function arHucreCiz(ctx0, Pp0, k) {   // 4.6: kareler 1/4 boyda çizilip bulanı
     const p1 = Pp(dirP(h.a - 0.5, h.e - 0.5)), p2 = Pp(dirP(h.a + 0.5, h.e - 0.5)), p3 = Pp(dirP(h.a + 0.5, h.e + 0.5)), p4 = Pp(dirP(h.a - 0.5, h.e + 0.5));
     if (!p1 || !p2 || !p3 || !p4) continue;
     if (orjModu() && KUREDATA) { const O = orjOlcek(KUREDATA), lam = orjLambda(hd(h) / g, O, AY.esikBoya ? E : 0), j = ((lam * 255) | 0) * 3, sap = Math.abs(lam - 0.5) * 2;   // 4.16: kamerada da orijinal renk
-      ctx.fillStyle = `rgba(${VB_LUT[j]},${VB_LUT[j + 1]},${VB_LUT[j + 2]},${0.12 + 0.75 * sap})`; ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill(); continue; }
+      const RP = PAL || VB_LUT; ctx.fillStyle = `rgba(${RP[j]},${RP[j + 1]},${RP[j + 2]},${0.12 + 0.75 * sap})`; ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill(); continue; }
     const v = hd(h) / g - tb, al = AY.esikBoya ? kis((Math.abs(v) - 0.6 * E) / (0.8 * E), 0, 1) : kis((Math.abs(v) - 0.25 * E) / (1.0 * E), 0, 1), c = al > 0 ? (v > 0 ? [255, 30 + 80 * (1 - al), 20] : [50, 120, 255]) : [70, 220, 110];
     ctx.fillStyle = `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${al > 0 ? (v > 0 ? 0.45 + 0.5 * al : 0.3 + 0.35 * al) : 0.16})`;
     ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.lineTo(...p4); ctx.closePath(); ctx.fill();
@@ -3342,9 +3342,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.23"></script>
-<script src="cift.js?v=4.23"></script>
-<script src="kure3d.js?v=4.23"></script>
+<script src="kerteriz.js?v=4.24"></script>
+<script src="cift.js?v=4.24"></script>
+<script src="kure3d.js?v=4.24"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

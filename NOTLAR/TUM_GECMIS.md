@@ -1104,3 +1104,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s299 (28.12.2026) — KÜRE+ 4.23: orijinal Küre renk şeritleri
 - Kullanıcı: "videodaki renk değişikliklerine bak". Video 34455, 17:08–18:50: eğitmen Renk Ayarları'ndan 5 şerit deniyor (varsayılan mavi-yeşil-kırmızı, gökkuşağı, çizgili, çok renkli, mavi-yeşil). Çok renkli şerit video karesinden ölçüldü. İnterpolasyon penceresinin üstünde; AY.palet; Küre ve Sonar'da geçerli, termalde değil, ölçüm değişmez.
 - Video 34450 (Tepe Göz eğitimi) konuşmasından: eğitmen "Metal / Negatif" yerine "Yüksek / Düşük Sinyal" yazılmasını istiyor ("her yüksek sinyal metal değildir", 34:30); interpolasyon yeni taramada sıfırlansın (16:08, 39:23); bağlantı kesilene kadar cihaz oynatılmamalı (20:18, 22:51); yazılım kalibrasyonunda en az 750 örnek (11:50); sırt kuzeye, 1,5 m yükseklik, en yakın 5 m.
+
+## s300 (28.12.2026) — KÜRE+ 4.24: renk / İnterpolasyon DÜZ KÜRE'de de
+- Kullanıcı (HP, Düz Küre açık): "renkleri değiştirince hiçbir şey değişmiyor". HATA BENDE: 4.23 yalnız yuvarlak Küre'de denenmişti; düz görünüm kureResmi() içinde VB_LUT ile kendi boyuyordu. Artık kureResmi sonucu pvVeri dolgusu + seçili paletle boyanır (Düz Küre, 3D Küre, kayıt PNG, AR). DERS: her görünüm değişikliğini HEM yuvarlak HEM Düz Küre'de dene.

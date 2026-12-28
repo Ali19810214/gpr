@@ -1,4 +1,4 @@
-// KÜRE+ 4.23 (s299, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
+// KÜRE+ 4.24 (s300, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
 // İNTERPOLASYON sağ üstte küçük pencere, orijinal anlamlarıyla (Eşik / Güç = IDW üssü / Yumuşat) ve ayrı iş parçacığında · orijinal kayıt açma penceresi.
 // Kendi çizimimiz. tepegoz_birlesik.html'den sonra yüklenir.
 "use strict";
@@ -66,6 +66,21 @@ window.idwAl = function (C, g, y, t, s) { let h = C.length; for (let i = 3; i < 
   const k = [h, g, y, t, s].join("|"); if (IDW.ince && IDW.ince.k === k) return IDW.ince.F;
   if (!ISCI) { const F = idwAc(idwIzgara(C, g, y, t, s, 2), 2); IDW.ince = {k, F}; return F; }
   gonder({k, C, g, y, t, s}); return idwAc(idwIzgara(C.length > 1200 ? sikistir(C, 6) : C, g, y, t, s, 6), 6); };
+
+// ================= DÜZ KÜRE + 3D KÜRE + kayıt resmi: aynı dolgu, aynı renk, aynı ayar =================
+// (4.23'te renk ve sürgüler yalnız yuvarlak Küre'de çalışıyordu; düz görünüm eski boyamayla kalıyordu)
+{ let icte = false, son = null; const _k = kureResmi, trm = () => document.body.classList.contains("termalMod");
+  kureResmi = function () { const D = _k(); if (icte || !tgMi() || trm() || !HUC.size || (EKRAN === "ekKure" && pvAcik())) return D; icte = true; try { pvVeri(); } finally { icte = false; }
+    const P = window.K3_PAL || (orjModu() ? VB_LUT : JET_LUT); if (son && son.kr === KR_ON && son.n === PV.renk && son.p === P) return D; son = {kr: KR_ON, n: PV.renk, p: P};
+    const A = arkaHazirla(), g = off.getContext("2d"), im = g.createImageData(W, H), d = im.data, N = PV.renk, C = PV.cov;
+    for (let y = 0; y < H; y++) for (let x = 0, i = y * W, o = (H - 1 - y) * W * 4; x < W; x++, i++, o += 4) { const c = C ? C[i] : 1, al = c < .05 ? 0 : Math.min(1, (c - .05) / .12) * .97; let q = (127.5 + N[i] * 127.5) | 0; q = (q < 0 ? 0 : q > 255 ? 255 : q) * 3;
+      for (let j = 0; j < 3; j++) d[o + j] = A[i * 3 + j] * (1 - al) + P[q + j] * al; d[o + 3] = 255; }
+    g.putImageData(im, 0, 0); g.drawImage(off, 0, 0, W, H, W, 0, W, H); return D; };
+  const _c = cetvelCiz; cetvelCiz = function (ctx, Wc, Hc, D, kk) { if (!tgMi() || trm() || !PV.renk) return _c(ctx, Wc, Hc, D, kk); const x = 36 * kk, y0 = 40 * kk, h = Hc - 80 * kk, w = 10 * kk, P = PAL || JET_LUT, up = PV.vmax - PV.taban, dn = PV.taban - PV.vmin;
+    for (let i = 0; i < h; i++) { const j = Math.round((1 - i / h) * 255) * 3; ctx.fillStyle = `rgb(${P[j]},${P[j + 1]},${P[j + 2]})`; ctx.fillRect(x, y0 + i, w, 1.5); }
+    ctx.textAlign = "left"; ctx.font = `700 ${Math.round(9 * kk)}px system-ui`; for (let k = 0; k <= 8; k++) { const t = 1 - k / 4, y = y0 + k / 8 * h, v = Math.round(t >= 0 ? t * up : t * dn), m = (v > 0 ? "+" : "") + v; ctx.fillStyle = "#000a"; ctx.fillRect(x + w, y - 6 * kk, ctx.measureText(m).width + 11 * kk, 12 * kk); ctx.fillStyle = "#fff"; ctx.fillRect(x + w, y, 4 * kk, 1); ctx.fillText(m, x + w + 6 * kk, y + 3 * kk); } }; }
+
+{ const _n = tgRenkNorm; tgRenkNorm = v => PV.raw && Math.abs(v - (PV.taban || 0)) < (AY.intEsik || 0) ? 0 : _n(v); }   // Eşik Sonar'da da
 
 // ================= ORİJİNAL KAYIT AÇMA =================
 { const _h = hucreEkle; hucreEkle = function (s) { if (!s.xyz) return _h(s); const o = AY.gokYaz; AY.gokYaz = 1; try { _h(s); } finally { AY.gokYaz = o; } }; }   // açılan orijinal kayıtta ufkun üstündeki ölçüm atılmaz

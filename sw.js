@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s300 (28.12.2026): KÜRE+ 4.24 — renk ve İnterpolasyon Düz Küre’de, 3D Küre’de, kayıt resminde de.
 // s299 (28.12.2026): KÜRE+ 4.23 — orijinal Küre renk şeritleri.
 // s298 (28.12.2026): KÜRE+ 4.22 — 3D kütle sınırı ve hızı, gerçek .dat ile denendi.
 // s297 (28.12.2026): KÜRE+ 4.21 — kure3d.js: orijinal gibi 3D harita, İnterpolasyon, .dat / .elic açma.
