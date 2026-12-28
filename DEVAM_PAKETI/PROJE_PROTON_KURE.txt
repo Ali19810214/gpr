@@ -34,3 +34,9 @@ GÜNCELLEME 27.12.2026 03:30 — KÜRE+ 4.20 (s287): cift.js = 🔁 iki çekimi 
  SIRADAKİ: bilgisayar bağlanınca aynı özellikler PROTON BİRLEŞİK'e (Windows) eklenecek. Gerçek Proton ile KULLANICI DENEYECEK.
 
 GÜNCELLEME 28.12.2026 — KÜRE+ 4.21 (s297): kure3d.js = orijinal gibi 3D Harita, İnterpolasyon (Eşik/Güç/Yumuşat orijinal anlam), .dat eksen + .elic penceresi. KULLANICI DENEYECEK: gerçek .dat ile. Ayrıntı: TUM_GECMIS s297.
+
+## 29.12.2026 — PROTON BİRLEŞİK B2.7 (bilgisayar programı): KÜRE+ 4.26 içine kondu
+- Kaynak artık depoda: PC_PROGRAMLAR/PROTON_BIRLESIK. Alfa'da C:\Users\torkp\Documents\PROTON BIRLESIK; eski sürüm orada SURUMLER\B2.6.3.
+- Soldaki "KÜRE+ aç": yerel /kure/ sayfası + kopru_pc.js (programın COM bağlantısını kullanır, kayıtları PROTON_CEKIMLER'e yazar, Aç'ta bilgisayardaki çekimleri listeler). İnternet varsa KURE_PLUS klasörünü siteden kendisi yeniler (yeni sürüm sonraki açılışta).
+- voxlerYukle düzeltildi: orijinal Küre .dat'ında dikey eksen Z, +180°, dolgu değeri atılır; dosya KÜRE+'da da açılır.
+- Deneme: yalnız --sim ve gerçek .dat ile. GERÇEK PROTON İLE DENENMEDİ. HP (DESKTOP-PT9UQ38) henüz güncellenmedi. Siteden kendini yenileme sandbox'ta internet kapalı olduğu için denenemedi.

@@ -1,0 +1,9 @@
+PROTON BIRLESIK 2.6.1 - YENI BILGISAYAR (alfa-620c) KURULUM
+
+1) Python yoksa: https://www.python.org/downloads/ -> kurarken "Add python.exe to PATH" kutusunu ISARETLE.
+2) pyserial: Baslat -> "cmd" yaz -> ac ->  py -m pip install pyserial   yaz, Enter.
+3) Proton'u Bluetooth ile esle: Ayarlar -> Bluetooth ve cihazlar -> Cihaz ekle -> PROTON.
+   (Eski bilgisayarda Proton programi KAPALI olsun.)
+4) Bu klasordeki PROTON_BIRLESIK.pyw dosyasina cift tikla. Program Proton'un COM portunu kendisi bulur
+   (eski bilgisayarda COM3 idi, burada farkli olabilir; bulamazsa sol menude "Otomatik Baglan").
+5) Telefon GPS (Bluetooth GPS Output) de eslenirse program onu da kendisi bulur.

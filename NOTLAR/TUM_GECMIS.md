@@ -1121,3 +1121,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Eklendi: Sonar'da noktaya dokun → sarı uzaklık + Derinlik / IMU-Gyro / Sinyal kartı, ‹ › 15° çevirme, "60° tarama" yazısı, büyük yay; ±Maks o yöne döner. Toprak Ayarları resimli (dokular kendi çizimimiz), İnterpolasyon penceresinde ve Kaydet'ten sonra. Yön Kalibrasyonu X/Y/Z ±45° (AY.yonEk; acilar() sonucuna eklenir, yalnız canlı veride) — GERÇEK PROTON İLE DENENMEDİ. Eski 4 yönlü ayar içinde duruyor.
 - HATA düzeltildi: üstteki Değer Tablosu düğmesi satırları doldurmadan boş açıyordu.
 - Fark olarak KALDI: orijinalde KAYIT RAPORU kaydın doğru çekilip çekilmediğini yazar (5 m, sırt kuzeyde, pozisyon); bizde kayıt açıkken bakılan yön ve mesafe yazar (kullanıcı isteği).
+
+## 29.12.2026 — PROTON BİRLEŞİK B2.7 (bilgisayar programı): KÜRE+ 4.26 içine kondu
+- Kaynak artık depoda: PC_PROGRAMLAR/PROTON_BIRLESIK. Alfa'da C:\Users\torkp\Documents\PROTON BIRLESIK; eski sürüm orada SURUMLER\B2.6.3.
+- Soldaki "KÜRE+ aç": yerel /kure/ sayfası + kopru_pc.js (programın COM bağlantısını kullanır, kayıtları PROTON_CEKIMLER'e yazar, Aç'ta bilgisayardaki çekimleri listeler). İnternet varsa KURE_PLUS klasörünü siteden kendisi yeniler (yeni sürüm sonraki açılışta).
+- voxlerYukle düzeltildi: orijinal Küre .dat'ında dikey eksen Z, +180°, dolgu değeri atılır; dosya KÜRE+'da da açılır.
+- Deneme: yalnız --sim ve gerçek .dat ile. GERÇEK PROTON İLE DENENMEDİ. HP (DESKTOP-PT9UQ38) henüz güncellenmedi. Siteden kendini yenileme sandbox'ta internet kapalı olduğu için denenemedi.

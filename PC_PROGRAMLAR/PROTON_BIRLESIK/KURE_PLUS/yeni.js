@@ -1,0 +1,6 @@
+/* s192: yeni sürüm inince küçük bir düğme gösterir (çekimi bölmez, kendiliğinden yenilemez) */
+(function () { if (!("serviceWorker" in navigator) || window.top !== window) return; var sayfa = location.pathname.split("/").pop() || "index.html", var_ = false;
+  navigator.serviceWorker.addEventListener("message", function (e) { var d = e.data; if (var_ || !d || d.tip !== "yeniHazir" || (d.sayfa && d.sayfa !== sayfa)) return; var_ = true;
+    var b = document.createElement("div"); b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:2147483300;background:#1f9d55;color:#fff;border-radius:12px;padding:8px 10px;font:800 14px system-ui;display:flex;gap:8px;align-items:center;box-shadow:0 2px 12px rgba(0,0,0,.6);white-space:nowrap";
+    b.innerHTML = "🆕 Yeni sürüm" + (d.surum ? " " + String(d.surum).replace(/[<>&]/g, "") : "") + ' <button style="background:#fff;color:#14532d;border:0;border-radius:8px;padding:6px 12px;font:800 14px system-ui">Aç</button><button style="background:transparent;color:#fff;border:0;font:800 16px system-ui;padding:4px 8px">✕</button>';
+    var t = b.querySelectorAll("button"); t[0].onclick = function () { location.reload(); }; t[1].onclick = function () { b.remove(); }; (document.body || document.documentElement).appendChild(b); }); })();
