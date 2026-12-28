@@ -1136,3 +1136,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - HATA düzeltildi: işaretler dosya adına bağlıydı (y1…y7 her yerde aynı) → parmak izi (gpIz_, gpAlanIz_). Eski işaretler (gpAlanIs_) yeni sürümde görünmez.
 - KALDIRILDI: proton.html + KÜRE+ Deneme Modu, GPR VİZYON Demo (sayfa + gpr_canli.py), PROTON BİRLEŞİK DEMO / --sim. Deneme gerekirse git geçmişindeki B2.7'den bakılır.
 - Deneme: yapay GPR (yalnız sınama betiğinde): 20 boş alan × 6 derinlik = 120 / 120 YOK; hedef 1,40 / 3,00 m yerinde. GERÇEK TORK, GERÇEK UYDU KAROSU VE GERÇEK PROTON İLE DENENMEDİ. PC'lere konmadı (bilgisayar bağlı değildi).
+
+## s304 (29.12.2026) — GPR OTOMATİK 84, GPR VİZYON 3.55: canlı alan GERÇEK çekimle sınandı
+- Veri: Alfa ARSIV\2026-12-21 Tura aka (t1–t14, a1–a4). İkisi de PARALEL (betondaki çatlak t3–t7'de aynı mesafede; komşu hat ilintisi aynı yönde 0,17 / 0,38, ters 0,0).
+- 83'ün hataları: hat sonu (9,4–10 m, bütün hatlar) "VAR · 2 yer" yazıyordu; 3 m'deki tandır sayılmıyordu; zigzag seçilince harita sessizce karışıyordu.
+- uc(): 5 m+ hatta baştan / sondan 0,8 m boyanır ama sayılmaz. genisBul(): 4D PRO genisAra kuralı; tandır 9–12. hat 2,6–5,1 m, 1,68 kat bulundu. Derinliği 4,0 m tahmin etti (gerçek 3 m) → derinlik YAZILMAZ. Öbür geniş izler (1–4. hat 7,5–9,2 m; 11–12. hat 6,0–6,6 m; a çekimi 6,0–8,2 m) DOĞRULANMADI.
+- desenBak(): komşu hatlar düz / ters ilinti; fark > 0,12 ve hatların %70'i.
+- Yapay boş alan: 120 / 120 YOK. Canlı çekim Tork bağlıyken hâlâ DENENMEDİ. s303 uydu görünümü sitede gerçek Esri karosuyla açıldı.

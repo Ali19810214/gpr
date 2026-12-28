@@ -1,4 +1,6 @@
-GPR VIZYON 3.54 (29.12.2026) - kurulum
+GPR VIZYON 3.55 (29.12.2026) - kurulum
+
+3.55'TE YENI: hat uclari sayilmaz, GENIS iz cercevesi, yanlis desen uyarisi.
 
 3.54'TE YENI (29.12.2026):
 - CANLI ALAN uydu fotografinin ustunde: "Uydu ustunde" dugmesi, sonra "Alanin yeri" ile 1. hattin iki ucuna tikla.
