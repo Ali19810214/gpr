@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s292 (28.12.2026): MAGPRO 29 — şelale ve 3D derinlik yazısı: çok yakında “yüzeye yakın”.
 // s291 (27.12.2026): MAGPRO 28 + MAGPRO 7 uygulaması — ana menü, canlı şelale, AR şeritli çekim, PC yayın, 4D X/Y/Z kesit, asistan, yedek.
 // s290 (27.12.2026): MAGPRO 27 — tam ekranda 📍 Konumum / izleme, harita hızı (uydu_ortak.js), çekimdeki gerçek ölçü.
 // s289 (27.12.2026): MAGPRO 26 küçük haritada 📍 Konumum + üst boşluk; ÇEKİM HARİTASI 56, TOPRAK DİRENÇ 1.5.5.

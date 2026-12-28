@@ -1058,3 +1058,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - APK kaynağı android/magpro (derle.sh; Ubuntu paketleriyle, Gradle yok, targetSdk 33). Paket uz.xoliyor.magpro2: eski uygulamanın (uz.xoliyor.magpro) hata ayıklama anahtarı eski PC'de, üzerine kurulamadı → YANINA kurulur; arşiv 💾 YEDEKLE / 📥 YEDEKTEN AL ile taşınır. İmza anahtarı depoda YOK, kullanıcıya arşiv zip'inde verildi (ANAHTAR_GIZLI); yeni sürümde aynı anahtar şart.
 - AR / yayın sayfaları siteden kendiliğinden yenilenir (Android.dosyaKoy).
 - Deneme: Chromium'da sahte WebXR ve bilgisayarda çalışan gerçek Sunucu.java ile. GERÇEK TELEFONDA DENENMEDİ (APK açılışı, kamera, Wi-Fi yayını).
+
+## s292 (28.12.2026) — MAGPRO 7 gerçek telefonda; MAGPRO 29
+- S25 Ultra'ya kuruldu, açıldı; eski uygulamadan yedekle 10 çekim alındı. CANLI ŞELALE gerçek sensörle denendi (video 34440, pembe dambıl): dambıl yakınken −3,7…−5,3 µT, uzakta −1,4 µT, renk mavi/yeşil akıyor, hat kaydı bitiş penceresi açılıyor. AR ve PC YAYIN telefonda daha DENENMEDİ.
+- HATA: çok yakın kaynakta "DERİNLİK: ~0.0–0.0 m" yazıyordu → "yüzeye yakın" (öbür ekranlarda zaten öyleydi); 3D etiketinde "yüzeyde".
+- Şelalede metre = sabit hız varsayımı: oturarak denemede de metre akar, derinlik ancak yürüyerek çekilince anlamlıdır.
