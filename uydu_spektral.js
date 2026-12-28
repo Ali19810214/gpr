@@ -3,6 +3,7 @@
    - Sentinel-2 10 m: https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer (bant indeksi: 2 Mavi, 3 Yeşil, 4 Kırmızı, 5 RedEdge, 8 NIR, 9 B8A, 12 SWIR1, 13 SWIR2)
    - Landsat 8-9 30 m (+ termal Band 10 °C): https://landsat2.arcgis.com/arcgis/rest/services/Landsat/MS/ImageServer (4 Kırmızı, 5 NIR, 6 SWIR1, 7 SWIR2)
    - s293 Sentinel-1 radar 10 m (C bandı, RTC gamma0): Planetary Computer; STAC arama + titiler, üyeliksiz. Tek tarih beneklidir → aynı yörüngeden 12 tarihin ortalaması alınır (dB).
+   - s295 NISAR L bandı radar (24 cm dalga, bitkiden geçer): NASA GIBS günlük haritası (WMS, hesapsız, ~20 m). Kanal parlaklığı 0–255'tir, dB değildir (ham .h5 NASA hesabı ister ve tarayıcıdan okunmaz). Tarihler CMR'dan.
    - Yükseklik: Terrarium karoları (AWS), fotoğraf: Esri (EK.alanResmi)
    uydu_ek.js'den sonra yüklenir; H, UY, EK sayfa değişkenlerini kullanır. */
 "use strict";
@@ -12,7 +13,8 @@ const $s = id => document.getElementById(id), bildir = EK.bildir, panAc = EK.pan
 const KAYNAK = {
   s2: {ad: "Sentinel-2 (10 m)", url: "https://sentinel.arcgis.com/arcgis/rest/services/Sentinel2/ImageServer", tar: "acquisitiondate", bul: "cloudcover", oid: "objectid", res: 10},
   ls: {ad: "Landsat 8-9 (30 m)", url: "https://landsat2.arcgis.com/arcgis/rest/services/Landsat/MS/ImageServer", tar: "AcquisitionDate", bul: "CloudCover", oid: "OBJECTID", res: 30},
-  s1: {ad: "Sentinel-1 radar (10 m)", pc: true, res: 10}};
+  s1: {ad: "Sentinel-1 radar (10 m)", pc: true, rad: true, res: 10},
+  ni: {ad: "NASA NISAR radar (20 m)", pc: true, rad: true, res: 20}};
 const PC = "https://planetarycomputer.microsoft.com/api/", S1N = 12;
 const KAT = [
   {id: "isi", ad: "🌡 Yüzey ısısı (°C)", src: "ls", rr: {rasterFunction: "Band 10 Surface Temperature in Celsius"}, birim: "°C", pal: "sicak", alt: -60},
@@ -28,6 +30,9 @@ const KAT = [
   {id: "lkil", ad: "🧱 Landsat kil (30 m)", src: "ls", ifade: "B6/B7", pal: "jet"},
   {id: "rvv", ad: "📡 Radar VV (yüzey pürüzü, taş, duvar, nem)", src: "s1", pol: "vv", birim: "dB", pal: "gri"},
   {id: "rvh", ad: "📡 Radar VH (bitki, kaba yüzey)", src: "s1", pol: "vh", birim: "dB", pal: "gri"},
+  {id: "nrenk", ad: "🛰 NISAR L radar · NASA renkleri", src: "ni", kan: 3, pal: "gri"},
+  {id: "nhh", ad: "🛰 NISAR ana sinyal (yapı, taş, açık zemin)", src: "ni", kan: 0, birim: "/255", pal: "gri"},
+  {id: "nhv", ad: "🛰 NISAR çapraz sinyal (bitki, kaba yüzey)", src: "ni", kan: 1, birim: "/255", pal: "gri"},
   {id: "sr", ad: "🌱 Basit oran SR (gömülü yapı izi)", src: "s2", ifade: "B8/B4", pal: "rdyl"},
   {id: "dem", ad: "⛰ Arazi yüksekliği (m)", ozel: "dem", birim: "m", pal: "jet"},
   {id: "foto", ad: "📷 Fotoğraf parlaklığı", ozel: "foto", pal: "gri"}];
@@ -98,12 +103,32 @@ async function s1Izgara(kat, A, w, h, id) { if (id) return (await s1Tek(kat, A, 
   await sirayla(L, 4, async s => { try { const v = await s1Tek(kat, A, w, h, s.id); for (let i = 0; i < v.length; i++) if (v[i] > 0) { top[i] += v[i]; say[i]++; } iyi++; } catch (e) { son = e; } durumYaz(`⏳ ${kat.ad}: ${++b}/${L.length} tarih`); });
   if (!iyi) throw son; kat.sonNot = `${iyi} tarih ortalaması (${L[L.length - 1].gun} → ${L[0].gun})`;
   return Float32Array.from(top, (t, i) => say[i] >= Math.min(3, iyi) ? DB(t / say[i]) : NaN); }
-async function izgaraAl(kat, A, w, h, sahneId) { if (kat.src === "s1") return s1Izgara(kat, A, w, h, sahneId); if (kat.ozel === "dem") return demIzgara(A, w, h); if (kat.ozel === "foto") return fotoIzgara(A, w, h); return sunucudan(kat, A, w, h, sahneId); }
+// ---------- s295: NASA NISAR (L bandı) ----------
+const NIK = "NISAR_L2_Geocoded_Polarimetric_Covariance";
+async function niSahneler() { const p = ["PROVISIONAL_V1", "V1", "BETA_V1"].map(s => "short_name[]=NISAR_L2_GCOV_" + s).join("&");
+  const c = new TextDecoder().decode(await getir(`https://cmr.earthdata.nasa.gov/search/granules.csv?${p}&point=${H.lon.toFixed(4)},${H.lat.toFixed(4)}&page_size=200&sort_key=-start_date`, 40)), G = new Set();
+  for (const s of c.split("\n")) { const m = s.match(/GCOV_\d{3}_.*?_(\d{4})(\d{2})(\d{2})T\d{6}_/); if (m) G.add(`${m[1]}-${m[2]}-${m[3]}`); }
+  // liste geriden gelebiliyor: uydu 12 günde bir aynı yerden geçer → son tarihten bugüne 12'şer gün de denenir (boşsa atlanır)
+  const D = [...G].sort(), son = D[D.length - 1]; if (son) for (const g of D.filter(x => Date.parse(son) - Date.parse(x) < 12 * 864e5)) for (let z = Date.parse(g) + 12 * 864e5; z < Date.now() - 864e5; z += 12 * 864e5) G.add(new Date(z).toISOString().slice(0, 10));
+  return [...G].sort().reverse().map(g => ({id: g, t: Date.parse(g), bul: 0})); }
+async function niTek(A, w, h, gun) { const [x0, y0] = m3857(A.g, A.b), [x1, y1] = m3857(A.k, A.d);
+  const b = await getir(`https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=${NIK}&STYLES=&FORMAT=image/png&TRANSPARENT=true&CRS=EPSG:3857&BBOX=${[x0, y0, x1, y1].join(",")}&WIDTH=${w}&HEIGHT=${h}&TIME=${gun}`);
+  let im; try { im = await createImageBitmap(new Blob([b], {type: "image/png"})); } catch (e) { throw new Error("bu tarihte NISAR görüntüsü yok"); }
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", {willReadFrequently: true}); g.drawImage(im, 0, 0); return g.getImageData(0, 0, w, h).data; }
+async function niIzgara(kat, A, w, h, gun) { const n = w * h, top = new Float32Array(n * 3), say = new Uint8Array(n), kul = []; let b = 0;
+  const L = gun ? [{id: gun, gun}] : (await sahneListe(kat)).filter(mevsimde).slice(0, S1N + 6); if (!L.length) throw new Error("bu yer / mevsim için NISAR görüntüsü yok");
+  await sirayla(L, 4, async s => { try { if (kul.length < S1N) { const D = await niTek(A, w, h, s.id); let dolu = 0; for (let i = 0; i < n; i++) if (D[4 * i + 3] > 0) dolu++;
+      if (dolu > n * 0.05 && kul.length < S1N) { kul.push(s.gun); for (let i = 0; i < n; i++) if (D[4 * i + 3] > 0) { say[i]++; for (let k = 0; k < 3; k++) top[3 * i + k] += D[4 * i + k]; } } } } catch (e) {} if (!gun) durumYaz(`⏳ ${kat.ad}: ${++b}/${L.length} tarih`); });
+  if (!kul.length) throw new Error(gun ? "bu tarihte burada NISAR görüntüsü yok, başka tarih seçin" : "burada NISAR görüntüsü alınamadı"); kul.sort(); kat.sonNot = `${kul.length} tarih ortalaması (${kul[0]} → ${kul[kul.length - 1]})`;
+  const v = new Float32Array(n), c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"), I = g.createImageData(w, h);
+  for (let i = 0; i < n; i++) { if (!say[i]) { v[i] = NaN; continue; } const q = [0, 1, 2].map(k => top[3 * i + k] / say[i]); v[i] = kat.kan === 3 ? (q[0] + q[1]) / 2 : q[kat.kan]; I.data.set([q[0], q[1], q[2], 255], 4 * i); }
+  g.putImageData(I, 0, 0); kat.sonResim = kat.kan === 3 ? c : null; return v; }
+async function izgaraAl(kat, A, w, h, sahneId) { if (kat.src === "ni") return niIzgara(kat, A, w, h, sahneId); if (kat.src === "s1") return s1Izgara(kat, A, w, h, sahneId); if (kat.ozel === "dem") return demIzgara(A, w, h); if (kat.ozel === "foto") return fotoIzgara(A, w, h); return sunucudan(kat, A, w, h, sahneId); }
 
 // ---------- sahneler (tarih listesi) ----------
 async function sahneListe(kat) { const K = KAYNAK[kat.src]; if (!K) return [];
   const anahtar = kat.src + "|" + H.lat.toFixed(3) + "|" + H.lon.toFixed(3) + "|" + SP.bul; if (SAHNE[anahtar]) return SAHNE[anahtar];
-  if (K.pc) { const G = new Set(); return SAHNE[anahtar] = (await s1Sahneler()).map(s => Object.assign(s, {gun: new Date(s.t).toISOString().slice(0, 10)})).filter(s => !G.has(s.gun) && G.add(s.gun)); }
+  if (K.pc) { const G = new Set(); return SAHNE[anahtar] = (await (kat.src === "ni" ? niSahneler() : s1Sahneler())).map(s => Object.assign(s, {gun: new Date(s.t).toISOString().slice(0, 10)})).filter(s => !G.has(s.gun) && G.add(s.gun)); }
   const p = new URLSearchParams({f: "json", geometry: JSON.stringify({x: H.lon, y: H.lat, spatialReference: {wkid: 4326}}), geometryType: "esriGeometryPoint", spatialRel: "esriSpatialRelIntersects", where: `${K.bul}<=${SP.bul / 100}`, outFields: `${K.oid},${K.tar},${K.bul}`, orderByFields: K.tar + " DESC", returnGeometry: "false", resultRecordCount: 300});
   let j; for (let d = 0; ; d++) { try { j = await (await fetch(K.url + "/query?" + p)).json(); break; } catch (e) { if (d >= 2) throw e; await new Promise(r => setTimeout(r, 1500 * (d + 1))); } } /* s183: koparsa 2 kez daha dene */ if (j.error) throw new Error(j.error.message || "sahne listesi alınamadı");
   const L = (j.features || []).map(f => ({id: f.attributes[K.oid], t: f.attributes[K.tar], bul: f.attributes[K.bul]})).filter(s => s.t);
@@ -149,7 +174,7 @@ function goster() { if (!KATMAN) { GOSTER = null; KONT = []; H.yenile(); return;
   const L = KATMAN, kat = katBul(L.katId), a = L.islemli || islemUygula(L, SP.islem, SP.r), d = SP.kuc > 0 ? yerelKazanc(a, SP.kuc / 100) : a, [lo, hi] = L.sinif && SP.islem === "deger" ? [1, L.sinif] : yuzdelik(d, [SP.loP, SP.hiP]), pal0 = PAL[SP.pal || L.pal || kat.pal || "jet"] || PAL.jet, gm = kirG(), pal = gm === 1 ? pal0 : t => pal0(Math.pow(Math.min(1, Math.max(0, t)), gm));
   const c = document.createElement("canvas"); c.width = L.w; c.height = L.h; const g = c.getContext("2d"), I = g.createImageData(L.w, L.h);
   for (let i = 0; i < d.length; i++) { const v = d[i]; if (!Number.isFinite(v)) { I.data[4 * i + 3] = 0; continue; } const [r, gg, b] = pal((v - lo) / Math.max(1e-9, hi - lo)); I.data[4 * i] = r; I.data[4 * i + 1] = gg; I.data[4 * i + 2] = b; I.data[4 * i + 3] = 255; }
-  g.putImageData(I, 0, 0); GOSTER = {c, a, lo, hi, pal, goreli: SP.kuc > 0}; KONT = SP.kont ? konturlar(d, L.w, L.h, lo, hi, SP.kontN) : []; lejant(); H.yenile(); }
+  g.putImageData(I, 0, 0); if (L.resim && SP.islem === "deger" && !SP.pal) { g.clearRect(0, 0, L.w, L.h); g.drawImage(L.resim, 0, 0); } GOSTER = {c, a, lo, hi, pal, goreli: SP.kuc > 0}; KONT = SP.kont ? konturlar(d, L.w, L.h, lo, hi, SP.kontN) : []; lejant(); H.yenile(); }
 const fmt = v => !Number.isFinite(v) ? "—" : Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3);
 function birimi() { if (!KATMAN) return ""; const k = katBul(KATMAN.katId); return SP.islem === "egim" ? "°" : SP.islem === "z" ? "σ" : (["deger", "sapma", "yumusak"].includes(SP.islem) && k.birim) || ""; }
 function lejant() { const c = $s("spLej"); if (!c || !GOSTER) return; const g = c.getContext("2d"), W = c.width = c.clientWidth * 2 || 600, Hh = c.height = 44; g.clearRect(0, 0, W, Hh);
@@ -192,15 +217,15 @@ function profCiz() { const c = $s("spProf"); if (!c || !PROF || PROF.P.length < 
 async function katmanYukle(katId, sahneId, etiket) { const kat = katBul(katId), A = gorunurAlan(), res = kat.ozel === "dem" ? 10 : kat.ozel === "foto" ? 1 : KAYNAK[kat.src].res, [w, h, wM, hM] = boyutBul(A, res);
   durumYaz(`⏳ ${kat.ad} indiriliyor… (${w}×${h})`);
   const v = await izgaraAl(kat, A, w, h, sahneId); let say = 0; for (const x of v) if (Number.isFinite(x)) say++; if (say < v.length * 0.05) throw new Error("bu yer / tarih için değer yok (bulut, kapsam dışı)");
-  return {katId, A, w, h, wM, hM, v, tarih: etiket || (kat.src === "s1" && kat.sonNot) || "en iyi (otomatik)", sahneId}; }
+  return {katId, A, w, h, wM, hM, v, tarih: etiket || (kat.src && KAYNAK[kat.src].rad && kat.sonNot) || "en iyi (otomatik)", sahneId, resim: kat.kan === 3 ? kat.sonResim : null}; }
 async function yukleGoster(katId, sahneId, etiket) { try { birak(); TEPE = []; KATMAN = await katmanYukle(katId, sahneId, etiket); SP.katId = katId; kayS(); goster(); durumYaz(`✅ ${katBul(katId).ad} · ${KATMAN.tarih} · ${KATMAN.w}×${KATMAN.h} hücre · ${Math.round(KATMAN.wM)}×${Math.round(KATMAN.hM)} m`); panYaz(); }
   catch (e) { durumYaz("⚠ " + e.message); } }
 async function farkYap(sahneB, etiketB) { if (!KATMAN) return; const L = KATMAN, kat = katBul(L.katId); try { durumYaz("⏳ ikinci tarih indiriliyor…");
   const v2 = await izgaraAl(kat, L.A, L.w, L.h, sahneB), v = new Float32Array(L.v.length); for (let i = 0; i < v.length; i++) v[i] = v2[i] - L.v[i];
-  KATMAN = Object.assign({}, L, {v, tarih: `${etiketB} − ${L.tarih}`, katId: L.katId, fark: true}); SP.islem = "deger"; SP.pal = "ikiyon"; kayS(); goster(); durumYaz(`✅ Fark: ${KATMAN.tarih} (kırmızı = arttı, mavi = azaldı)`); panYaz(); } catch (e) { durumYaz("⚠ " + e.message); } }
+  KATMAN = Object.assign({}, L, {v, resim: null, tarih: `${etiketB} − ${L.tarih}`, katId: L.katId, fark: true}); SP.islem = "deger"; SP.pal = "ikiyon"; kayS(); goster(); durumYaz(`✅ Fark: ${KATMAN.tarih} (kırmızı = arttı, mavi = azaldı)`); panYaz(); } catch (e) { durumYaz("⚠ " + e.message); } }
 async function kaliciIz() { const kat = katBul(SP.katId); if (!kat.src) { durumYaz("Bu katmanın tarihleri yok"); return; } try {
   const L0 = (await sahneListe(kat)).filter(mevsimde); if (L0.length < 2) throw new Error("bu mevsimde yeterli bulutsuz tarih yok");
-  const n = Math.min(kat.src === "s1" ? S1N : 6, L0.length), sec = Array.from({length: n}, (_, i) => L0[Math.round(i * (L0.length - 1) / Math.max(1, n - 1))]), A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, KAYNAK[kat.src].res), top = new Float32Array(w * h), say = new Uint8Array(w * h);
+  const n = Math.min(KAYNAK[kat.src].rad ? S1N : 6, L0.length), sec = Array.from({length: n}, (_, i) => L0[Math.round(i * (L0.length - 1) / Math.max(1, n - 1))]), A = gorunurAlan(), [w, h, wM, hM] = boyutBul(A, KAYNAK[kat.src].res), top = new Float32Array(w * h), say = new Uint8Array(w * h);
   for (const [j, s] of sec.entries()) { durumYaz(`⏳ Kalıcı iz: ${j + 1}/${n} · ${s.gun}`); try { const v = await izgaraAl(kat, A, w, h, s.id), z = islemUygula({v, w, h, wM}, "z", SP.r); for (let i = 0; i < z.length; i++) if (Number.isFinite(z[i])) { top[i] += z[i]; say[i]++; } } catch (e) {} }
   const v = new Float32Array(w * h); for (let i = 0; i < v.length; i++) v[i] = say[i] >= 2 ? top[i] / say[i] : NaN;
   birak(); KATMAN = {katId: SP.katId, A, w, h, wM, hM, v, tarih: `${n} tarih ortalaması (${sec[sec.length - 1].gun} → ${sec[0].gun})`, islemli: null}; SP.islem = "deger"; SP.pal = "ikiyon"; kayS(); goster();
@@ -326,8 +351,8 @@ async function ucBoyut() { if (UC) { UC.kap(); return; }
 // ---------- panel ----------
 async function sahneSecenek(kat) { const s = $s("spSah"); if (!s) return; if (!kat.src) { s.innerHTML = `<option value="">— tarih yok —</option>`; $s("spSahB") && ($s("spSahB").innerHTML = ""); return; }
   s.innerHTML = `<option value="">⏳ tarihler…</option>`; try { const L = (await sahneListe(kat)).filter(mevsimde);
-    s.innerHTML = `<option value="">${kat.src === "s1" ? `Son ${Math.min(S1N, L.length)} tarihin ortalaması (temiz)` : "En iyi (otomatik, en yeni bulutsuz)"}</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}${kat.src === "s1" ? "" : ` · bulut %${Math.round((x.bul || 0) * 100)}`}</option>`).join("");
-    const f = $s("spFark"); if (f) f.innerHTML = `<option value="">— fark için 2. tarih —</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}</option>`).join(""); durumYaz(`${KAYNAK[kat.src].ad}: bu noktada ${L.length} ${kat.src === "s1" ? "tarih (hepsi aynı yörüngeden)" : "bulutsuz tarih"}`); }
+    s.innerHTML = `<option value="">${KAYNAK[kat.src].rad ? `Son ${Math.min(S1N, L.length)} tarihin ortalaması (temiz)` : "En iyi (otomatik, en yeni bulutsuz)"}</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}${KAYNAK[kat.src].rad ? "" : ` · bulut %${Math.round((x.bul || 0) * 100)}`}</option>`).join("");
+    const f = $s("spFark"); if (f) f.innerHTML = `<option value="">— fark için 2. tarih —</option>` + L.map(x => `<option value="${x.id}|${x.gun}">${x.gun}</option>`).join(""); durumYaz(`${KAYNAK[kat.src].ad}: bu noktada ${L.length} ${kat.src === "s1" ? "tarih (hepsi aynı yörüngeden)" : kat.src === "ni" ? "tarih" : "bulutsuz tarih"}`); }
   catch (e) { s.innerHTML = `<option value="">En iyi (otomatik)</option>`; durumYaz("⚠ tarih listesi: " + e.message); } }
 function panYaz() { if (!$s("spPanel")) return; const k = katBul(SP.katId);
   $s("spIs").innerHTML = ISLEM.map(([v, a]) => `<button data-is="${v}" class="${SP.islem === v ? "ac" : ""}">${a}</button>`).join("");
@@ -357,7 +382,7 @@ function spektralPan() { const k = katBul(SP.katId);
   <div class="ekKutu"><b>Zaman</b><div class="ekSat"><select id="spFark" style="flex:1"><option value="">— fark için 2. tarih —</option></select><button id="spFarkB">± Fark</button></div>
    <div class="ekSat"><button id="spKal" style="flex:1">🔁 Kalıcı iz (aynı mevsimden 6 tarih, radarda 12)</button></div>
    <div class="ekSat"><button id="spMA" style="flex:1">🧭 Mevsim ayrımı (4 mevsim, 24 görüntü)</button></div></div>
-  <div class="ekKutu"><b>🧮 Birleşik anomali</b><div class="ekSat">${KAT.filter(x => x.src || x.ozel === "dem").map(x => `<label style="white-space:nowrap"><input type="checkbox" data-bir="${x.id}" ${["isi", "ndre", "ndmi", "bsi", "kil", "dem"].includes(x.id) ? "checked" : ""}> ${x.ad.split(" (")[0]}</label>`).join(" ")}</div>
+  <div class="ekKutu"><b>🧮 Birleşik anomali</b><div class="ekSat">${KAT.filter(x => (x.src && x.kan !== 3) || x.ozel === "dem").map(x => `<label style="white-space:nowrap"><input type="checkbox" data-bir="${x.id}" ${["isi", "ndre", "ndmi", "bsi", "kil", "dem"].includes(x.id) ? "checked" : ""}> ${x.ad.split(" (")[0]}</label>`).join(" ")}</div>
    <div class="ekSat"><button class="m" id="spBir" style="flex:1">🧮 Hesapla (ekrandaki alan)</button></div><div id="spTepe"></div></div>
   <div class="ekKutu"><div class="ekSat"><button class="m" id="sp3B" style="flex:1">🧊 3D / 4D görünüm</button></div></div>`, () => {
     $s("spKat").onchange = e => { SP.katId = e.target.value; SP.pal = ""; kayS(); sahneSecenek(katBul(SP.katId)); };
@@ -390,7 +415,7 @@ EK.GOV.insertAdjacentHTML("beforeend", `<div id="spPerde" style="position:absolu
   const b = () => { if (s) kayS(); s = false; }; t.addEventListener("pointerup", b); t.addEventListener("pointercancel", b); })();
 // düğmeler: sağ sütuna 🌡 ve ✚ Araçlar'a
 const bt = document.createElement("div"); bt.className = "ekY"; bt.id = "spB"; bt.title = "Uydu katmanları: ısı, nem, toprak, bitki · Surfer · 3D"; bt.textContent = "🌡"; const ekB = $s("ekB"); if (ekB) ekB.insertBefore(bt, ekB.lastElementChild); bt.onclick = spektralPan;
-(EK.artiEk = EK.artiEk || []).push({ikon: "🌡", ad: "Isı / nem / toprak", f: spektralPan}, {ikon: "📡", ad: "Radar uydusu", f: () => { SP.katId = "rvv"; SP.pal = ""; SP.islem = "deger"; kayS(); spektralPan(); }}, {ikon: "🧊", ad: "3D / 4D", f: () => { EK.panKapat(); ucBoyut(); }}, {ikon: "📥", ad: "Kendi ölçümüm", f: () => kendiPan()}, {ikon: "🧮", ad: "Birleşik anomali", f: spektralPan});
+(EK.artiEk = EK.artiEk || []).push({ikon: "🌡", ad: "Isı / nem / toprak", f: spektralPan}, {ikon: "🛰", ad: "NASA NISAR", f: () => { SP.katId = "nrenk"; SP.pal = ""; SP.islem = "deger"; kayS(); spektralPan(); }}, {ikon: "📡", ad: "Radar uydusu", f: () => { SP.katId = "rvv"; SP.pal = ""; SP.islem = "deger"; kayS(); spektralPan(); }}, {ikon: "🧊", ad: "3D / 4D", f: () => { EK.panKapat(); ucBoyut(); }}, {ikon: "📥", ad: "Kendi ölçümüm", f: () => kendiPan()}, {ikon: "🧮", ad: "Birleşik anomali", f: spektralPan});
 function kendiPan() { panAc("📥 Kendi analizimi / ölçümümü koy", `<div class="ekKutu"><div class="ekSat" style="flex-direction:column;align-items:stretch">
   <button class="m" id="kpCsv">📊 CSV ölçüm → ızgara (GR-4, Proton, RADAR+, PORTAL+, dedektör; enlem-boylam-değer ya da x m - y m - değer)</button>
   <button id="kpRes">🖼 Resim / analiz ekran görüntüsü / GeoTIFF / KMZ bindir (3 noktayla oturt)</button>

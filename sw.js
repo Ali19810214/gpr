@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s295 (28.12.2026): ORBİTRA 23 / UYDU ANALİZ 24 — NASA NISAR L bandı radar (GIBS).
 // s294 (28.12.2026): ORBİTRA 22 / UYDU ANALİZ 23 — Mevsim ayrımı bitti haberi, sekme başlığı.
 // s293 (28.12.2026): ORBİTRA 21 / UYDU ANALİZ 22 — Sentinel-1 radar, mevsim ayrımı, SR; RADAR+ 16 — bütün koldan hız, çap tahmini.
 // s292 (28.12.2026): MAGPRO 29 — şelale ve 3D derinlik yazısı: çok yakında “yüzeye yakın”.

@@ -1076,3 +1076,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s294 (28.12.2026) — canlı deneme + küçük düzeltme
 - Canlı sitede gerçek sunucularla denendi (Şahrisabz, 1667 × 1462 m): Radar VV 84 tarih, 12 tarih ortalaması indi; yollar koyu, binalar parlak, fotoğrafla çakışıyor. Mevsim ayrımı 24 görüntü indirdi.
 - Panel kapalıyken Mevsim ayrımı bitince haber; sekme başlığındaki eski numara düzeldi (ORBİTRA 22, UYDU ANALİZ 23).
+
+## s295 (28.12.2026) — NASA NISAR eklendi (ORBİTRA 23, UYDU ANALİZ 24)
+- s293 notundaki "NISAR hesap ister" yalnız ham .h5 için doğru. GIBS katmanı NISAR_L2_Geocoded_Polarimetric_Covariance hesapsız ve günlük: R/B = eş kutup (HH/VV), G = çapraz (HV/VH), 0–255 görüntü parlaklığı (dB değil).
+- Tarihler CMR granules.csv'den; liste ekim sonunda bitiyor ama GIBS'te aralık var → 12 günlük geçişle ileri tarihler denenir, boş olan atlanır.
