@@ -1,4 +1,4 @@
-// KÜRE+ 4.22 (s298, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
+// KÜRE+ 4.23 (s299, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
 // İNTERPOLASYON sağ üstte küçük pencere, orijinal anlamlarıyla (Eşik / Güç = IDW üssü / Yumuşat) ve ayrı iş parçacığında · orijinal kayıt açma penceresi.
 // Kendi çizimimiz. tepegoz_birlesik.html'den sonra yüklenir.
 "use strict";
@@ -12,7 +12,7 @@ const css = document.createElement("style"); document.head.appendChild(css);
 // ================= İNTERPOLASYON =================
 if (!AY.int421) { AY.int421 = 1; AY.esik = AY.ortam === "İç" ? 6 : 4; AY.guc = 12; AY.yum = 1.25; AY.idwGuc = 3; AY.idwYum = 2; AY.intEsik = 0; yaz("proton_ayar", AY); }   // eski sürgüler başka şeyi ayarlıyordu: orijinal başlangıç 0 / 3.0 / 2.00
 const pI = $i("pInt");
-pI.innerHTML = `<div class="kutu"><button class="kapat">✕</button><h3>☰ İnterpolasyon</h3>
+pI.innerHTML = `<div class="kutu"><button class="kapat">✕</button><h3>☰ İnterpolasyon</h3><button id="k3Ren" title="Renk Ayarları"><canvas width="180" height="14"></canvas>▾</button><div id="k3RenL"></div>
  ${[["Esik", "Eşik", "|değer| < eşik gizlenir"], ["Guc", "Güç", "IDW üssü · büyük = keskin"], ["Yum", "Yumuşat", "kırmızı geçişi yumuşatma"]].map(([k, ad, acik]) => `<div class="iB"><b>${ad}</b><i id="k3${k}Y"></i></div><small>${acik}</small><div class="iS"><button data-i="${k}" data-y="-1">−</button><input type="range" id="k3${k}"><button data-i="${k}" data-y="1">+</button></div>`).join("")}
  <button id="k3Sif">Sıfırla</button></div>`;
 pI.querySelector(".kapat").onclick = () => pKapat("pInt");
@@ -31,6 +31,16 @@ intYaz = function () { surYaz(); };
 function intSifir() { let d = false; for (const k in SUR) if ((AY[SUR[k].a] ?? SUR[k].v) !== SUR[k].v) { AY[SUR[k].a] = SUR[k].v; d = true; } if (d) yaz("proton_ayar", AY); surYaz(); }
 { const _c = cekimBaslat, _y = yeni; cekimBaslat = function (...a) { intSifir(); return _c(...a); }; yeni = function (...a) { intSifir(); return _y(...a); }; for (const f of ["tpgzAc", "csvAc", "xyzAc"]) { const _f = window[f]; window[f] = function (...a) { const o = VERI, x = _f(...a); if (VERI !== o) { intSifir(); ciz(true); } return x; }; } }
 { const ac = () => { surYaz(); pI.classList.toggle("acik"); }; for (const i of ["mInt", "tgInt"]) if ($i(i)) $i(i).onclick = () => { if (i === "mInt") menu(false); ac(); }; }
+
+// ---- RENK (orijinal Küre "Renk Ayarları"): 28.12.2026 videosunda (17:08–18:50) görünen 5 şerit; yalnız boyama değişir, ölçüm değişmez ----
+{ const lut = f => { const t = new Uint8ClampedArray(768); for (let i = 0; i < 256; i++) t.set(f(i / 255), i * 3); return t; }, dur = (D, x) => { const q = x * (D.length - 1), i = Math.min(D.length - 2, Math.floor(q)), t = q - i; return D[i].map((v, j) => v + (D[i + 1][j] - v) * t); };
+  const K4 = "40ca005ee000a3d200bad700efbd0095e53d1bbd6a20e3793bbb7c64f27d76de8091b67eb2ed85d6cd84f7d67894cf9a00e1f314e9ff2bc1f956e7ff70dafb9fbcf6a7d0fad07aedfc9cebe96ca6df3452d2060fd11c00a65104717f0100d20000e505018d600048790000e60d0cf33f3cff736bf9a49eff".match(/.{6}/g).map(h => [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)));
+  const PLT = [null, lut(x => dur([[255, 0, 0], [255, 255, 0], [0, 255, 0], [0, 255, 255], [0, 0, 255], [255, 0, 255], [255, 0, 20]], x)),
+    lut(x => { const a = x * 20.9; return [.75 * Math.sin((a + .25) * Math.PI) + .67, .75 * Math.sin((a - .25) * Math.PI) + .33, -1.1 * Math.sin(a * Math.PI)].map(v => v * 255); }), lut(x => dur(K4, x)), lut(x => [0, 255 * x, 255 - 127 * x])];
+  const AD = ["Mavi · yeşil · kırmızı (varsayılan)", "Gökkuşağı", "Çizgili", "Çok renkli", "Mavi · yeşil"], serit = (c, L) => { const g = c.getContext("2d"), w = c.width; for (let x = 0; x < w; x++) { const q = Math.round(x / (w - 1) * 255) * 3; g.fillStyle = `rgb(${L[q]},${L[q + 1]},${L[q + 2]})`; g.fillRect(x, 0, 1, c.height); } };
+  const uygula = () => { const L = PLT[AY.palet || 0]; window.K3_PAL = L || null; serit($i("k3Ren").firstChild, L || VB_LUT); [...li.children].forEach((b, i) => b.classList.toggle("on", i === (AY.palet || 0))); };
+  const li = $i("k3RenL"); PLT.forEach((L, i) => { const b = document.createElement("button"), c = document.createElement("canvas"); c.width = 180; c.height = 14; serit(c, L || VB_LUT); b.append(c, AD[i]); b.onclick = () => { AY.palet = i; yaz("proton_ayar", AY); uygula(); li.classList.remove("acik"); ciz(true); }; li.appendChild(b); });
+  $i("k3Ren").onclick = () => li.classList.toggle("acik"); uygula(); }
 
 // ---- IDW: önce kaba (hemen), sonra ince (ayrı iş parçacığında, ekran donmaz) ----
 function idwIzgara(C, guc, yum, taban, sol, st) { const GW = 360 / st, GH = 180 / st, G = new Float32Array(GW * GH), R = Math.PI / 180, s2 = Math.pow(Math.max(.1, yum) * R, 2), p2 = guc / 2, n = C.length / 4;
@@ -175,7 +185,7 @@ function panelYaz() { const S = SAH, sat = (c, no) => `<div class="k3H" data-a="
   cv.addEventListener("pointercancel", e => { dk.delete(e.pointerId); ort = null; }); cv.addEventListener("wheel", e => { e.preventDefault(); H3.zoom = kis(H3.zoom * Math.exp(-e.deltaY * .0012), .4, 6); ciz(true); }, {passive: false}); }
 css.textContent = `#pInt{inset:auto;top:10px;right:10px;padding:0;background:none;display:none}#pInt.acik{display:block}
 #pInt .kutu{width:226px;padding:9px 11px;background:#111826f5;border:1px solid #2c3a52;box-shadow:0 6px 22px #0009;max-height:calc(100vh - 20px)}#pInt h3{font-size:13px;margin:0 0 7px;color:#fff}#pInt .kapat{background:none;border:0;padding:3px 7px;top:5px;right:5px}
-#pInt .iB{display:flex;justify-content:space-between;font-size:13px;color:#fff}#pInt .iB i{font-style:normal;font-weight:800;color:#5fffcd}#pInt small{font-size:10.5px;color:#8ea3c2}#pInt .iS{display:flex;gap:7px;align-items:center;margin:3px 0 8px}#pInt .iS input{flex:1;min-width:0;accent-color:#5fffcd}#pInt .iS button{width:32px;height:28px;padding:0;background:#1b2638;color:#fff;border:0;border-radius:7px;font-size:16px}#k3Sif{width:100%;padding:6px;font-size:12px;background:#1b2638;color:#fff;border:1px solid #2c3a52;border-radius:8px}
+#k3Ren{width:100%;display:flex;align-items:center;gap:7px;background:#1b2638;border:1px solid #2c3a52;border-radius:8px;padding:6px 8px;color:#fff;margin-bottom:8px}#k3Ren canvas,#k3RenL canvas{width:100%;height:14px;border-radius:3px;display:block;min-width:0;flex:1}#k3RenL{display:none;margin-bottom:8px}#k3RenL.acik{display:block}#k3RenL button{width:100%;background:none;border:1px solid transparent;border-radius:7px;padding:5px;color:#b9c7da;font-size:10.5px;text-align:left}#k3RenL button.on{border-color:#5fffcd;color:#fff}#pInt .iB{display:flex;justify-content:space-between;font-size:13px;color:#fff}#pInt .iB i{font-style:normal;font-weight:800;color:#5fffcd}#pInt small{font-size:10.5px;color:#8ea3c2}#pInt .iS{display:flex;gap:7px;align-items:center;margin:3px 0 8px}#pInt .iS input{flex:1;min-width:0;accent-color:#5fffcd}#pInt .iS button{width:32px;height:28px;padding:0;background:#1b2638;color:#fff;border:0;border-radius:7px;font-size:16px}#k3Sif{width:100%;padding:6px;font-size:12px;background:#1b2638;color:#fff;border:1px solid #2c3a52;border-radius:8px}
 #k3Pan{display:none}body.tg #k3Pan{display:flex;flex-direction:column;gap:6px;position:absolute;right:8px;top:8px;width:178px;max-height:calc(100% - 130px);z-index:3}body.tg #ekH3 .ustDug,body.tg #ekH3 #h3Liste{display:none!important}
 #k3Hed{background:#0d1423f2;border:1px solid #3a4c69;border-radius:9px;padding:8px 9px;min-height:0;display:flex;flex-direction:column;overflow:hidden}#k3Hed h4{margin:0;font-size:12.5px;color:#fff}#k3Hed p{margin:2px 0 4px;font-size:11px;color:#9fb0c8;display:flex;justify-content:space-between}#k3Hed p b{color:#fff}.k3L{overflow-y:auto;min-height:0}
 .k3H{padding:4px 0;border-top:1px solid #1f2b40;cursor:pointer;font-size:11.5px}.k3H span{display:flex;justify-content:space-between;color:#9fb0c8;padding-left:12px;font-size:11px}.k3H i{font-style:normal;color:#fff;font-weight:700}

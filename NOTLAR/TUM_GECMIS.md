@@ -1100,3 +1100,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcının dosyası "1 (2).dat" (Küre'den Voxler Grid): 16386 nokta, 8065 dolgu (-3867.954, Z > 0), 8321 ölçüm Z ≤ 0 → dikey eksen Z DOĞRULANDI. Yön = atan2(Y, −X). En yüksek 357° / −6° (+6350), en düşük 31° / −15° (−5928).
 - Aynı çekimin .elic'i (2848 bayt, 16'nın katı, entropi 7,93) şifreli; kırılmaz, "ne yapılır" penceresi çıkar.
 - 3D dolu kütle sınırı |n| ≥ 0,72 (0,6 geniş alanı tek parça yapıyordu), ağ seyrek.
+
+## s299 (28.12.2026) — KÜRE+ 4.23: orijinal Küre renk şeritleri
+- Kullanıcı: "videodaki renk değişikliklerine bak". Video 34455, 17:08–18:50: eğitmen Renk Ayarları'ndan 5 şerit deniyor (varsayılan mavi-yeşil-kırmızı, gökkuşağı, çizgili, çok renkli, mavi-yeşil). Çok renkli şerit video karesinden ölçüldü. İnterpolasyon penceresinin üstünde; AY.palet; Küre ve Sonar'da geçerli, termalde değil, ölçüm değişmez.
+- Video 34450 (Tepe Göz eğitimi) konuşmasından: eğitmen "Metal / Negatif" yerine "Yüksek / Düşük Sinyal" yazılmasını istiyor ("her yüksek sinyal metal değildir", 34:30); interpolasyon yeni taramada sıfırlansın (16:08, 39:23); bağlantı kesilene kadar cihaz oynatılmamalı (20:18, 22:51); yazılım kalibrasyonunda en az 750 örnek (11:50); sırt kuzeye, 1,5 m yükseklik, en yakın 5 m.
