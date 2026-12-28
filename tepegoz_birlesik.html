@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.25</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.26</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.25</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.26</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -411,7 +411,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.25";
+const SURUM = "4.26";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1585,7 +1585,7 @@ function tabloYaz() {
   const bant = (t, mx) => `<div class="cub"><i style="left:${t.min / mx * 100}%;width:${Math.max(1.5, (t.max - t.min) / mx * 100)}%;background:${t.ren}"></i></div>`;
   const man = `<div class="tbBas">V-1 Serileri — Manyetik Sensör <small>(0 – ${TABLO_MAN_MAX})</small></div>` + TABLO_MAN.map(t =>
     `<div class="tablo"><div class="ust"><span class="ren" style="background:${t.ren}"></span>${t.ad}<span style="margin-left:auto;color:#8ea3c2;font-weight:400">${t.min} – ${t.max}</span></div>${bant(t, TABLO_MAN_MAX)}</div>`).join("");
-  $("tabloIc").innerHTML = man + `<div class="tbBas">64 Px — Termal Değerleri <small>(0 – ${TABLO_MAX}) · nişangâhtaki Tablo sayısı bu ölçekte</small></div>` + TABLO.map((t, i) => { const v = (AY.tablo || {})[t.ad] || [];
+  $("tabloIc").innerHTML = (window.k3Man ? k3Man() : man) + `<div class="tbBas">64 Px — Termal Değerleri <small>(0 – ${TABLO_MAX}) · nişangâhtaki Tablo sayısı bu ölçekte</small></div>` + TABLO.map((t, i) => { const v = (AY.tablo || {})[t.ad] || [];
     return `<div class="tablo"><div class="ust"><span class="ren" style="background:${t.ren}"></span>${t.ad}<span style="margin-left:auto;color:#8ea3c2;font-weight:400">${t.min} – ${t.max}</span></div>
     ${bant(t, TABLO_MAX)}
     <div style="display:flex;align-items:center;gap:8px"><small>${v.length ? `Öğretildi: ${v.length} kez, cihazında ${med(v).toFixed(1)} kat` : "Öğretilmedi"}</small><button data-og="${i}" style="margin-left:auto;padding:6px 12px">Öğret</button></div></div>`; }).join("");
@@ -3154,7 +3154,7 @@ function tgSonarCiz(cv) {
   if (TGS.bak === null || (TGS.takip && canliYon != null)) TGS.bak = TGS.takip && canliYon != null ? canliYon : (GOR.merkez ?? merkezBul());
   const P = tgNoktalar(); let enUz = 0; for (const p of P) if (p.d <= 120 && Math.abs(fark(p.a, TGS.bak)) <= 95) enUz = Math.max(enUz, p.d);
   const menzil0 = Math.max(3, Math.ceil(enUz * 1.05)), menzil = menzil0 * 6 / TGS.zoom;
-  const ust = 58 * k, cx = Wc / 2, cy = Hc - 62 * k, R = Math.max(40, Math.min(Wc * 0.36, cy - ust - 14 * k));
+  const ust = 58 * k, cx = Wc / 2, cy = Hc - 62 * k, R = Math.max(40, Math.min(Wc * 0.45, cy - ust - 4 * k)); TGS.geo = {cx, cy, R, menzil, P};
   // başlık (orijinal gibi)
   ctx.textAlign = "left"; ctx.fillStyle = "#8fa3bf"; ctx.font = `700 ${Math.round(10 * k)}px system-ui`; ctx.fillText("MENZİL", 14 * k, 16 * k);
   ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(15 * k)}px system-ui`; ctx.fillText(Math.round(menzil) + " m", 14 * k, 34 * k);
@@ -3192,8 +3192,9 @@ function tgSonarCiz(cv) {
   const H = tgHedefler(); TGS.hedef = [];
   for (const h of H) { if (h.d == null || h.d > menzil || Math.abs(fark(h.a, TGS.bak)) > 90) continue; const t = rad(fark(h.a, TGS.bak)), r = h.d / menzil * R, x = cx + Math.sin(t) * r, y = cy - Math.cos(t) * r;
     TGS.hedef.push({x, y, h}); const c = h.isaret > 0 ? "#ff3b3b" : "#2f7bff", vur = TGS.vurgu === (h.isaret > 0 ? "k" : "m") && performance.now() - TGS.vurguT < 4000;
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(x, y, (vur ? 15 : 11) * k, 0, 7); ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(x, y, (vur ? 15 : 11) * k, 0, 7); ctx.stroke();
-    ctx.fillStyle = h.isaret > 0 ? "#ffd2c8" : "#fff"; ctx.beginPath(); ctx.arc(x, y, 4 * k, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(x, y, (vur ? 13 : 7) * k, 0, 7); ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.arc(x, y, (vur ? 13 : 7) * k, 0, 7); ctx.stroke();
+    ctx.fillStyle = h.isaret > 0 ? "#ffd2c8" : "#fff"; ctx.beginPath(); ctx.arc(x, y, 2.5 * k, 0, 7); ctx.fill(); }
+  if (window.k3SonarEk) k3SonarEk(ctx, k);
   // operatör
   ctx.fillStyle = "rgba(95,255,205,.15)"; ctx.beginPath(); ctx.ellipse(cx, cy, 30 * k, 16 * k, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = "#e8f2ff"; ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.ellipse(cx, cy - 6 * k, 24 * k, 15 * k, 0, 0, 7); ctx.stroke();
@@ -3347,9 +3348,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.25"></script>
-<script src="cift.js?v=4.25"></script>
-<script src="kure3d.js?v=4.25"></script>
+<script src="kerteriz.js?v=4.26"></script>
+<script src="cift.js?v=4.26"></script>
+<script src="kure3d.js?v=4.26"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

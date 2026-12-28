@@ -1115,3 +1115,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Doğrulama: aynı noktada Hesaplanan Uzaklık orijinal 4 m 83 cm = bizde 4 m 83 cm.
 - Göstergeler: canlı veri yoksa pusula, KAYIT RAPORU (yön, mesafe), SİNYAL çubuğu, Düz Küre cetveli + nişan bilgisi bakılan yöne göre.
 - DERS: orijinalle aynı dosyayı YAN YANA koymadan "tamam" deme.
+
+## s302 (29.12.2026) — KÜRE+ 4.26: orijinal ekranlarla tek tek karşılaştırma
+- Kullanıcı: "video atıyorum, sen sonradan bakıyorsun, tembellik yapıyorsun". Video 34450'nin bütün ekranları bizimkilerle yan yana kondu.
+- Eklendi: Sonar'da noktaya dokun → sarı uzaklık + Derinlik / IMU-Gyro / Sinyal kartı, ‹ › 15° çevirme, "60° tarama" yazısı, büyük yay; ±Maks o yöne döner. Toprak Ayarları resimli (dokular kendi çizimimiz), İnterpolasyon penceresinde ve Kaydet'ten sonra. Yön Kalibrasyonu X/Y/Z ±45° (AY.yonEk; acilar() sonucuna eklenir, yalnız canlı veride) — GERÇEK PROTON İLE DENENMEDİ. Eski 4 yönlü ayar içinde duruyor.
+- HATA düzeltildi: üstteki Değer Tablosu düğmesi satırları doldurmadan boş açıyordu.
+- Fark olarak KALDI: orijinalde KAYIT RAPORU kaydın doğru çekilip çekilmediğini yazar (5 m, sırt kuzeyde, pozisyon); bizde kayıt açıkken bakılan yön ve mesafe yazar (kullanıcı isteği).
