@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s305 (29.12.2026): MAGPRO 30 + AR 2 — isim yazıp kaydetme, soldan / sağdan başlama, ARŞİV sekmesi öne alındı.
 // s304 (29.12.2026): GPR OTOMATİK 84 — hat uçları sayılmaz, GENİŞ iz, desen denetimi (gerçek çekimle denendi).
 // s303 (29.12.2026): GPR OTOMATİK 83 — uydu üstünde canlı dilim, yalnız ölçülen, VAR/YOK; bütün programlardan yapay veri (Deneme / Demo) kaldırıldı.
 // s302 (29.12.2026): KÜRE+ 4.26 — Sonar kartı, resimli toprak, X/Y/Z yön kalibrasyonu, Değer Tablosu.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 29</title>
+<title>MAGPRO GİBİ · Sürüm 30</title>
 <link rel="icon" href="magpro-192.png">
 <link rel="manifest" href="magpro.webmanifest">
 <script>
@@ -25,7 +25,7 @@ body{display:flex;flex-direction:column}
 .sayfa{position:absolute;inset:0;overflow:auto;padding:10px;display:none}
 .sayfa.ac{display:block}
 #sekme{display:flex;background:#0f1a2e;border-top:1px solid #1e3a5f;overflow-x:auto}
-#sekme button{flex:1;min-width:64px;background:none;border:0;color:#94a3b8;padding:8px 4px 10px;font:700 11px system-ui;cursor:pointer}
+#sekme button{flex:1;min-width:58px;background:none;border:0;color:#94a3b8;padding:8px 4px 10px;font:700 11px system-ui;cursor:pointer}
 #sekme button i{display:block;font-style:normal;font-size:18px}
 #sekme button.ac{color:#00e5ff;background:#132440}
 .kutu{background:#101c30;border:1px solid #1e3a5f;border-radius:12px;padding:10px;margin-bottom:10px}
@@ -147,7 +147,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </head>
 <body>
 <script>/* s289: uygulama ekranın tamamını kaplayınca saat / pil yazısı başlığın üstüne biniyordu */(function(){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:env(safe-area-inset-top,0px)";document.body.appendChild(d);function o(){var tam=innerHeight>=screen.height-2&&!document.fullscreenElement&&/Android/.test(navigator.userAgent);document.documentElement.style.setProperty("--ust",tam&&d.offsetHeight<24?"36px":"env(safe-area-inset-top,0px)")}o();addEventListener("resize",o);document.addEventListener("fullscreenchange",o)})()</script>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 29</span><button class="yuv asB" style="width:34px;height:34px;font-size:15px;margin-left:auto" aria-label="Asistan">?</button><a style="margin:0" href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a style="margin:0" href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 30</span><button class="yuv asB" style="width:34px;height:34px;font-size:15px;margin-left:auto" aria-label="Asistan">?</button><a style="margin:0" href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a style="margin:0" href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 
@@ -349,7 +349,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
  <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere oturur; 🧭 ile bakış yönünü seçin (güneye bakarak = kuzey arkada, kuzeye bakarak = güney arkada, doğu, batı, pusula). 3D düğmesi ölçümleri haritanın üstünde sütun olarak yükseltir. ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür. ⇅ İki yön: aynı hat önce gidiş, sonra dönüş ölçülür, ikisinin ortalaması alınır.</li></ul>
  <h4>Yönler (kuzey / güney)</h4><p>Çekim ve analiz haritalarının kenarında KUZEY, DOĞU, GÜNEY, BATI hep yazar; haritayı parmakla çevirince yazılar da gerçek yöne kayar. Çekim başlarken telefonun pusulası seçilen yöne uymuyorsa program sorar. Eski bir çekimde yön yanlışsa ANALİZ haritasının altındaki yön düğmesine dokunun.</p>
  <h4>Canlı şelale</h4><p>🏠 MENÜ → CANLI TARAMA. Ölçülen değer renk olarak akar; ⏺ ile bir hattı kaydedersiniz, bitince gerçek uzunluğu yazarsanız metreler düzelir. 📂 KAYIT OKUYUCU'da hatları açar, yan yana hatları tek haritada birleştirirsiniz.</p>
- <h4>AR PHOTO-GRID</h4><p>MAGPRO 7 uygulaması gerekir. Kamerayı yere gezdirin → ZEMİNİ KİLİTLE → TARAMAYI BAŞLAT → şerit boyunca yürüyün → kırmızı kare sonraki hattın başıdır. Bitince ısı haritası zeminin üstünde görünür, kayıt arşive düşer.</p>
+ <h4>AR PHOTO-GRID</h4><p>MAGPRO 7 uygulaması gerekir. Kamerayı yere gezdirin → ZEMİNİ KİLİTLE → TARAMAYI BAŞLAT → şerit boyunca yürüyün → kırmızı kare sonraki hattın başıdır. Soldan ya da sağdan başlayabilirsin. Bitince ısı haritası zeminin üstünde görünür; 💾 İSİM YAZ, KAYDET ile ad ve not yazarsın. Kayıtlar ARŞİV sekmesindedir.</p>
  <h4>PC yayın</h4><p>MAGPRO 7 uygulaması gerekir. Telefon ve bilgisayar aynı Wi-Fi'de olsun; telefonda çıkan adresi bilgisayarın tarayıcısına yazıp kodu girin.</p>
  <h4>4D kesit</h4><p>3D sekmesi → 🧊 4D KESİT. X-CUT, Y-CUT, Z-CUT kesitleri gezdirir. Hacim, ölçülen haritanın o derinlikteki bir kaynağa uyumunu (%) gösterir.</p>
  <h4>Tuşlar / Bluetooth kumanda</h4><p>Boşluk, Enter ya da kumanda düğmesi: örnek al / sonraki hat. S başlat, Q duraklat, T sıfırla, R kaydet.</p>
@@ -362,7 +362,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 
 </div>
 <div id="sekme">
- <button data-s="s_men"><i>🏠</i>MENÜ</button><button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_uy"><i>🌍</i>UYDU</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
+ <button data-s="s_men"><i>🏠</i>MENÜ</button><button class="ac" data-s="s_cek"><i>📡</i>ÇEKİM</button><button data-s="s_uy"><i>🌍</i>UYDU</button><button data-s="s_an"><i>🗺</i>ANALİZ</button><button data-s="s_ars"><i>📁</i>ARŞİV</button><button data-s="s_3d"><i>🧊</i>3D</button><button data-s="s_dem"><i>🛰</i>DEM</button><button data-s="s_ay"><i>⚙</i>AYAR</button><button data-s="s_kl"><i>📖</i>KILAVUZ</button>
 </div>
 <!-- s291: tam ekranlar -->
 <div class="ustK" id="selale"><canvas id="slC"></canvas><div id="slR"><div></div></div>
@@ -380,9 +380,9 @@ body.uyTam #bildir{bottom:auto;top:130px}
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
 <script src="qrcode.js"></script>
-<script src="magpro_gibi.js?v=291"></script>
+<script src="magpro_gibi.js?v=305"></script>
 <script src="magpro_uydu.js?v=291"></script>
-<script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script><script src="magpro_hesap.js?v=291"></script><script src="magpro_ek.js?v=292"></script>
+<script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script><script src="magpro_hesap.js?v=291"></script><script src="magpro_ek.js?v=305"></script>
 <script src="yeni.js" defer></script><script src="basla.js" data-b="bBas" data-alt="#sekme"></script>
 </body>
 </html>

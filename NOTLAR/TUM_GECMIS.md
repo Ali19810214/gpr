@@ -1150,3 +1150,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - GPR VİZYON: 28.12'deki 3.53 birleştirmesinde HP 3.50 SVD filtresi ve HP 3.49 gri karo düzeltmesi düşmüştü → 3.56'da geri.
 - DERS: bilgisayara kurmadan önce oradaki dosyayı depodaki ata sürümle karşılaştır; aynı sürüm numarası aynı dosya demek değil.
 - Deneme: sahte seri kapı (manyetik + 64 termal), KÜRE+ açılışı, gerçek 21.12 SGY ile SVD. GERÇEK PROTON İLE DENENMEDİ.
+
+## s305 (29.12.2026) — MAGPRO 30, MAGPRO AR 2: isim yazıp kaydetme, soldan / sağdan başlama
+- Kullanıcı (arazide): "nereye kayıt oluyor bulamıyorum, isim yazmam gerek, otomatikten kayboluyor". Sebep: AR çekimi sormadan otomatik adla kaydediliyordu; ARŞİV sekmesi 412 px telefonda sağda kesikti. Sekme ANALİZ'in yanına alındı.
+- AR bitince yine hemen otomatik adla kaydedilir (kaybolmasın), 💾 İSİM YAZ, KAYDET kamerayı kapatıp ad + not + sil ekranını açar (klavye AR içinde değil düz sayfada). Aynı çekim tarih alanından tanınır, arşivde tek kalır. Sil = {sil: tarih}.
+- AR'da 4 resimli desen: soldan / sağdan × zigzag / paralel. x her zaman soldan sağa; hat → sütun kol(h). CSV başlığına YURUYUS ve BASLANGIC eklendi; arşivde etiket olarak yazar.
+- MAGPRO.apk DEĞİŞMEDİ (7): AR sayfasını uygulama açılınca siteden kendisi yeniler (internetle açıp ~10 sn beklemek yeter).
+- Deneme: sahte WebXR ile üç desen, işaretli nokta doğru sütunda; sahte Android köprüsüyle ad, ad değiştirme, silme. GERÇEK TELEFONDA DENENMEDİ.
+- Çekim: AR_Grid_20261229_1443 (karlı yamaç, direk yanında, 10 hat × 8 m, 50 cm, zigzag, sol alttan, sensör 148 cm). 4–5. hat arasında ~1 µT sıçrama; güvenilir hedef yok, kazı yapılmadı. AR_Grid_20261229_1436: 1 × 3 m, güvenilir hedef yok.
