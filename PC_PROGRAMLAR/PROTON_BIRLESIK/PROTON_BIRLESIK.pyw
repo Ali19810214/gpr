@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B2.9 (29.12.2026): HP B2.8 (termal, uydu karosu) + Alfa B2.8 (KURE+, yapay veri yok) birlesti.
+surum B2.8 HP (15.12.2026): baglaninca cihaza "*start\r\n\0*", kapanirken "*stop\r\n\0*" yazilir (orijinal Tepe Goz / Proton Kure gibi; termal akis bununla baslar). 4 sn veri gelmezse *start tekrar.
+surum B2.7 (13.12.2026): uydu haritasi yakinlasinca gri "Map data not yet available" yerine ust yakinliktaki gercek resim buyutulur; kayitli gri karolar atlanir.
 surum 1.4b (26.11.2026): KAYIT: Klasor Sec ile secilen yolda Rusca harfler (Рабочий стол) kayboluyordu -> "yolu bulamiyor"; duzeldi, bozuk yolda PROTON_CEKIMLER'e kaydeder. Iki kopru ayni portu tutamaz.
 surum 1.4 (26.11.2026): pencere kapaninca port 0,5 sn icinde birakilir, program 1,2 sn icinde tamamen kapanir (arkada kalmaz).
 surum 1.2 (26.11.2026): Proton Cekim'den TAM AYAR / PUSULA AYARI (kalibrasyon.json'a yazar: /api/kalib_yaz), IZGARA (yuruyerek),
@@ -21,7 +24,9 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B2.8"
+SURUM = "B2.9"
+CMD_START = b"*start\r\n\x00*"
+CMD_STOP = b"*stop\r\n\x00*"
 
 import os, sys, time, json, threading, queue, base64, glob, subprocess, argparse, math, random, shutil, datetime
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -36,6 +41,72 @@ IKON = os.path.join(KLASOR, "proton_birlesik.ico")
 KURE = os.path.join(KLASOR, "KURE_PLUS")            # B2.7: KURE+ (internetsiz kopya)
 KURE_SITE = "https://ali19810214.github.io/gpr/"
 GUNLUK = os.path.join(KLASOR, "PROTON_BIRLESIK_GUNLUK.txt")
+
+# --- uydu karosu (13.12.2026): Esri o yakinlikta resmi yoksa "Map data not yet available" gri karosu gonderir.
+# Gri karo artik kaydedilmez/gosterilmez; bir ust yakinliktaki gercek resim kesilip buyutulur.
+ESRI_BOS_MD5 = "f27d9de7f80c13501f470595e327aa6d"
+def _karo_bos_mu(b):
+    import hashlib
+    return (not b) or (len(b) < 3500 and hashlib.md5(b).hexdigest() == ESRI_BOS_MD5)
+def _karo_dosyadan(z, y, x):
+    for yol in (os.path.join(KAROLAR, str(z), str(y), f"{x}.jpg"),
+                os.path.join(KLASOR, "harita_onbellek", str(z), str(x), f"{y}.jpg")):
+        try:
+            if os.path.isfile(yol):
+                with open(yol, "rb") as f:
+                    b = f.read()
+                if not _karo_bos_mu(b):
+                    return b
+        except Exception:
+            pass
+    return None
+def _karo_internetten(z, y, x):
+    """(resim veya None, internet_var)"""
+    import urllib.request, urllib.error
+    url = f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false"
+    try:
+        b = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "ProtonPro/1.1"}), timeout=6).read()
+    except urllib.error.HTTPError:
+        return None, True            # sunucu cevap verdi: bu yakinlikta resim yok
+    except Exception:
+        return None, False           # internet yok
+    if _karo_bos_mu(b):
+        return None, True
+    try:
+        yol = os.path.join(KAROLAR, str(z), str(y), f"{x}.jpg")
+        os.makedirs(os.path.dirname(yol), exist_ok=True)
+        with open(yol, "wb") as f:
+            f.write(b)
+    except Exception:
+        pass
+    return b, True
+def uydu_karo(z, y, x):
+    b = _karo_dosyadan(z, y, x)
+    if b:
+        return b
+    b, ag = _karo_internetten(z, y, x)
+    if b:
+        return b
+    for d in range(1, 8):            # bu yakinlikta resim yok: ust yakinliktaki resmi kes-buyut
+        if z - d < 0:
+            break
+        ub = _karo_dosyadan(z - d, y >> d, x >> d)
+        if ub is None and ag:
+            ub, ag = _karo_internetten(z - d, y >> d, x >> d)
+        if ub is None:
+            continue
+        try:
+            import io
+            from PIL import Image
+            im = Image.open(io.BytesIO(ub)).convert("RGB")
+            p = 256 >> d
+            ox, oy = (x & ((1 << d) - 1)) * p, (y & ((1 << d) - 1)) * p
+            im = im.crop((ox, oy, ox + p, oy + p)).resize((256, 256), Image.BICUBIC)
+            o = io.BytesIO(); im.save(o, "JPEG", quality=90)
+            return o.getvalue()
+        except Exception:
+            return None
+    return None
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=8769)
@@ -276,6 +347,10 @@ class Proton(threading.Thread):
                     time.sleep(0.1)
                 continue
             self.mesaj("Bagli: " + self.port if ilk else "YENIDEN BAGLANDI", True)
+            try:
+                s.write(CMD_START)
+            except Exception as e:
+                log("start yazilamadi", e)
             ilk, deneme = False, 0
             buf, son = b"", time.time()
             try:
@@ -304,6 +379,10 @@ class Proton(threading.Thread):
                         D.satir_say += len(satirlar)
                         yayinla({"t": "s", "l": satirlar, "z": time.time()})
             finally:
+                try:
+                    s.write(CMD_STOP); s.flush()
+                except Exception:
+                    pass
                 try:
                     s.close()
                 except Exception:
@@ -462,24 +541,7 @@ class H(BaseHTTPRequestHandler):
                 return json_cevap(self, {"ok": True, "yol": yol})
             if u.path.startswith("/api/karo/"):
                 z, y, x = [int(v) for v in u.path.split("/")[3:6]]
-                yol = os.path.join(KAROLAR, str(z), str(y), f"{x}.jpg")
-                b = None
-                yol2 = os.path.join(KLASOR, "harita_onbellek", str(z), str(x), f"{y}.jpg")
-                if not os.path.isfile(yol) and os.path.isfile(yol2):
-                    yol = yol2
-                if os.path.isfile(yol):
-                    with open(yol, "rb") as f:
-                        b = f.read()
-                else:
-                    try:
-                        import urllib.request
-                        req = urllib.request.Request(f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", headers={"User-Agent": "ProtonPro/1.1"})
-                        b = urllib.request.urlopen(req, timeout=6).read()
-                        os.makedirs(os.path.dirname(yol), exist_ok=True)
-                        with open(yol, "wb") as f:
-                            f.write(b)
-                    except Exception:
-                        b = None
+                b = uydu_karo(z, y, x)
                 if b is None:
                     self.send_error(404); return
                 self.send_response(200); self.send_header("Content-Type", "image/jpeg"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b); return

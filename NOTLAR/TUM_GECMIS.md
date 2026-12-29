@@ -1143,3 +1143,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - uc(): 5 m+ hatta baştan / sondan 0,8 m boyanır ama sayılmaz. genisBul(): 4D PRO genisAra kuralı; tandır 9–12. hat 2,6–5,1 m, 1,68 kat bulundu. Derinliği 4,0 m tahmin etti (gerçek 3 m) → derinlik YAZILMAZ. Öbür geniş izler (1–4. hat 7,5–9,2 m; 11–12. hat 6,0–6,6 m; a çekimi 6,0–8,2 m) DOĞRULANMADI.
 - desenBak(): komşu hatlar düz / ters ilinti; fark > 0,12 ve hatların %70'i.
 - Yapay boş alan: 120 / 120 YOK. Canlı çekim Tork bağlıyken hâlâ DENENMEDİ. s303 uydu görünümü sitede gerçek Esri karosuyla açıldı.
+
+## 29.12.2026 sabah — GPR VİZYON 3.56, PROTON BİRLEŞİK B2.9: HP ve Alfa kolları birleşti (site 304 aynı)
+- HP'deki PROTON BİRLEŞİK (HP B2.7 / B2.8, 13–15.12) ile Alfa B2.7 / B2.8 ayrı kollardı. Ortak ata: HP SURUMLER\PROTON_BIRLESIK_4D_oncesi.html ve vB2.6.1.pyw. Üç yönlü birleştirildi; iki kolun eklediği satırların hepsi B2.9'da (yalnız sürüm satırları değişti).
+  HP'den: *start / *stop, orijinal gibi termal (64 piksel), gri karo düzeltmesi, 4D düğmeleri. Alfa'dan: KÜRE+ içinde, orijinal .dat yönü, port bulma, yapay veri yok.
+- GPR VİZYON: 28.12'deki 3.53 birleştirmesinde HP 3.50 SVD filtresi ve HP 3.49 gri karo düzeltmesi düşmüştü → 3.56'da geri.
+- DERS: bilgisayara kurmadan önce oradaki dosyayı depodaki ata sürümle karşılaştır; aynı sürüm numarası aynı dosya demek değil.
+- Deneme: sahte seri kapı (manyetik + 64 termal), KÜRE+ açılışı, gerçek 21.12 SGY ile SVD. GERÇEK PROTON İLE DENENMEDİ.
