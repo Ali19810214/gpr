@@ -1158,3 +1158,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - MAGPRO.apk DEĞİŞMEDİ (7): AR sayfasını uygulama açılınca siteden kendisi yeniler (internetle açıp ~10 sn beklemek yeter).
 - Deneme: sahte WebXR ile üç desen, işaretli nokta doğru sütunda; sahte Android köprüsüyle ad, ad değiştirme, silme. GERÇEK TELEFONDA DENENMEDİ.
 - Çekim: AR_Grid_20261229_1443 (karlı yamaç, direk yanında, 10 hat × 8 m, 50 cm, zigzag, sol alttan, sensör 148 cm). 4–5. hat arasında ~1 µT sıçrama; güvenilir hedef yok, kazı yapılmadı. AR_Grid_20261229_1436: 1 × 3 m, güvenilir hedef yok.
+
+## s306 (29.12.2026) — MAGPRO 31, MAGPRO AR 3: 📍 YERİ VE RESİMLERİ
+- Kullanıcı: "yarın, 2 gün, bir ay sonra incelerim; kaydettiği yerin konumunu ve resmini, 3D / 4D resimlerini direkt göstersin".
+- magpro_yer.js (yeni): arşivdeki her kayıtta yeşil düğme. Uydudaki yeri (yakın / uzak; bir kez inince IndexedDB'de kalır), canlı uzaklık + yön, Google yol tarifi, fotoğraflar, 2D / 3D / 4D (ham ölçümden, süzgeçsiz; ölçülmeyen nokta "ölçülmedi" yazar), galeriden resim ekleme, konumu olmayan kayda oradayken konum yazma. Resimler: IndexedDB magpro_resim, anahtar çekimin tarihi; YEDEKLE bunları da alır.
+- AR: WebXR camera-access ile fotoğraf (TARAMAYI BAŞLAT'ta kendiliğinden, sonuçta 📸, KAYDET'te yoksa kendiliğinden). İzin / destek yoksa kaydetme ekranında kamera ya da galeri. Her fotoğraf /kayit'e {foto, tarih, tur, t} olarak ayrı gider (< 1,4 MB).
+- Konum: watchPosition ile çekim boyunca en iyi GPS; alındığı andaki AR yeri (gXY) yazılır, köşe oradan geri hesaplanır.
+- MAGPRO.apk DEĞİŞMEDİ (7). Uygulamanın içindeki internetsiz kopya eski (28); internetsiz açılışta site önbelleği kullanılmazsa yeni ekran görünmez → bir sonraki APK derlemesinde magpro_yer.js listede.
+- Deneme: sahte WebXR + sahte kamera dokusu + sahte GPS + sahte uydu karosu; 1443 çekiminin gerçek sayılarıyla 2D / 3D / 4D. GERÇEK TELEFONDA, GERÇEK KAMERA VE KAROYLA DENENMEDİ (kamera dokusunun dik geldiği varsayıldı).

@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")"; KOK=../..; J=/usr/lib/android-sdk/platforms/android-23/android.jar; O=$(mktemp -d)
 mkdir -p $O/sinif $O/assets $O/res
-for f in magpro_gibi.html magpro_gibi.js magpro_uydu.js magpro_ek.js magpro_hesap.js magpro_ar.html magpro_ar.js magpro_pc.html magpro_pc.js uydu_ortak.js qrcode.js wmm.js proton_bag.js yeni.js basla.js three.module.min.js magpro-192.png magpro.webmanifest; do cp $KOK/$f $O/assets/; done
+for f in magpro_gibi.html magpro_gibi.js magpro_uydu.js magpro_ek.js magpro_yer.js magpro_hesap.js magpro_ar.html magpro_ar.js magpro_pc.html magpro_pc.js uydu_ortak.js qrcode.js wmm.js proton_bag.js yeni.js basla.js three.module.min.js magpro-192.png magpro.webmanifest; do cp $KOK/$f $O/assets/; done
 python3 - "$KOK/magpro-512.png" "$O/res" <<'P'
 import sys, os
 from PIL import Image

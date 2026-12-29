@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO AR · Sürüm 2</title>
+<title>MAGPRO AR · Sürüm 3</title>
 <link rel="icon" href="magpro-192.png">
-<script src="magpro_hesap.js?v=305"></script>
+<script src="magpro_hesap.js?v=306"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 html,body{margin:0;height:100%;background:#0b1220;color:#e2e8f0;font:15px system-ui,Roboto,sans-serif;overflow:hidden}
@@ -39,12 +39,13 @@ button:disabled{opacity:.45}
 input[type=range]{flex:1;min-width:0;accent-color:#2dd4bf;height:28px}
 #sekil{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#sekil button{padding:6px 2px 8px;font-size:12px;line-height:1.25}#sekil svg{display:block;width:100%;height:auto}
 #giris,#isim{display:flex;flex-direction:column;gap:12px}#giris[hidden],#isim[hidden]{display:none}#isim input,#isim textarea{width:100%;font:600 18px system-ui;color:#fff;background:#17233c;border:2px solid #2dd4bf;border-radius:12px;padding:14px;user-select:text;-webkit-user-select:text}#isim textarea{font-size:15px;border-color:#24406b;height:74px;resize:none}#isim label{font-weight:700;margin-bottom:-6px}
+#kFo{display:flex;gap:6px;overflow-x:auto}#kFo img{height:84px;border-radius:8px}
 .ac{outline:2px solid #2dd4bf}
 </style>
 </head>
 <body>
 <div id="gir">
- <h1>MAGPRO AR <span class="surumNo">Sürüm 2</span></h1>
+ <h1>MAGPRO AR <span class="surumNo">Sürüm 3</span></h1>
  <div id="giris">
  <p>Yeşil şeritler gerçek zeminin üzerine yapışır. Şerit boyunca yürürsün, her ölçüm yürüdüğün yere yazılır.</p>
  <div id="olc">— µT</div>
@@ -55,6 +56,7 @@ input[type=range]{flex:1;min-width:0;accent-color:#2dd4bf;height:28px}
  </div>
  <div id="isim" hidden>
   <b style="font-size:20px;color:#2dd4bf">💾 ÇEKİMİ KAYDET</b><p id="kBilgi"></p>
+  <p id="kYer" style="color:#86efac"></p><div id="kFo"></div><div class="dg" style="margin:0"><button class="lac" id="bKam">📷 YERİN FOTOĞRAFI</button><button class="lac" id="bGal">🖼 GALERİDEN</button></div><input type="file" id="fKam" accept="image/*" capture="environment" hidden><input type="file" id="fGal" accept="image/*" multiple hidden>
   <label for="kAd">Çekimin adı</label><input id="kAd" maxlength="60" autocomplete="off" enterkeyhint="done">
   <label for="kNot">Not (istersen: yer, toprak, bilinen şey)</label><textarea id="kNot" maxlength="300"></textarea>
   <button id="kKay">💾 KAYDET</button><button class="kirm" id="kSil">🗑 SİL</button><p id="kDur" style="color:#facc15"></p>
@@ -80,10 +82,10 @@ input[type=range]{flex:1;min-width:0;accent-color:#2dd4bf;height:28px}
    <div class="kay"><label id="saY"></label><input type="range" id="sa" min="0" max="100" value="60"></div>
    <div class="kay"><label id="haY"></label><input type="range" id="ha" min="50" max="600" value="100"></div>
    <div class="dg"><button class="lac" id="bDeg">123 DEĞERLER</button><button class="lac" id="bDer" style="color:#facc15">📏 DERİNLİK</button></div>
-   <div class="dg"><button id="bPay">📤 PAYLAŞ (PC)</button><button class="sari" id="bKap">💾 İSİM YAZ, KAYDET</button></div>
+   <button id="bFo" style="width:100%;margin-top:9px;background:#22e06b">📸 FOTOĞRAF</button><div class="dg"><button id="bPay">📤 PAYLAŞ (PC)</button><button class="sari" id="bKap">💾 İSİM YAZ, KAYDET</button></div>
   </div>
  </div>
 </div>
-<script src="magpro_ar.js?v=305"></script>
+<script src="magpro_ar.js?v=306"></script>
 </body>
 </html>
