@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# PROTON_BIRLESIK_KUR.pyw yapar: tek dosya, cift tikla -> programi kurar / yeniler. Kullanim: python3 araclar/kur_yap.py CIKTI
+# PROTON_BIRLESIK_KUR.cmd yapar: tek dosya, cift tikla -> programi kurar / yeniler (.pyw Alfa'da Not Defteri'nde aciliyor, o yuzden .cmd). Kullanim: python3 araclar/kur_yap.py CIKTI
 import base64, io, os, re, sys, zipfile
 K = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PC_PROGRAMLAR", "PROTON_BIRLESIK")
 b = io.BytesIO()
@@ -12,18 +12,23 @@ S = re.search(r'^SURUM = "([^"]+)"', open(os.path.join(K, "PROTON_BIRLESIK.pyw")
 KOD = r'''# -*- coding: utf-8 -*-
 """PROTON BIRLESIK @S@ kurulum: cift tikla. Eski surum SURUMLER klasorune yedeklenir; kalibrasyon ve cekimlere dokunulmaz."""
 import base64, datetime, io, os, shutil, subprocess, sys, time, urllib.request, zipfile
-def klasor_bul():
-    ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;$w=New-Object -ComObject WScript.Shell;"
-          "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){"
-          "$l=Join-Path $d 'PROTON BIRLESIK.lnk';if(Test-Path -LiteralPath $l){$w.CreateShortcut($l).WorkingDirectory}};"
+def klasorler():
+    """Calisan program, simgeler ve Belgeler: icinde PROTON_BIRLESIK.pyw olan HER kopya yenilenir."""
+    ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+          "Get-CimInstance Win32_Process|Where-Object{$_.CommandLine -match 'PROTON_BIRLESIK\\.pyw'}|ForEach-Object{if($_.CommandLine -match '([A-Za-z]:\\\\[^\"]*)\\\\PROTON_BIRLESIK\\.pyw'){$matches[1]}};"
+          "$w=New-Object -ComObject WScript.Shell;$y=@([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'),(Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar'));"
+          "foreach($d in $y){Get-ChildItem -LiteralPath $d -Filter '*.lnk' -ErrorAction SilentlyContinue|ForEach-Object{$s=$w.CreateShortcut($_.FullName);if($s.Arguments -match '([A-Za-z]:\\\\[^\"]*)\\\\PROTON_BIRLESIK\\.pyw'){$matches[1]}}};"
           "Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PROTON BIRLESIK';Join-Path $env:USERPROFILE 'Documents\\PROTON BIRLESIK'")
     kod = base64.b64encode(ps.encode("utf-16-le")).decode()
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", kod],
-                       capture_output=True, creationflags=0x08000000, timeout=60)
+                       capture_output=True, creationflags=0x08000000, timeout=90)
     L = [x.strip() for x in r.stdout.decode("utf-8", "ignore").splitlines() if x.strip()]
+    return sec(L) or [L[-1] if L else os.path.join(os.path.expanduser("~"), "Documents", "PROTON BIRLESIK")]
+def sec(L):
+    S = []
     for k in L:
-        if os.path.isfile(os.path.join(k, "PROTON_BIRLESIK.pyw")): return k
-    return L[-1] if L else os.path.join(os.path.expanduser("~"), "Documents", "PROTON BIRLESIK")
+        if os.path.isfile(os.path.join(k, "PROTON_BIRLESIK.pyw")) and "SURUMLER" not in k and not any(os.path.normcase(k) == os.path.normcase(x) for x in S): S.append(k)
+    return S
 def kur(k):
     try: urllib.request.urlopen("http://127.0.0.1:8769/api/kapat", timeout=2).read(); time.sleep(2.5)
     except Exception: pass
@@ -47,12 +52,31 @@ def pencere(b, m, renk):
     tk.Button(w, text="Tamam", font=("Segoe UI", 12), command=w.destroy, padx=20).pack(pady=12); w.mainloop()
 def main():
     try:
-        k = klasor_bul(); kur(k)
-        subprocess.Popen([sys.executable, os.path.join(k, "PROTON_BIRLESIK.pyw")], cwd=k)
-        pencere("KURULDU ✓  @S@", "Program açılıyor. Klasör: " + k, "#1a7f37")
+        L = klasorler()
+        for k in L: kur(k)
+        pw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe"); pw = pw if os.path.isfile(pw) else sys.executable
+        subprocess.Popen([pw, os.path.join(L[0], "PROTON_BIRLESIK.pyw")], cwd=L[0])
+        pencere("KURULDU ✓  @S@", "Program açılıyor. Klasör: " + "\n".join(L), "#1a7f37")
     except Exception as e:
         pencere("KURULAMADI", str(e), "#b42318")
 VERI = "@V@"
 if __name__ == "__main__": main()
 '''
-open(sys.argv[1], "w", encoding="utf-8").write(KOD.replace("@S@", S).replace("@V@", base64.b64encode(b.getvalue()).decode())); print(S, os.path.getsize(sys.argv[1]))
+# toplu is basligi: python'u bulur (py, python, programin simgesi), govdeyi calistirir. ASCII ve CRLF sart.
+BAS = r'''@echo off
+setlocal
+title PROTON BIRLESIK @S@ KURULUM
+set "KUR=%~f0"
+set "PY="
+py -3 -c "import sys" >nul 2>nul && set "PY=py -3"
+if not defined PY python -c "import sys" >nul 2>nul && set "PY=python"
+if not defined PY for /f "delims=" %%p in ('powershell -NoProfile -Command "$w=New-Object -ComObject WScript.Shell;foreach($d in 'Desktop','Programs'){$l=Join-Path ([Environment]::GetFolderPath($d)) 'PROTON BIRLESIK.lnk';if(Test-Path $l){$w.CreateShortcut($l).TargetPath;break}}"') do set PY="%%p"
+if not defined PY echo Python bulunamadi. Bu pencerenin resmini cekip gonderin.& pause & exit /b 1
+echo PROTON BIRLESIK @S@ kuruluyor, bekleyin...
+%PY% -c "import os;s=open(os.environ['KUR'],encoding='utf-8').read();exec(compile(s.split('#PYTHON'+'#',1)[1],'kur','exec'),{'__name__':'__main__'})"
+if errorlevel 1 echo HATA: bu pencerenin resmini cekip gonderin.& pause
+exit /b
+#PYTHON#
+'''
+T = (BAS + KOD).replace("@S@", S).replace("@V@", base64.b64encode(b.getvalue()).decode())
+open(sys.argv[1], "w", encoding="utf-8", newline="\r\n").write(T); print(S, os.path.getsize(sys.argv[1]))

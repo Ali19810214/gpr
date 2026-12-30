@@ -1213,3 +1213,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - KÖK SEBEP: alt ekran (75 ns) açıkken cihaz her 8 izde bir STOP / pencere / START alıyor. Canlı alanda çekilirken tek pencere (CL.tekPen). İz aralığı tek / çift düzende ayrı saklanır; tek düzen ilk kez 0,7 cm ile başlar → şeritle bir kez 📏 Metre ayarla gerekir.
 - Canlı alan radarı artımlı çizilir, harita seyrek; alttaki ekran çizilmez. 6 kat yavaşlatılmış Chrome, 15 sn: takılma 2,6 sn → 0,4 sn, en uzunu 0,60 → 0,15 sn.
 - Telefon GPS'i varsa alan başlangıçta oraya konur (yaklaşık), BEKLE / DURUYOR yazısı. Gerçek izler + sahte cihaz ile denendi, GERÇEK CİHAZLA DENENMEDİ.
+
+## s311 (30.12.2026) — KÜRE+ 4.30: okunaklı 3D Harita; kurulum .cmd oldu
+- Alfa ekranı (20:53): başlıkta hâlâ "PROTON BİRLEŞİK 2.7"; PROTON_BIRLESIK_KUR.pyw Not Defteri'nde açılmış (Alfa'da .pyw Python'a bağlı değil) → PROTON_BIRLESIK_KUR.cmd (araclar/kur_yap.py). Çalışan programın, simgelerin ve Belgeler'in gösterdiği HER kopyayı yeniler. Windows'ta DENENMEDİ.
+- "Göster: En güçlü" düğmesi yanıltıcıydı → Kaç hedef görünsün? 1 / 3 / Hepsi; AY.h3Kac_* içinde saklanır, sadece metal / boşlukta ilk değer 1.
+- 4'ten çok hedefte yazılar iki sütunda; cihazdan giden kesik çizgi yalnız ana / seçili hedefte. Kütle yalnız görünen hedeflerin 9° çevresinde.
