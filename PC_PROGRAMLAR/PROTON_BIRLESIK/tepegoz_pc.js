@@ -1,8 +1,8 @@
-// TEPEGÖZ BİRLEŞİK (T1.3, 30.12.2026): KÜRE+ motorunun masaüstü düzeni — sağda Basit Ayarlar, üstte sekmeler, termalde üç pencere.
+// TEPEGÖZ BİRLEŞİK (T1.4, 30.12.2026): KÜRE+ motorunun masaüstü düzeni — sağda Basit Ayarlar, üstte sekmeler, termalde üç pencere.
 // Yalnız ?tepegoz=1 ile açılınca yüklenir; ölçüm, işlem ve kayıt KÜRE+ ile aynıdır.
 "use strict";
 (function () {
-const TV = "T1.3", G = document.body, el = (h, y) => { const d = document.createElement("div"); d.innerHTML = h.trim(); const e = d.firstElementChild; if (y) y.appendChild(e); return e; };
+const TV = "T1.4", G = document.body, el = (h, y) => { const d = document.createElement("div"); d.innerHTML = h.trim(); const e = d.firstElementChild; if (y) y.appendChild(e); return e; };
 document.title = "TEPEGÖZ BİRLEŞİK " + TV; G.classList.add("tp");
 const st = document.createElement("style"); st.textContent = `
 body.tp{--sw:clamp(270px,24vw,350px)!important;background:#0b1226}
@@ -61,7 +61,7 @@ const GL = el(`<div id="tpGl" style="display:none"><h2>Gelişmiş Ayarlar</h2>
 <button id="tpGel">⚙ Bütün ayarlar</button><button id="tpBizim">☰ Diğer özellikler</button><button id="tpDon" style="background:#5fe8a8;color:#0a2a1c;font-weight:800">☰ Basit Ayara Dön</button></div>`);
 $("yan").insertBefore(GL, Y.nextSibling); const sayfa = g => { Y.style.display = g ? "none" : ""; GL.style.display = g ? "" : "none"; };
 $("tpGelA").onclick = () => sayfa(true); $("tpDon").onclick = () => sayfa(false);
-$("tpCik").onclick = () => { if (CEKIM || (VERI.length && !kaydedildi)) { ileti("Uygulamayı Kapat", CEKIM ? "Önce taramayı durdurun." : "Bu tarama kaydedilmedi. Önce <b>Kaydet</b> ya da <b>Yeni</b>’ye basın."); return; } kesBag().finally(() => window.close()); };
+$("tpCik").onclick = () => { if (CEKIM) cekimDurdur(); kesBag().finally(() => window.close()); };   // T1.4: kaydetmek kullanıcının kararı, hiçbir yerde zorlanmaz
 $("tpInt").children[0].onclick = () => $("tpInt").classList.toggle("ac");
 GL.querySelectorAll("[data-u]").forEach(b => b.onclick = () => ({dil: () => ileti("Dil", "Program şu anda yalnız Türkçe."), bag: () => sayfa(false), gps: () => ileti("GPS", GPS ? `Enlem ${GPS.lat.toFixed(6)}, Boylam ${GPS.lon.toFixed(6)} (±${Math.round(GPS.acc)} m)` : "GPS verisi yok."), info: () => ileti("TEPEGÖZ BİRLEŞİK " + TV, "KÜRE+ " + SURUM + " motoru. Çekimler: Belgeler \\ PROTON BIRLESIK \\ PROTON_CEKIMLER.<br>Her kayıtta .tpgz, .npy ve .csv birlikte yazılır.")})[b.dataset.u]());
 $("tpUz").onchange = e => { AY.uzak = e.target.checked ? 1 : 0; yaz("proton_ayar", AY); ciz(true); }; $("tpHiz").checked = localStorage.getItem("tp_hiz") === "1"; $("tpHiz").onchange = e => { localStorage.setItem("tp_hiz", e.target.checked ? "1" : "0"); };
@@ -75,13 +75,12 @@ $("tpVeri").onclick = () => ileti("Cihazdan Veri Al", "Cihazın kendi hafızası
 // sensör tipi: cihaz başka moddaysa değiştirmez (orijinaldeki gibi uyarır)
 const cihazMod = () => bagliMi() && typeof HAM_N === "number" && HAM_N ? (HAM_N >= 64 ? "Termal" : HAM_N === 15 || HAM_N === 12 ? "Manyetik" : null) : null;
 Y.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const m = b.dataset.m, c = cihazMod(); if (c && c !== m) { ileti("Tarama modu", `Cihaz şu anda <b>${c}</b> modunda. Önce cihazın kendi ekranından <b>${m}</b> moduna geçin, sonra burada seçin.`); return; }
-  if (CEKIM) { ileti("Tarama modu", "Önce taramayı durdurun."); return; } if ((m === "Termal") !== termal() && VERI.length) { if (!kaydedildi) { ileti("Tarama modu", "Ekranda kaydedilmemiş tarama var. Önce <b>Kaydet</b> ya da <b>Yeni</b>’ye basın."); return; } yeni(); }
+  if (CEKIM) cekimDurdur(); if ((m === "Termal") !== termal() && VERI.length) yeni();
   document.querySelector(`#tgYan .tgMod button[data-m="${m}"]`).click(); sekme("ekKure"); });
 // zemin
 $("tpZem").onclick = $("tpZem2").onclick = tik("k3Top");
 // tarama düğmesi: Başlat → Durdur ve İşle → Yeni Tarama
-$("tpBas").onclick = () => { if (!CEKIM && VERI.length && islendi) { if (!kaydedildi) { ileti("Yeni Tarama", "Bu tarama kaydedilmedi. Önce <b>Kaydet</b>’e basın; istemiyorsanız <b>Yeni</b> ile temizleyin."); return; } yeni(); } const dur = CEKIM; islendi = dur; $("basBtn").click(); if (dur) { if (termal()) TER.kayit = VERI.filter(x => x.g).map(x => ({t: x.t - VERI[0].t, yon: x.yon, egim: x.egim, merkez: x.v, g: x.g})); bakSabit(); } };
-function bakSabit() { GOR.oto = false; GOR.merkez = merkezBul(); let e = 0; for (const x of VERI) e += x.egim; GOR.el = VERI.length ? e / VERI.length : -10; KUREDATA = null; ciz(true); }
+$("tpBas").onclick = () => { if (!CEKIM && VERI.length && islendi) yeni(); const dur = CEKIM; islendi = dur; $("basBtn").click(); if (dur) { if (termal()) TER.kayit = VERI.filter(x => x.g).map(x => ({t: x.t - VERI[0].t, yon: x.yon, egim: x.egim, merkez: x.v, g: x.g}));  GOR.oto = true; } };   // T1.4: durdurunca da küre cihazla yürür (orijinal gibi)
 let islendi = false;
 // sürgüler KÜRE+ İnterpolasyon penceresiyle aynı ayarı değiştirir
 const surgu = [...Y.querySelectorAll("[data-k]")].map(i => { const a = $(i.dataset.k); i.oninput = () => { a.value = i.value; a.dispatchEvent(new Event("input")); a.dispatchEvent(new Event("change")); }; return [i, a, i.nextElementSibling, $(i.dataset.k + "Y")]; });

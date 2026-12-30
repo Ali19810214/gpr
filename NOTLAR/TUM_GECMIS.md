@@ -1277,3 +1277,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s318 (30.12.2026 23:12) — KÜRE+ 4.37, TEPEGÖZ T1.3
 - 23:06 kullanıcının TEPEGÖZ ile ilk GERÇEK canlı çekimi (manyetik, 217 ölçüm, 42°×11°, lidar 0,49–2,33 m); .tpgz / .npy / .csv yazıldı. Termal canlı kayıt HENÜZ YOK.
 - Kayıt klasöründeki 1_PROTON_KURE.png düz çizimdi (halkalar, "Gümüş / Bakır" etiketleri) → ekrandaki küre çizimi (pvCiz, 1920×1000).
+
+## 30.12.2026 gece — KÜRE+ 4.38 / PROTON BİRLEŞİK B3.8 / TEPEGÖZ T1.4 (site 319)
+- Gerçek cihaz günlüğü (23:11:56): termal satır 75 sayı = 12 başlık (12.si lidar cm) + 63 piksel. 32 piksel iki kez gelir, 64. eksik; eşi (32.) konur. Orijinal Küre'nin "Dizin, dizi sınırlarının dışındaydı" hatası büyük olasılıkla bundan (doğrulanmadı).
+- Canlı kamera 16x2: aynı satırın iki kopyası (r ve r+2) ortalanır; önce 0 ile 1. satır karışıyordu.
+- Tarama durunca küre cihazı izlemeye devam eder. Kaydetmeden yeni tarama, mod değişimi ve çıkış serbest.
+- Sınandı: taklit cihazla (75 sayı) üç ekran. Gerçek cihazla termal henüz sınanmadı.

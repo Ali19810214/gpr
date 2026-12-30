@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s319 (KÜRE+ 4.38, B3.8, T1.4)
 // s318 (30.12.2026): KÜRE+ 4.37 — kayıt resmi.
 // s317 (30.12.2026): KÜRE+ 4.36 — tarama hemen başlar.
 // s316 (30.12.2026): KÜRE+ 4.35 — başlat düğmesi, kaydet penceresi.

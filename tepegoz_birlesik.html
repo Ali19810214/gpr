@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.37</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.38</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.37</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.38</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.37";
+const SURUM = "4.38";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1965,7 +1965,8 @@ function satirGeldi(satir) {
   const t = performance.now() / 1000, metin = satir.replace(/\r/g, "").trim(); if (!metin) return;
   HAM.push([t, metin]); if (HAM.length > 20000) HAM.splice(0, 5000); if (HAMK) { HAMK.push([t, metin]); if (HAMK.length > 300000) hamKayitBitir(); }
   HAM_SAY++; hzSay++; HAM_SON = metin;
-  const nums = metin.split(/[,;\s]+/).filter(x => x !== "").map(Number), n = nums.length;
+  const nums = metin.split(/[,;\s]+/).filter(x => x !== "").map(Number); if ([72, 75, 78].includes(nums.length)) nums.push(nums[nums.length - 32]);   // 4.38: gerçek cihaz termalde 12 + 63 sayı gönderir: 64. piksel eksik, 32 piksel iki kez geldiği için eşi (32.) konur
+  const n = nums.length;
   if (!n || nums.some(x => !isFinite(x)) || (n >= 64 && satirGeldi.boy !== n)) { satirGeldi.boy = n; if (n >= 64 && nums.every(x => isFinite(x))) return; IS.hatali++; HAM_N = 0; modGoster("yazı / bilinmeyen"); return; }
   satirGeldi.boy = n; HAM_N = n; let b = BOY.get(n); if (!b) { b = []; BOY.set(n, b); } b.push(nums); if (b.length > 400) b.shift();
   modGoster(modAdi(n));
@@ -3314,7 +3315,7 @@ function twKamCiz() {
   ctx.fillStyle = "#0a1220"; ctx.fillRect(0, 0, W, H); const s = TER.son;
   if (!s) { ctx.fillStyle = "#8fa3bf"; ctx.font = `${Math.round(11 * k)}px system-ui`; ctx.textAlign = "center"; ctx.fillText("Termal veri bekleniyor", W / 2, H / 2 - 7 * k); ctx.fillText("(cihazda TERMAL SENSOR aç)", W / 2, H / 2 + 9 * k); ctx.textAlign = "left"; return; }
   const bw = 12 * k, iw = W - bw - 8 * k, NX = 64, NY = 8, img = ctx.createImageData(NX, NY), dd = img.data, lo = -10, hi = 10;
-  const g2 = []; for (let r = 0; r < 2; r++) for (let c = 0; c < TSUT; c++) g2.push((s.g[(2 * r) * TSUT + c] + s.g[(2 * r + 1) * TSUT + c]) / 2);   // 4 satır → 2 (orijinal ekran)
+  const g2 = []; for (let r = 0; r < 2; r++) for (let c = 0; c < TSUT; c++) g2.push((s.g[r * TSUT + c] + s.g[(r + 2) * TSUT + c]) / 2);   // 4 satır → 2 (orijinal ekran)
   const TWO = terOrjModu() ? terOrjOlcek(g2) : null;
   for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const fx = (1 - x / (NX - 1)) * (TSUT - 1), fy = y / (NY - 1), x0 = Math.floor(fx), x1 = Math.min(TSUT - 1, x0 + 1), ax = fx - x0;
     const v = (g2[x0] * (1 - ax) + g2[x1] * ax) * (1 - fy) + (g2[TSUT + x0] * (1 - ax) + g2[TSUT + x1] * ax) * fy; let q = Math.round((TWO ? terOrjT(v, TWO) : (v - lo) / (hi - lo)) * 255); q = Math.max(0, Math.min(255, q)) * 3; const o = (y * NX + x) * 4;
@@ -3353,9 +3354,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.37"></script>
-<script src="cift.js?v=4.37"></script>
-<script src="kure3d.js?v=4.37"></script>
+<script src="kerteriz.js?v=4.38"></script>
+<script src="cift.js?v=4.38"></script>
+<script src="kure3d.js?v=4.38"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>
