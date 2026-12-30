@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FOTO RENK · Sürüm 1</title>
+<link rel="icon" href="foto-192.png"><link rel="apple-touch-icon" href="foto-192.png"><link rel="manifest" href="foto.webmanifest"><meta name="theme-color" content="#12161c">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1220;color:#eef3f8;font:15px system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}body{display:flex;flex-direction:column}
+#ust{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:#0e1627;border-bottom:1px solid #2f4059}#ust>b{white-space:nowrap}.surumNo{background:#1f9d55;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}
+button.u,input.u,select.u{font:600 14px system-ui;border-radius:8px;border:1px solid #2f4059;background:#131c2c;color:#eef3f8;padding:7px 10px;min-height:40px;cursor:pointer}button.u.on{background:#ffd000;color:#111;border-color:#ffd000}#ko{flex:1 1 170px;max-width:290px;min-width:0;color:#ffe27a}
+#g{position:relative;flex:1;min-height:0}#har,#foH{position:absolute;inset:0;background:#0a0d11}#foH{visibility:hidden}.fo #foH{visibility:visible}.fo #har{visibility:hidden}.fo .yl{display:none}
+#bos{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:500;padding:20px}.fo.bo #bos{display:flex}#bos button{font-size:18px;padding:18px 24px}
+@media(min-width:821px){.pa #g{margin-right:368px}}@media(max-width:820px){.pa #g{margin-bottom:52vh}#ust>a{display:none}}
+</style>
+</head>
+<body>
+<div id="ust"><b>🎨 FOTO RENK</b><span class="surumNo">Sürüm 1</span><button class="u on" id="mU">🛰 Uydu</button><button class="u" id="mF">🖼 Fotoğraf aç</button><input class="u yl" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button class="u yl" id="git">Git</button><select class="u yl" id="kay" aria-label="Uydu fotoğrafı"><option value="e">Esri</option><option value="b">Bing</option></select><button class="u" id="pa">🎨 Süzgeçler</button><a href="index.html" style="color:#9fb2ca">⌂ Menü</a></div>
+<div id="g"><div id="har"></div><div id="foH"></div><div id="bos"><button class="u" id="ac2">🖼 Fotoğraf seç ya da buraya sürükle</button></div></div>
+<input type="file" id="dos" accept="image/*" hidden>
+<script src="leaflet.js"></script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=322"></script>
+<script src="foto_motor.js?v=322"></script><script src="foto_renk.js?v=322"></script>
+<script>
+"use strict";
+const $ = i => document.getElementById(i), LS = {get: (k, d) => { try { return JSON.parse(localStorage.getItem("fotor_" + k)) || d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem("fotor_" + k, JSON.stringify(v)); } catch (e) {} }}, I = UCA.ic;
+const KR = f => L.TileLayer.extend({getTileUrl(c) { return f(this._getZoomForUrl(), c.x, c.y); }});
+const y0 = LS.get("yer", [38.849894, 66.583368, 18]), har = L.map("har", {maxZoom: 21, attributionControl: false}).setView([y0[0], y0[1]], y0[2]);
+let kat = null; const kaynak = k => { if (kat) kat.remove(); kat = new (KR(k === "b" ? I.BING : I.ESRI))("", {maxNativeZoom: 19, maxZoom: 21, crossOrigin: true}).addTo(har); LS.set("kay", k); $("kay").value = k; if (FOTOR.acik() && !foto) har.fire("moveend"); };
+let foto = null, fh = null, fs = null; const U = {har, foto: (B, en, k) => I.foto(B, en, k), kapandi: () => panel(false)}, P = {get har() { return fh; }, sabit: 1, al: async () => ({c: foto, sinir: fs}), kapandi: () => panel(false)};
+function panel(a) { document.body.classList.toggle("pa", a); $("pa").classList.toggle("on", a); setTimeout(() => { har.invalidateSize(); if (fh) fh.invalidateSize(); }, 30); }
+function ac() { if (window.ISI && ISI.acik()) ISI.kapat(); if (document.body.classList.contains("fo") && !foto) return; panel(true); setTimeout(() => FOTOR.ac(document.body.classList.contains("fo") ? P : U), 60); }
+$("pa").onclick = () => FOTOR.acik() ? FOTOR.kapat() : ac();
+function mod(f) { if (window.ISI && ISI.acik()) ISI.kapat(); if (FOTOR.acik()) FOTOR.kapat(); document.body.classList.toggle("fo", f); document.body.classList.toggle("bo", f && !foto); $("mU").classList.toggle("on", !f); $("mF").classList.toggle("on", f); setTimeout(ac, 60); }
+$("mU").onclick = () => mod(false); $("mF").onclick = $("ac2").onclick = () => $("dos").click(); $("dos").onchange = e => { if (e.target.files[0]) yukle(e.target.files[0]); e.target.value = ""; };
+async function yukle(d) { let b; try { b = await createImageBitmap(d, {imageOrientation: "from-image"}); } catch (e) { alert("Bu dosya fotoğraf olarak açılamadı."); return; } const m = innerWidth > 900 ? 3200 : 2048, k = Math.min(1, m / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; g.drawImage(b, 0, 0, c.width, c.height); if (FOTOR.acik()) FOTOR.kapat(); foto = c; document.body.classList.add("fo"); document.body.classList.remove("bo"); $("mU").classList.remove("on"); $("mF").classList.add("on");
+  if (!fh) fh = L.map("foH", {crs: L.CRS.Simple, minZoom: -6, maxZoom: 6, zoomSnap: .25, attributionControl: false}); fh.eachLayer(l => l.remove()); fs = [[c.height, 0], [0, c.width]]; const s = L.latLngBounds(fs); L.imageOverlay(c.toDataURL("image/jpeg", .95), s).addTo(fh); panel(true); setTimeout(() => { fh.invalidateSize(); fh.fitBounds(s, {animate: false}); ac(); }, 90); }
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => { e.preventDefault(); const d = [...e.dataTransfer.files].find(f => f.type.startsWith("image/")); if (d) yukle(d); }); addEventListener("paste", e => { const d = [...(e.clipboardData ? e.clipboardData.files : [])].find(f => f.type.startsWith("image/")); if (d) yukle(d); });
+const git = () => { const m = $("ko").value.replace(/(\d),(\d)(?=\d*[\s;]+)/g, "$1.$2").match(/-?\d+(?:\.\d+)?/g); if (!m || m.length < 2 || Math.abs(m[0]) > 85 || Math.abs(m[1]) > 180) return alert("Koordinatı böyle yaz: 38.849894, 66.583368"); har.setView([+m[0], +m[1]], 18); }; $("git").onclick = git; $("ko").onkeydown = e => { if (e.key === "Enter") git(); };
+har.on("moveend", () => { const c = har.getCenter(); LS.set("yer", [+c.lat.toFixed(6), +c.lng.toFixed(6), har.getZoom()]); }); $("kay").onchange = e => kaynak(e.target.value); kaynak(LS.get("kay", "e"));
+{ const p = new URLSearchParams(location.search); if (p.get("lat") && p.get("lon")) har.setView([+p.get("lat"), +p.get("lon")], +p.get("z") || 18); }
+UCA.kur({har, ad: "foto", cevre: 1, once: "🎨 Süzgeçler", acildi: () => { panel(true); $("pa").classList.remove("on"); }, kapandi: () => { if (!FOTOR.acik()) panel(false); }}); document.getElementById("u3fr").remove(); setTimeout(ac, 100);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+<script src="yeni.js" defer></script>
+</body>
+</html>

@@ -1293,3 +1293,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: "programdan çıkıyorum ama hâlâ bağlı gözüküyor, ancak bilgisayarı kapatınca öteki bilgisayara geçiyoruz". Alfa günlüğü: program her seferinde 1–2 sn'de kapanmış. En olası neden: Windows Bluetooth bağını tutuyor (doğrulanmadı).
 - B3.10: çıkışta portun kapanması beklenir, sonra yalnız o cihazın Bluetooth bağı IOCTL_BTH_DISCONNECT_DEVICE ile kesilir (eşleşme silinmez). Günlükte "BLUETOOTH COMx koparildi". WINDOWS'TA GERÇEK CİHAZLA DENENMEDİ; ilk kullanımdan sonra günlüğe bak.
 - HP klasörleri: OneDrive\Рабочий стол\PROTON CLAUDE YANGI PROTO YUAZILIM (B2.9 → B3.10), GPR CLAUDE YANGI INTERNETSIZ SIMGE (3.56 → 3.60). Proton portu HP'de COM3.
+
+## 31.12.2026 01:30 — FOTO RENK 1 + 🌡 TERMAL (site 322)
+- Kullanıcı "Photo Editor" 14.5 (com.iudesk.android.photo.editor) APK'sını gönderdi, 7 ekran resmiyle nasıl kullandığını gösterdi: uydu ekran resminde RGB/R/G/B eğri + histogram (dalga eğrisi), Eşik, Kenar, Kenar (Renk), Kabartma, Gri, Ters Çevir, Değiştir. İnceleme: süzgeç listesi, ayar adları ve aralıkları; kodu alınmadı, hepsi kendi kodumuz.
+- foto_motor.js (49 süzgeç, Worker), foto_renk.js (panel + harita üstü resim, eğri düzenleyici, ★ hazır ayar, üst üste süzgeç, perde, 📷 metre çizgili kayıt), foto_renk.html (ayrı program: uydu + kendi fotoğrafın, sürükle / yapıştır). Alınmayanlar: çerçeve, yazı, emoji, bükme / aynalama (yer kaydırır), PDF / GIF / ZIP araçları.
+- isi.js: 🌡 Termal, Landsat 8-9 Band 10 °C (landsat2.arcgis.com). Sıcaklık / çevresinden farkı (~500 m ortancası) / hep sıcak-soğuk (12 tarih, %80 aynı yönde). İşaret: tek tarihte en az 1°, ortalamada 0,6° ve 2×yayılım; yoksa "yok" yazar. Ölçüm karesi ~100 m: gömülü küçük cisim görünmez.
+- Düğmeler uc_arazi.js içinden bütün uydu programlarına gelir; dosyalar ilk basışta iner.
+- Sınandı: sahte karolar ve sahte termal veriyle 8 program + FOTO RENK, bilgisayar ve telefon boyu.
