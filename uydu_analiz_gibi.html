@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14180f">
-<title>UYDU ANALİZ GİBİ · Sürüm 26</title>
+<title>UYDU ANALİZ GİBİ · Sürüm 27</title>
 <link rel="manifest" href="uydu.webmanifest">
 <link rel="icon" href="uydu-192.png">
 <link rel="apple-touch-icon" href="uydu-180.png">
@@ -57,7 +57,7 @@ select,.kutu input{width:100%;background:#0f130b;border:1px solid #39432a;color:
 </head>
 <body>
 <div id="ust">
-  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 26</span><a href="index.html">⌂ Menü</a></h1>
+  <h1>UYDU ANALİZ <small style="color:#a3b18a;font-weight:400;letter-spacing:0">gibi</small><span class="surumNo">Sürüm 27</span><a href="index.html">⌂ Menü</a></h1>
   <div id="konumY">Anlık Konum: — | Hassasiyet: — | Rakım: —</div>
   <div class="sat"><input id="koord" placeholder="Koordinat girin (39.0612, 66.8345)"><button class="b" id="git">GİT</button></div>
   <div class="sat"><input id="yer" placeholder="İl, ilçe, köy veya mahalle ara"><button class="b" id="ara">ARA</button></div>
@@ -266,12 +266,13 @@ navYaz(); H.yenile();
 <script src="uydu_spektral.js?v=295"></script>
 <script src="uydu_arazi.js"></script>
 <script>/* s160: yeni sürüm inince sayfa kendisi yenilenir (önce eski sürümde kalıyordu); uydu_ortak.js + uydu_ek.js de tazelenir */
+addEventListener("pointerdown",function(){window.__dok=1},true);/* s324: çalışırken kendiliğinden yeniden açılmaz */
 (function(){if(!("serviceWorker"in navigator))return;var sayfa=location.pathname.split("/").pop(),ok=false;
 async function tazele(){try{const c=await caches.open("gpr-otomatik");for(const f of["uydu_ortak.js","uydu_ek.js","uydu_spektral.js","uydu_arazi.js"]){const u=new URL(f,location.href);const r=await fetch(u.href+"?_="+Date.now(),{cache:"no-store"});if(r.ok)await c.put(u.origin+u.pathname,r);}}catch(e){}}
 navigator.serviceWorker.addEventListener("message",async function(e){var d=e.data;if(ok||!d||d.tip!=="yeniHazir"||(d.sayfa&&d.sayfa!==sayfa))return;ok=true;
 var b=document.createElement("div");b.style.cssText="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:2147483000;background:#065f46;color:#fff;border-radius:10px;padding:9px 14px;font:700 14px system-ui;box-shadow:0 2px 10px rgba(0,0,0,.5)";b.textContent="🆕 Yeni"+(d.surum?" Sürüm "+d.surum:"")+" indi, açılıyor…";document.body.appendChild(b);
-await tazele();setTimeout(function(){location.reload()},800);});})();
+await tazele();window.top!==window?b.remove():performance.now()<9000&&!window.__dok?setTimeout(function(){location.reload()},800):(b.innerHTML="🆕 Yeni sürüm hazır <button style=\"margin-left:8px;border:0;border-radius:8px;padding:6px 12px;font:800 14px system-ui;color:#14532d;background:#fff\">Aç</button> <button style=\"border:0;background:none;color:#fff;font:800 15px system-ui\">✕</button>",b.children[0].onclick=function(){location.reload()},b.children[1].onclick=function(){b.remove()});});})();
 </script>
-<script src="uc_arazi.js?v=323"></script><script>UCA.kur({uy: H, ad: "uan", cevre: 1, yer: $("araclar"), sinif: "g"});</script>
+<script src="uc_arazi.js?v=324"></script><script>UCA.kur({uy: H, ad: "uan", cevre: 1, yer: $("araclar"), sinif: "g"});</script>
 </body>
 </html>

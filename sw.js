@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s324 (31.12.2026): LİDAR kabartma, termal yıl / mevsim, kendiliğinden yenilenme kaldırıldı.
 // s323 (31.12.2026): isi.js — termal tarihleri yıl yıl istenir (Esri 120 tarihte takılıyordu).
 // s322 (31.12.2026): FOTO RENK 1 (foto_renk.html, foto_renk.js, foto_motor.js) — fotoğraf süzgeçleri ve isi.js — 🌡 termal (°C, sıcak / soğuk yerler) bütün uydu programlarında; 8 uydu programı +1.
 // s321 (PROTON BİRLEŞİK B3.10)

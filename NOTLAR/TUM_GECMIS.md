@@ -1301,3 +1301,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Düğmeler uc_arazi.js içinden bütün uydu programlarına gelir; dosyalar ilk basışta iner.
 - Sınandı: sahte karolar ve sahte termal veriyle 8 program + FOTO RENK, bilgisayar ve telefon boyu.
 - s323: Esri Landsat sorgusu 120 kayıtta >50 sn sürüyordu → önce 8, sonra yıl yıl (60'ar, ~10 sn).
+
+## 31.12.2026 02:15 — s324: LİDAR kabartma, termal yıl / mevsim, kendiliğinden oynama
+- Kullanıcı (40.845076, 66.599758; Alfa): "kabartmaları güçlendirirsen LİDAR gibi olur", "termalde yılları / mevsimleri değiştirince hiçbir şey değişmiyor", "çoğu şey kendiliğinden oynuyor, açılıp kapanıyor".
+- foto_motor "lidar": fotoğraf parlaklığının 3 ölçekli farkı → 4 yönden gölgelendirme. YÜKSEKLİK ÖLÇÜMÜ DEĞİL, açık-koyu farkından. Kabartma'ya Güç ×1–10.
+- Termal: canlıda cevap 30 sn+ (Esri) ve her 1 km kaydırmada liste sıfırlanıyordu → 8 km içinde aynı liste, 3 gün localStorage (isi_tarih). Yıl seçimi, ◀ ▶, haritada tarih + ortalama °C, 🔒 aynı cetvel (-5…60 °C), beklerken resim soluklaşır.
+- Kendiliğinden yenilenme: ARAZİ TARAMA / ORBİTRA / UYDU ANALİZ yeni sürüm inince 0,8 sn'de location.reload yapıyordu → yalnız sayfa yeni açıldıysa ve dokunulmadıysa; yoksa "Aç" düğmesi. İç içe açılınca ⌂ Menü gizli.
+- Foto renk ekrandan %18 geniş alınır, küçük kaydırmada yeniden yapılmaz; yeni resim yüklenmeden eskisi kalkmaz.
