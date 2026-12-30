@@ -1288,3 +1288,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Küre donması (video 34593): çizim, sayfanın bütün parçaları yüklenmeden başlıyordu ("PV is not defined"); tek hata çizim döngüsünü kalıcı durduruyordu. Yavaş işlemci taklidiyle 4.37'de birebir yakalandı. Artık döngü hataya dayanıklı, çizim yükleme bitince başlar.
 - Kaydet yavaşlığı (video 34591): her kayıtta gerçek zamanlı çekilen 6_CEKIM_ANIMASYON.webm (en çok ~20 sn) kaldırıldı.
 - İlk gerçek termal kayıt: cekim_20261230_2316_1 (176 kare, 9 sn, yön 181–214°). Denemeler bu kaydın ham satırlarıyla yapıldı.
+
+## 30.12.2026 23:50 — PROTON BİRLEŞİK B3.10 (site 321), eski HP yenilendi
+- Kullanıcı: "programdan çıkıyorum ama hâlâ bağlı gözüküyor, ancak bilgisayarı kapatınca öteki bilgisayara geçiyoruz". Alfa günlüğü: program her seferinde 1–2 sn'de kapanmış. En olası neden: Windows Bluetooth bağını tutuyor (doğrulanmadı).
+- B3.10: çıkışta portun kapanması beklenir, sonra yalnız o cihazın Bluetooth bağı IOCTL_BTH_DISCONNECT_DEVICE ile kesilir (eşleşme silinmez). Günlükte "BLUETOOTH COMx koparildi". WINDOWS'TA GERÇEK CİHAZLA DENENMEDİ; ilk kullanımdan sonra günlüğe bak.
+- HP klasörleri: OneDrive\Рабочий стол\PROTON CLAUDE YANGI PROTO YUAZILIM (B2.9 → B3.10), GPR CLAUDE YANGI INTERNETSIZ SIMGE (3.56 → 3.60). Proton portu HP'de COM3.

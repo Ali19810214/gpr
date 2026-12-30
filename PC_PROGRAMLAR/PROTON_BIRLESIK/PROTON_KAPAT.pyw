@@ -2,15 +2,16 @@
 """PROTON PORTU BOSALT (1.1: PROTON BIRLESIK de kapatilir): arkada kalmis PROTON PRO / PROTON BIRLESIK / Proton Cekim / Kure'ye oynat
 programlarini kapatir, COM portunu (Proton) serbest birakir. Orijinal Proton programi
 hemen baglanabilsin diye. Cift tikla, 3 sn sonra kendisi kapanir."""
-import os, subprocess, base64, urllib.request
+import os, subprocess, base64, time, urllib.request
 def calis():
-    for p in (8769, 8767, 8766):
+    for p in (8769, 8771, 8767, 8766):
         try: urllib.request.urlopen(f"http://127.0.0.1:{p}/api/kapat", timeout=1.5).read()
         except Exception: pass
     ps = ("$k=@();Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'python*' -and "
           "$_.CommandLine -match 'PROTON_PRO\\.pyw|PROTON_BIRLESIK\\.pyw|PROTON_KUREYE_OYNAT\\.pyw|PROTON_CEKIM\\.py' -and "
           "$_.CommandLine -notmatch 'PROTON_KAPAT' } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force; "
           "$k+=([IO.Path]::GetFileName(($_.CommandLine -replace '\"',' ').Trim().Split(' ')[-1])) } catch {} };$k -join ', '")
+    time.sleep(3)                      # program portu ve Bluetooth bagini kendisi birakir
     kod = base64.b64encode(ps.encode("utf-16-le")).decode()
     try:
         r = subprocess.run(["powershell","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",kod],

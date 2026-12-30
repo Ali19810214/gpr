@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B3.10 (30.12.2026): kapaninca Bluetooth bagi da kesilir, oteki bilgisayar hemen baglanir.
 surum B3.9 (30.12.2026): KURE+ 4.39.
 surum B3.8 (30.12.2026): termal satir 75 sayi.
 surum B3.7 (30.12.2026): basla beklemez.
@@ -33,7 +34,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B3.9"
+SURUM = "B3.10"
 CMD_START = b"*start\r\n\x00*"
 CMD_STOP = b"*stop\r\n\x00*"
 
@@ -130,7 +131,7 @@ def digerini_birak():
     if ARGS.port not in (8769, 8771):
         return
     try:
-        urllib.request.urlopen(f"http://127.0.0.1:{8769 if TEPE else 8771}/api/kes", timeout=1.5).read()
+        urllib.request.urlopen(f"http://127.0.0.1:{8769 if TEPE else 8771}/api/kes?devir=1", timeout=1.5).read()
     except Exception:
         pass
 
@@ -331,7 +332,8 @@ def kalib_oku():
 class Proton(threading.Thread):
     def __init__(self, port):
         super().__init__(daemon=True)
-        self.port, self.dur, self.boylar = port, False, set()
+        self.port, self.dur, self.boylar, self.adres = port, False, set(), None
+        D.son_proton = self
 
     def mesaj(self, m, ok):
         D.bag_mesaj, D.bagli = m, ok
@@ -368,6 +370,7 @@ class Proton(threading.Thread):
                     time.sleep(0.1)
                 continue
             self.mesaj("Bagli: " + self.port if ilk else "YENIDEN BAGLANDI", True)
+            self.adres = self.adres or bt_adres(self.port)
             try:
                 s.write(CMD_START)
             except Exception as e:
@@ -609,7 +612,7 @@ class H(BaseHTTPRequestHandler):
                 return
             if u.path == "/api/kapat":
                 json_cevap(self, {"ok": True})
-                threading.Timer(0.5, lambda: os._exit(0)).start()
+                threading.Timer(0.3, temiz_cik).start()
                 return
             if u.path == "/api/otobul":
                 if serial is None:
@@ -659,6 +662,8 @@ class H(BaseHTTPRequestHandler):
                     D.proton.dur = True; D.proton = None
                 D.bagli = False
                 yayinla({"t": "durum", "m": "baglanti kesildi", "ok": False, "port": D.port})
+                if not q.get("devir"):          # B3.10: "Baglantiyi Kes" Bluetooth bagini da birakir
+                    threading.Timer(1.5, lambda: None if D.proton else proton_kapat_bekle()).start()
                 return json_cevap(self, {"ok": True})
             if u.path == "/api/akis":
                 self.send_response(200)
@@ -1029,6 +1034,63 @@ def tarayici_ac(url):
     import webbrowser
     webbrowser.open(url)
 
+def bt_adres(port):
+    """COM portunun ardindaki Bluetooth cihazinin adresi (12 hane) ya da None."""
+    import re
+    try:
+        import serial.tools.list_ports as lp
+        for p in lp.comports():
+            if p.device.upper() == str(port).upper():
+                m = re.search(r"&([0-9A-F]{12})_", (p.hwid or "").upper())
+                if m and m.group(1) != "0" * 12:
+                    return m.group(1)
+    except Exception:
+        pass
+    return None
+
+def bt_kopar(adres):
+    """Windows, port kapandiktan sonra da Proton'a bagli kalabiliyor; Proton tek bilgisayara baglandigi icin oteki
+    bilgisayar baglanamiyor. Yalniz bu cihazin Bluetooth bagini keser (eslesme silinmez). Donus: sonuc yazisi."""
+    if os.name != "nt" or not adres:
+        return "adres yok"
+    import ctypes
+    from ctypes import wintypes as w
+    class PRM(ctypes.Structure):
+        _fields_ = [("dwSize", w.DWORD)]
+    bt = ctypes.WinDLL("bthprops.cpl", use_last_error=True); k = ctypes.WinDLL("kernel32", use_last_error=True)
+    bt.BluetoothFindFirstRadio.restype = w.HANDLE; bt.BluetoothFindFirstRadio.argtypes = [ctypes.POINTER(PRM), ctypes.POINTER(w.HANDLE)]
+    bt.BluetoothFindRadioClose.argtypes = [w.HANDLE]; k.CloseHandle.argtypes = [w.HANDLE]
+    k.DeviceIoControl.argtypes = [w.HANDLE, w.DWORD, ctypes.c_void_p, w.DWORD, ctypes.c_void_p, w.DWORD, ctypes.POINTER(w.DWORD), ctypes.c_void_p]
+    radyo = w.HANDLE(); ara = bt.BluetoothFindFirstRadio(ctypes.byref(PRM(ctypes.sizeof(PRM))), ctypes.byref(radyo))
+    if not ara:
+        return "Bluetooth kapali"
+    try:
+        a = ctypes.c_ulonglong(int(adres, 16)); n = w.DWORD()
+        ok = k.DeviceIoControl(radyo, 0x41000C, ctypes.byref(a), 8, None, 0, ctypes.byref(n), None)   # IOCTL_BTH_DISCONNECT_DEVICE
+        return "koparildi" if ok else "zaten bagli degil / kod %d" % ctypes.get_last_error()
+    finally:
+        k.CloseHandle(radyo); bt.BluetoothFindRadioClose(ara)
+
+def proton_kapat_bekle(bekle=3.0):
+    """B3.10: portun gercekten kapanmasini bekler, sonra Bluetooth bagini keser."""
+    t = getattr(D, "son_proton", None)
+    try:
+        if t:
+            t.dur = True; t.join(bekle)
+            if t.is_alive():
+                log("port", t.port, "daha kapanmadi")
+            if t.adres:
+                log("BLUETOOTH", t.port, bt_kopar(t.adres))
+            D.son_proton = None
+    except Exception as e:
+        log("bluetooth koparilamadi", e)
+
+def temiz_cik():
+    threading.Timer(6.0, lambda: os._exit(0)).start()      # ne olursa olsun arkada kalmaz
+    proton_kapat_bekle()
+    log("program tamamen kapandi")
+    os._exit(0)
+
 def portlari_birak(neden=""):
     """1.3: Proton ve GPS portunu HEMEN birakir (orijinal Kure / Proton Cekim aninda baglanabilsin)."""
     if D.proton:
@@ -1052,7 +1114,7 @@ def hemen_kapan():
     # pencere kapandi sinyalinden sonra YENI bir pencere baglanmadiysa hemen kapan (eski baglanti kopmayi bekletmez)
     if not D.dinleyici or D.son_baglanti_t < D.kapandi_t:
         log("pencere kapandi, kopru tamamen kapaniyor")
-        os._exit(0)
+        temiz_cik()
 
 def bekci():
     """Pencere kapaninca (X ile de) Proton portunu 2 sn icinde birakir, 5 sn icinde kopruyu kapatir,
@@ -1094,7 +1156,7 @@ def bekci():
                 pass
         if time.time() - bos > 1.2:
             log("sayfa kapandi, kopru kapaniyor")
-            os._exit(0)
+            temiz_cik()
 
 def eskileri_kapat():
     """Arkada kalmis baska PROTON PRO kopru(ler)ini (eski surumler, baska port) kapatir."""
