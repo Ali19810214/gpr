@@ -1300,3 +1300,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - isi.js: 🌡 Termal, Landsat 8-9 Band 10 °C (landsat2.arcgis.com). Sıcaklık / çevresinden farkı (~500 m ortancası) / hep sıcak-soğuk (12 tarih, %80 aynı yönde). İşaret: tek tarihte en az 1°, ortalamada 0,6° ve 2×yayılım; yoksa "yok" yazar. Ölçüm karesi ~100 m: gömülü küçük cisim görünmez.
 - Düğmeler uc_arazi.js içinden bütün uydu programlarına gelir; dosyalar ilk basışta iner.
 - Sınandı: sahte karolar ve sahte termal veriyle 8 program + FOTO RENK, bilgisayar ve telefon boyu.
+- s323: Esri Landsat sorgusu 120 kayıtta >50 sn sürüyordu → önce 8, sonra yıl yıl (60'ar, ~10 sn).
