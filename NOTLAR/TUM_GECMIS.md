@@ -1225,3 +1225,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 30.12.2026 21:34: PROTON BİRLEŞİK B3.1 Alfa’ya KURULDU ve açıldı (başlık B3.1). Eskisi SURUMLER\B2.8. Arşiv: ARSIV\GPR_ARSIV_311_PROTON_BIRLESIK_B3.1.zip. HP’ye daha konmadı. Alfa’da KÜRE+ 4.30 var. Çekim denenmedi.
 
 - 30.12.2026 21:45: depoda olmayan bilgisayar dosyaları eklendi: GPR_VIZYON (GPR_BASLAT.bat, GPR_PORTU_BOSALT.bat, simgeler, 4D_NORMAL, y4d), GPR_OTOMATIK_PC (GPR_OTOMATIK.py), CLAUDE_KISAYOL_YAP. Alfa Documents\GPR OTOMATIK\GPR_VIZYON 3.49 → 3.60 (eskisi SURUMLER\2026-12-30_oncesi), site kopyası s311. Eski HP bağlı değildi: PROTON BİRLEŞİK B3.1 + GPR VİZYON 3.60 oraya KONACAK.
+
+## s312 (30.12.2026) — PROTON BİRLEŞİK B3.2, KÜRE+ 4.31
+- Kullanıcı (Alfa, gerçek Proton, evde halı üstünde İÇ çekim, 21:45): durdurunca kaydet penceresi çıkmıyor; görüntü çok bulanık, karışık; iç arka plan orijinale benzemiyor.
+- Durdurunca isim penceresi kendisi açılır (OTO.kay açıksa eskisi gibi "oto" adıyla kaydeder). KÜRE+ basBtn aynı.
+- Bulanıklık: küre resmi 3° (120 × 41) kareden büyütülüyordu → inceHarita(): ölçümlerden 1° ızgara, 3 kat ara değer. Hedef hesabı DEĞİŞMEDİ (3°). İnterpolasyon Aktif iken eski çizim. BOŞ REF çıkarılır. 17 → 58 ms (0,5 sn'de bir).
+- Sağ üst "COM3 - PROTON" yazısı gerçek portu yazar (COM6).
+- YAPILMADI: iç arka plan. Tepe Göz'de hazır oda resmi yok (_internal\Soil yalnız simge ve toprak); kod çiziyor → kullanıcıdan orijinalin İç Mekân ekran fotoğrafı istendi.
+- Yapay taramayla denendi; GERÇEK ÇEKİMLE DENENMEDİ.

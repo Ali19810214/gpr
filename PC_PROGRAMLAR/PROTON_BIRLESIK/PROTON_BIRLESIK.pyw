@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B3.2 (30.12.2026): durdurunca kaydet penceresi kendisi acilir; kure 1 derecelik ince cizim.
 surum B3.1 (30.12.2026): PROGRAM KENDISI YENILENIR: internet varsa yeni surum siteden iner (eskisi SURUMLER klasorunde kalir), sonraki acilista gelir.
 surum B3.0 (30.12.2026): 3D haritada butun hedefler numarali ve metreli; KURE+ 4.28.
 surum B2.9 (29.12.2026): HP B2.8 (termal, uydu karosu) + Alfa B2.8 (KURE+, yapay veri yok) birlesti.
@@ -26,7 +27,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B3.1"
+SURUM = "B3.2"
 CMD_START = b"*start\r\n\x00*"
 CMD_STOP = b"*stop\r\n\x00*"
 

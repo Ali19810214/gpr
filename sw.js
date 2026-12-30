@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s312 (30.12.2026): KÜRE+ 4.31 — durdurunca kaydetme penceresi kendisi açılır.
 // s311 (30.12.2026): KÜRE+ 4.30 — kaç hedef görünsün 1 / 3 / Hepsi, okunaklı yazılar.
 // s310 (30.12.2026): KÜRE+ 4.29 — Göster: En güçlü / Hepsi, süzgeç derinliği değiştirmez; PROTON BİRLEŞİK B3.1 kendini yeniler.
 // s309 (30.12.2026): GR-4 DEDEKTÖR 84 — net ayrım: orta sinyalde kesin “soy metal” demez, “olabilir — yaklaştır” der.
