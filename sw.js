@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s309 (30.12.2026): GR-4 DEDEKTÖR 84 — net ayrım: orta sinyalde kesin “soy metal” demez, “olabilir — yaklaştır” der.
 // s308 (30.12.2026): KÜRE+ 4.28 — 3D Harita’da bütün hedefler numaralı ve metreli; boş yerde hedef yok; eski kaydın hedefi kalmaz.
 // s307 (30.12.2026): MAGPRO 32 + AR 4 + MAGPRO.apk 8 — 3D / 4D renkleri, hat yönüne dönünce başlar, tam alan fotoğrafı, internetsiz kopya.
 // s306 (29.12.2026): MAGPRO 31 + AR 3 — YERİ VE RESİMLERİ (konum, uydu, fotoğraf, 2D / 3D / 4D).

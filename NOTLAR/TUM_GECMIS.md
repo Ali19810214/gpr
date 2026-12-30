@@ -1182,3 +1182,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - const SURUM 4.26'da kalmıştı, rozet 4.27 idi → bilgisayar kendini yenilemiyordu. surum_kontrol.py artık ikisini karşılaştırır.
 - PROTON BİRLEŞİK B3.0 kendi 3D ekranı: 8 yerine 40 hedef, liste ekrana sığdığı kadar.
 - Deneme: yapay .dat yalnız sınama betiğinde (programda yok): 19 hedef → 19, geniş iki leke → 2, boş → 0, canlı ekleme 1 / 2 / 4. GERÇEK PROTON VE GERÇEK KAYITLA DENENMEDİ. B3.0 bilgisayarlara KONMADI (bağlı değildi); KÜRE+ 4.28 internetle kendisi iner.
+
+## s309 (30.12.2026) — GR-4 DEDEKTÖR 84: NET AYRIM
+- Kullanıcı: "sahada demire renkli / soy metal verdi, yine soy metal verdi, nedeni ne?"; sonra "derinlik olmadıysa ayrımı net yapsaydın".
+- Sebep (30.11 denemesi, video 25601): dambıl uzakta güç 114, ferro −12, oran −0,11 (kutuyla aynı); yakında +0,11…+0,15. Zayıf sinyalde cihaz demiri de eksi veriyor. G-Portal yalnız işarete baktığı için uzaktaki demire de demir dışı der.
+- Kodda bulunan: (1) güç 250–799'da ortanca eksiyse kesin "SOY METAL" yazıyordu; eksiden artıya geç dönen demirde yanlış olur. (2) S64'te kaldırılan "Derin ayrım öğret"in telefonda kalan eski kaydı zayıf sinyale tür dedirtebiliyordu → siliniyor.
+- Kural: karar en güçlü ölçümlerden (tepenin %75'i üstü). ✔ SOY METAL = tepe ≥ 600, ya da ≥ 500 ve oran artıya gitmiyor. 250–500 eksi = "SOY METAL OLABİLİR — YAKLAŞTIR", kesik ses, demir susturulmuşken de öter (küçük altın kaçmasın). AR ısı haritası aynı sınırı kullanır.
+- 500 / 600 sınırları birkaç gerçek sayıdan seçildi, sahada DOĞRULANMADI. Yassı demir (kapak, sac) yakında da soy metal çıkabilir; bu değişiklik onu çözmez.
+- Bobin derinliği: yazılımla artmaz (cihaz zayıf sinyali kendisi kesiyor). Kullanıcıya söylendi, kabul etti. Bobin PiD35 = 35 cm.
+- Deneme: Chrome'da sahte bobin verisi (dambıl, kutu, geç dönen demir). GERÇEK CİHAZDA DENENMEDİ.
