@@ -1308,3 +1308,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Termal: canlıda cevap 30 sn+ (Esri) ve her 1 km kaydırmada liste sıfırlanıyordu → 8 km içinde aynı liste, 3 gün localStorage (isi_tarih). Yıl seçimi, ◀ ▶, haritada tarih + ortalama °C, 🔒 aynı cetvel (-5…60 °C), beklerken resim soluklaşır.
 - Kendiliğinden yenilenme: ARAZİ TARAMA / ORBİTRA / UYDU ANALİZ yeni sürüm inince 0,8 sn'de location.reload yapıyordu → yalnız sayfa yeni açıldıysa ve dokunulmadıysa; yoksa "Aç" düğmesi. İç içe açılınca ⌂ Menü gizli.
 - Foto renk ekrandan %18 geniş alınır, küçük kaydırmada yeniden yapılmaz; yeni resim yüklenmeden eskisi kalkmaz.
+
+## 31.12.2026 02:40 — Alfa yenilendi (site kopyası 324, PROTON BİRLEŞİK B3.10)
+- Documents\GPR OTOMATIK\site: 304 → 324 (47 dosya). Documents\PROTON BIRLESIK: B3.9 → B3.10 (KÜRE+ 4.39 zaten aynıydı; kalibrasyon.json'a dokunulmadı). GPR VİZYON 3.60 (iki klasör), GPR_OTOMATIK.py, GR4_CANLI_CEKIM 85, GPR_OTOMATIK_TELEFON zaten depoyla aynıydı.
+- Yedek: ARSIV\YEDEK_2026-12-31. Masaüstü: FOTO RENK.url. Tam arşiv: ARSIV\GPR_ARSIV_324_TAM.zip.
+- Masaüstündeki "PROTON CLAUDE YANGI PROTO YUAZILIM" eski kopya (Proton Cekim / PROTON PRO simgeleri oradan açılır), dokunulmadı.
+- Programlar Alfa'da çalıştırılarak denenmedi (uzaktan komut aracı yoktu).
