@@ -1273,3 +1273,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 34587 (KÜRE+ 4.34): "yeni çekim başlayınca kasıyor, 2–3 saniye sonra geliyor" → başlatmada sıfır alma bekleniyordu (sallanınca tekrar tekrar). Şimdi son ~2 sn'lik satırlarla (IS.halka / ISL.halka) anında alınır: 4,8 → 0,3 sn (4 kat yavaşlatılmış tarayıcıda).
 - Durdurunca zemin sarı: boş yer ORTANCA ile dolduruluyor, renk ORTALAMAya göreydi → ikisi de ortalama.
 - 34588 = 34586'nın aynısı.
+
+## s318 (30.12.2026 23:12) — KÜRE+ 4.37, TEPEGÖZ T1.3
+- 23:06 kullanıcının TEPEGÖZ ile ilk GERÇEK canlı çekimi (manyetik, 217 ölçüm, 42°×11°, lidar 0,49–2,33 m); .tpgz / .npy / .csv yazıldı. Termal canlı kayıt HENÜZ YOK.
+- Kayıt klasöründeki 1_PROTON_KURE.png düz çizimdi (halkalar, "Gümüş / Bakır" etiketleri) → ekrandaki küre çizimi (pvCiz, 1920×1000).

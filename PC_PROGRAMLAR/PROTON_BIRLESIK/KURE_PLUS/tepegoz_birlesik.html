@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.36</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.37</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.36</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.37</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.36";
+const SURUM = "4.37";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1308,7 +1308,7 @@ Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_${v.tur || "YER"}_
 Yer fotoğrafı  : ${FOTOLAR.length ? FOTOLAR.map((f, i) => `5_YER_${f.tur}_${i + 1}.jpg (telefon ${f.yon.toFixed(0)}° ${YON_UZUN[yonAdi(f.yon)]}, eğim ${f.egim.toFixed(0)}°, ${f.saat}${f.gps ? `, ${f.gps.lat.toFixed(6)},${f.gps.lon.toFixed(6)} ±${Math.round(f.gps.acc)} m` : ""})`).join("\n                 ") : "yok"}
 ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ – GERÇEK ÖLÇÜM DEĞİL !!!\n" : ""}`;
   const dosyalar = dosyalarHazirla(isim, bilgi);
-  dosyalar.push({ad: "1_PROTON_KURE.png", veri: await canvasPng((c, k) => { const g = Object.assign({}, GOR); GOR.oto = false; GOR.merkez = m; kureCiz(c, k); Object.assign(GOR, g); }, 1600, 800)});
+  dosyalar.push({ad: "1_PROTON_KURE.png", veri: await canvasPng((c, k) => { const g = Object.assign({}, GOR); GOR.oto = false; GOR.merkez = m; if (typeof pvCiz === "function" && HUC.size) { let e = 0, n = 0; for (const h of HUC.values()) { e += h.e; n++; } GOR.el = e / n; PV.ik = null; const kc = $("kureC"); pvCiz(c); } else kureCiz(c, k); Object.assign(GOR, g); }, 1920, 1000)})   /* 4.37: kayıt resmi = ekrandaki küre (önce düz çizimdi: iç içe halkalar, metal adları) */;
   dosyalar.push({ad: "2_SONAR.png", veri: await canvasPng((c, k) => sonarCiz(c, k), 1200, 800)});
   dosyalar.push({ad: "3_3D_KURE.png", veri: await canvasPng((c, k) => kure3Ciz(c, k), 1000, 1000)});
   dosyalar.push({ad: "4_3D_HARITA.png", veri: await canvasPng((c, k) => h3Ciz(c, k), 2200, 1400)});
@@ -3353,9 +3353,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.36"></script>
-<script src="cift.js?v=4.36"></script>
-<script src="kure3d.js?v=4.36"></script>
+<script src="kerteriz.js?v=4.37"></script>
+<script src="cift.js?v=4.37"></script>
+<script src="kure3d.js?v=4.37"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>
