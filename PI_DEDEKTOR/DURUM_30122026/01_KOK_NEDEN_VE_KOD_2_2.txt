@@ -1,0 +1,17 @@
+30.12.2026 AKSAM - EN SON DURUM. ONCE BUNU OKU.
+KULLANICIYA ARTIK -5 V OLCTURME. Istemiyor. Yerine asagidaki cozum verildi.
+
+DEVRE BILGISAYARDA CALISTIRILDI (HESAP/sim.py, ngspice, yaklasik model: bobin 350 uH / 2,8 ohm varsayildi):
+ eksi voltaj -0,45 V (09.12 kaydi): NE5534 cikisi ~1 V'ta kilitli, A0 hep ayni; 2 mV'luk hedefte bile fark 0 -> SAGIR.
+ -5 V ya da 9 V pil: ayni hedef ~80-115 sayi fark veriyor -> duyuyor.
+ En guclu aciklama bu; cihazda KANITLANMADI. 09.12'de iki 7660 ve yeni pompa kond. denendi, -0,33'te kaldi.
+
+COZUM: 7660'i soketten cikar, yerine 9 V pil. Resim PI_9V_PIL.png
+ pil (-) -> soket pin5 (S43) ; pil (+) -> soket pin3 (V42, GND). Ters takilirsa NE5534 yanar.
+
+KOD 2.2 (3_KOD/PI_RUBEZH_NANO_2_2, hex: PI_RUBEZH_NANO_2_2_UNO.hex) - UNO'YA YUKLENMEDI, cihazda denenmedi.
+ Iki ornek birlikte, sabit esik 6->2, tugla filtresi kapali gelir, plato 10 sn, acilista kendini kontrol (5 uzun bip = yukseltici cevap vermiyor).
+ Bilgisayar denemesi (HESAP/host.py): 2.0.1'in ancak otebildigi sinyalin ~yarisi/ucte birinde otuyor; 30 dk bosta 0 yanlis otme.
+ Mesafe kazanci sinirli (~%20-25). ASIL kazanc 9 V pilden beklenir.
+DUZELTME: 00_VIDEO_KARSILASTIRMA'daki tugla filtresi yuzdeleri ideal orana gore; bu yavas yukselticide etkisi daha az, ana neden degil.
+SIRADAKI: pil takilinca kapak mesafesi. Olmazsa bobin geri tepmesi / IRF tarafina bak.

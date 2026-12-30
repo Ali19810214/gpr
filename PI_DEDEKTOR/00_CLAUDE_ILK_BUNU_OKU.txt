@@ -1,3 +1,4 @@
+>>> 30.12.2026 EN YENI: PI_DEDEKTOR/DURUM_30122026/01_KOK_NEDEN_VE_KOD_2_2.txt <<<
 >>> 24.12.2026: EN SON DURUM PI_DEDEKTOR/DURUM_24122026/00_PI_EN_SON_DURUM_OKU.txt İÇİNDE. ÖNCE ONU OKU. Aşağısı 07.12 kaydıdır. Tam arşiv: 'pi-arsiv' dalı. <<<
 
 =====================================================================

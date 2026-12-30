@@ -1,4 +1,4 @@
->>> 30.12.2026: video karsilastirmasi ve tugla filtresi notu: PI_DEDEKTOR/DURUM_30122026/ <<<
+>>> 30.12.2026 EN YENI: PI_DEDEKTOR/DURUM_30122026/01_KOK_NEDEN_VE_KOD_2_2.txt (asagidaki -5 V olcumunu ARTIK ISTEME) <<<
 PI DEDEKTÖR (PI_RUBEZH) — EN SON DURUM 24.12.2026 23:55 (Taşkent)
 =====================================================================
 YENİ CLAUDE: PI İÇİN İLK BUNU OKU. Eski notların (09, 10, 14 Aralık) hepsinden yenidir.
