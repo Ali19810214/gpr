@@ -1,3 +1,4 @@
+>>> KULLANICIDA 9 V PIL YOK (18:14). Pil yerine elindeki ESP32 + telefon sarj aleti: PI_ESP32_BESLEME.png. ESP32 5V -> soket3 pin3 (GND), ESP32 GND -> pin5 (eksi hat). Gecici cozum: arazide sarj aleti yok, calisirsa kalici eksi kaynak yapilacak. <<<
 30.12.2026 AKSAM - EN SON DURUM. ONCE BUNU OKU.
 KULLANICIYA ARTIK -5 V OLCTURME. Istemiyor. Yerine asagidaki cozum verildi.
 
