@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.32</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.33</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.32</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.33</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.32";
+const SURUM = "4.33";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -2378,7 +2378,7 @@ function secimBilgi() {
   let en = null, ed = 1e9; for (const v of VERI) { const d = Math.hypot(fark(v.yon, s.yon), v.egim - s.egim); if (d < ed) { ed = d; en = v; } }
   const a = Math.round(s.yon) % 360, e = Math.round(s.egim); let hv = null;
   for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hd(h) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
-  const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && en.p && en.p.length === 15 ? en.p[10] : 0;
+  const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && ed <= 3 && en.p && en.p.length === 15 ? en.p[11] : 0;   // 4.33: lidar 12. sütunda (cm)
   const gps = (VERI.find(v => v.gps) || {}).gps || GPS, kon = gps && uz ? hedefKonum(gps.lat, gps.lon, s.yon, uz) : null;
   const og = (AY.derinOgret || {})[tgZemin()];
   return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, tg: tgDerin(hv, s.yon, s.egim), ogretildi: !!og, olculdu: ed <= 2};
@@ -2965,7 +2965,7 @@ function pvNoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - 
 function pvArka() {  // 720×360 (0,5°) gökyüzü + çim dokusu — bir kez hazırlanır (gece ayrı)
   const ic = AY.ortam === "İç", k = (AY.gece ? "g" : "d") + (ic ? "i" : ""); if (PV.arkKey === k) return PV.ark; const w = 720, h = 360, A = new Uint8ClampedArray(w * h * 3);
   for (let y = 0; y < h; y++) { const el = 90 - (y + 0.5) / 2; for (let x = 0; x < w; x++) { const az = x / 2, i = (y * w + x) * 3; let r, g, b;
-    if (ic) { const n = pvNoise(az / 6, el / 7) * .6 + pvNoise(az * 1.3, el * 1.3) * .4, m = (.86 + .3 * n) * (el > 0 ? 1 - .45 * Math.min(1, el / 70) : 1); r = 4 * m; g = 134 * m; b = 6 * m; }   // 4.32: orijinal İç Mekân: ufuk yok, bütün ekran yeşil
+    if (ic) { const n = pvNoise(az / 6, el / 7) * .6 + pvNoise(az * 1.3, el * 1.3) * .4, m = (.86 + .3 * n) * (el > 0 ? 1 - .45 * Math.min(1, el / 70) : 1); r = 4 * m; g = 134 * m; b = 6 * m; }   // 4.33: orijinal İç Mekân: ufuk yok, bütün ekran yeşil
     else if (el >= 0) { const t = Math.min(1, el / 60); r = 128 - 58 * t; g = 196 - 50 * t; b = 246 - 26 * t;
       const n = pvNoise(az / 9, el / 5) * 0.6 + pvNoise(az / 3.5, el / 2) * 0.4, cl = Math.max(0, (n - 0.58) / 0.42) * (el > 2 ? 1 : el / 2);
       r += (255 - r) * cl * 0.85; g += (255 - g) * cl * 0.85; b += (255 - b) * cl * 0.85;
@@ -3067,7 +3067,9 @@ function pvCiz(cv) {
   // --- bilgi kutusu (orijinal: IMU/Gyro Mesafe · Lidar · Derinlik) ---
   const s = IS.son, egim = kam.pitch, mes = typeof tgMesafe === "function" ? tgMesafe(egim) : null;
   const sat = [["IMU/Gyro Mesafe", mes == null ? "—" : mes >= 999 ? "∞" : mes.toFixed(2) + " m"]];
-  if (s && s.p && s.p.length === 15 && s.p[11] > 0 && kam.canli) sat.push(["Lidar", (s.p[11] / 100).toFixed(2) + " m"]);
+  let ld = 0; if (kam.canli) ld = s && s.p && s.p.length === 15 ? s.p[11] : 0;
+  else { let ed = 3; for (const v of VERI) { if (!v.p || v.p.length !== 15 || !(v.p[11] > 0)) continue; const d = Math.hypot(fark(v.yon, kam.yaw), v.egim - kam.pitch); if (d < ed) { ed = d; ld = v.p[11]; } } }
+  sat.push(["Lidar", ld > 0 ? (ld / 100).toFixed(2) + " m" : "—"]);
   const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const dr = tgDerin(hv, kam.yaw, kam.pitch); if (dr !== null) sat.push(["Derinlik", dr.toFixed(2) + " m"]); }
   ctx.font = `${Math.round(13 * kk)}px system-ui`; const bw = 230 * kk, bh = (12 + sat.length * 22) * kk, bx = cx + a + 18 * kk, by = cyy - 26 * kk;
   ctx.fillStyle = "rgba(12,20,30,.86)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 9 * kk) : ctx.rect(bx, by, bw, bh); ctx.fill();
@@ -3337,9 +3339,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.32"></script>
-<script src="cift.js?v=4.32"></script>
-<script src="kure3d.js?v=4.32"></script>
+<script src="kerteriz.js?v=4.33"></script>
+<script src="cift.js?v=4.33"></script>
+<script src="kure3d.js?v=4.33"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

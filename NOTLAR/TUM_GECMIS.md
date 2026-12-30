@@ -1242,3 +1242,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 4D düğmeleri sol panelin altına alındı; Sinyal ekranında kutu grafiği kapatmıyor.
 - Tepe Göz Alfa'da lisans penceresi açtı ("Demoyu İncele" arka plandan tıklanamadı); lisansa dokunulmadı.
 - Yapay taramayla denendi. GERÇEK PROTON İLE DENENMEDİ.
+
+## s314 (30.12.2026) — PROTON BİRLEŞİK B3.4, KÜRE+ 4.33: LİDAR
+- Kullanıcı: "Lidar mesafesi çalışmıyor". Sebep bizdeydi: PROTON BİRLEŞİK'te "0 m 0 cm" sabit yazıydı; KÜRE+ hedef kutusu 11. sütunu okuyordu.
+- Gerçek iki kayıt (30.12, 22:01 ve 22:05, Manyetik mod): 11. sütun hep 0. 12. sütun = mesafe (cm): cihaz dururken ±1, 6 → 116 keskin sıçrama (yakın cisim → uzak), aynı yöne dönünce aynı sayı (fark ortancası 4, rastgele 14). METREYLE KARŞILAŞTIRILMADI: birimin cm olduğu bir ölçümle doğrulanmalı.
+- lidarAt(yön, eğim): en yakın gerçek ölçüm, 3° sınırı; yoksa "—".
+- DÜZ TUT'ta ufkun üstü -3° sayılıp hep "28,6 m" yazılıyordu, kaldırıldı ("ufuk üstü"). 3D'de derinliği olmayan hedefe 0,5 m yazılıyordu, kaldırıldı.
+- İki kayıtta program eğimi +15…+30° (yukarı) okudu, ivmeölçerin ham açısı 0…13°. Aradaki 17,4° kalibrasyon.json egim_ofset (19.11). Cihaz düz tutulduysa "Eğimi ayarla" yapılmalı.
