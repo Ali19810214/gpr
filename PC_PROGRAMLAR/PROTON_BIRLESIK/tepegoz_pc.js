@@ -1,8 +1,8 @@
-// TEPEGÖZ BİRLEŞİK (T1.4, 30.12.2026): KÜRE+ motorunun masaüstü düzeni — sağda Basit Ayarlar, üstte sekmeler, termalde üç pencere.
+// TEPEGÖZ BİRLEŞİK (T1.5, 30.12.2026): KÜRE+ motorunun masaüstü düzeni — sağda Basit Ayarlar, üstte sekmeler, termalde üç pencere.
 // Yalnız ?tepegoz=1 ile açılınca yüklenir; ölçüm, işlem ve kayıt KÜRE+ ile aynıdır.
 "use strict";
 (function () {
-const TV = "T1.4", G = document.body, el = (h, y) => { const d = document.createElement("div"); d.innerHTML = h.trim(); const e = d.firstElementChild; if (y) y.appendChild(e); return e; };
+const TV = "T1.5", G = document.body, el = (h, y) => { const d = document.createElement("div"); d.innerHTML = h.trim(); const e = d.firstElementChild; if (y) y.appendChild(e); return e; };
 document.title = "TEPEGÖZ BİRLEŞİK " + TV; G.classList.add("tp");
 const st = document.createElement("style"); st.textContent = `
 body.tp{--sw:clamp(270px,24vw,350px)!important;background:#0b1226}

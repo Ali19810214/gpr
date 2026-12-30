@@ -317,7 +317,7 @@ function toprakAc() { const L = $i("k3TopL"); if (!L.children.length) for (const
 $i("k3Top").onclick = toprakAc; toprakYaz();
 { const z = $i("aZem"); if (z) { const b = document.createElement("button"); b.className = "mb"; b.textContent = "🌐 Toprak: resimli seç"; b.style.justifyContent = "center"; b.onclick = () => { pKapat("pAyar"); toprakAc(); }; z.parentNode.insertBefore(b, z); }
   const _k = $i("kTamam").onclick; $i("kTamam").onclick = async e => { const b = $i("kTamam"), y = b.textContent, t0 = Date.now(), z = setInterval(() => { b.textContent = `⏳ Kaydediliyor… ${Math.round((Date.now() - t0) / 1000)} sn`; }, 300); b.disabled = true; b.textContent = "⏳ Kaydediliyor…"; try { await _k(e); } finally { clearInterval(z); b.disabled = false; b.textContent = y; } if (!$i("pKaydet").classList.contains("acik")) toprakAc(); };
-  const _v = animasyonVideo; animasyonVideo = async function (...a) { return VERI.length && VERI[0].xyz ? null : _v(...a); }; }   // .dat kaydında çekim sırası yok: uydurma animasyon yapılmaz
+}
 
 // ================= YÖN KALİBRASYONU: X / Y / Z sürgüleri (orijinal) + 4 yönlü pusula ayarımız =================
 const EK = AY.yonEk || (AY.yonEk = {x: 0, y: 0, z: 0});

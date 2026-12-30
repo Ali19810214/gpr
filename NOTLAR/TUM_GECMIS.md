@@ -1283,3 +1283,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Canlı kamera 16x2: aynı satırın iki kopyası (r ve r+2) ortalanır; önce 0 ile 1. satır karışıyordu.
 - Tarama durunca küre cihazı izlemeye devam eder. Kaydetmeden yeni tarama, mod değişimi ve çıkış serbest.
 - Sınandı: taklit cihazla (75 sayı) üç ekran. Gerçek cihazla termal henüz sınanmadı.
+
+## 30.12.2026 23:30 — KÜRE+ 4.39 / PROTON BİRLEŞİK B3.9 / TEPEGÖZ T1.5 (site 320)
+- Küre donması (video 34593): çizim, sayfanın bütün parçaları yüklenmeden başlıyordu ("PV is not defined"); tek hata çizim döngüsünü kalıcı durduruyordu. Yavaş işlemci taklidiyle 4.37'de birebir yakalandı. Artık döngü hataya dayanıklı, çizim yükleme bitince başlar.
+- Kaydet yavaşlığı (video 34591): her kayıtta gerçek zamanlı çekilen 6_CEKIM_ANIMASYON.webm (en çok ~20 sn) kaldırıldı.
+- İlk gerçek termal kayıt: cekim_20261230_2316_1 (176 kare, 9 sn, yön 181–214°). Denemeler bu kaydın ham satırlarıyla yapıldı.

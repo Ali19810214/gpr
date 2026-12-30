@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.38</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.39</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.38</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.39</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.38";
+const SURUM = "4.39";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -779,6 +779,7 @@ function merkezBul() {
   return ((der(Math.atan2(sx, sy)) % 360) + 360) % 360;
 }
 let SON_AN = [];
+const PV = {key: null, rw: 0, rh: 0, fov: 0, asp: 0, X: null, Y: null, img: null, cv: document.createElement("canvas"), vk: null, cov: null, lim: 2, ark: null, arkKey: ""};   // 4.39: burada tanımlı: ilk çizim sonraki parça yüklenmeden de çalışır
 function kureCiz(cv, kayit = false) {
   const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height;
   if (GOR.oto || GOR.merkez === null) { GOR.merkez = merkezBul(); otoSigdir(Wc, Hc); }
@@ -1304,7 +1305,7 @@ Eşik           : ${esik()} kat · bulunan yer: ${SON_AN.length}
 Arazi filtresi : ${FILT_ON ? filtAdlari().join(", ") : "kapalı (orijinal görüntü)"}
 Kalibrasyon    : ${KAL.magkal ? `Yazılım ${KAL.magkal.kalite}${KAL.magkal.oto ? " (otomatik)" : ""} ${KAL.magkal.tarih} · kapsama %${KAL.magkal.kapsama} · hata %${KAL.magkal.hata}` : "yazılım kalibrasyonu yok"} · TAM AYAR ${KAL.tarih || "-"} · pusula ayarı ${KAL.pusula_tablo ? "var" : "yok"}
 Not            : ${not || "-"}
-Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_${v.tur || "YER"}_VIDEO_${i + 1}.webm (${v.sure.toFixed(0)} sn, ${v.saat})`).join(", ") : "yok"} · çekim animasyonu: 6_CEKIM_ANIMASYON.webm
+Yer videosu   : ${VIDEOLAR.length ? VIDEOLAR.map((v, i) => `7_${v.tur || "YER"}_VIDEO_${i + 1}.webm (${v.sure.toFixed(0)} sn, ${v.saat})`).join(", ") : "yok"}
 Yer fotoğrafı  : ${FOTOLAR.length ? FOTOLAR.map((f, i) => `5_YER_${f.tur}_${i + 1}.jpg (telefon ${f.yon.toFixed(0)}° ${YON_UZUN[yonAdi(f.yon)]}, eğim ${f.egim.toFixed(0)}°, ${f.saat}${f.gps ? `, ${f.gps.lat.toFixed(6)},${f.gps.lon.toFixed(6)} ±${Math.round(f.gps.acc)} m` : ""})`).join("\n                 ") : "yok"}
 ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ – GERÇEK ÖLÇÜM DEĞİL !!!\n" : ""}`;
   const dosyalar = dosyalarHazirla(isim, bilgi);
@@ -1314,7 +1315,6 @@ ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ –
   dosyalar.push({ad: "4_3D_HARITA.png", veri: await canvasPng((c, k) => h3Ciz(c, k), 2200, 1400)});
   dosyalar.push({ad: "ham_veri_cihazdan.txt", veri: new TextEncoder().encode(HAM.map(x => `${x[0].toFixed(3)}\t${x[1]}`).join("\n"))});
   if (TER.kayit.length) dosyalar.push({ad: "termal_cekim.csv", veri: new TextEncoder().encode("zaman;yon;egim;merkez;" + Array.from({length: 64}, (_, i) => "p" + (i + 1)).join(";") + "\n" + TER.kayit.map(f => [f.t.toFixed(3), f.yon === null ? "" : f.yon.toFixed(1), f.egim === null ? "" : f.egim.toFixed(1), f.merkez.toFixed(2), ...f.g.map(x => x.toFixed(2))].join(";")).join("\n"))});
-  if (VERI.length > 20) { uyar("Çekim animasyonu hazırlanıyor…", 8); try { const v = await animasyonVideo(); if (v) dosyalar.push({ad: "6_CEKIM_ANIMASYON.webm", veri: new Uint8Array(await v.arrayBuffer())}); } catch (e) {} }
   for (let i = 0; i < VIDEOLAR.length; i++) dosyalar.push({ad: `7_${VIDEOLAR[i].tur || "YER"}_VIDEO_${i + 1}.webm`, veri: new Uint8Array(await VIDEOLAR[i].blob.arrayBuffer())});
   for (let i = 0; i < FOTOLAR.length; i++) dosyalar.push({ad: `5_YER_${FOTOLAR[i].tur}_${i + 1}.jpg`, veri: new Uint8Array(await FOTOLAR[i].blob.arrayBuffer())});
   let tpgz = null; try { tpgz = tpgzYap(); dosyalar.push({ad: ad + ".tpgz", veri: tpgz}); } catch (e) { HATALAR.push("tpgz: " + e.message); }
@@ -1452,7 +1452,8 @@ function cizIc() {
   else if (EKRAN === "ekKure3") { const c = $("kure3C"); boyutla(c); if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); kure3Ciz(c); }
   else if (EKRAN === "ekH3") { const c = $("h3C"); boyutla(c); if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); h3Ciz(c); }
 }
-function dongu() { if (EKRAN === "ekMag" && performance.now() - (magCiz.t || 0) > 90) { magCiz.t = performance.now(); magCiz(); } else ciz(false); if (EKRAN === "ekAr") arCiz(); if ((EKRAN === "ekKure3" && K3.don) || (EKRAN === "ekH3" && H3.incele)) animAdim(); requestAnimationFrame(dongu); }
+let donguH = "";
+function dongu() { requestAnimationFrame(dongu); try { if (EKRAN === "ekMag" && performance.now() - (magCiz.t || 0) > 90) { magCiz.t = performance.now(); magCiz(); } else ciz(false); if (EKRAN === "ekAr") arCiz(); if ((EKRAN === "ekKure3" && K3.don) || (EKRAN === "ekH3" && H3.incele)) animAdim(); } catch (e) { if (e.message !== donguH) { donguH = e.message; HATALAR.push("çizim: " + e.message); } } }   // 4.39: tek bir hata çizimi sonsuza dek durduruyordu (küre donuyor, küçük pencereler akıyordu)
 
 // ================= ARAYÜZ =================
 function pAc(id) { $(id).classList.add("acik"); }
@@ -2196,33 +2197,6 @@ $("oynatBtn").onclick = () => OYNAT.aktif ? oynatDur() : oynatBasla();
 $("oynatHiz").onclick = () => { const L = [1, 2, 4, 8]; const y = L[(L.indexOf(OYNAT.hiz) + 1) % L.length]; if (OYNAT.aktif) { const T0 = VERI[0].t, gecen = (performance.now() - OYNAT.t0) / 1000 * OYNAT.hiz; OYNAT.t0 = performance.now() - gecen / y * 1000; } OYNAT.hiz = y; $("oynatHiz").textContent = y + "×"; };
 
 // ================= ÇEKİM ANİMASYONU → VİDEO (webm), kayda girer =================
-async function animasyonVideo() {
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
-  const c = document.createElement("canvas"); c.width = 960; c.height = 540; c.getBoundingClientRect = () => ({width: 960, height: 540});
-  const tip = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find(t => MediaRecorder.isTypeSupported(t)); if (!tip) return null;
-  const akis = c.captureStream(12), rec = new MediaRecorder(akis, {mimeType: tip, videoBitsPerSecond: 2500000}), parca = [];
-  rec.ondataavailable = e => e.data.size && parca.push(e.data);
-  const bitti = new Promise(ok => rec.onstop = ok);
-  const yedekHUC = HUC, yedekGOR = Object.assign({}, GOR), yedekS = OYNAT.s, yedekIz = OYNAT.iz;
-  HUC = new Map(); GOR.oto = false; GOR.merkez = merkezBul(); otoSigdir(960, 470);
-  const T0 = VERI[0].t, sure = VERI[VERI.length - 1].t - T0, hiz = Math.max(1, sure / 20), adim = hiz / 12;   // en fazla ~20 sn video
-  rec.start(); let i = 0;
-  const ctx = c.getContext("2d");
-  for (let t = 0; t <= sure + adim; t += adim) {
-    while (i < VERI.length && VERI[i].t - T0 <= t) { if (VERI[i].manyetik !== false) hucreEkle(VERI[i]); i++; }
-    const s0 = VERI[Math.max(0, i - 1)]; OYNAT.s = s0; OYNAT.iz = VERI.filter((v, j) => j < i && v.t >= s0.t - 3); KUREDATA = null;
-    const k1 = document.createElement("canvas"); k1.width = 960; k1.height = 470; kureCiz(k1, true);
-    ctx.fillStyle = "#081227"; ctx.fillRect(0, 0, 960, 540); ctx.drawImage(k1, 0, 0);
-    ctx.fillStyle = "#fff"; ctx.font = "bold 20px system-ui"; ctx.fillText(`${Math.min(t, sure).toFixed(1)} / ${sure.toFixed(1)} sn  ·  ${s0.yon.toFixed(0)}° ${YON_UZUN[yonAdi(s0.yon)]}  ·  eğim ${s0.egim.toFixed(0)}°  ·  geçiş ${(s0.gecis || 0) + 1}  ·  ${hiz.toFixed(1)}× hızlı`, 14, 512);
-    // üstten bakış: yön ibresi
-    const cx = 900, cy = 505, R = 28; ctx.strokeStyle = "#3df5a8"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.sin(rad(s0.yon)) * R, cy - Math.cos(rad(s0.yon)) * R); ctx.stroke(); ctx.fillStyle = "#ff6b6b"; ctx.font = "bold 12px system-ui"; ctx.fillText("K", cx - 4, cy - R - 3);
-    await new Promise(ok => setTimeout(ok, 1000 / 12));
-  }
-  await new Promise(ok => setTimeout(ok, 400)); rec.stop(); await bitti;
-  HUC = yedekHUC; Object.assign(GOR, yedekGOR); OYNAT.s = yedekS; OYNAT.iz = yedekIz; KUREDATA = null; hucreleriYenidenKur();
-  return new Blob(parca, {type: "video/webm"});
-}
 
 // ================= AR KAMERA VİDEO KAYDI (nasıl yürüdüğün / döndüğün görünsün) =================
 let VIDEOLAR = [], VREC = null;
@@ -2475,10 +2449,10 @@ document.querySelectorAll("#sekmeler button").forEach(b => b.addEventListener("c
 // "Cannot access 'HAM' before initialization" çıkıyor, bağlantı sürekli kopuyordu)
 function basla() {
   try { konumAl(); } catch (e) { HATALAR.push("konum: " + e.message); }
-  try { dongu(); } catch (e) { HATALAR.push("çizim: " + e.message); requestAnimationFrame(dongu); }
+  dongu();
   otoBaglan();
 }
-setTimeout(basla, 0);
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", basla); else setTimeout(basla, 0);   // 4.39: yavaş bilgisayarda parçalar yüklenmeden çizim başlıyordu
 
 // ===================== KÜRE+ 2: ORİJİNAL TEPE GÖZ EKRANI =====================
 // Yatay ekranda: solda Tepe Göz'ün ana kumanda paneli, ortada yıldızlı arka planda küre, altta Küre / Sonar / 3D Harita; içinde bizim Proton özellikleri.
@@ -2972,7 +2946,6 @@ $("kgAtla").onclick = () => { pKapat("pKalGerek"); MAGKAL.atla = true; cekimBasl
    Küreye İÇERİDEN bakan kamera (orijinal sphere3d gibi): bağlıyken cihazın baktığı yöne döner, ufuk yana yatışla eğilir,
    ortada köşeli nişangah + 4 tüp işareti, yanında IMU/Gyro Mesafe · Lidar · Derinlik. Gökyüzü ve çim kendi çizimimiz
    (satıcının resmi kullanılmadı). Düz (ızgaralı) eski görünüm: menü → ▦ Düz Küre. Kayıt resimleri (PNG) düz görünümle kalır. */
-const PV = {key: null, rw: 0, rh: 0, fov: 0, asp: 0, X: null, Y: null, img: null, cv: document.createElement("canvas"), vk: null, cov: null, lim: 2, ark: null, arkKey: ""};
 function pvHash(a, b) { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
 function pvNoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   const a = pvHash(xi, yi), b = pvHash(xi + 1, yi), c = pvHash(xi, yi + 1), d = pvHash(xi + 1, yi + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; }
@@ -3354,9 +3327,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.38"></script>
-<script src="cift.js?v=4.38"></script>
-<script src="kure3d.js?v=4.38"></script>
+<script src="kerteriz.js?v=4.39"></script>
+<script src="cift.js?v=4.39"></script>
+<script src="kure3d.js?v=4.39"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>
