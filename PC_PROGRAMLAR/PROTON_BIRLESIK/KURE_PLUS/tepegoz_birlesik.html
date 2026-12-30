@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.33</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.34</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.33</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.34</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.33";
+const SURUM = "4.34";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -614,7 +614,7 @@ function gecisGuncelle(s) {
   sonYonDeg = s.yon; s.gecis = GECIS;
 }
 function hucreEkle(s) {
-  if (s.manyetik !== false && !s.termal && typeof AY !== "undefined" && !AY.gokYaz && s.egim >= 0) { GOK_ATLA++; return; }   // 4.17: orijinal gibi ufkun üstü (gökyüzü) yazılmaz
+  if (s.manyetik !== false && !s.termal && typeof AY !== "undefined" && !AY.gokYaz && AY.ortam !== "İç" && s.egim >= 0) { GOK_ATLA++; return; }   // 4.17: orijinal gibi ufkun üstü (gökyüzü) yazılmaz
   HUC_SAY++;
   const a = ((Math.round(s.yon) % 360) + 360) % 360, e = kis(Math.round(s.egim), -89, 89), k = a * 1000 + (e + 90);
   let h = HUC.get(k); if (!h) { h = {a, e, v: [], g: new Set()}; HUC.set(k, h); }
@@ -1261,9 +1261,9 @@ function kaydetAc() {
   pAc("pKaydet"); setTimeout(() => $("kIsim").focus(), 200);
 }
 function dosyalarHazirla(isim, bilgi) {
-  const enc = new TextEncoder(), t0 = VERI.length ? VERI[0].t : 0, r = [];
-  let csv = "﻿" + ["zaman", "pusula_yon", "egim", "yana", "yerde_uzaklik_m", "en_guclu_sinyal", "gurultu_kati", ...KAN.map(k => `S${k}_temiz`), ...Array.from({length: 15}, (_, i) => `ham_${i + 1}`), "isaret", "surum", "gps_lat", "gps_lon", "gps_acc"].join(";") + "\n";
-  for (const s of VERI) csv += [(s.t - t0).toFixed(3), s.yon.toFixed(1), s.egim.toFixed(2), s.yana.toFixed(2), s.uzaklik === null ? "" : s.uzaklik.toFixed(2), (s.v || 0).toFixed(0), (s.kat || 0).toFixed(2), ...KAN.map(k => (s.temiz[k] || 0).toFixed(0)), ...s.p.map(x => String(x)), "tel1", SURUM, s.gps ? s.gps.lat.toFixed(7) : "", s.gps ? s.gps.lon.toFixed(7) : "", s.gps ? Math.round(s.gps.acc) : ""].join(";") + "\n";
+  const enc = new TextEncoder(), t0 = VERI.length ? VERI[0].t : 0, r = [], TRMK = VERI.some(x => x.g);   // 4.34: termal tarama da kaydedilir (t1…t64 = 64 pikselin hepsi)
+  let csv = "﻿" + ["zaman", "pusula_yon", "egim", "yana", "yerde_uzaklik_m", "en_guclu_sinyal", "gurultu_kati", ...KAN.map(k => `S${k}_temiz`), ...Array.from({length: 15}, (_, i) => `ham_${i + 1}`), "isaret", "surum", "gps_lat", "gps_lon", "gps_acc", ...(TRMK ? Array.from({length: 64}, (_, i) => `t${i + 1}`) : [])].join(";") + "\n";
+  for (const s of VERI) csv += [(s.t - t0).toFixed(3), s.yon.toFixed(1), s.egim.toFixed(2), (s.yana || 0).toFixed(2), s.uzaklik == null ? "" : s.uzaklik.toFixed(2), (s.v || 0).toFixed(s.g ? 2 : 0), (s.kat || 0).toFixed(2), ...KAN.map(k => (s.temiz[k] || 0).toFixed(0)), ...(s.p || Array(15).fill(0)).map(x => String(x)), s.g ? "termal" : "tel1", SURUM, s.gps ? s.gps.lat.toFixed(7) : "", s.gps ? s.gps.lon.toFixed(7) : "", s.gps ? Math.round(s.gps.acc) : "", ...(TRMK ? (s.g || Array(64).fill(0)).map(x => x.toFixed(2)) : [])].join(";") + "\n";
   r.push({ad: "veri_tum_olcumler.csv", veri: enc.encode(csv)});
   let dat = '"X"\t"Y"\t"Z"\t"Data"\n';
   for (const s of VERI) { const az = rad(s.yon), el = rad(s.egim); dat += `${(-300 * Math.cos(el) * Math.cos(az)).toFixed(4)}\t${(300 * Math.sin(el)).toFixed(4)}\t${(300 * Math.cos(el) * Math.sin(az)).toFixed(4)}\t${(s.v || 0).toFixed(3)}\n`; }
@@ -1343,6 +1343,14 @@ async function zipAc(buf, ad, gps) { const z = zipOku(buf); const csv = z["veri_
   if (!kayitKoken()) { if (gps && gps.lat) KAYIT_GPS = gps; else if (z["0_BILGI.txt"]) { const m = new TextDecoder().decode(z["0_BILGI.txt"]).match(/Konum \(GPS\)\s*:\s*(-?[\d.]+),\s*(-?[\d.]+)/); if (m) KAYIT_GPS = {lat: +m[1], lon: +m[2], acc: 10}; } } }
 function csvAc(metin, ad) {
   if (CEKIM) cekimDurdur();
+  if (/;t64\s*[;\r\n]/.test(metin.slice(0, 3000))) {   // 4.34: kayıtlı termal tarama
+    const L = metin.replace(/^\uFEFF/, "").split(/\r?\n/).filter(x => x.trim()), b = L[0].split(";"), i1 = b.indexOf("t1"), iy = b.indexOf("pusula_yon"), ie = b.indexOf("egim"), ih = b.indexOf("ham_1"), iz = b.indexOf("zaman");
+    const x = document.querySelector('.tgMod button[data-m="Termal"]'); if (x && !document.body.classList.contains("termalMod")) x.click();
+    VERI = []; HUC = new Map(); GECIS = 0; KAYIT_GPS = null;
+    for (const s of L.slice(1)) { const c = s.split(";"), g = c.slice(i1, i1 + 64).map(Number); if (g.length !== 64 || g.some(v => !isFinite(v))) continue;
+      VERI.push({t: +c[iz], yon: +c[iy], egim: +c[ie], v: (g[23] + g[24] + g[39] + g[40]) / 4, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0, g, yana: 0, uzaklik: null, p: c.slice(ih, ih + 15).map(Number)}); }
+    hucreleriYenidenKur(); AKTIF_KAYIT = ad; kaydedildi = true; GOR.oto = true; KUREDATA = null; ciz(true); sonucYaz(); uyar(`Açıldı: ${VERI.length} termal kare`, 3); return;
+  }
   const sat = metin.replace(/^﻿/, "").split(/\r?\n/).filter(x => x.trim()), bas = sat[0].split(";");
   const iz = bas.indexOf("zaman"), ih = bas.indexOf("ham_1"); if (iz < 0 || ih < 0) { uyar("Bu dosyada ham_1..ham_15 sütunları yok"); return; }
   const iy = bas.indexOf("pusula_yon"), ie = bas.indexOf("egim"), ist = KAN.map(k => bas.indexOf(`S${k}_temiz`)), iga = bas.indexOf("gps_lat"), igo = bas.indexOf("gps_lon"), igc = bas.indexOf("gps_acc"); KAYIT_GPS = null;
@@ -2378,7 +2386,7 @@ function secimBilgi() {
   let en = null, ed = 1e9; for (const v of VERI) { const d = Math.hypot(fark(v.yon, s.yon), v.egim - s.egim); if (d < ed) { ed = d; en = v; } }
   const a = Math.round(s.yon) % 360, e = Math.round(s.egim); let hv = null;
   for (let da = -1; da <= 1; da++) for (let de = -1; de <= 1; de++) { const h = HUC.get((((a + da) % 360) + 360) % 360 * 1000 + e + de + 90); if (h) { const x = hd(h) / gMax(); if (hv === null || Math.abs(x) > Math.abs(hv)) hv = x; } }
-  const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && ed <= 3 && en.p && en.p.length === 15 ? en.p[11] : 0;   // 4.33: lidar 12. sütunda (cm)
+  const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && ed <= 3 && en.p && en.p.length === 15 ? en.p[11] : 0;   // 4.34: lidar 12. sütunda (cm)
   const gps = (VERI.find(v => v.gps) || {}).gps || GPS, kon = gps && uz ? hedefKonum(gps.lat, gps.lon, s.yon, uz) : null;
   const og = (AY.derinOgret || {})[tgZemin()];
   return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, tg: tgDerin(hv, s.yon, s.egim), ogretildi: !!og, olculdu: ed <= 2};
@@ -2542,7 +2550,7 @@ setTimeout(basla, 0);
         d[o] = Math.min(255, r * isik * kenar); d[o + 1] = Math.min(255, gg * isik * kenar); d[o + 2] = Math.min(255, (b * isik + 18 * (1 - z)) * kenar); d[o + 3] = 255; }
       const oc = document.createElement("canvas"); oc.width = N; oc.height = N; oc.getContext("2d").putImageData(img, 0, 0);
       g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.imageSmoothingEnabled = true; g.drawImage(oc, cx - R, cy - R, 2 * R, 2 * R); g.restore(); g.save(); }
-    g.restore(); g.fillStyle = "#9fb6d6"; g.font = `${13 * k}px system-ui`; g.textAlign = "center"; g.fillText("Taramayı Başlat ile küre boyanır · eski kayıt için soldan Aç", cx, H - 18 * k); }
+    g.restore(); g.fillStyle = "#9fb6d6"; g.font = `${13 * k}px system-ui`; g.textAlign = "center"; g.fillText("Taramayı Başlat ile küre boyanır · eski kayıt için Aç", cx, H - 18 * k); }
   function bosMu() { const b = !CEKIM && (!HUC || HUC.size === 0) && !(typeof OYNAT !== "undefined" && OYNAT.aktif), once = $("ekKure").classList.contains("bos"); $("ekKure").classList.toggle("bos", b); if (b && (!once || !dc.width || Math.abs(dc.width - dc.getBoundingClientRect().width * Math.min(devicePixelRatio || 1, 2)) > 2)) dunyaCiz(); }
   // yatay / dikey: Tepe Göz görünümü yatayda (tablet / telefon yatay), dikeyde eski düzen
   function duzen() { const tg = innerWidth > innerHeight && innerWidth >= 640; const once = document.body.classList.contains("tg"); document.body.classList.toggle("tg", tg); yerlestir(); try { basYerlestir(); } catch (e) {} if (!tg) bl.forEach(b => b.innerHTML = b.dataset.orj);
@@ -2739,7 +2747,7 @@ function tpgzAc(buf, ad) {
 function tpgzYap() {
   const N = VERI.length, R = new Float32Array(N * 4), fv = new Float64Array(90 * 180), fc = new Int32Array(90 * 180), fs = new Float32Array(90 * 180);
   let mn = Infinity, mx = -Infinity;
-  VERI.forEach((s, i) => { const y = ((s.yon + 180) % 360 + 360) % 360 - 180, v = (s.v !== undefined ? s.v : deger(s)) || 0, so = s.sonar || s.uzaklik || 0;
+  VERI.forEach((s, i) => { const y = ((s.yon + 180) % 360 + 360) % 360 - 180, v = (s.v !== undefined ? s.v : deger(s)) || 0, so = s.sonar || (s.p && s.p[11] > 0 ? s.p[11] / 100 : 0) || 0;
     R[4 * i] = y; R[4 * i + 1] = s.egim; R[4 * i + 2] = v; R[4 * i + 3] = Math.min(so, 200); mn = Math.min(mn, v); mx = Math.max(mx, v);
     const c = kis(Math.floor((y + 180) / 2), 0, 179), r = kis(Math.floor((s.egim + 90) / 2), 0, 89), j = r * 180 + c; fv[j] += v; fc[j]++; fs[j] = Math.max(fs[j], so); });
   for (let j = 0; j < fv.length; j++) fv[j] = fc[j] ? fv[j] / fc[j] : NaN;
@@ -2965,7 +2973,7 @@ function pvNoise(x, y) { const xi = Math.floor(x), yi = Math.floor(y), fx = x - 
 function pvArka() {  // 720×360 (0,5°) gökyüzü + çim dokusu — bir kez hazırlanır (gece ayrı)
   const ic = AY.ortam === "İç", k = (AY.gece ? "g" : "d") + (ic ? "i" : ""); if (PV.arkKey === k) return PV.ark; const w = 720, h = 360, A = new Uint8ClampedArray(w * h * 3);
   for (let y = 0; y < h; y++) { const el = 90 - (y + 0.5) / 2; for (let x = 0; x < w; x++) { const az = x / 2, i = (y * w + x) * 3; let r, g, b;
-    if (ic) { const n = pvNoise(az / 6, el / 7) * .6 + pvNoise(az * 1.3, el * 1.3) * .4, m = (.86 + .3 * n) * (el > 0 ? 1 - .45 * Math.min(1, el / 70) : 1); r = 4 * m; g = 134 * m; b = 6 * m; }   // 4.33: orijinal İç Mekân: ufuk yok, bütün ekran yeşil
+    if (ic) { const n = pvNoise(az / 6, el / 7) * .6 + pvNoise(az * 1.3, el * 1.3) * .4, m = (.86 + .3 * n) * (el > 0 ? 1 - .45 * Math.min(1, el / 70) : 1); r = 4 * m; g = 134 * m; b = 6 * m; }   // 4.34: orijinal İç Mekân: ufuk yok, bütün ekran yeşil
     else if (el >= 0) { const t = Math.min(1, el / 60); r = 128 - 58 * t; g = 196 - 50 * t; b = 246 - 26 * t;
       const n = pvNoise(az / 9, el / 5) * 0.6 + pvNoise(az / 3.5, el / 2) * 0.4, cl = Math.max(0, (n - 0.58) / 0.42) * (el > 2 ? 1 : el / 2);
       r += (255 - r) * cl * 0.85; g += (255 - g) * cl * 0.85; b += (255 - b) * cl * 0.85;
@@ -3066,7 +3074,7 @@ function pvCiz(cv) {
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   // --- bilgi kutusu (orijinal: IMU/Gyro Mesafe · Lidar · Derinlik) ---
   const s = IS.son, egim = kam.pitch, mes = typeof tgMesafe === "function" ? tgMesafe(egim) : null;
-  const sat = [["IMU/Gyro Mesafe", mes == null ? "—" : mes >= 999 ? "∞" : mes.toFixed(2) + " m"]];
+  const sat = AY.uzak === 0 ? [] : [["IMU/Gyro Mesafe", mes == null ? "—" : mes >= 999 ? "∞" : mes.toFixed(2) + " m"]];
   let ld = 0; if (kam.canli) ld = s && s.p && s.p.length === 15 ? s.p[11] : 0;
   else { let ed = 3; for (const v of VERI) { if (!v.p || v.p.length !== 15 || !(v.p[11] > 0)) continue; const d = Math.hypot(fark(v.yon, kam.yaw), v.egim - kam.pitch); if (d < ed) { ed = d; ld = v.p[11]; } } }
   sat.push(["Lidar", ld > 0 ? (ld / 100).toFixed(2) + " m" : "—"]);
@@ -3333,15 +3341,15 @@ function twIzCiz() {
 setInterval(() => { if (document.body.classList.contains("tg") && document.body.classList.contains("termalMod") && EKRAN === "ekKure") { try { twKamCiz(); twIzCiz(); } catch (e) {} } }, 150);
 // termal tarama → küre ısı haritası: her termal kare (yön, eğim, merkez sıcaklık) bir ölçüm olur
 { const _tg = termalGeldi; termalGeldi = function (t, nums) { _tg(t, nums); const s = TER.son;
-    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0, g: s.g}; VERI.push(o);
+    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0, g: s.g, yana: 0, uzaklik: null, p: nums.length >= 79 ? nums.slice(0, 15) : null}; VERI.push(o);
       terHucre(o); } }; }
 twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.33"></script>
-<script src="cift.js?v=4.33"></script>
-<script src="kure3d.js?v=4.33"></script>
+<script src="kerteriz.js?v=4.34"></script>
+<script src="cift.js?v=4.34"></script>
+<script src="kure3d.js?v=4.34"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

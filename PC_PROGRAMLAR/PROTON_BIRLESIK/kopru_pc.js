@@ -10,10 +10,15 @@ const kes = async () => { istek = false; try { await al("/api/kes"); } catch (e)
 baglantiKes = async function () { if (document.hidden || !bagliPC) return; return kes(); };   // pencere küçülünce bağlantı kopmaz
 otoBaglan = async function () { if (AY.otoBag) baglan(); }; serialYok = () => {};
 $("mKes").onclick = kes; $("bagDurum").onclick = () => bagliPC ? uyar("Bağlı. Kesmek için Bağlantıyı Kes", 3) : baglan();
+// B3.5: eğim payı orijinaldeki gibi (cihaz elde düz tutulunca tüpler 17,4° aşağı bakar; orijinalin pitch / sonar_m kaydıyla sınandı)
+if (!localStorage.getItem("egim_b35")) { localStorage.setItem("egim_b35", "1"); if (!KAL.egim_ofset) { KAL.egim_ofset = 17.426834679517086; yaz("proton_kal", KAL); } }
+// kayıtlar: eğim dosyadaki ham ivmeden yeniden hesaplanır (eski kayıtlarda işaret tersti)
+{ const _c = csvAc; csvAc = function (m, ad) { try { const L = m.replace(/^\uFEFF/, "").split(/\r?\n/), b = L[0].split(";"), ie = b.indexOf("egim"), ih = b.indexOf("ham_1");
+    if (ie >= 0 && ih >= 0) for (let i = 1; i < L.length; i++) { const c = L[i].split(";"), x = +c[ih], y = +c[ih + 1], z = +c[ih + 2], n = Math.hypot(x, y, z); if (n > 500 && n < 1600) { c[ie] = acilar(c.slice(ih, ih + 15).map(Number)).egim.toFixed(2); L[i] = c.join(";"); } } m = L.join("\n"); } catch (e) {} return _c.call(this, m, ad); }; }
 akisAc(); setInterval(async () => { try { const d = await al("/api/durum"); if (d.konum) GPS = {lat: d.konum.lat, lon: d.konum.lon, acc: d.konum.acc || 5, t: Date.now()}; } catch (e) {} }, 3000);
 // kayıt: zip yerine açık klasör
 const b64 = u => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
-async function diske(blob, ad) { const z = zipOku(await blob.arrayBuffer()), dosyalar = Object.keys(z).map(n => ({ad: n, b64: b64(z[n])})); if (!dosyalar.length) throw new Error("dosya yok");
+async function diske(blob, ad) { const z = zipOku(await blob.arrayBuffer()), dosyalar = Object.keys(z).map(n => ({ad: n, b64: b64(z[n])})); if (window.TP_EK) try { for (const d of TP_EK(ad.replace(/\.zip$/i, ""), z)) dosyalar.push({ad: d.ad, b64: b64(d.veri)}); } catch (e) { uyar("tpgz yazılamadı: " + e.message, 6); } if (!dosyalar.length) throw new Error("dosya yok");
   const r = await (await fetch("/api/kaydet", {method: "POST", body: JSON.stringify({klasor: ad.replace(/\.zip$/i, ""), dosyalar})})).json(); if (!r.ok) throw new Error(r.m); return r.yol; }
 { const _d = dbYaz; dbYaz = async function (o) { const s = await _d(o); if (o && o.zip && o.ad) try { uyar("Kaydedildi: " + await diske(o.zip, o.ad), 6); } catch (e) { uyar("Klasöre yazılamadı: " + e.message, 8); } return s; }; }
 { const _p = paylas; paylas = async function (blob, ad, c) { if (!/\.zip$/i.test(ad || "")) return _p(blob, ad, c); try { uyar("Kaydedildi: " + await diske(blob, ad), 6); } catch (e) { return _p(blob, ad, c); } }; }

@@ -1249,3 +1249,14 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - lidarAt(yön, eğim): en yakın gerçek ölçüm, 3° sınırı; yoksa "—".
 - DÜZ TUT'ta ufkun üstü -3° sayılıp hep "28,6 m" yazılıyordu, kaldırıldı ("ufuk üstü"). 3D'de derinliği olmayan hedefe 0,5 m yazılıyordu, kaldırıldı.
 - İki kayıtta program eğimi +15…+30° (yukarı) okudu, ivmeölçerin ham açısı 0…13°. Aradaki 17,4° kalibrasyon.json egim_ofset (19.11). Cihaz düz tutulduysa "Eğimi ayarla" yapılmalı.
+
+## s315 (30.12.2026 22:50) — TEPEGÖZ BİRLEŞİK T1.0 (ayrı program), PROTON BİRLEŞİK B3.5, KÜRE+ 4.34
+- KULLANICI KARARI: Küre ve Tepe Göz AYRI iki program olacak. Önce Tepe Göz bitsin, sonra Küre. ("ikisini karıştırmışsın")
+- Kullanıcı: "tamam yaptım diyorsun, araziye gitsem rezil olurdum" → termal B3.3/B3.4'te gerçek akışla denenmeden "tamam" denmişti. Denenmeyen şey açık yazılacak.
+- TEPEGÖZ: aynı köprü, `PROTON_BIRLESIK.pyw --tepegoz` (port 8771, tepegoz.ico, simge TEPEGOZ BIRLESIK); sayfa /kure/tepegoz_birlesik.html?tepegoz=1 + tepegoz_pc.js. İki program birbirine portu bıraktırır (digerini_birak).
+- Videolar: 34576 (=34578) orijinal KÜRE termal: BAŞLA ↔ DURDUR aynı düğme; THERMAL SCAN ↔ CESIUM SCAN; 16×4 halka nişanla yürür; durdurunca lacivert işleniyor, sonra tam boyama. 34577 TEPE GÖZ termal: üç pencere (Canlı Kamera, Hareket İzi, Termal Küre), kapatılınca kalan büyür; Taramayı Başlat → Durdur ve İşle → Yeni Tarama; cihaz termaldeyken Manyetik seçilmez. 34580 (=34581, sessiz): Gelişmiş Ayarlar sayfası (Dil, Bağlantı, GPS, Info, Zemin Tipi, Gündüz/Gece/İç/Dış, Uzaklık, Durum, Optimizasyon, Basit Ayara Dön); işledikten sonra Hareket İzi soğuk ↔ sıcak. 34582: kaydederken zemin seçtirir, .tpgz / .npy / .csv. 34583, 34584: bizim B3.4'ün hataları.
+- LİDAR KESİN: orijinalin dosyasında sonar_m = 12. sütun / 100 (metre).
+- EĞİM KESİN: egim = -asin(ham_3/|a|) - 17,43. Kanıt: ivme·pusula sabit (hizalama aynı), pusula tablosu +z ekseninin arkaya baktığını gösteriyor; orijinal aynı duruşta 6,1–6,3 m (= 2/tan 17,7–18,1°); goz 1.csv dışarıda lidar ile 1/sin(eğim) ilişkisi 0,90. Eski -17,43 işareti tersti (cihaz yukarı sanılıyordu). Bilgisayarda düzeltildi (html, kopru_pc.js); eski kayıtların eğimi açılırken ham ivmeden yeniden hesaplanır. TELEFONDA KÜRE+ hâlâ 0 kullanır (AR etkilenmesin diye dokunulmadı).
+- .tpgz okuma: kısıtlı pickle (pyvista_ndarray düz dizi sayılır). Orijinal termal kayıtlar bizde açıldı.
+- Denenen: yapay 79 sayılık akış, kullanıcının 22:05 gerçek manyetik kaydı, orijinal goz 1 / termal 1. DENENMEYEN: canlı Proton; bizim .tpgz'nin orijinalde açılması. Cihazdan Veri Al: komut bilinmiyor, çalışmıyor.
+- SIRADA: Küre ayrı program.

@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B3.5 (30.12.2026): TEPEGOZ BIRLESIK ayri program (ayni kopru, --tepegoz, port 8771); egim isareti duzeldi.
 surum B3.4 (30.12.2026): orijinal Kure gorunusu (ic mekan, tam boyama, 5 renk, tasinabilir ayar penceresi), lidar cihazdan okunur.
 surum B3.2 (30.12.2026): durdurunca kaydet penceresi kendisi acilir; kure 1 derecelik ince cizim.
 surum B3.1 (30.12.2026): PROGRAM KENDISI YENILENIR: internet varsa yeni surum siteden iner (eskisi SURUMLER klasorunde kalir), sonraki acilista gelir.
@@ -28,7 +29,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B3.4"
+SURUM = "B3.5"
 CMD_START = b"*start\r\n\x00*"
 CMD_STOP = b"*stop\r\n\x00*"
 
@@ -41,7 +42,8 @@ KAYIT = os.path.join(KLASOR, "PROTON_CEKIMLER")
 KALIB = os.path.join(KLASOR, "kalibrasyon.json")
 SAYFA = os.path.join(KLASOR, "PROTON_BIRLESIK.html")
 KAROLAR = os.path.join(KLASOR, "harita_onbellek", "uydu")
-IKON = os.path.join(KLASOR, "proton_birlesik.ico")
+TEPE = "--tepegoz" in sys.argv                       # TEPEGOZ BIRLESIK penceresi
+IKON = os.path.join(KLASOR, "tepegoz.ico" if TEPE else "proton_birlesik.ico")
 KURE = os.path.join(KLASOR, "KURE_PLUS")            # B2.7: KURE+ (internetsiz kopya)
 KURE_SITE = "https://ali19810214.github.io/gpr/"
 GUNLUK = os.path.join(KLASOR, "PROTON_BIRLESIK_GUNLUK.txt")
@@ -113,9 +115,20 @@ def uydu_karo(z, y, x):
     return None
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--port", type=int, default=8769)
+ap.add_argument("--port", type=int, default=8771 if TEPE else 8769)
+ap.add_argument("--tepegoz", action="store_true", help="TEPEGOZ BIRLESIK penceresi")
 ap.add_argument("--acma", action="store_true", help="tarayiciyi acma")
 ARGS = ap.parse_args()
+
+def digerini_birak():
+    """PROTON BIRLESIK ile TEPEGOZ BIRLESIK ayni COM portunu ister: oteki aciksa portu biraktirilir."""
+    import urllib.request
+    if ARGS.port not in (8769, 8771):
+        return
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:{8769 if TEPE else 8771}/api/kes", timeout=1.5).read()
+    except Exception:
+        pass
 
 try:
     os.makedirs(os.path.dirname(GUNLUK), exist_ok=True)
@@ -507,6 +520,8 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); q = parse_qs(u.query)
         D.son_nabiz = time.time()
         try:
+            if TEPE and u.path in ("/", "/index.html"):
+                self.send_response(302); self.send_header("Location", "/kure/tepegoz_birlesik.html?tepegoz=1"); self.send_header("Content-Length", "0"); self.end_headers(); return
             if u.path in ("/", "/index.html"):
                 with open(SAYFA, "rb") as f:
                     b = f.read()
@@ -517,14 +532,14 @@ class H(BaseHTTPRequestHandler):
                 self.end_headers(); self.wfile.write(b); return
             if u.path.startswith("/kure/"):
                 ad = os.path.basename(u.path) or "tepegoz_birlesik.html"
-                yol = os.path.join(KLASOR if ad == "kopru_pc.js" else KURE, ad)
+                yol = os.path.join(KLASOR if ad in ("kopru_pc.js", "tepegoz_pc.js") else KURE, ad)
                 tur = KURE_TUR.get(os.path.splitext(ad)[1].lower())
                 if not tur or not os.path.isfile(yol):
                     self.send_error(404); return
                 with open(yol, "rb") as f:
                     b = f.read()
                 if ad == "tepegoz_birlesik.html":
-                    b = b.replace(b"</body>", b'<script src="kopru_pc.js"></script>\n</body>')
+                    b = b.replace(b"</body>", b'<script src="kopru_pc.js"></script>\n' + (b'<script src="tepegoz_pc.js"></script>\n' if "tepegoz" in q else b'') + b'</body>')
                 self.send_response(200); self.send_header("Content-Type", tur); self.send_header("Content-Length", str(len(b)))
                 self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(b); return
             if u.path == "/favicon.ico":
@@ -564,6 +579,7 @@ class H(BaseHTTPRequestHandler):
                 k = kalib_oku()
                 return json_cevap(self, {"portlar": l, "proton": k.get("proton_port", "COM3"), "gps": k.get("gps", "COM9")})
             if u.path == "/api/baglan":
+                digerini_birak()
                 port = (q.get("port") or [""])[0] or kalib_oku().get("proton_port", "COM3")
                 if D.proton:
                     D.proton.dur = True
@@ -590,6 +606,7 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/otobul":
                 if serial is None:
                     return json_cevap(self, {"port": None})
+                digerini_birak()
                 # 2.6.1: zaten bagli ve veri akiyorsa baglantiyi KOPARMA, ayni portu dondur
                 if D.proton and D.bagli:
                     s0 = D.satir_say; time.sleep(1.2)
@@ -830,7 +847,7 @@ def kure_surum(metin):
     return tuple(int(x) for x in m.group(1).split(".")) if m else (0,)
 
 PROGRAM_SITE = KURE_SITE + "PC_PROGRAMLAR/PROTON_BIRLESIK/"
-PROGRAM_DOSYALAR = ("PROTON_KAPAT.pyw", "kopru_pc.js", "PROTON_BIRLESIK.html", "PROTON_BIRLESIK.pyw")   # ana dosya en son degisir
+PROGRAM_DOSYALAR = ("PROTON_KAPAT.pyw", "kopru_pc.js", "tepegoz_pc.js", "tepegoz.ico", "PROTON_BIRLESIK.html", "PROTON_BIRLESIK.pyw")   # ana dosya en son degisir
 
 def program_surum(metin):
     import re
@@ -846,12 +863,19 @@ def program_guncelle():
             return urllib.request.urlopen(q, timeout=40).read()
         ana = indir("PROTON_BIRLESIK.pyw"); yeni = program_surum(ana.decode("utf-8"))
         eski = program_surum(open(os.path.join(KLASOR, "PROTON_BIRLESIK.pyw"), encoding="utf-8").read())
+        eksik = [ad for ad in PROGRAM_DOSYALAR if not os.path.isfile(os.path.join(KLASOR, ad))]
+        if yeni == eski and eksik:            # eski surumden gelen kurulumda yeni dosyalar yoktur
+            for ad in eksik:
+                v = indir(ad)
+                with open(os.path.join(KLASOR, ad), "wb") as f:
+                    f.write(v)
+            log("eksik dosyalar indi", eksik); return
         if yeni <= eski:
             return
         ad_yeni, ad_eski = ("B" + ".".join(map(str, s)) for s in (yeni, eski))
         paket = {ad: ana if ad == "PROTON_BIRLESIK.pyw" else indir(ad) for ad in PROGRAM_DOSYALAR}
         for ad, v in paket.items():
-            m = v.decode("utf-8")
+            m = "" if ad.endswith(".ico") else v.decode("utf-8")
             if ad.endswith(".pyw"):
                 ast.parse(m)
             elif ad.endswith(".html") and not (m.rstrip().endswith("</html>") and "PROTON BİRLEŞİK " + ad_yeni in m):
@@ -1095,7 +1119,10 @@ def kisayol_yap():
               "foreach($d in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){"
               "$l=Join-Path $d 'PROTON BIRLESIK.lnk';$s=$w.CreateShortcut($l);"
               f"$s.TargetPath='{q(pyw)}';$s.Arguments=[char]34+'{q(betik)}'+[char]34;$s.WorkingDirectory='{q(KLASOR)}';"
-              f"$s.IconLocation='{q(IKON)},0';$s.Description='PROTON BIRLESIK - PROTON PRO + Proton Cekim bir arada';$s.Save();$sonuc+=$l;"
+              f"$s.IconLocation='{q(os.path.join(KLASOR, 'proton_birlesik.ico'))},0';$s.Description='PROTON BIRLESIK - PROTON PRO + Proton Cekim bir arada';$s.Save();$sonuc+=$l;"
+              "$l=Join-Path $d 'TEPEGOZ BIRLESIK.lnk';$s=$w.CreateShortcut($l);"
+              f"$s.TargetPath='{q(pyw)}';$s.Arguments=[char]34+'{q(betik)}'+[char]34+' --tepegoz';$s.WorkingDirectory='{q(KLASOR)}';"
+              f"$s.IconLocation='{q(os.path.join(KLASOR, 'tepegoz.ico'))},0';$s.Description='TEPEGOZ BIRLESIK - manyetik ve termal tarama';$s.Save();$sonuc+=$l;"
               "$l=Join-Path $d 'PROTON PORTU BOSALT.lnk';$s=$w.CreateShortcut($l);"
               f"$s.TargetPath='{q(pyw)}';$s.Arguments=[char]34+'{q(os.path.join(KLASOR, 'PROTON_KAPAT.pyw'))}'+[char]34;$s.WorkingDirectory='{q(KLASOR)}';"
               f"$s.IconLocation='{q(IKON)},0';$s.Description='Arkada kalan Proton programlarini kapatir, COM portunu bosaltir';$s.Save();$sonuc+=$l}};"
