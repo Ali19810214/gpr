@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s316 (30.12.2026): KÜRE+ 4.35 — başlat düğmesi, kaydet penceresi.
 // s315 (30.12.2026): KÜRE+ 4.34 — termal kayıt.
 // s314 (30.12.2026): KÜRE+ 4.33 — lidar 12. sütundan okunur.
 // s313 (30.12.2026): KÜRE+ 4.32 — İç Mekân bütün ekran yeşil (orijinal gibi).

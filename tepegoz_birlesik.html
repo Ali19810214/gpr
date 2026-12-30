@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.34</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.35</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.34</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.35</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.34";
+const SURUM = "4.35";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1042,6 +1042,9 @@ function yonBagimsiz() {
 let wakeLock = null;
 async function ekranAcikTut(ac) { try { if (ac && navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); else if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (e) {} }
 function cekimBaslat() {
+  // 4.35: cihaz ile ekran ayrı moddaysa ekran cihaza uyar (önce manyetik sıfırı bekleyip hiç tepki vermiyordu)
+  if (!DENEME && HAM_N && performance.now() / 1000 - sonVeriT < 3) { const c = HAM_N >= 64 ? "Termal" : HAM_N === 15 ? "Manyetik" : null, s = document.body.classList.contains("termalMod") ? "Termal" : "Manyetik";
+    if (c && c !== s) { const b = document.querySelector(`#modlar button[data-mod="${c}"]`), g = document.querySelector(`.tgMod button[data-m="${c}"]`); (g || b).click(); document.body.classList.toggle("termalMod", c === "Termal"); uyar(`Cihaz ${c.toUpperCase()} modunda: ekran da ${c} yapıldı`, 4); } }
   const TRM = document.body.classList.contains("termalMod");
   if (!IS.son && !DENEME && !(TRM && TER.son)) { uyar(TRM ? "Termal veri gelmiyor: cihazda TERMAL SENSOR ekranını aç" : "Önce Proton'a bağlan (Menü → Bağlan)"); return; }
   if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
@@ -1456,7 +1459,7 @@ document.querySelectorAll(".pen").forEach(p => { p.querySelector(".kapat").oncli
 function menu(ac) { $("yan").classList.toggle("acik", ac); $("perde").classList.toggle("acik", ac); }
 $("menuBtn").onclick = () => menu(true); $("perde").onclick = () => menu(false);
 $("yan").addEventListener("click", e => { if (e.target.closest(".mb") && !e.target.closest("label")) menu(false); });
-$("basBtn").onclick = () => { if (!CEKIM) return cekimBaslat(); cekimDurdur(); if (VERI.length > 20 || TER.kayit.length) setTimeout(() => { if (!CEKIM && !kaydedildi && !document.querySelector(".pen.acik")) kaydetAc(); }, 900); };   // 4.31: durdurunca kaydetme penceresi kendisi açılır
+$("basBtn").onclick = () => CEKIM ? cekimDurdur() : cekimBaslat();   // 4.35: durdurunca kaydetme penceresi açılmaz, 💾 Kaydet açar
 $("kayBtn").onclick = kaydetAc; $("sifBtn").onclick = () => sifirla();
 $("sekmeler").querySelectorAll("button").forEach(b => b.onclick = () => { EKRAN = b.dataset.ek; if (EKRAN === "ekSonar" && typeof harDegis === "function" && HARITA !== !!b.dataset.harita) harDegis(!!b.dataset.harita); $("sekmeler").querySelectorAll("button").forEach(x => x.classList.toggle("aktif", x === b)); document.querySelectorAll(".ekran").forEach(e => e.classList.toggle("aktif", e.id === EKRAN)); if (EKRAN === "ekSonuc") { SON_AN = anomaliler(); sonucYaz(); } if (EKRAN === "ekAr") arBaslat(); else if (!VREC && !TVREC && !AY.kameraArka && !AY.kameraHep) arDur(); ciz(true); });
 $("mBaglan").onclick = () => baglan(); $("mKes").onclick = baglantiKes; $("mBagTest").onclick = () => { menu(false); baglantiTesti(); };
@@ -1961,8 +1964,8 @@ function satirGeldi(satir) {
   HAM.push([t, metin]); if (HAM.length > 20000) HAM.splice(0, 5000); if (HAMK) { HAMK.push([t, metin]); if (HAMK.length > 300000) hamKayitBitir(); }
   HAM_SAY++; hzSay++; HAM_SON = metin;
   const nums = metin.split(/[,;\s]+/).filter(x => x !== "").map(Number), n = nums.length;
-  if (!n || nums.some(x => !isFinite(x))) { IS.hatali++; HAM_N = 0; modGoster("yazı / bilinmeyen"); return; }
-  HAM_N = n; let b = BOY.get(n); if (!b) { b = []; BOY.set(n, b); } b.push(nums); if (b.length > 400) b.shift();
+  if (!n || nums.some(x => !isFinite(x)) || (n >= 64 && satirGeldi.boy !== n)) { satirGeldi.boy = n; if (n >= 64 && nums.every(x => isFinite(x))) return; IS.hatali++; HAM_N = 0; modGoster("yazı / bilinmeyen"); return; }
+  satirGeldi.boy = n; HAM_N = n; let b = BOY.get(n); if (!b) { b = []; BOY.set(n, b); } b.push(nums); if (b.length > 400) b.shift();
   modGoster(modAdi(n));
   sonVeriT = t; if (VERI_YOK) { VERI_YOK = false; bagDurum("Bağlı · Proton", true); }   // 2.7: veri tekrar gelince uyarı kalksın (takılı kalıyordu)
   if (n === 15 || n === 12) ornekGeldi(isle(t, nums));
@@ -2015,7 +2018,7 @@ function termalGeldi(t, nums) {
   const merkez = (g[23] + g[24] + g[39] + g[40]) / 4;   // 16×4: orta iki satır × orta iki sütun
   TER.son = {t, g, ek, yon, egim, merkez, mn, mx, ort: top / 64};
   if (TER.cekim) { TER.kayit.push({t: t - TER.bas, g, yon, egim, merkez}); if (yon !== null) { const k = Math.round(yon) * 1000 + Math.round(egim) + 90; TER.iz.set(k, merkez); } }
-  if (yon !== null && ek.length >= 9 && (!IS.son || t - IS.son.t > 0.5 || IS.son.termalIMU)) { try { const a = acilar(ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))); ornekGeldi({t, yon, egim, yana: a.yana || 0, manyetik: false, termalIMU: true, temiz: {}, p: ek}); } catch (e) {} }
+  if (yon !== null && ek.length >= 9 && (!IS.son || t - IS.son.t > 0.5 || IS.son.termalIMU)) { try { const a = acilar(ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))); ornekGeldi({t, yon, egim, yana: a.yana || 0, manyetik: false, termalIMU: true, temiz: {}, p: ek.concat(new Array(Math.max(0, 15 - ek.length)).fill(0))}); } catch (e) {} }
   termalSes(); try { anlEkle(TER.son); harEkle(TER.son); } catch (e) {}
 }
 function termalRenk(x) { return jet(x); }
@@ -3341,15 +3344,15 @@ function twIzCiz() {
 setInterval(() => { if (document.body.classList.contains("tg") && document.body.classList.contains("termalMod") && EKRAN === "ekKure") { try { twKamCiz(); twIzCiz(); } catch (e) {} } }, 150);
 // termal tarama → küre ısı haritası: her termal kare (yön, eğim, merkez sıcaklık) bir ölçüm olur
 { const _tg = termalGeldi; termalGeldi = function (t, nums) { _tg(t, nums); const s = TER.son;
-    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0, g: s.g, yana: 0, uzaklik: null, p: nums.length >= 79 ? nums.slice(0, 15) : null}; VERI.push(o);
+    if (CEKIM && document.body.classList.contains("termalMod") && s && s.yon != null && isFinite(s.merkez)) { const o = {t, yon: s.yon, egim: s.egim, v: s.merkez, kat: 0, manyetik: false, termal: true, temiz: {}, gecis: 0, g: s.g, yana: 0, uzaklik: null, p: nums.length >= 76 ? nums.slice(0, nums.length - 64).concat(Array(15).fill(0)).slice(0, 15) : null}; VERI.push(o);
       terHucre(o); } }; }
 twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.34"></script>
-<script src="cift.js?v=4.34"></script>
-<script src="kure3d.js?v=4.34"></script>
+<script src="kerteriz.js?v=4.35"></script>
+<script src="cift.js?v=4.35"></script>
+<script src="kure3d.js?v=4.35"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

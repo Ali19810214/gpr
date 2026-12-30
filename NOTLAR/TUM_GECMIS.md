@@ -1260,3 +1260,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - .tpgz okuma: kısıtlı pickle (pyvista_ndarray düz dizi sayılır). Orijinal termal kayıtlar bizde açıldı.
 - Denenen: yapay 79 sayılık akış, kullanıcının 22:05 gerçek manyetik kaydı, orijinal goz 1 / termal 1. DENENMEYEN: canlı Proton; bizim .tpgz'nin orijinalde açılması. Cihazdan Veri Al: komut bilinmiyor, çalışmıyor.
 - SIRADA: Küre ayrı program.
+
+## s316 (30.12.2026 23:05) — PROTON BİRLEŞİK B3.6, KÜRE+ 4.35, TEPEGÖZ T1.1
+- Kullanıcı: videonun sesi HER DEFASINDA, söylemeden yazıya çevrilecek.
+- 34585: KÜRE+'ta Taramayı Başlat tepki vermiyor (ekran Manyetik, cihaz Termal; manyetik sıfırı bekliyordu) → ekran cihazın moduna uyar. BİRLEŞİK'te termalde KAYDET yanmıyor → satır başı 9 / 12 / 15 sayı olabilir, hepsi kaydedilir (t1…t64 sütunları), Aç geri getirir. Gerçek satır boyu artık günlüğe "SATIR n sayi" diye yazılıyor.
+- 22:56: durdurunca KENDİLİĞİNDEN açılan kaydet penceresi KALDIRILDI (kullanıcı istedi, üç programda).
+- 34586: "iki yuvarlak çıkıyor". Son çekimler 38°×9° ve 28°×5° (tek çizgi); orijinal goz 1 149°×20° zikzak. tamDeger: yumuşatma 0,8°, renk 9° dışında zemine döner.
+- 22:55 gerçek canlı manyetik çekim B3.5 ile doğru: eğim -17°, 5,1 m, lidar 1,62–2,64 m.
+- Uçtan uca deneme betiği: sahte seri port + gerçek köprü + tıklama (73 / 76 / 79 sayı, manyetik). GERÇEK CİHAZLA TERMAL KAYIT HENÜZ GÖRÜLMEDİ.

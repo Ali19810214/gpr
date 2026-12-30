@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B3.6 (30.12.2026): termal cekim kaydedilir; gunluge satir uzunlugu yazilir.
 surum B3.5 (30.12.2026): TEPEGOZ BIRLESIK ayri program (ayni kopru, --tepegoz, port 8771); egim isareti duzeldi.
 surum B3.4 (30.12.2026): orijinal Kure gorunusu (ic mekan, tam boyama, 5 renk, tasinabilir ayar penceresi), lidar cihazdan okunur.
 surum B3.2 (30.12.2026): durdurunca kaydet penceresi kendisi acilir; kure 1 derecelik ince cizim.
@@ -29,7 +30,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B3.5"
+SURUM = "B3.6"
 CMD_START = b"*start\r\n\x00*"
 CMD_STOP = b"*stop\r\n\x00*"
 
@@ -327,7 +328,7 @@ def kalib_oku():
 class Proton(threading.Thread):
     def __init__(self, port):
         super().__init__(daemon=True)
-        self.port, self.dur = port, False
+        self.port, self.dur, self.boylar = port, False, set()
 
     def mesaj(self, m, ok):
         D.bag_mesaj, D.bagli = m, ok
@@ -392,6 +393,10 @@ class Proton(threading.Thread):
                             satirlar.append(a)
                     if len(buf) > 2000:
                         buf = b""
+                    for a in satirlar:            # B3.6: cihaz mod degistirince satirin boyu degisir; ilk ornek gunluge yazilir
+                        n = a.count(",") + 1
+                        if n not in self.boylar and len(self.boylar) < 30:
+                            self.boylar.add(n); log("SATIR", n, "sayi:", a[:420])
                     if satirlar:
                         D.satir_say += len(satirlar)
                         yayinla({"t": "s", "l": satirlar, "z": time.time()})
