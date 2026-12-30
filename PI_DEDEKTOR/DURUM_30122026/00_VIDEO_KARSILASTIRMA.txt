@@ -1,0 +1,12 @@
+30.12.2026 - KULLANICININ GONDERDIGI VIDEO (34519.mp4, Yahya Goksu "yerli uretim kit-3", 12:26)
+Sesi yaziya dokuldu, kareler incelendi. Resim: YAHYA_GOKSU_KIT3_PARCALAR.png
+Kit: PI, 12 V (3 lityum pil), 25-27 cm bobin, 5K ince + 10K kalin ayar, ses potu, hoparlor. Cip yazilari OKUNMUYOR; gorevleri tahmin.
+Mesafeler (havada, ilk cizirti / net): 1 TL 45/40, 7 g altin 45/40, yuzuk 45/40, yuvarlak metal 70/65, bilezik 85-90/75-80, tepsi 140-150/130 cm.
+Bizimki: buyuk kapak ~20 cm zor. Demek ki bobin siniri degil, kartta/ayarda eksik.
+
+SIRADAKI ADIM DEGISMEDI: ../DURUM_24122026 -5 V olcumu (7660 pin5). Son kayit -0,33/-0,46 V.
+
+KODDA GORULEN (2.0 ve 2.0.1, cihazda DENENMEDI):
+ Tugla filtresi varsayilan ACIK. Gec/erken orani ref'e (kademe 3'te 27/67 = 0,40) yakin metalin sinyalini de siler:
+ oran 0,40 -> hepsi, 0,30 veya 0,50 -> yaklasik %75'i gider.
+ Kapatma: hedef yokken BALANCE 2 sn basili -> 1 uzun bip (EEPROM'da kalir). -5 V duzelince filtre kapali test edilecek.
