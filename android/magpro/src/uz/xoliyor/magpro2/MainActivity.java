@@ -17,7 +17,7 @@ import java.util.*;
 
 /** MAGPRO: siteyi açar (internet yoksa içindeki kopyayı), telefonun manyetometresini ona verir, AR ve bilgisayar yayınını başlatır. */
 public class MainActivity extends Activity implements Olcer.Dinle {
-    static final String SURUM = "7", HOST = "ali19810214.github.io", KOK = "https://" + HOST + "/gpr/", SAYFA = KOK + "magpro_gibi.html";
+    static final String SURUM = "8", HOST = "ali19810214.github.io", KOK = "https://" + HOST + "/gpr/", SAYFA = KOK + "magpro_gibi.html";
     private static final int KAYDET = 1, AC = 2, KONUM = 3;
     private WebView web; private Olcer olcer; private boolean yerel, onde; private byte[] bekleyen; private ValueCallback<Uri[]> dosyaCb; private GeolocationPermissions.Callback konumCb; private String konumO;
 
@@ -40,7 +40,7 @@ public class MainActivity extends Activity implements Olcer.Dinle {
     private void yazi(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
 
     private final class Istemci extends WebViewClient {
-        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if (!yerel || !HOST.equals(u.getHost()) || u.getPath() == null || !u.getPath().startsWith("/gpr/")) return null; String ad = u.getPath().substring(5); if (!ad.matches("[A-Za-z0-9_.-]{1,60}")) return null; try { InputStream i = getAssets().open(ad); String t = Sunucu.tip(ad); int k = t.indexOf(';'); return new WebResourceResponse(k > 0 ? t.substring(0, k) : t, k > 0 ? "UTF-8" : null, i); } catch (IOException e) { return null; } }
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { Uri u = r.getUrl(); if (!yerel || !HOST.equals(u.getHost()) || u.getPath() == null || !u.getPath().startsWith("/gpr/")) return null; String ad = u.getPath().substring(5); if (!ad.matches("[A-Za-z0-9_.-]{1,60}")) return null; try { InputStream i = olcer.dosya(ad); if (i == null) return null; String t = Sunucu.tip(ad); int k = t.indexOf(';'); return new WebResourceResponse(k > 0 ? t.substring(0, k) : t, k > 0 ? "UTF-8" : null, i); } catch (IOException e) { return null; } }
         @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame() && !yerel && HOST.equals(r.getUrl().getHost())) { yerel = true; v.loadUrl(SAYFA); } }
         @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
             Uri u = Uri.parse(url); if ("https".equals(u.getScheme()) && HOST.equals(u.getHost())) { if (u.getPath() == null || !u.getPath().endsWith(".apk")) return false; }

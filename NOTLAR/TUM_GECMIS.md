@@ -1166,3 +1166,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Konum: watchPosition ile çekim boyunca en iyi GPS; alındığı andaki AR yeri (gXY) yazılır, köşe oradan geri hesaplanır.
 - MAGPRO.apk DEĞİŞMEDİ (7). Uygulamanın içindeki internetsiz kopya eski (28); internetsiz açılışta site önbelleği kullanılmazsa yeni ekran görünmez → bir sonraki APK derlemesinde magpro_yer.js listede.
 - Deneme: sahte WebXR + sahte kamera dokusu + sahte GPS + sahte uydu karosu; 1443 çekiminin gerçek sayılarıyla 2D / 3D / 4D. GERÇEK TELEFONDA, GERÇEK KAMERA VE KAROYLA DENENMEDİ (kamera dokusunun dik geldiği varsayıldı).
+
+## s307 (30.12.2026) — MAGPRO 32, MAGPRO AR 4, MAGPRO.apk 8
+- Kullanıcı ("Дом тест", evde 1 × 1 m, 5 hat, paralel): 3D / 4D renkleri soluk; "çekim başlarken" resminde 5 şeritten 2'si; sıradaki hat döner dönmez başlıyor; internetsiz çalışsın. Video 34518 = orijinal MagPro AR tanıtımı.
+- Renk: three.js renk dönüşümü paleti soldurup karartıyordu → ColorManagement kapalı, çıkış Linear. Renk 512 px doku olarak yüzeye serilir + eş değer çizgisi + cetvel. degerY: Catmull-Rom, dört komşunun en küçük / en büyüğüyle sınırlı (olmayan tepe üretmez). 3D ve 4D'de de enAzRenk: telefonda 1 µT altı oynama kırmızı / mavi olmaz. Ölçülmeyen hücre gri.
+- 4D KATMAN: kaydırıcı 0'da (her yer karanlık) açılıyordu → 70; tabanda tam renkli harita. 4D KESİT: kesitler dolu, zemin yeşil.
+- AR hedefBak: eskiden yalnız 0,35 m uzaklık. Şimdi 0,30 m + yürüyüş yönüne 45° içinde dönük + 0,5 sn. Kare sarı olur; dönülmediyse HATTI ATLA yerine ▶ BURADAN BAŞLA. Sık hatlarda şerit payı 0,2 m.
+- kadraj(): bütün hatların iki ucu kadrajdayken ve telefon sabitken fotoğraf kendiliğinden (bas / ar); değilse "5 hattan 3 tanesi görünüyor". Yer ekranında 🟩 Yürünen bütün hatlar (resPlan).
+- APK 8: dosyaKoy ana ekran dosyalarını da alır, internetsiz açılışta son inen kopya kullanılır.
+- Deneme: sahte WebXR ile paralel + zigzag, eski / yeni aynı hareket. GERÇEK TELEFONDA DENENMEDİ.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b1220">
-<title>MAGPRO GİBİ · Sürüm 31</title>
+<title>MAGPRO GİBİ · Sürüm 32</title>
 <link rel="icon" href="magpro-192.png">
 <link rel="manifest" href="magpro.webmanifest">
 <script>
@@ -147,7 +147,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
 </head>
 <body>
 <script>/* s289: uygulama ekranın tamamını kaplayınca saat / pil yazısı başlığın üstüne biniyordu */(function(){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:env(safe-area-inset-top,0px)";document.body.appendChild(d);function o(){var tam=innerHeight>=screen.height-2&&!document.fullscreenElement&&/Android/.test(navigator.userAgent);document.documentElement.style.setProperty("--ust",tam&&d.offsetHeight<24?"36px":"env(safe-area-inset-top,0px)")}o();addEventListener("resize",o);document.addEventListener("fullscreenchange",o)})()</script>
-<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 31</span><button class="yuv asB" style="width:34px;height:34px;font-size:15px;margin-left:auto" aria-label="Asistan">?</button><a style="margin:0" href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a style="margin:0" href="index.html">⌂ Menü</a></div>
+<div id="bas"><b>MAGPRO</b><small>gibi</small><span class="surumNo">Sürüm 32</span><button class="yuv asB" style="width:34px;height:34px;font-size:15px;margin-left:auto" aria-label="Asistan">?</button><a style="margin:0" href="arazi_tarama.html?yil=1" target="_top">📚 Gizli iz</a><a style="margin:0" href="index.html">⌂ Menü</a></div>
 <div id="govde">
 
 
@@ -271,7 +271,7 @@ body.uyTam #bildir{bottom:auto;top:130px}
   <div id="ucY"><div id="uc"></div></div>
   <div class="sat">Z-Scale <input type="range" id="ucZ" min="5" max="300" value="80"><b id="ucZY">0.8×</b></div>
   <div class="sat" id="isoSat">İzo eşik (|µT|) <input type="range" id="ucIso" min="0" max="100" value="40"><b id="ucIsoY"></b></div>
-  <div class="sat" id="d4Sat" style="display:none"><button class="d" id="d4Oyn">▶ Oynat</button>Katman <input type="range" id="d4K" min="0" max="100" value="0"><b id="d4KY"></b></div>
+  <div class="sat" id="d4Sat" style="display:none"><button class="d" id="d4Oyn">▶ Oynat</button>Katman <input type="range" id="d4K" min="0" max="100" value="70"><b id="d4KY"></b></div>
   <div class="not" id="ucBilgi"></div></div>
 </div>
 
@@ -349,9 +349,9 @@ body.uyTam #bildir{bottom:auto;top:130px}
  <h4>Çekim modları</h4><ul><li><b>Grid (Adım):</b> Yan hat (X) ve ileri adım (Y) sayısını girin. Manuel'de her adımda ÖRNEK AL'a basılır; Otomatik'te belirlenen saniyede bir kendisi kaydeder.</li><li><b>Ölçekli Saha:</b> X genişlik, Y uzunluk ve hat sayısı girilir; hat boyunca yürürken saniyede Hz kadar örnek alınır, hat bitince SONRAKİ HAT. Her hat seçilen adım aralığına göre eşit noktalara bölünür.</li><li><b>Sürekli Logger:</b> Süreye bağlı çekim; HAT DÖNÜŞÜ ile yeni hatta geçilir.</li><li><b>Uydu haritası:</b> Çekim alanı uydu fotoğrafının üzerinde durur, ölçtükçe hücreler orada boyanır. Alan kendiliğinden bulunduğunuz yere oturur; 🧭 ile bakış yönünü seçin (güneye bakarak = kuzey arkada, kuzeye bakarak = güney arkada, doğu, batı, pusula). 3D düğmesi ölçümleri haritanın üstünde sütun olarak yükseltir. ▭ ile parmakla çizebilir, haritaya dokunarak başlangıç köşesini koyabilir, Yön ile çevirebilirsiniz.</li><li><b>GPS Logger:</b> Her örnek GPS konumuyla kaydedilir; bitince metrik ızgaraya çevrilir.</li><li>Zigzag (S): hat bitince yandaki hattan geri dönülür. Paralel (P): her hat aynı uçtan aynı yöne yürünür. ⇅ İki yön: aynı hat önce gidiş, sonra dönüş ölçülür, ikisinin ortalaması alınır.</li></ul>
  <h4>Yönler (kuzey / güney)</h4><p>Çekim ve analiz haritalarının kenarında KUZEY, DOĞU, GÜNEY, BATI hep yazar; haritayı parmakla çevirince yazılar da gerçek yöne kayar. Çekim başlarken telefonun pusulası seçilen yöne uymuyorsa program sorar. Eski bir çekimde yön yanlışsa ANALİZ haritasının altındaki yön düğmesine dokunun.</p>
  <h4>Canlı şelale</h4><p>🏠 MENÜ → CANLI TARAMA. Ölçülen değer renk olarak akar; ⏺ ile bir hattı kaydedersiniz, bitince gerçek uzunluğu yazarsanız metreler düzelir. 📂 KAYIT OKUYUCU'da hatları açar, yan yana hatları tek haritada birleştirirsiniz.</p>
- <h4>AR PHOTO-GRID</h4><p>MAGPRO 7 uygulaması gerekir. Kamerayı yere gezdirin → ZEMİNİ KİLİTLE → TARAMAYI BAŞLAT → şerit boyunca yürüyün → kırmızı kare sonraki hattın başıdır. Soldan ya da sağdan başlayabilirsin. Bitince ısı haritası zeminin üstünde görünür; 💾 İSİM YAZ, KAYDET ile ad ve not yazarsın. Kayıtlar ARŞİV sekmesindedir.</p>
+ <h4>AR PHOTO-GRID</h4><p>MAGPRO 8 uygulaması gerekir. Kamerayı yere gezdirin → ZEMİNİ KİLİTLE → TARAMAYI BAŞLAT → şerit boyunca yürüyün → kırmızı kare sonraki hattın başıdır. Soldan ya da sağdan başlayabilirsin. Bitince ısı haritası zeminin üstünde görünür; 💾 İSİM YAZ, KAYDET ile ad ve not yazarsın. Kayıtlar ARŞİV sekmesindedir.</p>
  <h4>📍 Yeri ve resimleri</h4><p>ARŞİV'de her kaydın başındaki yeşil düğme. Çekimin uydudaki yeri, uzaklığın ve yönü, 🧭 yol tarifi, yerin fotoğrafları, 2D, 3D ve 4D resimleri tek ekranda açılır. AR'da 📸 ile fotoğraf çekersin; eski kayıtlara ➕ GALERİDEN RESİM EKLE ile eklersin. Arazide internet yoksa evdeyken bir kez aç, uydu resmi telefonda kalır. 💾 YEDEKLE fotoğrafları da alır.</p>
- <h4>PC yayın</h4><p>MAGPRO 7 uygulaması gerekir. Telefon ve bilgisayar aynı Wi-Fi'de olsun; telefonda çıkan adresi bilgisayarın tarayıcısına yazıp kodu girin.</p>
+ <h4>PC yayın</h4><p>MAGPRO 8 uygulaması gerekir. Telefon ve bilgisayar aynı Wi-Fi'de olsun; telefonda çıkan adresi bilgisayarın tarayıcısına yazıp kodu girin.</p>
  <h4>4D kesit</h4><p>3D sekmesi → 🧊 4D KESİT. X-CUT, Y-CUT, Z-CUT kesitleri gezdirir. Hacim, ölçülen haritanın o derinlikteki bir kaynağa uyumunu (%) gösterir.</p>
  <h4>Tuşlar / Bluetooth kumanda</h4><p>Boşluk, Enter ya da kumanda düğmesi: örnek al / sonraki hat. S başlat, Q duraklat, T sıfırla, R kaydet.</p>
  <h4>Uydu analizi</h4><p>UYDU sekmesinde haritaya uzun basın: analizler, hedef, kayıtlı nokta ve 🧲 BURADA MANYETİK ÇEKİM. Uydu analizinin izleri çekim haritasında da görünür; çekiminizin sonucu da UYDU haritasında görünür.</p>
@@ -381,9 +381,9 @@ body.uyTam #bildir{bottom:auto;top:130px}
 <div id="mod"><div id="modK"></div></div>
 <div id="rapor"></div>
 <script src="qrcode.js"></script>
-<script src="magpro_gibi.js?v=306"></script>
+<script src="magpro_gibi.js?v=307"></script>
 <script src="magpro_uydu.js?v=291"></script>
-<script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script><script src="magpro_hesap.js?v=291"></script><script src="magpro_ek.js?v=306"></script><script src="magpro_yer.js?v=306"></script>
+<script src="wmm.js?v=225"></script><script src="proton_bag.js?v=225"></script><script src="magpro_hesap.js?v=291"></script><script src="magpro_ek.js?v=307"></script><script src="magpro_yer.js?v=307"></script>
 <script src="yeni.js" defer></script><script src="basla.js" data-b="bBas" data-alt="#sekme"></script>
 </body>
 </html>

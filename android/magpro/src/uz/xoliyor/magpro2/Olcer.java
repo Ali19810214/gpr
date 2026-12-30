@@ -20,8 +20,8 @@ final class Olcer implements SensorEventListener, Sunucu.Kaynak {
     public void onSensorChanged(SensorEvent e) { float x = e.values[0], y = e.values[1], z = e.values[2]; Dinle d = dinle; if (d != null) d.olcum(x, y, z); sunucu.olcum(x, y, z); }
     public void onAccuracyChanged(Sensor s, int a) { }
 
-    // siteden inen yeni AR / bilgisayar ekranı varsa o, yoksa uygulamanın içindeki
-    static final Set<String> YENI = new HashSet<String>(Arrays.asList("magpro_ar.html", "magpro_ar.js", "magpro_pc.html", "magpro_pc.js", "magpro_hesap.js"));
+    // siteden inen yeni ekran (8: ana ekran da) varsa o; internet yokken bununla açılır, yoksa uygulamanın içindeki
+    static final Set<String> YENI = new HashSet<String>(Arrays.asList("magpro_ar.html", "magpro_ar.js", "magpro_pc.html", "magpro_pc.js", "magpro_hesap.js", "magpro_gibi.html", "magpro_gibi.js", "magpro_uydu.js", "magpro_ek.js", "magpro_yer.js"));
     private File yeniYer() { return new File(c.getFilesDir(), "yeni_" + MainActivity.SURUM); }
     void dosyaKoy(String ad, String metin) throws IOException { if (!YENI.contains(ad) || metin.length() < 200 || metin.length() > 500000) return; File k = yeniYer(); k.mkdirs(); File g = new File(k, ad + ".tmp"); FileOutputStream o = new FileOutputStream(g); o.write(metin.getBytes("UTF-8")); o.close(); g.renameTo(new File(k, ad)); }
     public InputStream dosya(String ad) throws IOException { File f = new File(yeniYer(), ad); if (YENI.contains(ad) && f.exists()) return new FileInputStream(f); try { return c.getAssets().open(ad, AssetManager.ACCESS_STREAMING); } catch (IOException e) { return null; } }

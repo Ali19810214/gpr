@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s307 (30.12.2026): MAGPRO 32 + AR 4 + MAGPRO.apk 8 — 3D / 4D renkleri, hat yönüne dönünce başlar, tam alan fotoğrafı, internetsiz kopya.
 // s306 (29.12.2026): MAGPRO 31 + AR 3 — YERİ VE RESİMLERİ (konum, uydu, fotoğraf, 2D / 3D / 4D).
 // s305 (29.12.2026): MAGPRO 30 + AR 2 — isim yazıp kaydetme, soldan / sağdan başlama, ARŞİV sekmesi öne alındı.
 // s304 (29.12.2026): GPR OTOMATİK 84 — hat uçları sayılmaz, GENİŞ iz, desen denetimi (gerçek çekimle denendi).
