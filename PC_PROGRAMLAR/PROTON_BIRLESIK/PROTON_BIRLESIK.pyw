@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B3.7 (30.12.2026): basla beklemez.
 surum B3.6 (30.12.2026): termal cekim kaydedilir; gunluge satir uzunlugu yazilir.
 surum B3.5 (30.12.2026): TEPEGOZ BIRLESIK ayri program (ayni kopru, --tepegoz, port 8771); egim isareti duzeldi.
 surum B3.4 (30.12.2026): orijinal Kure gorunusu (ic mekan, tam boyama, 5 renk, tasinabilir ayar penceresi), lidar cihazdan okunur.
@@ -30,7 +31,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B3.6"
+SURUM = "B3.7"
 CMD_START = b"*start\r\n\x00*"
 CMD_STOP = b"*stop\r\n\x00*"
 

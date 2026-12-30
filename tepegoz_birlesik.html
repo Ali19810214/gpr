@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.35</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.36</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.35</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.36</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.35";
+const SURUM = "4.36";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -519,6 +519,7 @@ function isle(t, p) {
   const ham = {}, temiz = {}, hamd = {}, doymus = [];
   if (p.length === 15) for (const k of KAN) { const v = p[k - 1]; ham[k] = v; temiz[k] = IS.hazir ? v - model(k, p) : 0; hamd[k] = IS.hazir ? v - IS.ofsetHam[k] : 0; if (Math.abs(v) >= DOYMA) doymus.push(k); }
   if (typeof MAGKAL !== "undefined" && p.length >= 9) { if (MAGKAL.on) magKalEkle(p); else magKalOtoEkle(p); }
+  if (p.length === 15) { const H = IS.halka = IS.halka || []; H.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]); if (H.length > 45) H.shift(); IS.halkaT = t; }   // 4.36: son ~2 sn: çekim beklemeden sıfırlanır
   if (IS.kalib && p.length === 15) IS.kalib.push([p[6], p[7], p[8], a.egim, a.yana, ...KAN.map(k => p[k - 1])]); if (IS.kalib) (IS.kalibGyro = IS.kalibGyro || []).push(gyro);
   const s = {t, p, egim: a.egim, yana: a.yana, yon: a.yon, ham_yon: a.ham, gyro, temiz, hamd, doymus, manyetik: p.length === 15};
   s.uzaklik = s.egim < -1 ? AY.yuk / Math.tan(rad(-s.egim)) : null;
@@ -1047,6 +1048,7 @@ function cekimBaslat() {
     if (c && c !== s) { const b = document.querySelector(`#modlar button[data-mod="${c}"]`), g = document.querySelector(`.tgMod button[data-m="${c}"]`); (g || b).click(); document.body.classList.toggle("termalMod", c === "Termal"); uyar(`Cihaz ${c.toUpperCase()} modunda: ekran da ${c} yapıldı`, 4); } }
   const TRM = document.body.classList.contains("termalMod");
   if (!IS.son && !DENEME && !(TRM && TER.son)) { uyar(TRM ? "Termal veri gelmiyor: cihazda TERMAL SENSOR ekranını aç" : "Önce Proton'a bağlan (Menü → Bağlan)"); return; }
+  if (!TRM && !DENEME && (!IS.hazir || Date.now() - IS.sifirT > 600000) && IS.halka && IS.halka.length >= 20 && performance.now() / 1000 - IS.halkaT < 2) { IS.kalib = IS.halka.slice(); IS.kalibGyro = []; sabitBas = null; kalibBitir(false); }   // 4.36: 2,3 sn bekletmez
   if (!asistanKontrol()) return;   // 3.1: Tarama Asistanı (7 hata)
   if (!IS.hazir && !TRM) { uyar("Önce sıfır alınıyor: cihazı 2 sn sabit tut"); sifirla(); setTimeout(cekimBaslat, 2300); return; }
   if (!TRM && Date.now() - IS.sifirT > 600000) { uyar("Sıfır 10 dk'dan eski: 2 sn sabit tut"); sifirla(); setTimeout(() => { IS.sifirT = Date.now(); cekimBaslat(); }, 2300); return; }
@@ -3009,7 +3011,8 @@ function pvVeri() {  // KÜRE+ 3.0: cihazın GERÇEK değerleri (sayılar uydurm
     if (hucre.length > 2500) { const B = new Map(); for (const [a, e, v] of hucre) { const k = ((a / 2) | 0) * 100 + ((e + 90) / 2 | 0); const b = B.get(k); if (b) { b[0] += a; b[1] += e; b[2] += v; b[3]++; } else B.set(k, [a, e, v, 1]); }
       hucre = [...B.values()].map(b => [b[0] / b[3], b[1] / b[3], b[2] / b[3]]); }
     const C = new Float32Array(hucre.length * 4); hucre.forEach(([a, e, v], k) => { const ar = rad(a), er = rad(e); C.set([Math.sin(ar) * Math.cos(er), Math.sin(er), Math.cos(ar) * Math.cos(er), v], k * 4); });
-    const idwP = [C, AY.idwGuc || 3, AY.idwYum ?? 2, med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)]; R = typeof idwAl === "function" ? idwAl(...idwP) : pvIDW(...idwP);   /* 4.21: Güç = IDW üssü, Yumuşat = IDW yumuşatma (orijinal) */
+    const TRMd = document.body.classList.contains("termalMod"), ortD = hucre.reduce((s, h) => s + h[2], 0) / hucre.length;   /* 4.36: boş yer = renk zeminiyle aynı değer (önce ortancaydı: zemin sararıyordu) */
+    const idwP = [C, AY.idwGuc || 3, (AY.idwYum ?? 2) * (TRMd ? 1 : .5), (TRMd ? terOrjModu() : orjModu()) ? ortD : med(hucre.map(h => h[2])), Math.pow(rad(AY.idwSol || 9), 2)]; R = typeof idwAl === "function" ? idwAl(...idwP) : pvIDW(...idwP);   /* 4.21: Güç = IDW üssü, Yumuşat = IDW yumuşatma (orijinal) */
     let ust = -90; for (const h of HUC.values()) if (h.e > ust) ust = h.e; ust = AY.ortam === "İç" ? 90 : Math.max(0, ust + 1); PV.cov = new Float32Array(W * H); for (let y = 0; y < H; y++) PV.cov.fill(Math.max(0, Math.min(1, 1 - (y - 89.5 - ust) / 4)), y * W, y * W + W);   /* 4.21: taranmayan gökyüzü boyanmaz (orijinal) */
   } else {  // tarama sırasında: sadece ölçülen hücreler, az yumuşatma (net)
     const sg = 0.8 * (AY.yum >= 0 ? AY.yum : 1.25) / 1.25, bv = bulanik(raw, sg), bw = bulanik(w, sg); R = new Float32Array(W * H); for (let i = 0; i < R.length; i++) R[i] = bw[i] > 1e-4 ? bv[i] / bw[i] : 0; PV.cov = bulanik(w, 0.9); }
@@ -3350,9 +3353,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.35"></script>
-<script src="cift.js?v=4.35"></script>
-<script src="kure3d.js?v=4.35"></script>
+<script src="kerteriz.js?v=4.36"></script>
+<script src="cift.js?v=4.36"></script>
+<script src="kure3d.js?v=4.36"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

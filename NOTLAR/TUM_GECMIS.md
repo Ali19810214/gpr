@@ -1268,3 +1268,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 34586: "iki yuvarlak çıkıyor". Son çekimler 38°×9° ve 28°×5° (tek çizgi); orijinal goz 1 149°×20° zikzak. tamDeger: yumuşatma 0,8°, renk 9° dışında zemine döner.
 - 22:55 gerçek canlı manyetik çekim B3.5 ile doğru: eğim -17°, 5,1 m, lidar 1,62–2,64 m.
 - Uçtan uca deneme betiği: sahte seri port + gerçek köprü + tıklama (73 / 76 / 79 sayı, manyetik). GERÇEK CİHAZLA TERMAL KAYIT HENÜZ GÖRÜLMEDİ.
+
+## s317 (30.12.2026 23:10) — KÜRE+ 4.36, PROTON BİRLEŞİK B3.7, TEPEGÖZ T1.2
+- 34587 (KÜRE+ 4.34): "yeni çekim başlayınca kasıyor, 2–3 saniye sonra geliyor" → başlatmada sıfır alma bekleniyordu (sallanınca tekrar tekrar). Şimdi son ~2 sn'lik satırlarla (IS.halka / ISL.halka) anında alınır: 4,8 → 0,3 sn (4 kat yavaşlatılmış tarayıcıda).
+- Durdurunca zemin sarı: boş yer ORTANCA ile dolduruluyor, renk ORTALAMAya göreydi → ikisi de ortalama.
+- 34588 = 34586'nın aynısı.
