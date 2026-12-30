@@ -1196,3 +1196,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - İstek: "ekranda hiçbir şey gözükmüyor, 4-5 tanesini bir kutuya koy, açınca açılsın; başlat durdur kalsın". Ayarlar 5 kutuya TAŞINDI (silinen yok), üstte KAYIT / İZLE / DUR + hat + metre. Çekerken 5D ve kesit kartı gizli, radar tam genişlik. Menü iki satır olunca görünüm çubuğu altında kalmıyor.
 - Hata: canlı çekimde alt ekran cetveli üstün yarısıydı (10 m / 5 m), DURDUR'dan sonra alt ekran yeniden çizilmiyordu. Artık metre ve cetvel eşit.
 - Deneme: Chrome'da 30.12 20:15 gerçek y1 izleri. GERÇEK CİHAZLA CANLI DENENMEDİ. Alfa'ya kuruldu, HP'ye kurulmadı.
+
+## s310 (30.12.2026) — KÜRE+ 4.29, PROTON BİRLEŞİK B3.1
+- Alfa ekran fotoğrafı (20:42): KÜRE+ 4.28 kendiliğinden inmiş, gerçek kayıtla açılıyor (17 hedef). Kullanıcı: "sadece metal" seçince yalnız en güçlü kalsın, öbür yazılar silinsin → Göster: En güçlü / Hepsi (tur değişince kendiliğinden; |n| ≥ 0,72 = kütlesi çizilen).
+- HATA düzeltildi: derinlik süzülmüş değerlerin aralığıyla hesaplanıyordu; "sadece metal" eksileri 0 yapınca en güçlü hep ≈ toprak katsayısı (Hava 25 m) çıkıyordu. Artık hep süzülmemiş değer (sahne, tgDerin, hamHucre). Uzaklık ≥ 100 m (ufka bakış) "ufukta" yazar.
+- PROTON BİRLEŞİK B3.1: program_guncelle() siteden kendini yeniler (B3.0'dan yerel sunucuyla denendi). İlk kurulum: araclar/kur_yap.py → PROTON_BIRLESIK_KUR.pyw (çift tık; Windows'ta DENENMEDİ, dosya kopyalama Linux'ta denendi).
+- TOPRAK DİRENÇ'te sürüm numarası VARMIŞ (const VER); denetim aracı tanımıyordu, düzeltildi.
+- Bu sohbet Alfa'ya bağlanamadı; B3.1 kurulumu kullanıcıda.

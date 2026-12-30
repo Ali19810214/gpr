@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.28</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.29</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.28</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.29</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.28";
+const SURUM = "4.29";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -1085,7 +1085,7 @@ function sonucYaz() {
     h += `<div class="an"><b>${i + 1}. ${a.isaret > 0 ? "ARTI (kırmızı)" : "EKSİ (mavi)"}</b> · ${a.kat.toFixed(1)} kat <span class="rozet" style="background:${guv[1]}">${guv[0]}</span><br>
     Yön: <b>${a.yon}° ${YON_UZUN[yonAdi(a.yon)]}</b> · Eğim ${a.egim}°<br>
     Uzaklık (IMU/Gyro): <b>${a.uzaklik ? "≈ " + a.uzaklik.toFixed(1) + " m" : (a.egim >= 0 ? "ufkun üstü (" + (AY.ortam === "İç" ? "duvar/tavan" : "yerde değil") + ")" : "çok yakın / altında")}</b><br>
-    Yanında ters işaretli leke: <b>${a.ciftKutup ? "var" : "yok"}</b> · Tablo <b>${tabloSayi(a.kat).toFixed(0)}</b> · ${tabloAd(a.kat)}${tgDerin(a.kat) !== null ? ` · Derinlik (Tepegöz, ${tgZemin()}): <b>${mcm(tgDerin(a.kat))}</b>` : ""}</div>`;
+    Yanında ters işaretli leke: <b>${a.ciftKutup ? "var" : "yok"}</b> · Tablo <b>${tabloSayi(a.kat).toFixed(0)}</b> · ${tabloAd(a.kat)}${tgDerin(a.kat * a.isaret, a.yon, a.egim) !== null ? ` · Derinlik (Tepegöz, ${tgZemin()}): <b>${mcm(tgDerin(a.kat * a.isaret, a.yon, a.egim))}</b>` : ""}</div>`;
   });
   h += ``;
   el.innerHTML = h;
@@ -2362,9 +2362,12 @@ const TG_TAVAN = 2.0;  // orijinal derinlik tavan çarpanı
 const TG_ESKI = {"Toprak": "Kazılıp Kapatılmış Toprak", "Tuzlu": "Tuzlu Su", "Taş": "Granit"};
 function tgZemin() { const z = TG_ESKI[AY.zemin] || AY.zemin || "Hava"; return TG_ZEMIN[z] ? z : "Hava"; }
 // Tepegöz derinliği (orijinal formül): |değer − toprak seviyesi| × katsayı / (dmax − dmin)
-function tgDerin(hv) {
+// 4.29: arazi süzgeci (sadece metal, zemin…) derinliği DEĞİŞTİRMEZ: hesap hep cihazın süzülmemiş değeriyle (yon, egim = bakılan yer)
+function hamHucre(yon, egim) { let en = null, ed = 9; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const d = i * i + j * j, h = d < ed ? HUC.get((Math.round(yon) + i + 720) % 360 * 1000 + Math.round(egim) + j + 90) : null; if (h) { en = h; ed = d; } } return en; }
+function tgDerin(hv, yon, egim) {
   if (hv === null || hv === undefined || !HUC.size) return null; const g = gMax(), a = [];
-  for (const h of HUC.values()) a.push(hd(h) / g);
+  if (FILT_ON && yon != null) { const h = hamHucre(yon, egim); if (h) hv = hucreDeger(h.v) / g; }
+  for (const h of HUC.values()) a.push(hucreDeger(h.v) / g);
   if (a.length < 3) return null; a.sort((x, y) => x - y);
   // KÜRE+ 3.9: orijinal elic_depth birebir: zemin = yazılı hücrelerin ORTALAMASI (medyan değil), tavan = katsayı × 2 (PC _max_depth_multiplier 2.0)
   let top = 0; for (const x of a) top += x; const dmin = a[0], dmax = a[a.length - 1], zemin = top / a.length, ar = dmax - dmin; if (!(ar > 0)) return null;
@@ -2378,7 +2381,7 @@ function secimBilgi() {
   const uz = s.egim < -0.5 ? AY.yuk / Math.tan(rad(-s.egim)) : null, lidar = en && en.p && en.p.length === 15 ? en.p[10] : 0;
   const gps = (VERI.find(v => v.gps) || {}).gps || GPS, kon = gps && uz ? hedefKonum(gps.lat, gps.lon, s.yon, uz) : null;
   const og = (AY.derinOgret || {})[tgZemin()];
-  return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, tg: tgDerin(hv), ogretildi: !!og, olculdu: ed <= 2};
+  return {yon: s.yon, egim: s.egim, hv, uz, lidar, kon, derin: uz && og ? uz * og : null, tg: tgDerin(hv, s.yon, s.egim), ogretildi: !!og, olculdu: ed <= 2};
 }
 function secimCiz(ctx, Wc, Hc, az0, gen, el1, kk) {
   const b = secimBilgi(); if (!b) return;
@@ -3064,7 +3067,7 @@ function pvCiz(cv) {
   const s = IS.son, egim = kam.pitch, mes = typeof tgMesafe === "function" ? tgMesafe(egim) : null;
   const sat = [["IMU/Gyro Mesafe", mes == null ? "—" : mes >= 999 ? "∞" : mes.toFixed(2) + " m"]];
   if (s && s.p && s.p.length === 15 && s.p[11] > 0 && kam.canli) sat.push(["Lidar", (s.p[11] / 100).toFixed(2) + " m"]);
-  const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const dr = tgDerin(hv); if (dr !== null) sat.push(["Derinlik", dr.toFixed(2) + " m"]); }
+  const hv = pvDeger(kam.yaw, kam.pitch); if (hv !== null) { const dr = tgDerin(hv, kam.yaw, kam.pitch); if (dr !== null) sat.push(["Derinlik", dr.toFixed(2) + " m"]); }
   ctx.font = `${Math.round(13 * kk)}px system-ui`; const bw = 230 * kk, bh = (12 + sat.length * 22) * kk, bx = cx + a + 18 * kk, by = cyy - 26 * kk;
   ctx.fillStyle = "rgba(12,20,30,.86)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(bx, by, bw, bh, 9 * kk) : ctx.rect(bx, by, bw, bh); ctx.fill();
   ctx.strokeStyle = "#5fffcd"; ctx.lineWidth = 1.4 * kk; ctx.beginPath(); ctx.moveTo(bx + 10 * kk, by + 1); ctx.lineTo(bx + bw - 10 * kk, by + 1); ctx.stroke();
@@ -3130,7 +3133,7 @@ function tgNoktalar() {   // her ölçülen hücre: yön, yerdeki uzaklık, ger�
 function tgHedefler() {   // en güçlü + ve − yerler (gerçek değer), derinlik ve uzaklıkla
   if (!SON_AN.length && HUC.size) SON_AN = anomaliler(); const g = gMax();
   return SON_AN.slice(0, 8).map((a, i) => { const h = HUC.get(a.yon * 1000 + (Math.round(a.egim) + 90)); const v = h ? hd(h) : a.isaret * a.kat * g;
-    const dr = tgDerin(v / g); return {no: i + 1, a: a.yon, e: a.egim, d: tgMesafe(a.egim), isaret: a.isaret, v, derin: dr}; });
+    const dr = tgDerin(v / g, a.yon, a.egim); return {no: i + 1, a: a.yon, e: a.egim, d: tgMesafe(a.egim), isaret: a.isaret, v, derin: dr}; });
 }
 function tgSonarCiz(cv) {
   const ctx = cv.getContext("2d"), Wc = cv.width, Hc = cv.height, k = EKRAN_KAT;
@@ -3333,9 +3336,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.28"></script>
-<script src="cift.js?v=4.28"></script>
-<script src="kure3d.js?v=4.28"></script>
+<script src="kerteriz.js?v=4.29"></script>
+<script src="cift.js?v=4.29"></script>
+<script src="kure3d.js?v=4.29"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

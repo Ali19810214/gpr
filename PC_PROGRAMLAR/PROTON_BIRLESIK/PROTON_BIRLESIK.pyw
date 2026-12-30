@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
 PROTON BIRLESIK - kopru (bilgisayar)
+surum B3.1 (30.12.2026): PROGRAM KENDISI YENILENIR: internet varsa yeni surum siteden iner (eskisi SURUMLER klasorunde kalir), sonraki acilista gelir.
 surum B3.0 (30.12.2026): 3D haritada butun hedefler numarali ve metreli; KURE+ 4.28.
 surum B2.9 (29.12.2026): HP B2.8 (termal, uydu karosu) + Alfa B2.8 (KURE+, yapay veri yok) birlesti.
 surum B2.8 HP (15.12.2026): baglaninca cihaza "*start\r\n\0*", kapanirken "*stop\r\n\0*" yazilir (orijinal Tepe Goz / Proton Kure gibi; termal akis bununla baslar). 4 sn veri gelmezse *start tekrar.
@@ -25,7 +26,7 @@ surum 1.5 (26.11.2026): kaydederken Windows klasor secme penceresi (/api/klasor_
 surum 1.6 (26.11.2026): port ayirma: Proton yalniz Bluetooth GIDEN portlarda aranir (GPR kablosu/USB, GPS portu,
   gelen portlar ve sanal portlar hic acilmaz); kayitli port kaybolursa/numarasi degisirse kendisi bulur ve kaydeder
 """
-SURUM = "B3.0"
+SURUM = "B3.1"
 CMD_START = b"*start\r\n\x00*"
 CMD_STOP = b"*stop\r\n\x00*"
 
@@ -826,6 +827,49 @@ def kure_surum(metin):
     m = re.search(r'const SURUM = "([\d.]+)"', metin)
     return tuple(int(x) for x in m.group(1).split(".")) if m else (0,)
 
+PROGRAM_SITE = KURE_SITE + "PC_PROGRAMLAR/PROTON_BIRLESIK/"
+PROGRAM_DOSYALAR = ("PROTON_KAPAT.pyw", "kopru_pc.js", "PROTON_BIRLESIK.html", "PROTON_BIRLESIK.pyw")   # ana dosya en son degisir
+
+def program_surum(metin):
+    import re
+    m = re.search(r'^SURUM = "B([\d.]+)"', metin, re.M)
+    return tuple(int(x) for x in m.group(1).split(".")) if m else (0,)
+
+def program_guncelle():
+    """B3.1: sitede yeni PROTON BIRLESIK varsa indirir. Hepsi saglam inmeden eskisine dokunmaz; kalibrasyon ve cekimlere hic dokunmaz."""
+    import ast, urllib.request
+    try:
+        def indir(ad):
+            q = urllib.request.Request(PROGRAM_SITE + ad + "?t=" + str(int(time.time())), headers={"User-Agent": "ProtonBirlesik"})
+            return urllib.request.urlopen(q, timeout=40).read()
+        ana = indir("PROTON_BIRLESIK.pyw"); yeni = program_surum(ana.decode("utf-8"))
+        eski = program_surum(open(os.path.join(KLASOR, "PROTON_BIRLESIK.pyw"), encoding="utf-8").read())
+        if yeni <= eski:
+            return
+        ad_yeni, ad_eski = ("B" + ".".join(map(str, s)) for s in (yeni, eski))
+        paket = {ad: ana if ad == "PROTON_BIRLESIK.pyw" else indir(ad) for ad in PROGRAM_DOSYALAR}
+        for ad, v in paket.items():
+            m = v.decode("utf-8")
+            if ad.endswith(".pyw"):
+                ast.parse(m)
+            elif ad.endswith(".html") and not (m.rstrip().endswith("</html>") and "PROTON BİRLEŞİK " + ad_yeni in m):
+                raise ValueError("sayfa eksik indi")
+            elif len(v) < 500:
+                raise ValueError("eksik indi: " + ad)
+        yedek = os.path.join(KLASOR, "SURUMLER", ad_eski); os.makedirs(yedek, exist_ok=True)
+        for ad, v in paket.items():
+            y = os.path.join(KLASOR, ad)
+            if os.path.isfile(y):
+                shutil.copy2(y, os.path.join(yedek, ad))
+            with open(y + ".yeni", "wb") as f:
+                f.write(v)
+        for ad in PROGRAM_DOSYALAR:
+            os.replace(os.path.join(KLASOR, ad + ".yeni"), os.path.join(KLASOR, ad))
+        log("PROGRAM guncellendi", ad_eski, "->", ad_yeni)
+        yayinla({"t": "program", "s": ad_yeni})
+    except Exception as e:
+        log("program guncelleme yok:", str(e)[:120])
+
 def kure_guncelle():
     """Sitede yeni KURE+ varsa indirir (internet yoksa sessizce gecer). Hepsi saglam inmeden eskisine dokunmaz."""
     import re, urllib.request
@@ -1137,6 +1181,7 @@ def main():
     # eski PROTON PRO / Proton Cekim (COM3'u tutuyorsa) arkada kapatilir; pencere beklemez
     threading.Thread(target=eskileri_kapat, daemon=True).start()
     threading.Timer(6.0, kure_guncelle).start()
+    threading.Timer(9.0, program_guncelle).start()
     srv.serve_forever()
 
 if __name__ == "__main__":

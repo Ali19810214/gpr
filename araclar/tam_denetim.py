@@ -19,7 +19,7 @@ import re, subprocess, sys, os, glob, tempfile, json
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
 TABAN = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
 def rozet(t):
-    for p in [r'class="(?:surumNo|surum)"[^>]*>[^<]*?([\d.]+)', r'<title>[^<]*Sürüm\s+([\d.]+)', r'<small>v([\d.]+)', r'\bSURUM\s*=\s*["\']([\d.]+)']:
+    for p in [r'class="(?:surumNo|surum)"[^>]*>[^<]*?([\d.]+)', r'<title>[^<]*Sürüm\s+([\d.]+)', r'<small>v([\d.]+)', r'\bSURUM\s*=\s*["\']([\d.]+)', r"\bconst VER='([\d.]+)"]:
         m = re.search(p, t or '')
         if m: return m.group(1)
 def sayi(s): return tuple(int(p) for p in s.split('.'))
