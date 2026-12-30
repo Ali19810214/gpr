@@ -1207,3 +1207,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Canlı alan: ▶ İZLE (S) düğmesi (kaydetmez, durunca deneme ekranda kalır, hat sayılmaz), 📡 GPS yerim + mavi nokta, harita GPS yerinden açılır. Dilim bir kez "Hepsi"ye alındı.
 - Kullanıcı: TEMİZ rozeti gereksiz → kalktı. "Kasıyor" → gizli kesit haritası çekerken çizilmez, cihaz dururken 1 sn'de bir, Canlı alan açıkken alttaki radar 1,5 sn'de bir çizilir. 6 kat yavaşlatılmış Chrome'da 12 sn'de takılma 2,6 sn → 1,4 sn.
 - Deneme gerçek y1 izleriyle, sahte cihaz bağlantısıyla. GERÇEK CİHAZLA ve Alfa'da ÖLÇÜLMEDİ.
+
+## GPR VİZYON 3.59 (30.12.2026)
+- Kullanıcı: "çok kasıyor, kasıp kasıp yürüyor; konumun üzerinde hiçbir şey göstermiyor; cihaz kıpırdamazsa etkilenir mi?"
+- KÖK SEBEP: alt ekran (75 ns) açıkken cihaz her 8 izde bir STOP / pencere / START alıyor. Canlı alanda çekilirken tek pencere (CL.tekPen). İz aralığı tek / çift düzende ayrı saklanır; tek düzen ilk kez 0,7 cm ile başlar → şeritle bir kez 📏 Metre ayarla gerekir.
+- Canlı alan radarı artımlı çizilir, harita seyrek; alttaki ekran çizilmez. 6 kat yavaşlatılmış Chrome, 15 sn: takılma 2,6 sn → 0,4 sn, en uzunu 0,60 → 0,15 sn.
+- Telefon GPS'i varsa alan başlangıçta oraya konur (yaklaşık), BEKLE / DURUYOR yazısı. Gerçek izler + sahte cihaz ile denendi, GERÇEK CİHAZLA DENENMEDİ.
