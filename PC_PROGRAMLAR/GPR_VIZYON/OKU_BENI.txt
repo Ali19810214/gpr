@@ -1,5 +1,6 @@
-GPR VIZYON 3.59 (30.12.2026) - kurulum
+GPR VIZYON 3.60 (30.12.2026) - kurulum
 
+3.60'DA YENI: radara dokununca derinlik ve kac kat guclu oldugu yazar.
 3.59'DA YENI: Canli alan takilmadan akar, GPS bagliysa alan haritaya kendiliginden konur, BEKLE / DURUYOR yazar.
 3.58'DE YENI: Canli alan'da IZLE (S) = yuru, gor, kaydetmez. Harita GPS yerinden acilir. Cekerken daha az kasar.
 3.57'DE YENI: canli cekim ekrani sade: ayarlar 5 acilir kutuda, radar buyuk, ustte KAYIT / IZLE / DUR ve hat + metre yazar.

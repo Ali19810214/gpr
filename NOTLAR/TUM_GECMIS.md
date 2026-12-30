@@ -1218,3 +1218,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Alfa ekranı (20:53): başlıkta hâlâ "PROTON BİRLEŞİK 2.7"; PROTON_BIRLESIK_KUR.pyw Not Defteri'nde açılmış (Alfa'da .pyw Python'a bağlı değil) → PROTON_BIRLESIK_KUR.cmd (araclar/kur_yap.py). Çalışan programın, simgelerin ve Belgeler'in gösterdiği HER kopyayı yeniler. Windows'ta DENENMEDİ.
 - "Göster: En güçlü" düğmesi yanıltıcıydı → Kaç hedef görünsün? 1 / 3 / Hepsi; AY.h3Kac_* içinde saklanır, sadece metal / boşlukta ilk değer 1.
 - 4'ten çok hedefte yazılar iki sütunda; cihazdan giden kesik çizgi yalnız ana / seçili hedefte. Kütle yalnız görünen hedeflerin 9° çevresinde.
+## GPR VİZYON 3.60 (30.12.2026)
+- Kullanıcı 0,9 m / ~3,2 m'deki güçlü yansımayı sordu (evde deneme, kaydedilmedi): fotoğrafta düz, tekrar eden bantlar; tepe yok. İşaretleyici yalnız hiperbol tepesi ve çınlama sütunu işaretler.
+- Dokunulan yerin bilgisi büyük radarda gizliydi → görünür; "kaç kat güçlü" eklendi. Şekil tahmini (düz / tepe) sınandı, gerçek hatta rastgele "tepe" dedi, eklenen hiperbolü bulamadı → konmadı.
