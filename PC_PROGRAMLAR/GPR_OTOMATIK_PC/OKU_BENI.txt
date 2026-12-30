@@ -1,0 +1,11 @@
+﻿GPR OTOMATIK (28.11.2026)
+
+Masaustundeki simgeler:
+  GPR OTOMATIK       -> telefon/bilgisayar HTML programi, tarayicida acilir, internet gerekmez
+  GPR OTOMATIK (PC)  -> Python programi; acilinca cekim klasorunu sorar (.sgy / GR-4 / Proton)
+
+Bu klasordeki dosyalar:
+  GPR_OTOMATIK_TELEFON.html  - telefona da bunu at (Telegram), Chrome ile ac
+  GPR_OTOMATIK.py            - bilgisayar surumu (istersen cekim klasorune kopyalayip VS Code'da Run)
+  BASLAT.bat                 - Python surumunu baslatir
+  gpr_otomatik.ico           - simge

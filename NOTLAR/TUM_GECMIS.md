@@ -1223,3 +1223,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Dokunulan yerin bilgisi büyük radarda gizliydi → görünür; "kaç kat güçlü" eklendi. Şekil tahmini (düz / tepe) sınandı, gerçek hatta rastgele "tepe" dedi, eklenen hiperbolü bulamadı → konmadı.
 
 - 30.12.2026 21:34: PROTON BİRLEŞİK B3.1 Alfa’ya KURULDU ve açıldı (başlık B3.1). Eskisi SURUMLER\B2.8. Arşiv: ARSIV\GPR_ARSIV_311_PROTON_BIRLESIK_B3.1.zip. HP’ye daha konmadı. Alfa’da KÜRE+ 4.30 var. Çekim denenmedi.
+
+- 30.12.2026 21:45: depoda olmayan bilgisayar dosyaları eklendi: GPR_VIZYON (GPR_BASLAT.bat, GPR_PORTU_BOSALT.bat, simgeler, 4D_NORMAL, y4d), GPR_OTOMATIK_PC (GPR_OTOMATIK.py), CLAUDE_KISAYOL_YAP. Alfa Documents\GPR OTOMATIK\GPR_VIZYON 3.49 → 3.60 (eskisi SURUMLER\2026-12-30_oncesi), site kopyası s311. Eski HP bağlı değildi: PROTON BİRLEŞİK B3.1 + GPR VİZYON 3.60 oraya KONACAK.
