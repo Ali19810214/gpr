@@ -1203,3 +1203,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - PROTON BİRLEŞİK B3.1: program_guncelle() siteden kendini yeniler (B3.0'dan yerel sunucuyla denendi). İlk kurulum: araclar/kur_yap.py → PROTON_BIRLESIK_KUR.pyw (çift tık; Windows'ta DENENMEDİ, dosya kopyalama Linux'ta denendi).
 - TOPRAK DİRENÇ'te sürüm numarası VARMIŞ (const VER); denetim aracı tanımıyordu, düzeltildi.
 - Bu sohbet Alfa'ya bağlanamadı; B3.1 kurulumu kullanıcıda.
+## GPR VİZYON 3.58 (30.12.2026)
+- Canlı alan: ▶ İZLE (S) düğmesi (kaydetmez, durunca deneme ekranda kalır, hat sayılmaz), 📡 GPS yerim + mavi nokta, harita GPS yerinden açılır. Dilim bir kez "Hepsi"ye alındı.
+- Kullanıcı: TEMİZ rozeti gereksiz → kalktı. "Kasıyor" → gizli kesit haritası çekerken çizilmez, cihaz dururken 1 sn'de bir, Canlı alan açıkken alttaki radar 1,5 sn'de bir çizilir. 6 kat yavaşlatılmış Chrome'da 12 sn'de takılma 2,6 sn → 1,4 sn.
+- Deneme gerçek y1 izleriyle, sahte cihaz bağlantısıyla. GERÇEK CİHAZLA ve Alfa'da ÖLÇÜLMEDİ.

@@ -1,5 +1,6 @@
-GPR VIZYON 3.57 (30.12.2026) - kurulum
+GPR VIZYON 3.58 (30.12.2026) - kurulum
 
+3.58'DE YENI: Canli alan'da IZLE (S) = yuru, gor, kaydetmez. Harita GPS yerinden acilir. Cekerken daha az kasar.
 3.57'DE YENI: canli cekim ekrani sade: ayarlar 5 acilir kutuda, radar buyuk, ustte KAYIT / IZLE / DUR ve hat + metre yazar.
 3.56'DA YENI: SVD arka plan filtresi ve gri harita duzeltmesi geri geldi (eski HP'den).
 3.55'TE YENI: hat uclari sayilmaz, GENIS iz cercevesi, yanlis desen uyarisi.
