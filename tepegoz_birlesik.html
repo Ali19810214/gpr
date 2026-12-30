@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#0b1730">
-<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.27</title>
+<title>KÜRE+ (Tepegöz birleşik) · Sürüm 4.28</title>
 <link rel="manifest" href="kure.webmanifest"><link rel="icon" href="kure-192.png"><link rel="apple-touch-icon" href="kure-192.png">
 <style>
 :root{--bg:#0b1730;--pan:#122444;--pan2:#18305a;--yesil:#3df5a8;--yazi:#e8eef8;--soluk:#8ea3c2;--kir:#ff3b3b;--mavi:#2f7bff}
@@ -186,7 +186,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 </style>
 </head>
 <body>
-<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.27</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
+<div id="ust"><button id="menuBtn" aria-label="Menü">☰</button><b>KÜRE+</b><span class="surum">KÜRE+ 4.28</span><button id="asistanBtn" onclick="asistanAc()" style="display:none">🎯 Rehber</button><button id="bagDurum">ᛒ Bağlan</button></div>
 <div id="pusula"><canvas id="pusulaC"></canvas></div>
 <div id="modlar"><button data-mod="Manyetik">Manyetik</button><button data-mod="Termal">Termal</button><button data-mod="FSD">FSD</button><button data-mod="Hareket Radarı">Hareket Radarı</button><button data-mod="Tüm Sensörler">Tüm Sensörler</button></div>
 <div id="tgHud" style="position:relative;z-index:15;display:flex;gap:4px;padding:3px 4px;background:rgba(6,10,18,.88);border-bottom:1px solid #22304a;font:700 11px system-ui;pointer-events:auto">
@@ -410,7 +410,7 @@ body.tg #ana #ekKure.bos #dunya{display:block}
 
 <script>
 "use strict";
-const SURUM = "4.26";
+const SURUM = "4.28";
 // 2.2: programda bir hata olursa kaybolmasın; Bağlantı Testi'nde ve kayıtta görünsün
 let HATALAR = [];
 addEventListener("error", e => { try { HATALAR.push((e.message || "?") + " · satır " + (e.lineno || "?")); if (HATALAR.length > 20) HATALAR.shift(); localStorage.setItem("proton_hata", JSON.stringify(HATALAR.slice(-5))); } catch (x) {} });
@@ -679,14 +679,19 @@ function kureHesap() {
   KUREDATA = {V, Vk, cov, w, list, g};
   return KUREDATA;
 }
+// 4.28: güçlü bir lekenin YAMACI ayrı yer sayılmaz. Aradaki yolda sinyal en az 1 kat (ve %10) düşüp yeniden yükseliyorsa ayrı yerdir.
+function yamac(h, v, o) { const s = Math.sign(v), da = fark(h.a, o.h.a), de = o.h.e - h.e, n = Math.ceil(Math.hypot(da, de)); if (s !== Math.sign(o.v) || n > 45) return false;
+  const V = KUREDATA.V, al = (a, e) => s * V[(Math.round(e) + 90) * W + ((Math.round(a) % 360) + 360) % 360], y = fark(h.a + 1, h.a) > 0 ? -1 : 1; let ben = al(h.a, h.e), dip = ben; for (let i = 1; i < n; i++) dip = Math.min(dip, al(h.a + y * da * i / n, h.e + de * i / n)); return ben - dip < Math.max(1, .1 * ben); }
+// 4.28: komşu yönlerde hiç izi olmayan tek hücrelik sıçrama hedef sayılmaz (en az 3 komşu ölçülmüşse bakılır)
+function destekli(h, v) { let t = 0, n = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) { const k = HUC.get((h.a + i + 360) % 360 * 1000 + h.e + j + 90); if (k) { t += hd(k); n++; } } return n < 3 || t / n * Math.sign(v) >= .2 * Math.abs(v) * gMax(); }
 function anomaliler() {
   if (AY.gosterim === "ham") return [];   // ham görünümde çevirme etkisi de içinde: yer listesi çıkarılmaz
   if (!KUREDATA) kureHesap();
   const E = esik(), L = KUREDATA.list.slice().sort((a, b) => b[2] - a[2]), sec = [];
   const icTaban = AY.ortam === "İç" && L.length ? med(L.map(x => x[2])) : 0;
   for (const [h, v, av] of L) {
-    if (av - icTaban < E || sec.length >= 14) break;
-    if (sec.every(o => Math.hypot(fark(h.a, o.h.a), h.e - o.h.e) >= (Math.sign(o.v) === Math.sign(v) ? 5 : 3))) sec.push({h, v, kat: av - icTaban});   // aynı işaret 5°, ters işaret 3° içinde tek yer
+    if (av - icTaban < E || sec.length >= 40) break;   // 4.28: önceden 14 yerde kesiliyordu
+    if (sec.every(o => Math.hypot(fark(h.a, o.h.a), h.e - o.h.e) >= (Math.sign(o.v) === Math.sign(v) ? 5 : 3)) && destekli(h, v) && !sec.some(o => yamac(h, v, o))) sec.push({h, v, kat: av - icTaban});   // aynı işaret 5°, ters işaret 3° içinde tek yer
   }
   return sec.map(o => {
     // işaret: o hücre ve komşularındaki en güçlü işaretli değer; çift kutup: 5 derece içinde ters işaretli güçlü leke var mı
@@ -1301,7 +1306,7 @@ ${VERI.length && VERI[0].deneme ? "\n!!! BU KAYIT DENEME MODUNDA ÜRETİLDİ –
   dosyalar.push({ad: "1_PROTON_KURE.png", veri: await canvasPng((c, k) => { const g = Object.assign({}, GOR); GOR.oto = false; GOR.merkez = m; kureCiz(c, k); Object.assign(GOR, g); }, 1600, 800)});
   dosyalar.push({ad: "2_SONAR.png", veri: await canvasPng((c, k) => sonarCiz(c, k), 1200, 800)});
   dosyalar.push({ad: "3_3D_KURE.png", veri: await canvasPng((c, k) => kure3Ciz(c, k), 1000, 1000)});
-  dosyalar.push({ad: "4_3D_HARITA.png", veri: await canvasPng((c, k) => h3Ciz(c, k), 1200, 900)});
+  dosyalar.push({ad: "4_3D_HARITA.png", veri: await canvasPng((c, k) => h3Ciz(c, k), 2200, 1400)});
   dosyalar.push({ad: "ham_veri_cihazdan.txt", veri: new TextEncoder().encode(HAM.map(x => `${x[0].toFixed(3)}\t${x[1]}`).join("\n"))});
   if (TER.kayit.length) dosyalar.push({ad: "termal_cekim.csv", veri: new TextEncoder().encode("zaman;yon;egim;merkez;" + Array.from({length: 64}, (_, i) => "p" + (i + 1)).join(";") + "\n" + TER.kayit.map(f => [f.t.toFixed(3), f.yon === null ? "" : f.yon.toFixed(1), f.egim === null ? "" : f.egim.toFixed(1), f.merkez.toFixed(2), ...f.g.map(x => x.toFixed(2))].join(";")).join("\n"))});
   if (VERI.length > 20) { uyar("Çekim animasyonu hazırlanıyor…", 8); try { const v = await animasyonVideo(); if (v) dosyalar.push({ad: "6_CEKIM_ANIMASYON.webm", veri: new Uint8Array(await v.arrayBuffer())}); } catch (e) {} }
@@ -3328,9 +3333,9 @@ twGoster();
 </script>
 
 
-<script src="kerteriz.js?v=4.26"></script>
-<script src="cift.js?v=4.26"></script>
-<script src="kure3d.js?v=4.26"></script>
+<script src="kerteriz.js?v=4.28"></script>
+<script src="cift.js?v=4.28"></script>
+<script src="kure3d.js?v=4.28"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

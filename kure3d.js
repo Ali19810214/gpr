@@ -1,3 +1,4 @@
+// KÜRE+ 4.28 (s308, 30.12.2026): 3D HARİTADA BÜTÜN HEDEFLER çizgili, numaralı, metreli (kaç m ileride, kaç m derinde).
 // KÜRE+ 4.26 (s302, 28.12.2026): 3D HARİTA orijinal Tepe Göz videosundaki gibi (yer altında kütle, cihaz, derinlik cetveli) ·
 // İNTERPOLASYON sağ üstte küçük pencere, orijinal anlamlarıyla (Eşik / Güç = IDW üssü / Yumuşat) ve ayrı iş parçacığında · orijinal kayıt açma penceresi.
 // Kendi çizimimiz. tepegoz_birlesik.html'den sonra yüklenir.
@@ -160,16 +161,19 @@ panel.innerHTML = `<div id="k3Hed"></div><button id="k3Inc">Veriyi İncele</butt
 const guzel = x => { const p = Math.pow(10, Math.floor(Math.log10(x))); return [1, 2, 5, 10].map(k => k * p).find(v => v >= x * .999); };
 const mt = x => (Math.abs(x) >= 9.95 ? x.toFixed(0) : x.toFixed(1)) + " m";
 function sahne() {
-  const anh = [HUC_SAY, HUC.size, FILT_K, tgZemin(), H3.tum, AY.intEsik || 0, H3.boyut, AY.renk, aktifK().join()].join("|"); if (SAH && SAH.huc === HUC && SAH.k === anh) return SAH;
+  // 4.28: yer listesi hep güncel (tarama sürerken saniyede bir; süzgeç / ayar / kayıt değişince hemen)
+  const anK = [HUC.size, HUC_SAY, FILT_K, AY.gosterim, AY.ortam, AY.esik, AY.yum, CEKIM].join("|"); if (sahne.huc !== HUC || (sahne.anK !== anK && (!CEKIM || Date.now() - sahne.t > 1000))) { sahne.huc = HUC; sahne.anK = anK; sahne.t = Date.now(); sahne.no = (sahne.no || 0) + 1; KUREDATA = null; SON_AN = HUC.size ? anomaliler() : []; }
+  const anh = [sahne.no, HUC_SAY, HUC.size, FILT_K, tgZemin(), H3.tum, AY.intEsik || 0, H3.boyut, AY.renk, aktifK().join()].join("|"); if (SAH && SAH.huc === HUC && SAH.k === anh) return SAH;
   const L = []; let t = 0, mn = Infinity, mx = -Infinity; for (const h of HUC.values()) { const v = hd(h); L.push({a: h.a, e: h.e, v}); t += v; if (v < mn) mn = v; if (v > mx) mx = v; }
   const zem = L.length ? t / L.length : 0, ar = mx - mn, kz = TG_ZEMIN[tgZemin()], es = AY.intEsik || 0;
   for (const c of L) { const s = c.v - zem; c.d = tgMesafe(c.e); c.der = ar > 0 ? Math.min(Math.abs(s) * kz / ar, kz * TG_TAVAN) : 0; c.n = Math.abs(s) < es ? 0 : s >= 0 ? s / Math.max(1e-9, mx - zem) : s / Math.max(1e-9, zem - mn); }
   const yer = L.filter(c => c.d != null && c.d <= 60);   // ufka çok yakın yönlerde uzaklık yüzlerce metreye gider: haritaya sığmaz
-  let P = null, N = null; for (const c of yer) { if (c.n > .3 && (!P || c.n > P.n)) P = c; if (c.n < -.3 && (!N || c.n < N.n)) N = c; }
-  if (!SON_AN.length && HUC.size) SON_AN = anomaliler();
-  const bas = [P, N].filter(Boolean), diger = SON_AN.map(a => L.find(c => c.a === a.yon && c.e === Math.round(a.egim))).filter(c => c && !bas.some(b => Math.hypot(fark(b.a, c.a), b.e - c.e) < 5));
-  const uz = Math.max(1, ...bas.map(c => c.d)), adim = guzel(uz * 1.45 / 5), M = adim * Math.ceil(uz * 1.45 / adim), Rb = M * 1.3, dm = Math.max(.01, ...bas.map(c => c.der)), zk = dm < .3 * M ? .45 * M / dm : dm > .9 * M ? .9 * M / dm : 1;
-  const G = {ap: [], an: [], zp: [], zn: []}; for (const c of yer) { if (c.d > Rb || !c.n) continue; const g = c.n >= .72 ? "ap" : c.n <= -.72 ? "an" : !H3.tum || Math.abs(c.n) < .12 ? null : c.n > 0 ? "zp" : "zn"; if (!g) continue;
+  const gm = gMax(), sin = esik() * gm, var_ = c => Math.abs(c.v - zem) >= sin && destekli(c, (c.v - zem) / gm);   // 4.28: ±MAKS da eşiği geçmeli; boş yerde hedef ve kütle çizilmez
+  let P = null, N = null; for (const c of yer) { if (c.n > .3 && (!P || c.n > P.n) && var_(c)) P = c; if (c.n < -.3 && (!N || c.n < N.n) && var_(c)) N = c; }
+  const bas = [P, N].filter(Boolean), diger = SON_AN.map(a => L.find(c => c.a === a.yon && c.e === Math.round(a.egim))).filter(c => c && c.n && !bas.some(b => Math.hypot(fark(b.a, c.a), b.e - c.e) < (b.n * c.n > 0 ? 5 : 3)));
+  [...bas, ...diger].forEach((c, i) => { c.no = i + 1; });   // 4.28: haritadaki numara = listedeki numara
+  const uz0 = Math.max(1, ...bas.map(c => c.d)), uz = Math.max(uz0, ...diger.map(c => c.d != null && c.d <= Math.max(20, 2 * uz0) ? c.d : 0)), adim = guzel(uz * 1.45 / 5), M = adim * Math.ceil(uz * 1.45 / adim), Rb = M * 1.3, dm = Math.max(.01, ...bas.map(c => c.der), ...diger.map(c => c.d != null ? c.der : 0)), zk = dm < .3 * M ? .45 * M / dm : dm > .9 * M ? .9 * M / dm : 1;
+  const G = {ap: [], an: [], zp: [], zn: []}; for (const c of yer) { if (c.d > Rb || !c.n) continue; const g = P && c.n >= .72 ? "ap" : N && c.n <= -.72 ? "an" : !H3.tum || Math.abs(c.n) < .12 ? null : c.n > 0 ? "zp" : "zn"; if (!g) continue;
     const a = rad(c.a), s = Math.min(.085 * M, Math.max(.055 * M, c.d * c.d / TG.YUK * .0175 * .7)) * (H3.boyut || 1); G[g].push([Math.sin(a) * c.d, Math.cos(a) * c.d, -c.der * zk, s]); }
   const U = []; for (const g in G) if (G[g].length) kutle(G[g], g, U);
   SAH = {huc: HUC, k: anh, L, P, N, diger, M, adim, Rb, zk, U, mx, mn, zem, dm}; panelYaz(); return SAH; }
@@ -189,11 +193,11 @@ function kutle(T, tur, U) {
       else { const a = ara(ic[0], di[0]), b = ara(ic[0], di[1]), c2 = ara(ic[1], di[1]), d = ara(ic[1], di[0]); ekle(a, b, c2, yon); ekle(a, c2, d, yon); } } }
 }
 const RENK = {ap: [255, 140, 26, 1], an: [38, 150, 255, 1], zp: [150, 170, 30, .3], zn: [20, 160, 125, .3]};
-function kasede(cv) {
-  const ctx = cv.getContext("2d"), W1 = cv.width, H1 = cv.height, k = EKRAN_KAT, S = sahne(), {M, Rb, zk} = S, hed = S.P || S.N;
+function kasede(cv, kayit = false) {
+  const ctx = cv.getContext("2d"), W1 = cv.width, H1 = cv.height, k = kayit ? W1 / 1100 : EKRAN_KAT, S = sahne(), {M, Rb, zk} = S, hed = S.P || S.N;
   ctx.fillStyle = "#070c17"; ctx.fillRect(0, 0, W1, H1);
   if (H3.yaw === null) H3.yaw = (hed ? hed.a : GOR.merkez ?? merkezBul()) - 55;
-  const ya = rad(H3.yaw), pa = rad(kis(H3.pitch, 2, 89)), cy = Math.cos(ya), sy = Math.sin(ya), cp = Math.cos(pa), sp = Math.sin(pa), Db = Rb * .95, dar = W1 / k < 760, sagP = dar ? 150 * k : 190 * k, kam = 3.4 * Rb, piv = -Db * .42, ol = Math.min((W1 - sagP) / (2.15 * Rb), H1 / (1.32 * Rb)) * H3.zoom, ox = (W1 - sagP) / 2 + H3.px * k, oy = H1 * .5 + H3.py * k;
+  const ya = rad(H3.yaw), pa = rad(kis(H3.pitch, 2, 89)), cy = Math.cos(ya), sy = Math.sin(ya), cp = Math.cos(pa), sp = Math.sin(pa), Db = Rb * .95, dar = W1 / k < 760, sagP = kayit ? 0 : dar ? 150 * k : 190 * k, kam = 3.4 * Rb, piv = -Db * .42, ol = Math.min((W1 - sagP) / (2.15 * Rb), H1 / (1.32 * Rb)) * H3.zoom, ox = (W1 - sagP) / 2 + H3.px * k, oy = H1 * .5 + H3.py * k;
   const pr = (X, Y, z) => { const x1 = X * cy - Y * sy, y1 = X * sy + Y * cy, z1 = z - piv, d = y1 * cp - z1 * sp, u = y1 * sp + z1 * cp, f = kam / Math.max(kam * .08, kam + d); return [ox + x1 * ol * f, oy - u * ol * f, d, f]; }, pol = (a, r, z) => pr(Math.sin(rad(a)) * r, Math.cos(rad(a)) * r, z);
   // kase
   if (H3.izgara !== false) { ctx.strokeStyle = "rgba(96,140,190,.2)"; ctx.lineWidth = Math.max(.6, .7 * k); ctx.beginPath(); const kr = t => Rb * Math.pow(Math.cos(t), .55), T = 1.32;
@@ -206,11 +210,17 @@ function kasede(cv) {
   for (const u of S.U) { const A = pr(...u.a), B = pr(...u.b), C = pr(...u.c), nx = u.n[0] * cy - u.n[1] * sy, ny = u.n[0] * sy + u.n[1] * cy, nd = ny * cp - u.n[2] * sp, nu = ny * sp + u.n[2] * cp, sey = u.t[0] === "z"; if (nd > .15) continue; sira.push([A[2] + B[2] + C[2], A, B, C, u.t, .5 + .5 * Math.max(0, nu * .62 - nd * .55 - nx * .5), sey]); }
   sira.sort((a, b) => b[0] - a[0]); ctx.lineWidth = .8 * k; ctx.lineJoin = "round";
   for (const [, A, B, C, t, p, sey] of sira) { const r = RENK[t], q = `rgba(${r[0] * p | 0},${r[1] * p | 0},${r[2] * p | 0},${r[3]})`; ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.closePath(); ctx.fill(); if (!sey) { ctx.strokeStyle = q; ctx.stroke(); } }
-  // cihaz → yüzey → hedef çizgileri
-  TGS.h3 = []; const cizgi = (c, renk, kalin) => { const a = rad(c.a), X = Math.sin(a) * c.d, Y = Math.cos(a) * c.d, y = pr(X, Y, 0), b = pr(X, Y, -c.der * zk); if (kalin) { ctx.setLineDash([6 * k, 4 * k]); ctx.strokeStyle = renk; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(y[0], y[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(y[0], y[1], 3 * k, 0, 7); ctx.stroke();
-      et(mt(c.d), (o[0] + y[0]) / 2, (o[1] + y[1]) / 2 + (c === S.P ? 9 : -9) * k, renk, "#fff", true); et("−" + mt(c.der), (y[0] + b[0]) / 2 + (c === S.P ? 26 : -26) * k, (y[1] + b[1]) / 2, renk, "#fff", true); }
-    else { ctx.strokeStyle = renk; ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.arc(b[0], b[1], 3.5 * k, 0, 7); ctx.stroke(); if (H3.tum) et(String(c.no), b[0], b[1] - 12 * k, renk); } TGS.h3.push({x: b[0], y: b[1], c}); };
-  if (S.N) cizgi(S.N, "#4a90ff", true); if (S.P) cizgi(S.P, "#ff5247", true); S.diger.forEach((c, i) => { c.no = i + 1 + (S.P ? 1 : 0) + (S.N ? 1 : 0); if (c.d != null && c.d <= Rb) cizgi(c, c.n > 0 ? "#ff8b80" : "#8dbaff", false); });
+  // yön oku (yazıların altında kalsın)
+  if (hed) { const a = rad(hed.a), f = .55, q = pr(Math.sin(a) * hed.d * f, Math.cos(a) * hed.d * f, -hed.der * zk * f * .5), g = Math.atan2(q[1] - o[1], q[0] - o[0]); ctx.strokeStyle = ctx.fillStyle = "#5fffcd"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.beginPath(); ctx.moveTo(q[0] + 9 * k * Math.cos(g), q[1] + 9 * k * Math.sin(g)); ctx.lineTo(q[0] + 6 * k * Math.cos(g + 2.3), q[1] + 6 * k * Math.sin(g + 2.3)); ctx.lineTo(q[0] + 6 * k * Math.cos(g - 2.3), q[1] + 6 * k * Math.sin(g - 2.3)); ctx.fill(); }
+  // cihaz → yüzey → hedef çizgileri. 4.28: BÜTÜN hedefler (cihazdan kaç metre ileride, kaç metre derinde); haritadan uzak olan kenarda ▸ ile
+  const oku = kayit ? null : TGS; if (oku) oku.h3 = []; const YR = [], ANA = [], secMi = c => !kayit && H3.sec && H3.sec.a === c.a && H3.sec.e === c.e;
+  const cizgi = (c, renk, ana) => { const a = rad(c.a), r = Math.min(c.d, Rb), X = Math.sin(a) * r, Y = Math.cos(a) * r, y = pr(X, Y, 0), b = pr(X, Y, -c.der * zk), buyuk = ana || secMi(c);
+    ctx.save(); ctx.globalAlpha = buyuk ? 1 : .6; ctx.setLineDash(buyuk ? [6 * k, 4 * k] : [3 * k, 4 * k]); ctx.strokeStyle = renk; ctx.lineWidth = (buyuk ? 1.6 : 1.1) * k; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(y[0], y[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = renk; ctx.lineWidth = 1.4 * k; ctx.beginPath(); ctx.arc(y[0], y[1], (buyuk ? 3 : 2) * k, 0, 7); ctx.stroke();
+    if (oku) oku.h3.push({x: b[0], y: b[1], c}); YR.push({c, b, renk, ana}); kut.push([b[0], b[1], 15 * k]);
+    if (ana) for (const z of [[mt(c.d), (o[0] + y[0]) / 2, (o[1] + y[1]) / 2 + (c === S.P ? 9 : -9) * k], ["−" + mt(c.der), (y[0] + b[0]) / 2 + (c === S.P ? 26 : -26) * k, (y[1] + b[1]) / 2]]) { kut.push([z[1], z[2], 48 * k]); ANA.push([...z, renk]); } };
+  for (const c of S.diger) if (c.d != null) cizgi(c, c.n > 0 ? "#ff8b80" : "#8dbaff", false);
+  if (S.N) cizgi(S.N, "#4a90ff", true); if (S.P) cizgi(S.P, "#ff5247", true);
   // cetveller
   const ca = (hed ? hed.a : H3.yaw + 55) + 28; for (let r = S.adim; r <= M + .001; r += S.adim) { const q = pol(ca, r, 0); et(mt(r), q[0], q[1] - 9 * k); }
   if (hed) { const da = guzel(Math.max(S.dm, .1) * 1.6 / 8); for (let z = da; z <= S.dm * 1.6 + .001 && z * zk < Db; z += da) { const q = pol(ca, M * .98, -z * zk); et("−" + (da < .1 ? z.toFixed(2) + " m" : mt(z)), q[0], q[1]); } }
@@ -218,21 +228,29 @@ function kasede(cv) {
   { const q = pr(0, 0, -Db * .97); et("Maks " + mt(Rb), q[0], q[1], "#ffb52e", "#ffd98a"); }
   // cihaz + yön oku
   const ha = hed ? hed.a : H3.yaw + 55, b0 = Rb * .045, kos = [[-1.2, -.5, -1], [1.2, -.5, -1], [1.2, .5, -1], [-1.2, .5, -1], [-1.2, -.5, 1], [1.2, -.5, 1], [1.2, .5, 1], [-1.2, .5, 1]].map(([x, y, z]) => { const a = rad(ha), X = x * b0, Y = y * b0; return pr(X * Math.cos(a) + Y * Math.sin(a), -X * Math.sin(a) + Y * Math.cos(a), z * b0 + b0); });
-  if (hed) { const a = rad(hed.a), f = .55, q = pr(Math.sin(a) * hed.d * f, Math.cos(a) * hed.d * f, -hed.der * zk * f * .5), g = Math.atan2(q[1] - o[1], q[0] - o[0]); ctx.strokeStyle = ctx.fillStyle = "#5fffcd"; ctx.lineWidth = 2 * k; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); ctx.beginPath(); ctx.moveTo(q[0] + 9 * k * Math.cos(g), q[1] + 9 * k * Math.sin(g)); ctx.lineTo(q[0] + 6 * k * Math.cos(g + 2.3), q[1] + 6 * k * Math.sin(g + 2.3)); ctx.lineTo(q[0] + 6 * k * Math.cos(g - 2.3), q[1] + 6 * k * Math.sin(g - 2.3)); ctx.fill(); }
   [[[0, 1, 2, 3], "#5a3a10"], [[0, 1, 5, 4], "#ffe34d"], [[1, 2, 6, 5], "#a8701c"], [[2, 3, 7, 6], "#8a5a14"], [[3, 0, 4, 7], "#a8701c"], [[4, 5, 6, 7], "#c98a2a"]].map(([f, r]) => [f.reduce((s, i) => s + kos[i][2], 0), f, r]).sort((a, b) => b[0] - a[0]).forEach(([, f, r]) => { ctx.fillStyle = r; ctx.strokeStyle = "#2a1a06"; ctx.lineWidth = .8 * k; ctx.beginPath(); f.forEach((i, j) => j ? ctx.lineTo(kos[i][0], kos[i][1]) : ctx.moveTo(kos[i][0], kos[i][1])); ctx.closePath(); ctx.fill(); ctx.stroke(); });
+  // hedef numaraları ve yazıları: "3 · 10.3 m ↓0.40 m" (3 = listedeki numara); üst üste binmez, uzağa düşerse ince çizgiyle bağlanır
+  { const md = x => (x < 9.95 ? x.toFixed(2) : x.toFixed(1)) + " m", mu = x => (x < 99.5 ? x.toFixed(1) : x.toFixed(0)) + " m", hh = 15 * k, sag = W1 - sagP - 4 * k;
+    for (const {c, b, renk, ana} of YR) { ctx.beginPath(); ctx.arc(b[0], b[1], 7 * k, 0, 7); ctx.fillStyle = "rgba(8,13,24,.92)"; ctx.fill(); ctx.strokeStyle = renk; ctx.lineWidth = (ana ? 2 : 1.4) * k; ctx.stroke(); ctx.font = `800 ${Math.round(9 * k)}px system-ui`; ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.fillText(c.no, b[0], b[1] + .5 * k); }
+    for (const [t, x, y, r] of ANA) et(t, x, y, r, "#fff", true);
+    for (const {c, b, renk, ana} of YR) { if (ana) continue; const t = `${c.no} · ${c.d > Rb ? "▸ " : ""}${mu(c.d)} ↓${md(c.der)}`; ctx.font = `600 ${Math.round(10.5 * k)}px system-ui`; const w = ctx.measureText(t).width + 11 * k, bos = (x, y) => x - w / 2 > 4 * k && x + w / 2 < sag && y > 26 * k && y < H1 - 8 * k && !(x - w / 2 < 125 * k && y > H1 - 66 * k) && !kut.some(q => Math.abs(q[0] - x) < (q[2] + w) / 2 + 2 * k && Math.abs(q[1] - y) < hh + 1 * k);
+      let yer = null; for (let h = 0; h < 14 && !yer; h++) for (const [sx, sy] of [[1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 1], [0, -1]]) { const x = b[0] + sx * (w / 2 + (11 + (sy ? 0 : h * 14)) * k), y = b[1] + sy * (sx ? h * 16 + 8 : h * 16 + 17) * k; if (bos(x, y)) { yer = [x, y]; break; } }
+      if (!yer) yer = [kis(b[0], w / 2 + 4 * k, sag - w / 2), b[1] + 17 * k];
+      const kx = kis(b[0], yer[0] - w / 2, yer[0] + w / 2), ky = kis(b[1], yer[1] - hh / 2, yer[1] + hh / 2), L = Math.hypot(kx - b[0], ky - b[1]); if (L > 14 * k) { ctx.strokeStyle = renk; ctx.lineWidth = .8 * k; ctx.beginPath(); ctx.moveTo(b[0] + (kx - b[0]) * 7 * k / L, b[1] + (ky - b[1]) * 7 * k / L); ctx.lineTo(kx, ky); ctx.stroke(); }
+      et(t, yer[0], yer[1], renk, "#fff", true); } }
   // seçilen hedef kartı
-  const sc = H3.sec && TGS.h3.find(x => x.c.a === H3.sec.a && x.c.e === H3.sec.e); if (sc) kart(ctx, sc, S, W1 - sagP, H1, k);
-  ctx.textAlign = "left"; ctx.font = `${Math.round(10.5 * k)}px system-ui`; ctx.fillStyle = "#9fb0c8"; ctx.fillText(HUC.size ? "Etiketler = anomali derinliği (m) · 1 parmak: döndür · 2 parmak: kaydır / yakınlaş" : "Tarama yapınca ya da kayıt açınca hedefler burada görünür", 12 * k, 14 * k);
+  const sc = !kayit && H3.sec && TGS.h3.find(x => x.c.a === H3.sec.a && x.c.e === H3.sec.e); if (sc) kart(ctx, sc, S, W1 - sagP, H1, k);
+  ctx.textAlign = "left"; ctx.font = `${Math.round(10.5 * k)}px system-ui`; ctx.fillStyle = "#9fb0c8"; ctx.fillText(HUC.size ? "Etiket: no · kaç m ileride ↓ derinlik" + (kayit ? "" : " · 1 parmak: döndür · 2 parmak: kaydır / yakınlaş") : "Tarama yapınca ya da kayıt açınca hedefler burada görünür", 12 * k, 14 * k);
   [["#ff5247", "Yüksek Sinyal"], ["#4a90ff", "Düşük Sinyal"], ["#fff", "Cihaz"]].forEach(([c, t], i) => { const y = H1 - 52 * k + i * 16 * k; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(20 * k, y, 4.5 * k, 0, 7); ctx.fill(); ctx.fillStyle = "#dfe8f3"; ctx.fillText(t, 31 * k, y + .5); }); ctx.textBaseline = "alphabetic"; }
 function kart(ctx, s, S, W1, H1, k) { const c = s.c, ust = c.n > 0, r = ust ? "#ff5247" : "#4a90ff", w = 176 * k, h = 82 * k; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5 * k; ctx.beginPath(); ctx.arc(s.x, s.y, 8 * k, 0, 7); ctx.moveTo(s.x + 3 * k, s.y); ctx.arc(s.x, s.y, 3 * k, 0, 7); ctx.stroke();
   const x = Math.min(W1 - w - 46 * k, Math.max(6 * k, s.x + 18 * k)), y = Math.min(H1 - h - 60 * k, Math.max(24 * k, s.y + 14 * k)); ctx.fillStyle = "rgba(12,18,32,.95)"; ctx.strokeStyle = r; ctx.beginPath(); ctx.roundRect(x, y, w, h, 7 * k); ctx.fill(); ctx.stroke();
-  ctx.textAlign = "left"; ctx.fillStyle = r; ctx.beginPath(); ctx.arc(x + 13 * k, y + 14 * k, 4 * k, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(11.5 * k)}px system-ui`; ctx.fillText((ust ? "Yüksek Sinyal" : "Düşük Sinyal") + (c === S.P ? " · +MAKS" : c === S.N ? " · −MAKS" : " · " + c.no), x + 23 * k, y + 14 * k);
+  ctx.textAlign = "left"; ctx.fillStyle = r; ctx.beginPath(); ctx.arc(x + 13 * k, y + 14 * k, 4 * k, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.font = `800 ${Math.round(11.5 * k)}px system-ui`; ctx.fillText((ust ? "Yüksek Sinyal" : "Düşük Sinyal") + (c === S.P ? " · +MAKS" : c === S.N ? " · −MAKS" : "") + " · " + c.no, x + 23 * k, y + 14 * k);
   [["Sinyal Şiddeti", (c.v > 0 ? "+" : "") + c.v.toFixed(Math.abs(c.v) < 100 ? 1 : 0)], ["Derinlik", c.der.toFixed(2) + " m"], ["IMU/Gyro Mesafe", c.d.toFixed(2) + " m"]].forEach(([a, b], i) => { const yy = y + (33 + i * 17) * k; ctx.font = `${Math.round(10.5 * k)}px system-ui`; ctx.fillStyle = "#aebbcd"; ctx.textAlign = "left"; ctx.fillText(a, x + 11 * k, yy); ctx.font = `700 ${Math.round(10.5 * k)}px system-ui`; ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.fillText(b, x + w - 10 * k, yy); });
   const gx = x + w + 6 * k, yy = v => y + h - (v - S.mn) / Math.max(1e-9, S.mx - S.mn) * h, z0 = yy(S.zem), z1 = yy(c.v); ctx.fillStyle = r; ctx.fillRect(gx, Math.min(z0, z1), 13 * k, Math.abs(z1 - z0)); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2 * k; ctx.strokeRect(gx, y, 13 * k, h); ctx.fillStyle = "#e64bd0"; ctx.fillRect(gx - 2 * k, z0 - 1 * k, 17 * k, 2 * k); }
-function panelYaz() { const S = SAH, sat = (c, no) => `<div class="k3H" data-a="${c.a}" data-e="${c.e}"><b style="color:${c.n > 0 ? "#ff6a5e" : "#6aa5ff"}">● ${no} ${c.n > 0 ? "Yüksek" : "Düşük"} Sinyal</b><span>Derinlik<i>${c.der.toFixed(2)} m</i></span><span>IMU/Gyro<i>${c.d == null ? "ufuk üstü" : c.d.toFixed(2) + " m"}</i></span></div>`; let n = 0, h = ""; for (const c of [S.P, S.N]) if (c) h += sat(c, ++n); for (const c of S.diger) h += sat(c, ++n);
-  $i("k3Hed").innerHTML = `<h4>Hedefler</h4><p>Sensör tipi<b>${document.body.classList.contains("termalMod") ? "Termal" : "Manyetik"}</b></p><div class="k3L">${h || "<p>Henüz hedef yok</p>"}</div>`;
+function panelYaz() { const S = SAH, sat = (c, no) => `<div class="k3H" data-a="${c.a}" data-e="${c.e}"><b style="color:${c.n > 0 ? "#ff6a5e" : "#6aa5ff"}">● ${no} ${c.n > 0 ? "Yüksek" : "Düşük"} Sinyal</b><span>Derinlik<i>${c.der.toFixed(2)} m</i></span><span>IMU/Gyro<i>${c.d == null ? "ufuk üstü" : c.d.toFixed(2) + " m"}</i></span></div>`; let h = ""; for (const c of [S.P, S.N, ...S.diger]) if (c) h += sat(c, c.no);
+  $i("k3Hed").innerHTML = `<h4>Hedefler</h4><p>Sensör tipi<b>${document.body.classList.contains("termalMod") ? "Termal" : "Manyetik"}</b></p><div class="k3L">${h || (HUC.size && !CEKIM ? "<p>Hedef yok</p>" : "<p>Henüz hedef yok</p>")}</div>`;
   $i("k3Hed").querySelectorAll(".k3H").forEach(e => e.onclick = () => { H3.sec = {a: +e.dataset.a, e: +e.dataset.e}; ciz(true); }); }
-{ const _h = h3Ciz; h3Ciz = function (cv, kayit = false) { if (kayit || !tgMi()) return _h(cv, kayit); kasede(cv); };
+{ const _h = h3Ciz; h3Ciz = function (cv, kayit = false) { if (kayit) { const y = [H3.yaw, H3.zoom, H3.px, H3.py]; H3.zoom = 1; H3.px = H3.py = 0; try { return kasede(cv, true); } finally { [H3.yaw, H3.zoom, H3.px, H3.py] = y; } } if (!tgMi()) return _h(cv, kayit); kasede(cv); };
   $i("k3Inc").onclick = () => { H3.tum = !H3.tum; $i("k3Inc").classList.toggle("on", H3.tum); ciz(true); };
   const mk = ust => { const c = sahne()[ust ? "P" : "N"]; if (!c) { uyar("Bu işarette hedef yok"); return; } H3.sec = {a: c.a, e: c.e}; ciz(true); }; $i("k3Mk").onclick = () => mk(true); $i("k3Mm").onclick = () => mk(false);
   $i("k3Izg").onclick = () => { H3.izgara = H3.izgara === false; $i("k3Izg").classList.toggle("on", H3.izgara); ciz(true); }; $i("k3Izg").classList.add("on");

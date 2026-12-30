@@ -1175,3 +1175,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - kadraj(): bütün hatların iki ucu kadrajdayken ve telefon sabitken fotoğraf kendiliğinden (bas / ar); değilse "5 hattan 3 tanesi görünüyor". Yer ekranında 🟩 Yürünen bütün hatlar (resPlan).
 - APK 8: dosyaKoy ana ekran dosyalarını da alır, internetsiz açılışta son inen kopya kullanılır.
 - Deneme: sahte WebXR ile paralel + zigzag, eski / yeni aynı hareket. GERÇEK TELEFONDA DENENMEDİ.
+
+## s308 (30.12.2026) — KÜRE+ 4.28, PROTON BİRLEŞİK B3.0: 3D Harita'da BÜTÜN hedefler metreli
+- Kullanıcı (ekran fotoğrafı, B2.9): yalnız ±MAKS'ta metre çizgisi vardı; "kaç tane yakalarsa hepsi, kaç metre ileride, kaç metre derinde". Artık her hedef: cihaz → yüzey → derinlik çizgisi, numara (= liste numarası), "3 · 10.3 m ↓0.40 m". Harita sınırından uzak olan kenarda ▸ ile. Kayıt resmi de aynı çizim (2200 × 1400).
+- HATALAR düzeltildi: hedef sayısı 14'te kesiliyordu (40 oldu); 3D ekranda SON_AN yalnız boşken hesaplanıyordu → yeni kayıtta ÖNCEKİ kaydın listesi kalıyordu, canlı taramada yeni yer eklenmiyordu; boş alanda ±MAKS + kütle + metre çiziliyordu (şimdi eşik + komşu desteği ister); güçlü lekenin yamacı ayrı hedef sayılıyordu (yamac / yamacMi: arada ≥ 1 kat ve %10 düşüş yoksa aynı yer).
+- const SURUM 4.26'da kalmıştı, rozet 4.27 idi → bilgisayar kendini yenilemiyordu. surum_kontrol.py artık ikisini karşılaştırır.
+- PROTON BİRLEŞİK B3.0 kendi 3D ekranı: 8 yerine 40 hedef, liste ekrana sığdığı kadar.
+- Deneme: yapay .dat yalnız sınama betiğinde (programda yok): 19 hedef → 19, geniş iki leke → 2, boş → 0, canlı ekleme 1 / 2 / 4. GERÇEK PROTON VE GERÇEK KAYITLA DENENMEDİ. B3.0 bilgisayarlara KONMADI (bağlı değildi); KÜRE+ 4.28 internetle kendisi iner.

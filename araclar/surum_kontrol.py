@@ -20,6 +20,8 @@ for f in deg:
     a, b = rozet(eski), rozet(yeni)
     if a and not b: hata.append(f'{f}: sürüm numarası bulunamadı (rozet silinmiş olabilir)')
     if a and b and sayi(b) <= sayi(a): hata.append(f'{f}: içi değişti ama sürüm {a} → {b} (ARTIR!)')
+    ic = re.search(r'const SURUM = "([\d.]+)"', yeni)   # s308: KÜRE+ içi 4.26, rozet 4.27 kalmıştı → bilgisayar yeni sürümü indirmiyordu
+    if f == 'tepegoz_birlesik.html' and ic and ic.group(1) != b: hata.append(f'{f}: rozet {b}, içerideki SURUM {ic.group(1)} (AYNI OLMALI)')
     if b and 'var DEG={' in yeni and not re.search(r'var DEG=\{[^}]*?\b' + re.escape(b) + r':', yeni):
         hata.append(f'{f}: DEG (güncelleme şeridi) listesinde Sürüm {b} satırı yok')
     if f == 'index.html' and b and f'<li><b>Sürüm {b} (' not in yeni:

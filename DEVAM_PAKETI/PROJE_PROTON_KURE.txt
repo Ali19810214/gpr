@@ -40,3 +40,5 @@ GÜNCELLEME 28.12.2026 — KÜRE+ 4.21 (s297): kure3d.js = orijinal gibi 3D Hari
 - Soldaki "KÜRE+ aç": yerel /kure/ sayfası + kopru_pc.js (programın COM bağlantısını kullanır, kayıtları PROTON_CEKIMLER'e yazar, Aç'ta bilgisayardaki çekimleri listeler). İnternet varsa KURE_PLUS klasörünü siteden kendisi yeniler (yeni sürüm sonraki açılışta).
 - voxlerYukle düzeltildi: orijinal Küre .dat'ında dikey eksen Z, +180°, dolgu değeri atılır; dosya KÜRE+'da da açılır.
 - Deneme: yalnız --sim ve gerçek .dat ile. GERÇEK PROTON İLE DENENMEDİ. HP (DESKTOP-PT9UQ38) henüz güncellenmedi. Siteden kendini yenileme sandbox'ta internet kapalı olduğu için denenemedi.
+
+GÜNCELLEME 30.12.2026 — KÜRE+ 4.28 (s308), PROTON BİRLEŞİK B3.0: 3D Harita'da bütün hedefler numaralı + metreli. SIRADAKİ: B3.0'ı Alfa ve HP'ye koymak; gerçek Proton ile KULLANICI DENEYECEK.
