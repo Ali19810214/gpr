@@ -1233,3 +1233,12 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sağ üst "COM3 - PROTON" yazısı gerçek portu yazar (COM6).
 - YAPILMADI: iç arka plan. Tepe Göz'de hazır oda resmi yok (_internal\Soil yalnız simge ve toprak); kod çiziyor → kullanıcıdan orijinalin İç Mekân ekran fotoğrafı istendi.
 - Yapay taramayla denendi; GERÇEK ÇEKİMLE DENENMEDİ.
+
+## s313 (30.12.2026) — PROTON BİRLEŞİK B3.3, KÜRE+ 4.32: orijinal Küre görünüşü
+- Kullanıcı videoları (sesleri yazıya çevrildi): 34570, 34571 = orijinal Proton ELIC Küre; 34573 (1,8 sn, sessiz), 34575 = Tepe Göz. Anlattığı: iç çekimde "full yemyeşil", dışta yarısı gök; gece / gündüz; renk değişince zemin de değişir; tararken renkler nişanın etrafında birikir; durdurunca işler, bütün ekran boyanır; ayarlar tek ayrı pencerede olsun (bağlan, toprak, aç, kaydet…).
+- Orijinalde görülen: sıfır = paletin ortası (iki yönlü); taramada 4 halkalı nişan; durdurunca lacivert "yükleniyor"; Eşik 0, Güçlendir 3,0, Yumuşat 2,00.
+- Yapılan (kendi çizimimiz, dosya sonundaki "B3.3" bölümü): arkaOrj / ustOrj, renkK, tamBmp (küre üstünde ters mesafe, ~0,3 sn), OPAL 5 palet, #oPen ayar penceresi, "İşleniyor…", #oB2 başlat düğmesi (Dedektör, Sinyal). Eşik artık yalnız boyamayı etkiler (P.oEsik), hedef eşiği (P.esik) ayrı ve değişmedi.
+- TAM BOYAMA ölçülmeyen yeri de boyar (orijinal gibi, kullanıcı istedi); hedefler yalnız ölçülen hücreden çıkar. "Aktif" kutusu kapatılınca yalnız ölçülen yer boyanır.
+- 4D düğmeleri sol panelin altına alındı; Sinyal ekranında kutu grafiği kapatmıyor.
+- Tepe Göz Alfa'da lisans penceresi açtı ("Demoyu İncele" arka plandan tıklanamadı); lisansa dokunulmadı.
+- Yapay taramayla denendi. GERÇEK PROTON İLE DENENMEDİ.
