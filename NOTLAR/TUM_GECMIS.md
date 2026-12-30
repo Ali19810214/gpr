@@ -1191,3 +1191,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 500 / 600 sınırları birkaç gerçek sayıdan seçildi, sahada DOĞRULANMADI. Yassı demir (kapak, sac) yakında da soy metal çıkabilir; bu değişiklik onu çözmez.
 - Bobin derinliği: yazılımla artmaz (cihaz zayıf sinyali kendisi kesiyor). Kullanıcıya söylendi, kabul etti. Bobin PiD35 = 35 cm.
 - Deneme: Chrome'da sahte bobin verisi (dambıl, kutu, geç dönen demir). GERÇEK CİHAZDA DENENMEDİ.
+
+## GPR VİZYON 3.57 (30.12.2026)
+- İstek: "ekranda hiçbir şey gözükmüyor, 4-5 tanesini bir kutuya koy, açınca açılsın; başlat durdur kalsın". Ayarlar 5 kutuya TAŞINDI (silinen yok), üstte KAYIT / İZLE / DUR + hat + metre. Çekerken 5D ve kesit kartı gizli, radar tam genişlik. Menü iki satır olunca görünüm çubuğu altında kalmıyor.
+- Hata: canlı çekimde alt ekran cetveli üstün yarısıydı (10 m / 5 m), DURDUR'dan sonra alt ekran yeniden çizilmiyordu. Artık metre ve cetvel eşit.
+- Deneme: Chrome'da 30.12 20:15 gerçek y1 izleri. GERÇEK CİHAZLA CANLI DENENMEDİ. Alfa'ya kuruldu, HP'ye kurulmadı.
