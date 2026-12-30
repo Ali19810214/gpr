@@ -1221,3 +1221,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## GPR VİZYON 3.60 (30.12.2026)
 - Kullanıcı 0,9 m / ~3,2 m'deki güçlü yansımayı sordu (evde deneme, kaydedilmedi): fotoğrafta düz, tekrar eden bantlar; tepe yok. İşaretleyici yalnız hiperbol tepesi ve çınlama sütunu işaretler.
 - Dokunulan yerin bilgisi büyük radarda gizliydi → görünür; "kaç kat güçlü" eklendi. Şekil tahmini (düz / tepe) sınandı, gerçek hatta rastgele "tepe" dedi, eklenen hiperbolü bulamadı → konmadı.
+
+- 30.12.2026 21:34: PROTON BİRLEŞİK B3.1 Alfa’ya KURULDU ve açıldı (başlık B3.1). Eskisi SURUMLER\B2.8. Arşiv: ARSIV\GPR_ARSIV_311_PROTON_BIRLESIK_B3.1.zip. HP’ye daha konmadı. Alfa’da KÜRE+ 4.30 var. Çekim denenmedi.
