@@ -71,7 +71,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 56</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 57</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -87,6 +87,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 </div>
 <div id="arac">
   <div class="sek"><button id="mHam" class="on">Ham</button><button id="mNet">Net</button></div>
+  <div class="sek" id="uyduB"><button data-u="arac">🧭 Araçlar</button><button data-u="renk">🎨 Foto renk</button><button data-u="isi">🌡 Termal</button></div>
   <label>Saydamlık <input type="range" id="saydam" min="15" max="100" value="80"></label>
   <button class="btn" id="bHepsi">⌖ Hepsi</button>
   <button class="btn" id="bSaha" title="Canlı çekimlerin GPS izi (GPR, GR-4, Dedektör): yürünen yol + bulunan izler">📡 Saha izi</button>
@@ -258,12 +259,17 @@ function hedefCiz(k,E){(k.hedefler||[]).forEach((h,i)=>{const [x,y]=yerelPx(k,h.
   if(Z>=18.5||sec){const t=(h.ad||("H"+(i+1)))+(Number.isFinite(h.d)?" "+h.d.toFixed(2)+" m":"");ctx.font="bold 12px system-ui";ctx.lineWidth=3;ctx.strokeStyle="#000";ctx.strokeText(t,x+10,y-9);ctx.fillStyle="#fff";ctx.fillText(t,x+10,y-9);}
   ctx.restore();});}
 
+// s336: uydu programlarındaki 🧭 Araçlar (kabartma, harita katmanları, eğim, Sentinel…), 🎨 Foto renk ve 🌡 Termal çekimlerin altında
+const UYH={ciz:[],cer:$("kap"),get cv(){return cv;},get lat(){return mer.lat;},set lat(v){mer={lat:v,lon:mer.lon};},get lon(){return mer.lon;},set lon(v){mer={lat:mer.lat,lon:v};},get z(){return Z;},set z(v){Z=Math.max(ZMIN,Math.min(ZMAX,v));},don:0,egim:0,
+  yenile:()=>ciz(),cizim:()=>cizHemen(),yerel:(X,Y)=>{const r=cv.getBoundingClientRect();return [X-r.left,Y-r.top];},ll:(x,y)=>{const g=geo(x,y);return [g.lat,g.lon];},px:(a,b)=>px(a,b),
+  kes:(g,f,sag)=>{g.beginPath();g.rect(sag?f*W:0,0,(sag?1-f:f)*W,H);}};
 let BEN=null,PUSULA=null;
 let cizBekliyor=false;
 function ciz(){if(cizBekliyor)return;cizBekliyor=true;requestAnimationFrame(()=>{cizBekliyor=false;cizHemen();});}
 function cizHemen(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle="#0e151d";ctx.fillRect(0,0,W,H);
   const L=KATMANLAR[KATMAN];karolariCiz(L.url,L.max);if(KATMAN==="uydu"&&Z<16.5)karolariCiz(ETIKET,19);
+  for(const f of UYH.ciz){ctx.save();try{f(ctx,1);}catch(e){}ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0);}
   const alfa=(+$("saydam").value||80)/100;
   for(const k of KAY){if(!k.konum)continue;const E=eksen(k);const K=koseler(k).map(([X,Y])=>yerelPx(k,X,Y,E));
     const xs=K.map(p=>p[0]),ys=K.map(p=>p[1]);if(Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H)continue;
@@ -619,6 +625,10 @@ yukle().then(()=>{const id=decodeURIComponent(location.hash.slice(1));
 try{const bc=new BroadcastChannel("gprCekimHaritasi");bc.onmessage=()=>yukle();}catch(e){}
 setInterval(()=>{if(HEDEF)ciz();},1500);
 window.__harita={SAHA,sahaOku,sahaSigdir,get KAY(){return KAY},CH,yerelGeo,eksen,koseler,csvOku,ceviriXY,get mer(){return mer},get Z(){return Z},set Z(v){Z=v},sigdir,ciz,yukle,get BEN(){return BEN},set BEN(v){BEN=v}};
+</script>
+<script src="uc_arazi.js?v=336"></script><script>
+(()=>{const sec=()=>{const k=KAY.find(q=>q.id===SEC);return k&&k.konum?k:null;},o=()=>({uy:UYH,cok:()=>{const k=sec();return k?koseler(k).map(([X,Y])=>{const g=yerelGeo(k,X,Y);return [g.lat,g.lon];}):null;}}),A=["ARAC","FOTOR","ISI"],kap=()=>{let v=0;for(const k of A)if(window[k]&&window[k].acik()){window[k].kapat();v=1;}return v;};
+let son="";document.querySelectorAll("#uyduB button").forEach(b=>b.onclick=async()=>{const u=b.dataset.u,ayni=son===u&&A.some(k=>window[k]&&window[k].acik());kap();if(ayni){son="";return;}son=u;b.disabled=true;try{u==="arac"?await UCA.arac(o()):u==="isi"?await UCA.isi(o()):await UCA.foto(o());}catch(e){goster("Açılmadı: "+e.message);}b.disabled=false;});})();
 </script>
 <script id="yeniSurumJs">
 /* s80: YENİ SÜRÜM KENDİLİĞİNDEN AÇILIR. Arka planda bu sayfanın yeni sürümü inince: cihaz bağlı değilse, çekim/AR yoksa, dosya seçilmemişse

@@ -1380,3 +1380,13 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 38.849055, 66.584626: künyesi okunan 4 çekim 25.08.2018, 13.05.2019, 19.04.2023, 14.04.2025 — hepsi yapraklı mevsim; 7 sürümün künyesi okunamadı.
 - Test: araclar/test/ag1.py (yapay).
 - s335: arşiv karosu 19'da 404 veriyordu → 18, 17…'ye düşer; uyum: tepe belirginliği de sayılır (r ≥ 0,15).
+
+## 31.12.2026 — s336: 🗻 kabartma + harita katmanları, bütün uydu programlarında
+- Kullanıcı CalTopo videosu attı (39.245473, 66.896091; Shaded Relief Terrain 29 / 100 / 61, Enhanced, Recreation Ski / Mountain Bike): "uydudan araştır demedim, programlara ekle"; "telefonda da bilgisayarda da".
+- HATA BULUNDU: 🗺 Harita sekmesi yol isimleri (Overpass, 52 sn'ye kadar) inmeden hiçbir şey göstermiyordu. Şimdi kabartma hemen gelir (X.ara), çizimler sonra eklenir; yollar önce Esri karosundan. Overpass 3 sunucu, sırayla başlar.
+- Kabartma orijinal gibi düz saydamlık (0–100). Normal, Güçlü, Arazi (gri, yumuşak), Renkli (eski "Arazi"). Panelde en üstte.
+- Patikalar: yürüyüş / dağ bisikleti / kayak (Recreation karşılığı). Alan: 10 m … 5×5 km.
+- harita.html (ÇEKİM HARİTASI 57): UYH bağlayıcısı ile Araçlar, Foto renk, Termal, çekimlerin altında. 3D arazi orada YOK.
+- HEPSİ 9: 12 yeni pencere, "🗻 Kabartma + harita" düğmesi.
+- SINANDI: araclar/test/k336.py (yapay veri; 10 program, 1366 ve 412 px, Overpass cevapsız: ilk görüntü ≤ 0,6 sn, 0 hata), HEPSİ 9 pencere. Bilgisayar bağlı değildi: Documents\GPR OTOMATIK\site GÜNCELLENMEDİ.
+- Kullanıcı: koordinat atınca yeri nasıl bulduğunu SORMA.

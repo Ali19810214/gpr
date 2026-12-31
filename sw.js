@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s336 (31.12.2026): arac_harita.js — kabartma orijinal gibi, katmanlar beklenmeden; harita.html’de Araçlar.
 // s335 (31.12.2026): agac.js — arşiv karosu yoksa bir kademe geniş kare.
 // s334 (31.12.2026): agac.js — bulanık dolgu yerine gerçek eski çekim.
 // s333 (31.12.2026): termal_renk.js + termal_kam.js — ortak termal paletleri, canlı kamera / video.
