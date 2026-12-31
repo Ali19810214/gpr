@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s352 (31.12.2026): lidar yamaç gölgesi.
 // s351 (31.12.2026): uydu_lidar.js.
 // s350 (31.12.2026): yan düğmeler sığıyor + adları yazıyor.
 // s349 (31.12.2026): NASA NISAR Araçlar ve HEPSİ’de.
