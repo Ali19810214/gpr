@@ -61,7 +61,7 @@ let gtYuk = null;
 function geotiff() { if (window.GeoTIFF) return Promise.resolve(); if (!gtYuk) gtYuk = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"; s.onload = ok; s.onerror = () => { gtYuk = null; no(new Error("geotiff.js yüklenemedi (internet?)")); }; document.head.appendChild(s); }); return gtYuk; }
 async function sunucudan(kat, A, w, h, sahneId) {
   const K = KAYNAK[kat.src], [x0, y0] = m3857(A.g, A.b), [x1, y1] = m3857(A.k, A.d);
-  const rr = kat.rr || {rasterFunction: "BandArithmetic", rasterFunctionArguments: {Method: 0, BandIndexes: kat.ifade}};
+  const rr = kat.rr || {rasterFunction: "BandArithmetic", rasterFunctionArguments: {Method: 0, BandIndexes: kat.src === "s2" ? kat.ifade.replace(/B(\d+)/g, "(B$1-1000)") : kat.ifade}} /* s331: Sentinel-2 2022'den beri her değere +1000 eklenmiş gelir; çıkarılmazsa NDVI vb. küçük çıkar */;
   const p = new URLSearchParams({f: "image", bbox: [x0, y0, x1, y1].join(","), bboxSR: 3857, imageSR: 3857, size: w + "," + h, format: "tiff", pixelType: "F32", noData: "", interpolation: "RSP_BilinearInterpolation", renderingRule: JSON.stringify(rr)});
   if (sahneId) p.set("mosaicRule", JSON.stringify({mosaicMethod: "esriMosaicLockRaster", lockRasterIds: [sahneId]}));
   await geotiff(); const ac = new AbortController(), z = setTimeout(() => ac.abort(), 60000);

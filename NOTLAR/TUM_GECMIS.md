@@ -1352,3 +1352,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - benzer.js: AlphaEarth 64 sayı (aef-mosaic, Zarr v3 sharding + zstd → fzstd.js). Eşikler gerçek veride: benzerlik ortanca 0,78, %99 0,95.
 - dipol.js: GR-4 dikey gradyometre dipol modeli. Yapay demir (0,4–1,2 m, 30 cm aralık, rastgele yön): derinlik hatası %1–16 (yarı genişlik %24–47, 1/r³ %26–83), yer 1–4 cm; boş gürültüde 0/100. Sensör arası 0,3 m VARSAYIM. Derinliği bilinen gerçek demirle DENENMEDİ; eski gerçek çekimde (10×10, 20 cm) model uymadı, yazmaz.
 - Landsat termal gerçek ölçüm karesi ~100 m: 10–50 m alanda tek ölçümdür.
+
+## 31.12.2026 13:20 — s331: 4 APK incelendi, 🧭 ARAÇLAR (arac.js)
+- base_6 = Photo Editor (s322'de FOTO RENK olarak yapılmıştı, dosya aynı). base_8 = Copernicus Browser'ın Chrome kısayolu (WebAPK, içinde yalnız adres). base_7 = Soar Atlas'ın Chrome kısayolu (soaratlas.com). base_9 = CalTopo 1.31.1 (gerçek uygulama; layers.properties ve sightline.jsp okundu).
+- CalTopo'dan (kendi kodumuzla): Slope Angle / Gradient, Terrain Shading kuralı, Shaded Relief, Contours, Sunlight, Sun Exposure, Viewshed, Canopy, Elevation profile, "view from here" (ufuk, göz yükseklikleri, tel çizgi / fotoğraf, dokunulan yeri haritada göster). GOES Temperature Amerika'yı görür, Özbekistan'ı görmez → yerine NASA VIIRS günlük gündüz / gece sıcaklığı.
+- Copernicus Browser'dan: tarih + bulut, True / Highlight / False color / NDVI / Urban / Moisture / SWIR / NDWI / NDSI, Custom composite, index, efekt sürgüleri, compare, timelapse, histogram, görüntü indirme. Scene classification yok (kaynak servis vermiyor). Sentinel-2 listesi son ~1 yıl (Esri servisi).
+- Alınmayan: CalTopo'nun ABD katmanları (USFS, NAIP, parsel, çığ), hesap / paylaşım; Soar'ın üyelik isteyen harita arşivi.
+- HATA BULUNDU: Esri Sentinel-2 değerlerinde +1000 taban var (Aydarkul suyunda B12 en az 0,1000). uydu_spektral.js NDVI / NDMI / BSI / kil / demir çıkarmadan hesaplıyordu → düzeltildi. uydu_iz zaten çıkarıyordu.
+- SINANDI: yapay tepe (60 m, 300 m doğuda): eğim 17° (hesap 16,9), kesit 57 m çıkış, ufuk K 6,40° (hesap 6,39); canlı: Sentinel-2, Landsat, Sentinel-1, VIIRS, karşılaştırma, ufuk (39.2455 66.8959). SINANMADI: gerçek telefonda canlı kamera + pusula, video kaydı.
