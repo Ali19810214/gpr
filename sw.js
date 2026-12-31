@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s347 (31.12.2026): bildiğin mezarlıklar, çıplak açıklık araması.
 // s346 (31.12.2026): hızlı çizim, isci.js, eski köy araması.
 // s345 (31.12.2026): ağaç altı tarihi beklemez.
 // s344 (31.12.2026): foto renk netleştir, ağaç altı hızlı.

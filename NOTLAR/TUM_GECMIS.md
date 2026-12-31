@@ -1424,3 +1424,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Esri burada zum 18–19'da "Map data not yet available" gri karosu veriyor; arama onu fotoğraf sanıyordu. Artık atlanır, bir alt zum kullanılır.
 - 🧱 dvr: MEZAR.duvar(): 1–3 m enli, en az 10 m parlak çizgi, yönü çeşitli ve sık → eski duvar. Koyu çizgi oranı ≤ .5 (kaya, bahçe .6–1.2), bugünkü evler (VIDA bina) çıkarılır. 12 kontrol fotoğrafında 0, köyde 6 fotoğrafın 5'inde bulur.
 - Yan yana kısa sıra (mezar sırası) araması denendi, güvenilir çıkmadı, konmadı. Köydeki mezarlığın yeri kullanıcıdan öğrenilecek.
+
+## 31.12.2026 — s347: bildiği mezarlıklar
+- Kullanıcı köyünde iki mezarlığı gösterdi: 38.86237, 66.56961 (çimin ortasında ~45 m çıplak açıklık, kenarında çukurlar) ve 38.86497, 66.56489 (14–18 m iki uzun tümsek, yanında taş halkalar). BM listesinde; kendi işaretleri ar_mezarlar.
+- ◯ aciklik(): çimle çevrili çıplak yuvarlak ≥27 m, ev yanı sayılmaz. Uzun tümsek araması her fotoğrafta 10–20 yanlış verdi, konmadı.
+- Kullanıcının fikri: şpargalka — bilinen mezarlıklar termal / renk / parmak izinde ölçülür (araclar/test/spar.html).
