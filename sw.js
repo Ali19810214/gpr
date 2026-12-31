@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s342 (31.12.2026): bölünen alanlar birleşir.
 // s341 (31.12.2026): bağ sırası iki fotoğrafla elenir.
 // s340 (31.12.2026): gizli yer araması: bahçe ve ot farkı elenir.
 // s339 (31.12.2026): yerli.js, mezar.js, pmt.js — yerli katmanlar.

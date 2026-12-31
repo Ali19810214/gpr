@@ -1407,3 +1407,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - 🔎 39.246829, 66.897842 (bağ sıraları) ve 39.214367, 66.751384 (ev yanı bahçe) yanlıştı: yeşil benek (yo > .015), evden 32 m'ye kadar olan ve tek fotoğraftaki 600 m² altı lekeler elenir.
 
 ## 31.12.2026 — s341: bağ sırası iki fotoğraftan birinde yeşilse elenir (39.246946, 66.897880 yanlıştı); arşiv günü sorgusu tekrarı paralel.
+
+## 31.12.2026 — s342: OpenFreeMap karolarında bölünen mezarlık/arazi alanı birleştirilir (39.21508, 66.74965 tek mezarlık, 3 sayılıyordu).
