@@ -1417,3 +1417,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kaynak: burada en net fotoğraf Bing z19 (≈23 cm/piksel, gerçek ayrıntı daha kaba); Esri daha bulanık. Yapay zekâyla ayrıntı uydurulmadı: netles = Richardson–Lucy + TV, kendi pikselinde, sonra Lanczos. Foto renk'te varsayılan açık; iz arayan süzgeçler (g: "iz") ham fotoğrafta çalışır.
 - Ağaç altı: arşiv z18'den başlar, eksik karede beklemez, 6 çekim birden, aynı resim bir kez, en çok 4 çekim, sonucu beklemeden fotoğraf gösterilir.
 - s345: 16–23 sn'nin çoğu künye (SRC_DATE) sunucusunu beklemekti; tarih artık arkadan yazılır.
+
+## 31.12.2026 — s346: Araçlar hızlandı + 🧱 eski köy
+- Kullanıcı: UYDU TEK 31 çok yavaş açılıyor, donuyor; köyünde (38.862306, 66.569553) mezarlık ve eski yer var, program göstermiyor.
+- Hız: her katman kendi tuvalinde saklanır (KAT), birlikte iner, tuval PNG'siz haritaya konur (svgOverlay), ağır hesap isci.js (Worker). 4× yavaş işlemci denemesi: kapat 982→68 ms, yine aç 1779→82 ms, mezarlık dokusunda en uzun donma 13 sn→0,3 sn (araclar/test/hiz.py).
+- Esri burada zum 18–19'da "Map data not yet available" gri karosu veriyor; arama onu fotoğraf sanıyordu. Artık atlanır, bir alt zum kullanılır.
+- 🧱 dvr: MEZAR.duvar(): 1–3 m enli, en az 10 m parlak çizgi, yönü çeşitli ve sık → eski duvar. Koyu çizgi oranı ≤ .5 (kaya, bahçe .6–1.2), bugünkü evler (VIDA bina) çıkarılır. 12 kontrol fotoğrafında 0, köyde 6 fotoğrafın 5'inde bulur.
+- Yan yana kısa sıra (mezar sırası) araması denendi, güvenilir çıkmadı, konmadı. Köydeki mezarlığın yeri kullanıcıdan öğrenilecek.
