@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>prob</title><pre id="o"></pre><script src="../../pmt.js?v=1"></script><script>
+const o=document.getElementById("o"),y=(...a)=>o.textContent+=a.map(v=>typeof v==="string"?v:JSON.stringify(v)).join(" ")+"\n",LA=39.245473,LO=66.896091,X=(l,z)=>(l+180)/360*2**z,Y=(l,z)=>{const s=Math.sin(l*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*2**z};
+const f=async(ad,u,h)=>{try{const a=new AbortController();setTimeout(()=>a.abort(),20000);const r=await fetch(u,{headers:h||{},signal:a.signal});const b=await r.blob();let e="";if(/json|text|xml/.test(b.type)&&b.size<4e5)e=(await b.text()).slice(0,260);y(ad,r.status,b.type,b.size,e)}catch(e){y(ad,"HATA",e.message)}};
+const p=async(ad,u,Z)=>{try{const q=PMT(u),h=await q.bas();y(ad,"tamam z",h.z0,h.z1,"tc",h.tc);const m=await q.meta();y("  ",(m.vector_layers||[]).map(l=>[l.id,l.minzoom,l.maxzoom,l.fields]));for(const z of Z.filter(z=>z<=h.z1)){const k=await q.karo(z,Math.floor(X(LO,z)),Math.floor(Y(LA,z)));y("  z",z,k&&k.map(l=>[l.ad,l.boy,l.S.length,l.S[0]&&l.S[0].o,l.S[0]&&l.S[0].t]))}}catch(e){y(ad,"HATA",e.message)}};
+(async()=>{const z=13,x=Math.floor(X(LO,z)),yy=Math.floor(Y(LA,z)),B=[LO-.02,LA-.015,LO+.02,LA+.015].join();
+for(const v of ["vector/2025/fields-2025.pmtiles","vector/2025/fields.pmtiles","vector/2025/2025.pmtiles","vector/2025/global-2025.pmtiles"])await p("ftw2 "+v,"https://data.source.coop/ftw/global-data-2e/"+v,[9,12,14,15]);
+await f("ftw2 col","https://data.source.coop/ftw/global-data-2e/vector/2025/collection.json");
+await p("ftw1","https://data.source.coop/ftw/global-data/predictions/vectors/alpha/global.pmtiles",[9,12,14]);
+for(const v of ["goog_msft_osm.pmtiles","go_ms_osm.pmtiles","global.pmtiles"])await p("vida "+v,"https://data.source.coop/vida/google-microsoft-osm-open-buildings/pmtiles/"+v,[12,14]);
+await f("esri lulc","https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/exportImage?bbox="+B+"&bboxSR=4326&imageSR=3857&size=400,400&format=png&interpolation=RSP_NearestNeighbor&f=image");
+await f("esri lulc info","https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer?f=json");
+await f("worldcover","https://services.terrascope.be/wmts/v2?layer=WORLDCOVER_2021_MAP&style=&tilematrixset=EPSG:3857&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/png&TileMatrix=EPSG:3857:"+z+"&TileCol="+x+"&TileRow="+yy);
+await f("osm gps","https://gps.tile.openstreetmap.org/lines/"+z+"/"+x+"/"+yy+".png");
+for(const k of ["hiking","cycling","mtb","slopes"])await f("wmt "+k,"https://tile.waymarkedtrails.org/"+k+"/"+z+"/"+x+"/"+yy+".png");
+for(const k of ["topo250","topo500","ggc250","ggc500","ggc1000","topo100"])for(const q of [10,12]){const n=2**q;await f("nakarte "+k+" z"+q,"https://tiles.nakarte.me/"+k+"/"+q+"/"+Math.floor(X(LO,q))+"/"+(n-1-Math.floor(Y(LA,q))))}
+await f("kar","https://api.open-meteo.com/v1/forecast?latitude=39.27&longitude=66.89&hourly=snow_depth,snowfall,temperature_2m,wind_speed_10m,precipitation&past_days=3&forecast_days=3&elevation=1700");
+await f("ngis","https://open.ngis.uz/");y("BITTI")})();
+</script>
