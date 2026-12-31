@@ -1436,3 +1436,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - arac.js KAY.ni (niTarih = CMR listesi + 12 günlük denemeler, niResim = GIBS WMS, niAl = son 12 tarih ortalaması "ort"). 🧭 Araçlar → 🛰 Uydu → "NASA NISAR radar · 20 m".
 - HEPSİ: f_nisar, f_nisara, f_nisarc, f_radar1 pencereleri + "🛰 NASA + radar" düğmesi. Deneme: araclar/test/ni349.py.
 - Günlük sıcaklık geniş ekranda "çok uzaktan bakıyorsun" deyip boş kalıyordu (sınır 200 km) → günlük uyduda 1200 km.
+
+## 31.12.2026 — s350: yan düğmeler
+- Kullanıcı fotoğrafı (Alfa, UYDU TEK içinde ORBİTRA): sağ alttaki düğmeler ekran dışında, adları yok. Harita yüksekliği ~400 px kalıyor.
+- uydu_ek.js: #ekB (sağ) + #ekL (sol) ızgara; #sagB/#solB/.uyDon içindekiler buraya taşınır, AD tablosundan ad yazılır, kon() sıra/boy hesaplar.
+- uc_arazi.js: .kenS / .kenC — Leaflet kenar düğmeleri sığmazsa yan sıraya geçer (UYDU İZ'de #sheet, ARAZİ'de #tamH hesaba katılır).
+- Denemeler: araclar/test/dug350.py, genel350.py, bas350.py.

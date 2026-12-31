@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UYDU TEK · Sürüm 37</title>
+<title>UYDU TEK · Sürüm 38</title>
 <link rel="icon" href="uydu-192.png">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -19,7 +19,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #govde{position:relative;flex:1;min-height:0;overflow:hidden}#govde iframe{position:absolute;top:0;left:-20000px;width:100%;height:100%;border:0;background:var(--bg)}#govde iframe.gor{left:0}
 #ana{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr)}#ana[hidden]{display:none}
 #harK{position:relative;min-height:0}#har{position:absolute;inset:0;background:#111}
-#tb{position:absolute;left:10px;bottom:10px;z-index:950;background:rgba(10,20,34,.9);color:#8fdcff}#pan{overflow:auto;padding:10px;border-left:1px solid var(--cz)}
+#tb{position:absolute;left:10px;bottom:40px;z-index:950;background:rgba(10,20,34,.9);color:#8fdcff}#pan{overflow:auto;padding:10px;border-left:1px solid var(--cz)}
 fieldset{border:1px solid var(--cz);border-radius:10px;margin:0 0 10px;padding:8px 10px 10px;background:#0f1828;min-width:0}legend{color:#6fb4ff;font-weight:700;font-size:14px;padding:0 4px}
 .sr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sr+.sr{margin-top:8px}#ko{flex:1 1 200px;min-width:0;color:#ffe27a;font-size:16px}
 #ol button{flex:1 1 28%}#ol .on{background:var(--sari);color:#111;border-color:var(--sari);font-weight:700}.ol2{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;margin-top:8px}.ol2 label{font-size:13px}.ol2 input{width:100%;font-size:17px;color:#ffe27a;margin-top:3px}
@@ -30,10 +30,11 @@ fieldset{border:1px solid var(--cz);border-radius:10px;margin:0 0 10px;padding:8
 .leaflet-popup-content a{color:#0b63c5;font-weight:700}
 #per{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;z-index:900;cursor:ew-resize;touch-action:none;display:none}#per i{position:absolute;top:50%;left:-19px;width:42px;height:42px;margin-top:-21px;border-radius:50%;background:var(--sari);color:#000;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800}
 @media(max-width:820px){#ust>b,#ust>a{display:none}#ana{grid-template-columns:1fr;grid-template-rows:38vh minmax(0,1fr)}#pan{border-left:0;border-top:1px solid var(--cz)}}
+@media(max-height:400px){#tb{left:54px}}
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 37</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
+<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 38</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
 <div id="govde"><div id="ana"><div id="harK"><div id="har"><button id="tb" aria-label="Fotoğrafı değiştir">🗺 Bing</button></div><div id="per"><i>⇔</i></div></div>
 <div id="pan">
 <fieldset><legend>📍 YER</legend><div class="sr"><input id="ko" placeholder="38.769013, 65.793905" aria-label="Enlem, boylam"><button id="git" class="ye">Git</button><button id="gps" aria-label="Bulunduğum yer">📍</button></div></fieldset>
@@ -117,6 +118,6 @@ $("kml").onclick = () => indir(dosya("kml"), `<?xml version="1.0" encoding="UTF-
 { const q = new URLSearchParams(location.search), a = +(q.get("lat") || NaN), b = +(q.get("lon") || NaN); har.setView([Y.la, Y.lo], 19); if (Number.isFinite(a) && Number.isFinite(b)) yerKoy(a, b, true); else yerKoy(Y.la, Y.lo, true); goster("ortak"); }
 window.UTEK = {har, Y, IF, ac, goster, hepsi, SONUC: () => SONUC, ham: () => ham, DR, SECIM, olcu, yerKoy};
 </script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=349"></script><script>UCA.kur({har, ad: "utek", cevre: 2, alan: () => [Y.la, Y.lo, Y.en, Y.boy], cok: () => Y.cok, once: "▶ HEPSİNİ TARA"});</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(har, {git: (la, lo) => yerKoy(la, lo, true), mesgul: () => CAL, dugme: $("gps")});</script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=350"></script><script>UCA.kur({har, ad: "utek", cevre: 2, alan: () => [Y.la, Y.lo, Y.en, Y.boy], cok: () => Y.cok, once: "▶ HEPSİNİ TARA"});</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(har, {git: (la, lo) => yerKoy(la, lo, true), mesgul: () => CAL, dugme: $("gps")});</script>
 </body>
 </html>

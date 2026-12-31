@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s350 (31.12.2026): yan düğmeler sığıyor + adları yazıyor.
 // s349 (31.12.2026): NASA NISAR Araçlar ve HEPSİ’de.
 // s348 (31.12.2026): şpargalka: mezarlığa benzeyen yer.
 // s347 (31.12.2026): bildiğin mezarlıklar, çıplak açıklık araması.
