@@ -1360,3 +1360,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Alınmayan: CalTopo'nun ABD katmanları (USFS, NAIP, parsel, çığ), hesap / paylaşım; Soar'ın üyelik isteyen harita arşivi.
 - HATA BULUNDU: Esri Sentinel-2 değerlerinde +1000 taban var (Aydarkul suyunda B12 en az 0,1000). uydu_spektral.js NDVI / NDMI / BSI / kil / demir çıkarmadan hesaplıyordu → düzeltildi. uydu_iz zaten çıkarıyordu.
 - SINANDI: yapay tepe (60 m, 300 m doğuda): eğim 17° (hesap 16,9), kesit 57 m çıkış, ufuk K 6,40° (hesap 6,39); canlı: Sentinel-2, Landsat, Sentinel-1, VIIRS, karşılaştırma, ufuk (39.2455 66.8959). SINANMADI: gerçek telefonda canlı kamera + pusula, video kaydı.
+
+## 31.12.2026 13:55 — s332: 🗺 HARİTA KATMANLARI (arac_harita.js)
+- Kullanıcı CalTopo'nun "Map Layers" ekranlarını attı (39.25310, 66.90032): Topo, Hybrid, Imagery, Roads, Scanned Topos, FSTopo, TF Outdoors, OSM, Sentinel Weekly; Shaded Relief Normal / Enhanced / Terrain; Contours, Slope Angle; MapBuilder Overlay, Recreation, Public Lands, Weather, Wind, Sun Exposure. "Hiçbiri eksik olmasın".
+- Karşılıkları: MapBuilder Topo → OpenTopoMap; Hybrid → Bing + Esri yol / isim; Roads → CARTO; TF Outdoors → CyclOSM (Thunderforest anahtar ister); Scanned Topos → Sovyet 1:1 milyon (nakarte.me; daha ayrıntılı paftalar burada 404); Recreation → OSM patikalar; Public Lands → OSM korunan alan; Weather / Wind → Open-Meteo (model, istasyon değil). Eklenen: 🏺 OSM tarihi yerler, binalar, su.
+- Karşılığı OLMAYAN: FSTopo (ABD orman idaresi), Avy Forecast (ABD çığ merkezleri), Parcel Data (ABD tapu), Shared Maps (CalTopo hesabı).
+- Canlı denendi 39.2531 66.9: kabartma, Topo + rüzgâr + hava + dere + tarihi yer (5, içinde "Семь девиц"). Sahte veriyle: 3 program, GPX, resim oturtma.
