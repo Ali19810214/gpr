@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s328 (31.12.2026): ⛰ gerçek yükseklik kabartması, 🔍 yakın net, en net fotoğraf kaynağı; HEPSİ 3.
 // s327 (31.12.2026): ORBİTRA / UYDU ANALİZ — yakın karo yoksa üst karo büyütülür.
 // s326 (31.12.2026): HEPSİ BİR ARADA 2 — bütün programlar yan yana, tek koordinat, birlikte kayan haritalar.
 // s325 (31.12.2026): ARAZİ TARAMA'da Termal açılınca harita kayboluyordu (aynı kimlik "is") → düzeltildi.

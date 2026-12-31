@@ -1329,3 +1329,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 31.12.2026 10:50 — s327
 - Alfa'da Claude tarayıcısında (service worker yok) ORBİTRA ve UYDU ANALİZ "Map data not yet available" gösterdi (40.264270, 66.992079, z18). uydu_ortak.js: blankTile=false + üst karodan büyütme. Alfa'ya kuruldu, masaüstü simgesi: 00 HEPSI BIR ARADA.
+
+## 31.12.2026 11:15 — s328: gerçek yükseklik kabartması
+- Kullanıcı (UYDU TEK, 40.883683, 66.602513, 3 km ölçek): LİDAR süzgeci sürülmüş tarlayı oda / ev gibi gösteriyor; tepe yüksek görünsün; 5 m'de bulanık olmasın; kendin de araştır.
+- foto_renk "yuk": Copernicus GLO-30 yüksekliğinden (UCA.dem) renk + ışık + eş yükselti çizgisi + ▲▼ metre. Tepe / çukur = 250 m çevresinden farkı. Fark 1,5 m'den azsa "Burası düz" yazar. "LİDAR kabartma" adı "Fotoğraf kabartması" oldu (yükseklik ölçmüyor).
+- Fotoğraf kaynağı: önce en yakın çekim hangi kaynakta varsa (Bing z19, Esri çoğu yerde z17). Tek renk karo fotoğraf sayılmaz (Esri 40.88'de boş beyaz veriyor).
+- Ölçüm: kullanıcının 4 noktasında Esri en çok z17, Bing en çok z19 (z20 yok), Esri arşivi de z17. Bing z19'un gerçek ayrıntısı z18 kadar: 5 m ölçekte daha net resim açık kaynakta YOK.
+- ARAŞTIRMA: ICESat-2 (gerçek uydu lazeri) bölgeden geçiyor (CMR: ATL08_20181027…), ama OpenAltimetry tarayıcıya kapalı (CORS), SlideRule izin istiyor, gis.earthdata ATL08 servisi 404. NASA hesabıyla dosya indirilirse okunabilir. FathomDEM+ ticari. GEDTM30 (30 m, açık) denenmedi.
