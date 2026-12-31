@@ -1495,3 +1495,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 01.01.2027 — s364
 - tepe_olc.js: lidar ekrandaki tepeleri kendisi ölçer (yükseklik, boy × en); lazer geçmişse yükseklik lazerden. Yapay 6,5 m / 95 m → 6,6 m / 103 × 100 m; düz gürültü ve sırtta tepe çıkmaz.
 - Kullanıcı: kapatılmış yeri nereden bulacağım → lidar paneline 🕳 kap ve 🧱 dvr düğmesi (Araçlar haritasını açar). Ağaç çerçevesi varsayılan kapalı.
+- s365: lazer 2+ geçişte < 1,5 m görürse tepe listeden düşer (38.848895, 66.586116 yanlış tepeydi).

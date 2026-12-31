@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s365 (31.12.2026): lazerin görmediği tepe düşer.
 // s364 (31.12.2026): lidar tepeleri ölçer.
 // s363 (31.12.2026): lazer: sahte çukur / tümsek boyanmaz.
 // s362 (31.12.2026): lidar ek yeri çizgisi silindi.
