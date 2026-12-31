@@ -1336,3 +1336,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Fotoğraf kaynağı: önce en yakın çekim hangi kaynakta varsa (Bing z19, Esri çoğu yerde z17). Tek renk karo fotoğraf sayılmaz (Esri 40.88'de boş beyaz veriyor).
 - Ölçüm: kullanıcının 4 noktasında Esri en çok z17, Bing en çok z19 (z20 yok), Esri arşivi de z17. Bing z19'un gerçek ayrıntısı z18 kadar: 5 m ölçekte daha net resim açık kaynakta YOK.
 - ARAŞTIRMA: ICESat-2 (gerçek uydu lazeri) bölgeden geçiyor (CMR: ATL08_20181027…), ama OpenAltimetry tarayıcıya kapalı (CORS), SlideRule izin istiyor, gis.earthdata ATL08 servisi 404. NASA hesabıyla dosya indirilirse okunabilir. FathomDEM+ ticari. GEDTM30 (30 m, açık) denenmedi.
+
+## 31.12.2026 12:00 — s329: KÜRE+ 4.40, 🛩 LİDAR HARİTA (lidar_harita.js)
+- Kullanıcı: "Proton'da hem termal hem lidar var, öyle kullansak; internetsiz çalışsın" → "hemen başla".
+- satirGeldi'ye takılır; her satırın 12. sayısı (cm) + acilar() yön / eğim → nokta. Sağlam düzlem (Tukey) çıkarılır, 5 cm kare ortancası; çukur / tümsek en az max(4 cm, 3σ), 12 ölçüm, 5 kare. Az yer (< 0,8 m² ya da aynı yönde < 8° eğim açıklığı) taranırsa SONUÇ YAZILMAZ. Isı: 15 cm kare ortancası, 4 standart hata ve 0,7° üstü; yoksa "Belirgin ısı farkı yok".
+- Adım: ok düğmeleriyle durak eklenir (m), duraklar örtüşen yerden yükseklikte oturtulur. ⚖ Düz yerde ayarla: eğim payını (17,43°) düz zeminden bulur.
+- Kayıt: lidar_… klasörü (PC) / zip (telefon): sonuç, üstten ve 3D resim, noktalar csv, ham satırlar. 📂 Aç eski ham_veri_cihazdan.txt ve veri_tum_olcumler.csv dosyalarını da açar.
+- SINANDI: yapay yer (−14 cm çukur → −15, +8 cm tümsek → +9, 24 düz yerde 0 sahte hedef), 30.12 gerçek ham satırlarının canlı akışı, köprü programı (Linux'ta PROTON_BIRLESIK.pyw, iki kapı), kaydet / aç, telefon boyu. SINANMADI: gerçek Proton'la zikzak tarama; lidar cm biriminin metreyle karşılaştırması; eğim payının lidar için doğruluğu (ilk iş: düz halıda ⚖).
+- 30.12 çekimlerinin üçü tek çizgi olduğu için alan çıkmıyor.
