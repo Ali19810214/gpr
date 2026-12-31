@@ -1431,3 +1431,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcının fikri: şpargalka — bilinen mezarlıklar termal / renk / parmak izinde ölçülür (araclar/test/spar.html).
 
 ## 31.12.2026 — s348: 📒 şpargalka (kullanıcının fikri) → NOTLAR/SPARGALKA_MEZARLIK.md; yerli.js msp katmanı.
+
+## 31.12.2026 — s349: NASA NISAR her uydu programında
+- arac.js KAY.ni (niTarih = CMR listesi + 12 günlük denemeler, niResim = GIBS WMS, niAl = son 12 tarih ortalaması "ort"). 🧭 Araçlar → 🛰 Uydu → "NASA NISAR radar · 20 m".
+- HEPSİ: f_nisar, f_nisara, f_nisarc, f_radar1 pencereleri + "🛰 NASA + radar" düğmesi. Deneme: araclar/test/ni349.py.
+- Günlük sıcaklık geniş ekranda "çok uzaktan bakıyorsun" deyip boş kalıyordu (sınır 200 km) → günlük uyduda 1200 km.
