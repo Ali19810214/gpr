@@ -1448,3 +1448,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - İnce kabartma = arşivdeki ayrı çekimlerin (en çok 9) ayrıntı ORTANCASI; yükseklik ölçümü değildir. Yükseklik = GEDTM30 (30 m). Ağaç = CHMv2.
 - HAM uydu lazeri araştırıldı: köy çevresinde CMR'de 55 ICESat-2 (ATL03 v007) + 31 GEDI geçişi var. OpenAltimetry API tarayıcıdan okunmuyor (CORS yok). SlideRule Kasım 2026'dan beri GitHub girişi istiyor. Dolanılmadı; kullanıcı girişle isterse eklenebilir.
 - Deneme: araclar/test/ld351.py (10 program × 2 boy).
+
+## 31.12.2026 23:55 — s353: 🔴 gerçek uydu lazeri (lazer.js)
+- Kullanıcı: "Süpersin… hepsini yap, benden sormadan yap". ICESat-2 eklendi: 🛩 Lidar → 🔴 Gerçek uydu lazeri.
+- SlideRule girişi bizim siteden YAPILAMIYOR (login.slideruleearth.io yalnız kendi sitelerine izin veriyor; CORS + redirect listesi). Dolanılmadı.
+- Çalışan yol: OpenAltimetry açık API'si (giriş yok). CORS yok → bağlantı dosyayı indirir (Content-Disposition), 📂 ile açılır. 31.12'de canlı görüldü: ATL08 2025-12-14 iz 1385 → 200, ATL08_2025-12-14_t1385_….csv (dosyanın içi okunamadı).
+- Sütun adları IceSat2R testinden (ATL08); ATL03 için esnek eşleme (lat/lon/height/confidence/beam).
+- SINANDI yapay: 1,2 m tümsek → 1,19–1,26; 0,8 m çukur → 0,79–0,95; yamaçlı düz yerde en çok 0,31 m (araclar/test/lz353.py). SINANMADI: gerçek NASA dosyasıyla açma, gerçek ATL03 sütun adları. GEDI eklenmedi (açık servisi yok).

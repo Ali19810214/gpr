@@ -1,6 +1,0 @@
-<!doctype html><meta charset=utf-8><title>lazer2</title><pre id=o style="white-space:pre-wrap;font:13px monospace"></pre><script>
-const O=document.getElementById("o"),yaz=s=>O.textContent+=s+"\n",G="https://login.slideruleearth.io";
-const d=async(ad,u,op)=>{try{const r=await fetch(u,op);yaz(`== ${ad} ${r.status}\n${(await r.text()).slice(0,700)}`)}catch(e){yaz(`== ${ad} HATA ${e.message}`)}};
-(async()=>{await d("sunucu bilgisi",G+"/.well-known/oauth-authorization-server");
-await d("site kaydi",G+"/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({redirect_uris:["https://ali19810214.github.io/gpr/foto_renk.html"],client_name:"Alisher GPR",scope:"sliderule:access"})});yaz("BITTI")})();
-</script>
