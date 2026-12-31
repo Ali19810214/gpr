@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s362 (31.12.2026): lidar ek yeri çizgisi silindi.
 // s361 (31.12.2026): ağaç lidarı kapatmaz.
 // s360 (31.12.2026): lazer robotu verisi + lidar internetsiz saklama.
 // s359 (31.12.2026): telefonda düğme şeridi; lidar yakında net.

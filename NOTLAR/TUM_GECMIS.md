@@ -1485,3 +1485,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 01.01.2027 — s361
 - Kullanıcı: yeşil ağaçlar lidarın üstünü kapatıyor, bulanık. Artık hafif yeşil + ince çerçeve, düğmeyle kapanır (P.agc). boy() ara değerli; küçük yerde kayma 800 m geniş yerden (net ky).
 - Robotun ilk kullanıcı isteği (issue 1, 40.8449 66.5999) 3 dakikada başarıyla bitti.
+
+## 01.01.2027 — s362
+- altGor parçalarının ek yeri lidarda sahte basamak çiziyordu; ağırlıklı karışım + ek yerinde söndürme.
