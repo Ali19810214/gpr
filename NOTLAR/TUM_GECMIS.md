@@ -1429,3 +1429,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı köyünde iki mezarlığı gösterdi: 38.86237, 66.56961 (çimin ortasında ~45 m çıplak açıklık, kenarında çukurlar) ve 38.86497, 66.56489 (14–18 m iki uzun tümsek, yanında taş halkalar). BM listesinde; kendi işaretleri ar_mezarlar.
 - ◯ aciklik(): çimle çevrili çıplak yuvarlak ≥27 m, ev yanı sayılmaz. Uzun tümsek araması her fotoğrafta 10–20 yanlış verdi, konmadı.
 - Kullanıcının fikri: şpargalka — bilinen mezarlıklar termal / renk / parmak izinde ölçülür (araclar/test/spar.html).
+
+## 31.12.2026 — s348: 📒 şpargalka (kullanıcının fikri) → NOTLAR/SPARGALKA_MEZARLIK.md; yerli.js msp katmanı.

@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s348 (31.12.2026): şpargalka: mezarlığa benzeyen yer.
 // s347 (31.12.2026): bildiğin mezarlıklar, çıplak açıklık araması.
 // s346 (31.12.2026): hızlı çizim, isci.js, eski köy araması.
 // s345 (31.12.2026): ağaç altı tarihi beklemez.
