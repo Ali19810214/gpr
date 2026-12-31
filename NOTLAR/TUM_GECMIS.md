@@ -1396,3 +1396,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 31.12.2026 — s338: Terrain çıkmıyordu
 - Kullanıcı fotoğrafı (UYDU TEK 25, 38.849055, 66.584626, zum 17; Terrain %98 + Ağaçsız toprak + bütün katmanlar + Karma): ekranda hiçbir şey yok. Sebep: Ağaçsız toprak (s3.opengeohub.org, 90 sn'ye kadar) inmeden ve eğim / güneş hesabı bitmeden ilk resim konmuyordu.
 - Şimdi: önce normal yükseklik, ağaçsız inince değişir; 12 sn'de gelmezse 5 dk normal yükseklik. Her katmandan sonra resim yenilenir. Düz yerde kabartma en çok ×6 büyür (sayı altta). Durum yazısı panelin altında sabit.
+
+## 31.12.2026 — s339: Özbekistan katmanları + gözle görülmeyen yerler
+- Kullanıcı: CalTopo'nun Amerika'ya özel katmanlarının (tapu, orman…) yerlisi ve eski mezarlık / açılıp kapatılmış yer arama. Yer: 🧭 Araçlar → 🗺 Harita; HEPSİ'de "🇺🇿 Parsel + orman" ve "🕵 Gizli yerler".
+- yerli.js (katmanlar), mezar.js (mezar sırası dokusu), pmt.js (PMTiles okuyucu). Parsel = uydudan çıkarılmış tarla sınırı, tapu kaydı değil. Resmî kadastro: open.ngis.uz (yalnız geçiş düğmesi).
+- Mezar dokusu gerçek fotoğrafla: 6 mezarlıktan 2'si bulundu, 6 boş yerde 0 işaret. Kapatılmış yer yapay denemede: boş ve hâlâ duran = 0; 1,8–2,7 m çukur bulundu. Her nokta kendi geçmişinin ortancasıyla karşılaştırılır.
