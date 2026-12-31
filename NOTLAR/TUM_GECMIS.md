@@ -1442,3 +1442,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - uydu_ek.js: #ekB (sağ) + #ekL (sol) ızgara; #sagB/#solB/.uyDon içindekiler buraya taşınır, AD tablosundan ad yazılır, kon() sıra/boy hesaplar.
 - uc_arazi.js: .kenS / .kenC — Leaflet kenar düğmeleri sığmazsa yan sıraya geçer (UYDU İZ'de #sheet, ARAZİ'de #tamH hesaba katılır).
 - Denemeler: araclar/test/dug350.py, genel350.py, bas350.py.
+
+## 31.12.2026 23:30 — s351: 🛩 UYDU LİDAR (uydu_lidar.js)
+- Kullanıcı: "Proton için de yaptın güzel, uydu için de bir tane yap demiştim". Dağınık parçalar (fotoğraf kabartması, ağaçsız yükseklik) tek düğmede toplandı: her uydu programında 🛩 Lidar, HEPSİ'de 🛩 UYDU LİDAR.
+- İnce kabartma = arşivdeki ayrı çekimlerin (en çok 9) ayrıntı ORTANCASI; yükseklik ölçümü değildir. Yükseklik = GEDTM30 (30 m). Ağaç = CHMv2.
+- HAM uydu lazeri araştırıldı: köy çevresinde CMR'de 55 ICESat-2 (ATL03 v007) + 31 GEDI geçişi var. OpenAltimetry API tarayıcıdan okunmuyor (CORS yok). SlideRule Kasım 2026'dan beri GitHub girişi istiyor. Dolanılmadı; kullanıcı girişle isterse eklenebilir.
+- Deneme: araclar/test/ld351.py (10 program × 2 boy).

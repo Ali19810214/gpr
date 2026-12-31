@@ -71,7 +71,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <body>
 <header>
   <a href="index.html">← Menü</a>
-  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 71</span></h1>
+  <h1>🗺 ÇEKİM HARİTASI<span class="surum">Sürüm 72</span></h1>
   <a href="gpr.html">GPR OTOMATİK →</a>
 </header>
 
@@ -87,7 +87,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 </div>
 <div id="arac">
   <div class="sek"><button id="mHam" class="on">Ham</button><button id="mNet">Net</button></div>
-  <div class="sek" id="uyduB"><button data-u="arac">🧭 Araçlar</button><button data-u="renk">🎨 Foto renk</button><button data-u="isi">🌡 Termal</button></div>
+  <div class="sek" id="uyduB"><button data-u="arac">🧭 Araçlar</button><button data-u="lidar">🛩 Lidar</button><button data-u="renk">🎨 Foto renk</button><button data-u="isi">🌡 Termal</button></div>
   <label>Saydamlık <input type="range" id="saydam" min="15" max="100" value="80"></label>
   <button class="btn" id="bHepsi">⌖ Hepsi</button>
   <button class="btn" id="bSaha" title="Canlı çekimlerin GPS izi (GPR, GR-4, Dedektör): yürünen yol + bulunan izler">📡 Saha izi</button>
@@ -626,9 +626,9 @@ try{const bc=new BroadcastChannel("gprCekimHaritasi");bc.onmessage=()=>yukle();}
 setInterval(()=>{if(HEDEF)ciz();},1500);
 window.__harita={SAHA,sahaOku,sahaSigdir,get KAY(){return KAY},CH,yerelGeo,eksen,koseler,csvOku,ceviriXY,get mer(){return mer},get Z(){return Z},set Z(v){Z=v},sigdir,ciz,yukle,get BEN(){return BEN},set BEN(v){BEN=v}};
 </script>
-<script src="uc_arazi.js?v=350"></script><script>
-(()=>{const sec=()=>{const k=KAY.find(q=>q.id===SEC);return k&&k.konum?k:null;},o=()=>({uy:UYH,cok:()=>{const k=sec();return k?koseler(k).map(([X,Y])=>{const g=yerelGeo(k,X,Y);return [g.lat,g.lon];}):null;}}),A=["ARAC","FOTOR","ISI"],kap=()=>{let v=0;for(const k of A)if(window[k]&&window[k].acik()){window[k].kapat();v=1;}return v;};
-let son="";document.querySelectorAll("#uyduB button").forEach(b=>b.onclick=async()=>{const u=b.dataset.u,ayni=son===u&&A.some(k=>window[k]&&window[k].acik());kap();if(ayni){son="";return;}son=u;b.disabled=true;try{u==="arac"?await UCA.arac(o()):u==="isi"?await UCA.isi(o()):await UCA.foto(o());}catch(e){goster("Açılmadı: "+e.message);}b.disabled=false;});})();
+<script src="uc_arazi.js?v=351"></script><script>
+(()=>{const sec=()=>{const k=KAY.find(q=>q.id===SEC);return k&&k.konum?k:null;},o=()=>({uy:UYH,cok:()=>{const k=sec();return k?koseler(k).map(([X,Y])=>{const g=yerelGeo(k,X,Y);return [g.lat,g.lon];}):null;}}),A=["ARAC","LIDAR","FOTOR","ISI"],kap=()=>{let v=0;for(const k of A)if(window[k]&&window[k].acik()){window[k].kapat();v=1;}return v;};
+let son="";document.querySelectorAll("#uyduB button").forEach(b=>b.onclick=async()=>{const u=b.dataset.u,ayni=son===u&&A.some(k=>window[k]&&window[k].acik());kap();if(ayni){son="";return;}son=u;b.disabled=true;try{u==="arac"?await UCA.arac(o()):u==="lidar"?await UCA.lidar(o()):u==="isi"?await UCA.isi(o()):await UCA.foto(o());}catch(e){goster("Açılmadı: "+e.message);}b.disabled=false;});})();
 </script>
 <script id="yeniSurumJs">
 /* s80: YENİ SÜRÜM KENDİLİĞİNDEN AÇILIR. Arka planda bu sayfanın yeni sürümü inince: cihaz bağlı değilse, çekim/AR yoksa, dosya seçilmemişse
