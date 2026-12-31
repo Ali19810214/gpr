@@ -1390,3 +1390,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - HEPSİ 9: 12 yeni pencere, "🗻 Kabartma + harita" düğmesi.
 - SINANDI: araclar/test/k336.py (yapay veri; 10 program, 1366 ve 412 px, Overpass cevapsız: ilk görüntü ≤ 0,6 sn, 0 hata), HEPSİ 9 pencere. Bilgisayar bağlı değildi: Documents\GPR OTOMATIK\site GÜNCELLENMEDİ.
 - Kullanıcı: koordinat atınca yeri nasıl bulduğunu SORMA.
+
+## 31.12.2026 — s337: kullanıcı "terrain nerede" → kabartma düğmesi Arazi → Terrain; CARTO anahtar istiyor ("API key required") → Yollar = Esri World_Street_Map.
