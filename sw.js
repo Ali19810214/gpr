@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s340 (31.12.2026): gizli yer araması: bahçe ve ot farkı elenir.
 // s339 (31.12.2026): yerli.js, mezar.js, pmt.js — yerli katmanlar.
 // s338 (31.12.2026): arac_harita.js / arac.js — katmanlar birbirini beklemez.
 // s337 (31.12.2026): arac_harita.js — Terrain adı, Yollar kaynağı Esri.

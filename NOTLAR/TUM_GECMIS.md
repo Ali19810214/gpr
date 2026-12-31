@@ -1401,3 +1401,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: CalTopo'nun Amerika'ya özel katmanlarının (tapu, orman…) yerlisi ve eski mezarlık / açılıp kapatılmış yer arama. Yer: 🧭 Araçlar → 🗺 Harita; HEPSİ'de "🇺🇿 Parsel + orman" ve "🕵 Gizli yerler".
 - yerli.js (katmanlar), mezar.js (mezar sırası dokusu), pmt.js (PMTiles okuyucu). Parsel = uydudan çıkarılmış tarla sınırı, tapu kaydı değil. Resmî kadastro: open.ngis.uz (yalnız geçiş düğmesi).
 - Mezar dokusu gerçek fotoğrafla: 6 mezarlıktan 2'si bulundu, 6 boş yerde 0 işaret. Kapatılmış yer yapay denemede: boş ve hâlâ duran = 0; 1,8–2,7 m çukur bulundu. Her nokta kendi geçmişinin ortancasıyla karşılaştırılır.
+
+## 31.12.2026 — s340: gizli yer araması gerçek yerde denendi, yanlışlar elendi
+- s339 canlı deneme: 🕳 mezarlıkta (39.21508, 66.74965) 12 yer, hepsi aynı gün (15 Haz 2024) = ot/ışık farkı. Artık bir günde 3'ten çok yer çıkarsa o gün sayılmaz, en az 4 çekim günü gerekir.
+- 🔎 39.246829, 66.897842 (bağ sıraları) ve 39.214367, 66.751384 (ev yanı bahçe) yanlıştı: yeşil benek (yo > .015), evden 32 m'ye kadar olan ve tek fotoğraftaki 600 m² altı lekeler elenir.
