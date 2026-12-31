@@ -1405,3 +1405,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 31.12.2026 — s340: gizli yer araması gerçek yerde denendi, yanlışlar elendi
 - s339 canlı deneme: 🕳 mezarlıkta (39.21508, 66.74965) 12 yer, hepsi aynı gün (15 Haz 2024) = ot/ışık farkı. Artık bir günde 3'ten çok yer çıkarsa o gün sayılmaz, en az 4 çekim günü gerekir.
 - 🔎 39.246829, 66.897842 (bağ sıraları) ve 39.214367, 66.751384 (ev yanı bahçe) yanlıştı: yeşil benek (yo > .015), evden 32 m'ye kadar olan ve tek fotoğraftaki 600 m² altı lekeler elenir.
+
+## 31.12.2026 — s341: bağ sırası iki fotoğraftan birinde yeşilse elenir (39.246946, 66.897880 yanlıştı); arşiv günü sorgusu tekrarı paralel.
