@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FOTO RENK · Sürüm 6</title>
+<title>FOTO RENK · Sürüm 7</title>
 <link rel="icon" href="foto-192.png"><link rel="apple-touch-icon" href="foto-192.png"><link rel="manifest" href="foto.webmanifest"><meta name="theme-color" content="#12161c">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -16,12 +16,12 @@ button.u,input.u,select.u{font:600 14px system-ui;border-radius:8px;border:1px s
 </style>
 </head>
 <body>
-<div id="ust"><b>🎨 FOTO RENK</b><span class="surumNo">Sürüm 6</span><button class="u on" id="mU">🛰 Uydu</button><button class="u" id="mF">🖼 Fotoğraf aç</button><input class="u yl" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button class="u yl" id="git">Git</button><select class="u yl" id="kay" aria-label="Uydu fotoğrafı"><option value="e">Esri</option><option value="b">Bing</option></select><button class="u" id="pa">🎨 Süzgeçler</button><a href="index.html" style="color:#9fb2ca">⌂ Menü</a></div>
+<div id="ust"><b>🎨 FOTO RENK</b><span class="surumNo">Sürüm 7</span><button class="u on" id="mU">🛰 Uydu</button><button class="u" id="mF">🖼 Fotoğraf aç</button><input class="u yl" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button class="u yl" id="git">Git</button><select class="u yl" id="kay" aria-label="Uydu fotoğrafı"><option value="e">Esri</option><option value="b">Bing</option></select><button class="u" id="pa">🎨 Süzgeçler</button><a href="index.html" style="color:#9fb2ca">⌂ Menü</a></div>
 <div id="g"><div id="har"></div><div id="foH"></div><div id="bos"><button class="u" id="ac2">🖼 Fotoğraf seç ya da buraya sürükle</button></div></div>
 <input type="file" id="dos" accept="image/*" hidden>
 <script src="leaflet.js"></script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=328"></script>
-<script src="foto_motor.js?v=328"></script><script src="foto_renk.js?v=328"></script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=330"></script>
+<script src="alan_sec.js?v=330"></script><script src="foto_motor.js?v=330"></script><script src="foto_renk.js?v=330"></script>
 <script>
 "use strict";
 const $ = i => document.getElementById(i), LS = {get: (k, d) => { try { return JSON.parse(localStorage.getItem("fotor_" + k)) || d; } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem("fotor_" + k, JSON.stringify(v)); } catch (e) {} }}, I = UCA.ic;
@@ -30,9 +30,10 @@ const y0 = LS.get("yer", [38.849894, 66.583368, 18]), har = L.map("har", {maxZoo
 let kat = null; const kaynak = k => { if (kat) kat.remove(); kat = new (KR(k === "b" ? I.BING : I.ESRI))("", {maxNativeZoom: 19, maxZoom: 21, crossOrigin: true}).addTo(har); LS.set("kay", k); $("kay").value = k; if (FOTOR.acik() && !foto) har.fire("moveend"); };
 let foto = null, fh = null, fs = null; const U = {har, foto: (B, en, k) => I.foto(B, en, k), kapandi: () => panel(false)}, P = {get har() { return fh; }, sabit: 1, al: async () => ({c: foto, sinir: fs}), kapandi: () => panel(false)};
 function panel(a) { document.body.classList.toggle("pa", a); $("pa").classList.toggle("on", a); setTimeout(() => { har.invalidateSize(); if (fh) fh.invalidateSize(); }, 30); }
-function ac() { if (window.ISI && ISI.acik()) ISI.kapat(); if (document.body.classList.contains("fo") && !foto) return; panel(true); setTimeout(() => FOTOR.ac(document.body.classList.contains("fo") ? P : U), 60); }
+const digK = () => { for (const k of ["ISI", "BENZER"]) if (window[k] && window[k].acik()) window[k].kapat(); };
+function ac() { digK(); if (document.body.classList.contains("fo") && !foto) return; panel(true); setTimeout(() => FOTOR.ac(document.body.classList.contains("fo") ? P : U), 60); }
 $("pa").onclick = () => FOTOR.acik() ? FOTOR.kapat() : ac();
-function mod(f) { if (window.ISI && ISI.acik()) ISI.kapat(); if (FOTOR.acik()) FOTOR.kapat(); document.body.classList.toggle("fo", f); document.body.classList.toggle("bo", f && !foto); $("mU").classList.toggle("on", !f); $("mF").classList.toggle("on", f); setTimeout(ac, 60); }
+function mod(f) { digK(); if (FOTOR.acik()) FOTOR.kapat(); document.body.classList.toggle("fo", f); document.body.classList.toggle("bo", f && !foto); $("mU").classList.toggle("on", !f); $("mF").classList.toggle("on", f); setTimeout(ac, 60); }
 $("mU").onclick = () => mod(false); $("mF").onclick = $("ac2").onclick = () => $("dos").click(); $("dos").onchange = e => { if (e.target.files[0]) yukle(e.target.files[0]); e.target.value = ""; };
 async function yukle(d) { let b; try { b = await createImageBitmap(d, {imageOrientation: "from-image"}); } catch (e) { alert("Bu dosya fotoğraf olarak açılamadı."); return; } const m = innerWidth > 900 ? 3200 : 2048, k = Math.min(1, m / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; g.drawImage(b, 0, 0, c.width, c.height); if (FOTOR.acik()) FOTOR.kapat(); foto = c; document.body.classList.add("fo"); document.body.classList.remove("bo"); $("mU").classList.remove("on"); $("mF").classList.add("on");
   if (!fh) fh = L.map("foH", {crs: L.CRS.Simple, minZoom: -6, maxZoom: 6, zoomSnap: .25, attributionControl: false}); fh.eachLayer(l => l.remove()); fs = [[c.height, 0], [0, c.width]]; const s = L.latLngBounds(fs); L.imageOverlay(c.toDataURL("image/jpeg", .95), s).addTo(fh); panel(true); setTimeout(() => { fh.invalidateSize(); fh.fitBounds(s, {animate: false}); ac(); }, 90); }
@@ -42,10 +43,10 @@ har.on("moveend", () => { const c = har.getCenter(); LS.set("yer", [+c.lat.toFix
 { const p = new URLSearchParams(location.search); if (p.get("lat") && p.get("lon")) har.setView([+p.get("lat"), +p.get("lon")], +p.get("z") || 18); }
 UCA.kur({har, ad: "foto", cevre: 1, once: "🎨 Süzgeçler", acildi: () => { panel(true); $("pa").classList.remove("on"); }, kapandi: () => { if (!FOTOR.acik()) panel(false); }}); document.getElementById("u3fr").remove(); 
 // ?sade=…: HEPSİ BİR ARADA içindeki pencere — yalnız harita + tek süzgeç; termal kaba ölçüm olduğu için uzaktan bakar, sarı kutu öteki pencerelerin gördüğü yer
-const SD = new URLSearchParams(location.search).get("sade"); if (!SD) setTimeout(ac, 100); else { const s = document.createElement("style"); s.textContent = "#ust,#fotoP,#isiP,#har .leaflet-top.leaflet-right{display:none!important}#g{margin:0!important}"; document.head.appendChild(s); har.invalidateSize({animate: false}); addEventListener("resize", () => setTimeout(() => har.invalidateSize({animate: false}), 30)); kaynak(SD === "esri" ? "e" : "b"); const isi = {isi: "sic", far: "far", hep: "hep"}[SD], n = {yuk: "⛰ Gerçek yükseklik", tepe: "⛰ Tepe / çukur", net: "🔍 Yakın net", lidar: "🛩 Fotoğraf kabartması", lidar2: "🛩 Kabartma güçlü", kenar: "🧱 Kenar / duvar", renk: "🌈 Renk ayır", iz: "👁 Silik iz"}[SD]; let gz = har.getZoom(), kt = null;
-  const kb = isi || /^(yuk|tepe)$/.test(SD), kutu = (a, b, z) => { if (kt) kt.remove(); kt = null; if (!kb || z <= har.getZoom()) return; const p = har.project([a, b], z), s = har.getSize().divideBy(2); kt = L.rectangle([har.unproject(p.subtract(s), z), har.unproject(p.add(s), z)], {color: "#ffd000", weight: 2, fill: false, interactive: false}).addTo(har); };
+const SD = new URLSearchParams(location.search).get("sade"); if (!SD) setTimeout(ac, 100); else { const s = document.createElement("style"); s.textContent = "#bzP{top:auto!important;left:0;width:auto!important;background:#0b1220cc!important;box-shadow:none!important}#bzP .go{padding:2px 8px!important}#bzP .us,#bzP .mo,#bzP .ik,#bzP .li,#bzP label.k{display:none!important}#bzP .bi{margin:0!important}#ust,#fotoP,#isiP,#har .leaflet-top.leaflet-right{display:none!important}#g{margin:0!important}"; document.head.appendChild(s); har.invalidateSize({animate: false}); addEventListener("resize", () => setTimeout(() => har.invalidateSize({animate: false}), 30)); kaynak(SD === "esri" ? "e" : "b"); const isi = {isi: "sic", far: "far", hep: "hep"}[SD], bz = {ben: "ben", deg: "deg", fark: "far"}[SD], n = {yuk: "⛰ Gerçek yükseklik", tepe: "⛰ Tepe / çukur", net: "🔍 Yakın net", lidar: "🛩 Fotoğraf kabartması", lidar2: "🛩 Kabartma güçlü", kenar: "🧱 Kenar / duvar", renk: "🌈 Renk ayır", iz: "👁 Silik iz", dtm: "⛰ Gerçek yükseklik", dtepe: "⛰ Tepe / çukur", agsiz: "🛩 Fotoğraf kabartması"}[SD], agS = /^(dtm|dtepe|agsiz)$/.test(SD); let gz = har.getZoom(), kt = null;
+  const kb = isi || bz || /^(yuk|tepe|dtm|dtepe)$/.test(SD), kutu = (a, b, z) => { if (kt) kt.remove(); kt = null; if (!kb || z <= har.getZoom()) return; const p = har.project([a, b], z), s = har.getSize().divideBy(2); kt = L.rectangle([har.unproject(p.subtract(s), z), har.unproject(p.add(s), z)], {color: "#ffd000", weight: 2, fill: false, interactive: false}).addTo(har); };
   const git2 = (a, b, z) => { gz = z; har.setView([a, b], kb ? Math.min(z, 15) : Math.min(z, 21), {animate: false}); kutu(a, b, z); }; let ez = har.getZoom(); window.SADE = {git: (a, b, z) => { git2(a, b, z); ez = har.getZoom(); }, al: () => { const c = har.getCenter(), z = har.getZoom(); if (z !== ez) { gz = kb ? z : gz + z - ez; ez = z; } return [c.lat, c.lng, gz]; }};
-  LS.set = () => {}; git2(har.getCenter().lat, har.getCenter().lng, gz); ez = har.getZoom(); setTimeout(() => { if (isi && !UCA.isi) setTimeout(() => location.reload(), 5000); else if (isi) UCA.isi({har, foto: U.foto, mod: isi}); else if (n) { FOTOR.ac({har, foto: U.foto}); FOTOR.hazir(n); } }, 60); }
+  LS.set = () => {}; git2(har.getCenter().lat, har.getCenter().lng, gz); ez = har.getZoom(); setTimeout(() => { if (bz) UCA.benzer({har, mod: bz}); else if (isi && !UCA.isi) setTimeout(() => location.reload(), 5000); else if (isi) UCA.isi({har, foto: U.foto, mod: isi}); else if (n) { if (agS) FOTOR.agac(true); FOTOR.ac({har, foto: U.foto}); FOTOR.hazir(n); } }, 60); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 <script src="yeni.js" defer></script>

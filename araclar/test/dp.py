@@ -1,0 +1,4 @@
+exec(open('/home/claude/gpr/araclar/test/dene.py').read())
+p=sayfa('gr4.html',412,880,True);p.wait_for_timeout(2500)
+print(p.evaluate("""()=>{const N=12,a=.3,X0=1.72,Y0=1.55,z=.8,m=[.45,.1,-.89];noktalar.length=0;let mx=0;const V=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const X=x*a-X0,Y=y*a-Y0,B=h=>{const r=X*X+Y*Y+h*h,q=X*m[0]+Y*m[1]+h*m[2];return(3*h*q-m[2]*r)/r**2.5},v=B(z)-B(z+.4);V.push([x,y,v]);mx=Math.max(mx,Math.abs(v))}V.forEach(([x,y,v],i)=>noktalar.push({x,y,ham:Math.round((160+v/mx*45+((i*37)%7-3)*.4)*16)}));$('en')&&0;$('aralik').value=30;const s=[W=>0];try{const A=izAnaliz(),K=veriKontrol();return [A.w,A.h,A.satir.slice(0,3),K.derinNot.slice(0,900)]}catch(e){return e.stack}}"""),p.hata)
+p.context.close();p=sayfa('gpr.html',412,880,True);p.wait_for_timeout(2500);print(p.evaluate("typeof DIPOL"),p.hata);B.close()

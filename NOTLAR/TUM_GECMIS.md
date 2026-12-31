@@ -1344,3 +1344,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kayıt: lidar_… klasörü (PC) / zip (telefon): sonuç, üstten ve 3D resim, noktalar csv, ham satırlar. 📂 Aç eski ham_veri_cihazdan.txt ve veri_tum_olcumler.csv dosyalarını da açar.
 - SINANDI: yapay yer (−14 cm çukur → −15, +8 cm tümsek → +9, 24 düz yerde 0 sahte hedef), 30.12 gerçek ham satırlarının canlı akışı, köprü programı (Linux'ta PROTON_BIRLESIK.pyw, iki kapı), kaydet / aç, telefon boyu. SINANMADI: gerçek Proton'la zikzak tarama; lidar cm biriminin metreyle karşılaştırması; eğim payının lidar için doğruluğu (ilk iş: düz halıda ⚖).
 - 30.12 çekimlerinin üçü tek çizgi olduğu için alan çıkmıyor.
+
+## 31.12.2026 12:40 — s330: alan seçme, ağaç silme, benzer yer, dipol
+- Kullanıcı: "sadece ölçtüğüm yere ya da elle çizdiğim yere… 100×100, 50×50, 20×20, 10×10… termalini, kabartmasını"; "gerçek lidardaki ağaç silme".
+- alan_sec.js (ALS): programın ölçtüğü kutu (o.alan / o.cok), 10–100 m kare, en × boy, elle (sürükle kutu, dokun köşe). Foto renk yalnız o kutunun fotoğrafını indirir; Termal renkleri alanın en düşük–en yükseğine göre açılır (en az 1° açıklık). HEPSİ pencerelerinde (SADE) kapalı.
+- agac.js: Meta/WRI CHMv2 1,19 m (Source Cooperative tge-labs/meta-chm-v2, CORS açık; COG içinde maske katmanları var, NewSubfileType & 4 atlanır). Ağaç yeri çevresinin düz rengi olur, kenarı yeşil. Çıplak toprak: GEDTM30 (OpenGeoHub). 39.2455 66.896'da canlı: %15 ağaç silindi. Köyde Copernicus−GEDTM %5…%95: −3,4…+3,7 m; düz tarlada ±1 m.
+- benzer.js: AlphaEarth 64 sayı (aef-mosaic, Zarr v3 sharding + zstd → fzstd.js). Eşikler gerçek veride: benzerlik ortanca 0,78, %99 0,95.
+- dipol.js: GR-4 dikey gradyometre dipol modeli. Yapay demir (0,4–1,2 m, 30 cm aralık, rastgele yön): derinlik hatası %1–16 (yarı genişlik %24–47, 1/r³ %26–83), yer 1–4 cm; boş gürültüde 0/100. Sensör arası 0,3 m VARSAYIM. Derinliği bilinen gerçek demirle DENENMEDİ; eski gerçek çekimde (10×10, 20 cm) model uymadı, yazmaz.
+- Landsat termal gerçek ölçüm karesi ~100 m: 10–50 m alanda tek ölçümdür.
