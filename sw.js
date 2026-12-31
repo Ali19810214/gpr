@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s344 (31.12.2026): foto renk netleştir, ağaç altı hızlı.
 // s343 (31.12.2026): çığ: ek yeri çizgisi elenir.
 // s342 (31.12.2026): bölünen alanlar birleşir.
 // s341 (31.12.2026): bağ sırası iki fotoğrafla elenir.

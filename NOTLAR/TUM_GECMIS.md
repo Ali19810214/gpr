@@ -1411,3 +1411,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 31.12.2026 — s342: OpenFreeMap karolarında bölünen mezarlık/arazi alanı birleştirilir (39.21508, 66.74965 tek mezarlık, 3 sayılıyordu).
 
 ## 31.12.2026 — s343: çığ katmanında yükseklik karosu ek yeri düz çizgi yapıyordu (39.29, 66.93, zum 13); dikis() eler.
+
+## 31.12.2026 — s344: Netleştir + ağaç altı hızlı
+- Kullanıcı (HP, UYDU TEK 31, 38.849829, 66.583604, 400×400): "çok bulanık", "çok yavaş geliyor".
+- Kaynak: burada en net fotoğraf Bing z19 (≈23 cm/piksel, gerçek ayrıntı daha kaba); Esri daha bulanık. Yapay zekâyla ayrıntı uydurulmadı: netles = Richardson–Lucy + TV, kendi pikselinde, sonra Lanczos. Foto renk'te varsayılan açık; iz arayan süzgeçler (g: "iz") ham fotoğrafta çalışır.
+- Ağaç altı: arşiv z18'den başlar, eksik karede beklemez, 6 çekim birden, aynı resim bir kez, en çok 4 çekim, sonucu beklemeden fotoğraf gösterilir.
