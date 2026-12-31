@@ -1409,3 +1409,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 31.12.2026 — s341: bağ sırası iki fotoğraftan birinde yeşilse elenir (39.246946, 66.897880 yanlıştı); arşiv günü sorgusu tekrarı paralel.
 
 ## 31.12.2026 — s342: OpenFreeMap karolarında bölünen mezarlık/arazi alanı birleştirilir (39.21508, 66.74965 tek mezarlık, 3 sayılıyordu).
+
+## 31.12.2026 — s343: çığ katmanında yükseklik karosu ek yeri düz çizgi yapıyordu (39.29, 66.93, zum 13); dikis() eler.
