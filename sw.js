@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s358 (31.12.2026): ışık yönü izleri silmez; lazer JSON + sürükle bırak.
 // s357 (31.12.2026): ağaç katmanı fotoğrafa oturtuldu, tepe / çukur çizgili.
 // s356 (31.12.2026): lidar 355 geri alındı.
 // s355 (31.12.2026): lidar tekrar kuralı.
