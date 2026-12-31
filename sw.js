@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s338 (31.12.2026): arac_harita.js / arac.js — katmanlar birbirini beklemez.
 // s337 (31.12.2026): arac_harita.js — Terrain adı, Yollar kaynağı Esri.
 // s336 (31.12.2026): arac_harita.js — kabartma orijinal gibi, katmanlar beklenmeden; harita.html’de Araçlar.
 // s335 (31.12.2026): agac.js — arşiv karosu yoksa bir kademe geniş kare.

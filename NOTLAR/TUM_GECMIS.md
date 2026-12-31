@@ -1392,3 +1392,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: koordinat atınca yeri nasıl bulduğunu SORMA.
 
 ## 31.12.2026 — s337: kullanıcı "terrain nerede" → kabartma düğmesi Arazi → Terrain; CARTO anahtar istiyor ("API key required") → Yollar = Esri World_Street_Map.
+
+## 31.12.2026 — s338: Terrain çıkmıyordu
+- Kullanıcı fotoğrafı (UYDU TEK 25, 38.849055, 66.584626, zum 17; Terrain %98 + Ağaçsız toprak + bütün katmanlar + Karma): ekranda hiçbir şey yok. Sebep: Ağaçsız toprak (s3.opengeohub.org, 90 sn'ye kadar) inmeden ve eğim / güneş hesabı bitmeden ilk resim konmuyordu.
+- Şimdi: önce normal yükseklik, ağaçsız inince değişir; 12 sn'de gelmezse 5 dk normal yükseklik. Her katmandan sonra resim yenilenir. Düz yerde kabartma en çok ×6 büyür (sayı altta). Durum yazısı panelin altında sabit.

@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>ornek</title><style>body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="900" height="900"></canvas><script>
+const q=new URLSearchParams(location.search),la=+q.get("la"),lo=+q.get("lo"),z=+(q.get("z")||19),n=2**z*256,s=Math.sin(la*Math.PI/180),X=(lo+180)/360*n-450,Y=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n-450,g=document.getElementById("c").getContext("2d"),P=[];
+for(let x=Math.floor(X/256);x*256<X+900;x++)for(let y=Math.floor(Y/256);y*256<Y+900;y++)P.push(new Promise(o=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>{g.drawImage(i,x*256-X,y*256-Y);o()};i.onerror=o;i.src=q.get("b")?`https://ecn.t${(x+y)%4}.tiles.virtualearth.net/tiles/a${[...Array(z)].map((_,k)=>((x>>(z-1-k))&1)+2*((y>>(z-1-k))&1)).join("")}.jpeg?g=14000&n=z`:`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`}));
+Promise.all(P).then(()=>document.title="hazir");
+</script>
