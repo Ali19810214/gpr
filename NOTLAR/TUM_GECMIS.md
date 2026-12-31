@@ -1379,3 +1379,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yeni: Esri Wayback'te bu yerde değişen en çok 14 sürüm → kayma düzeltme (NCC < 0,2 ise o çekim kullanılmaz) → yeşil olmayan açık yerin gerçek pikseli (sarı), yoksa fotoğraf olduğu gibi (yeşil). Çekim günü künyeden.
 - 38.849055, 66.584626: künyesi okunan 4 çekim 25.08.2018, 13.05.2019, 19.04.2023, 14.04.2025 — hepsi yapraklı mevsim; 7 sürümün künyesi okunamadı.
 - Test: araclar/test/ag1.py (yapay).
+- s335: arşiv karosu 19'da 404 veriyordu → 18, 17…'ye düşer; uyum: tepe belirginliği de sayılır (r ≥ 0,15).
