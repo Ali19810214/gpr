@@ -1488,3 +1488,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 01.01.2027 — s362
 - altGor parçalarının ek yeri lidarda sahte basamak çiziyordu; ağırlıklı karışım + ek yerinde söndürme.
+
+## 01.01.2027 — s363
+- farkO: iki ölçek (60 / 150 m) + iki yan sınaması. Köydeki yuvarlak tepe (38.84905, 66.58486): 5 geçişte de düz zeminden ~6,5 m yüksek, güney dibi 0,5–0,7 m alçak; kuzey dibindeki mavi sahteydi.

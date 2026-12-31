@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s363 (31.12.2026): lazer: sahte çukur / tümsek boyanmaz.
 // s362 (31.12.2026): lidar ek yeri çizgisi silindi.
 // s361 (31.12.2026): ağaç lidarı kapatmaz.
 // s360 (31.12.2026): lazer robotu verisi + lidar internetsiz saklama.
