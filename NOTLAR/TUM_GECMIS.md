@@ -1491,3 +1491,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 01.01.2027 — s363
 - farkO: iki ölçek (60 / 150 m) + iki yan sınaması. Köydeki yuvarlak tepe (38.84905, 66.58486): 5 geçişte de düz zeminden ~6,5 m yüksek, güney dibi 0,5–0,7 m alçak; kuzey dibindeki mavi sahteydi.
+
+## 01.01.2027 — s364
+- tepe_olc.js: lidar ekrandaki tepeleri kendisi ölçer (yükseklik, boy × en); lazer geçmişse yükseklik lazerden. Yapay 6,5 m / 95 m → 6,6 m / 103 × 100 m; düz gürültü ve sırtta tepe çıkmaz.
+- Kullanıcı: kapatılmış yeri nereden bulacağım → lidar paneline 🕳 kap ve 🧱 dvr düğmesi (Araçlar haritasını açar). Ağaç çerçevesi varsayılan kapalı.

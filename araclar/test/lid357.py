@@ -3,7 +3,7 @@ import base64,numpy as np
 D='/home/claude/w/ag/'; w0,h0=map(int,open(D+'boyut.txt').read().split())
 from PIL import Image as I2
 im=I2.fromarray(np.fromfile(D+'foto.bin','uint8').reshape(h0,w0,4)[:,:,:3]); bb=io.BytesIO(); im.save(bb,'PNG'); FO=base64.b64encode(bb.getvalue()).decode(); BO=base64.b64encode(np.fromfile(D+'boy.bin','float32').tobytes()).decode()
-KUR="""async([la,lo,FO,BO,w0,h0])=>{ await UCA.lidar; if(!window.LIDAR){const y=u=>new Promise(o=>{const s=document.createElement('script');s.src=u;s.onload=o;document.head.appendChild(s)});if(!window.AGAC)await y('agac.js');if(!window.LAZER)await y('lazer.js');await y('uydu_lidar.js')}
+KUR="""async([la,lo,FO,BO,w0,h0])=>{ await UCA.lidar; if(!window.LIDAR){const y=u=>new Promise(o=>{const s=document.createElement('script');s.src=u;s.onload=o;document.head.appendChild(s)});if(!window.AGAC)await y('agac.js');if(!window.LAZER)await y('lazer.js');if(!window.TEPE)await y('tepe_olc.js');await y('uydu_lidar.js')}
  const i=new Image();i.src='data:image/png;base64,'+FO;await i.decode();const u=Uint8Array.from(atob(BO),c=>c.charCodeAt(0)),b0=new Float32Array(u.buffer);
  AGAC.surumler=async()=>[];AGAC.altGor=async()=>null;const al=(f)=>async(B,W,H)=>{const o=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)o[y*W+x]=f(x/W,y/H);return o};
  AGAC.boy=al((x,y)=>b0[Math.floor(y*h0)*w0+Math.floor(x*w0)]);
