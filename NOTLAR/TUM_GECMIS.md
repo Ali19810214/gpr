@@ -1477,3 +1477,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 01.01.2027 — s359
 - Telefon (harita ≤ 640 px): sağ üst düğmeler .serS şeridi, kaydırılır (uc_arazi.js diz). Lidar: ikiKat (yakında / telefonda 2 kat), ağaç = yeşil tonlu gerçek fotoğraf, lid katmanı jpeg.
 - NASA OpenAltimetry tarayıcıdan doğrudan OKUNMUYOR, canlı doğrulandı (CORS yok).
+
+## 01.01.2027 — s360
+- 🤖 lazer robotu (.github/workflows/lazer.yml, kullanıcı sohbette onayladı): push / haftalık / depo sahibinin "lazer enlem, boylam" başlıklı isteği → lazer_veri/<enlem>_<boylam>.json. Site HAM (raw.githubusercontent) üzerinden okur.
+- lidar_sakla.js: bakılan yerler IndexedDB (son 30), internet yokken hesapla() saklı yeri açar.
