@@ -1326,3 +1326,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - ARAZİ TARAMA 35: açılışta yakınlaşma sürerken Git boşa gidiyordu (Leaflet _animatingZoom) → animate:false.
 - Sınama: araclar/test/h1.py (sahte karolarla 6 pencere, kaydırma, teker, GPR düzeni, telefon). GPR ve Proton canlı bağlantısı HEPSİ içinden DENENMEDİ.
 - PROTON ölçüm incelemesi (30.12 çekimleri, 4 dosya): LİDAR gerçek ve temiz (dururken ±1 cm, 0–3,2 m, ~20 satır/sn). TERMAL: komşu pikseller arasında ilişki yok (0,05–0,2), değerler ±5 birim (≈0,5°) gürültü; yalnız lidar 5–9 cm iken (el / cisim çok yakın) 4–5 komşu piksel +8° gördü. Yani yakındaki sıcak cismi görüyor, uzaktaki zeminde görüntü gürültü. SIRADA (istek 31.12 09:58): Proton lidarından gerçek yüzey şekli haritası, internetsiz.
+
+## 31.12.2026 10:50 — s327
+- Alfa'da Claude tarayıcısında (service worker yok) ORBİTRA ve UYDU ANALİZ "Map data not yet available" gösterdi (40.264270, 66.992079, z18). uydu_ortak.js: blankTile=false + üst karodan büyütme. Alfa'ya kuruldu, masaüstü simgesi: 00 HEPSI BIR ARADA.

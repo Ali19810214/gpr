@@ -12,7 +12,7 @@ UY.mpp = (lat, z) => 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, 
 UY.mesafe = (a, b, c, d) => { const R = 6371000, r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r; return Math.hypot(x, y) * R; };
 const _karo = new Map();
 UY.karo = (z, x, y) => { const n = Math.pow(2, z); x = ((x % n) + n) % n; const k = z + "/" + x + "/" + y; let i = _karo.get(k);
-  if (!i) { i = new Image(); i.crossOrigin = "anonymous"; i.src = UY.KARO(z, x, y); i.onload = () => UY.onKaro && UY.onKaro(); _karo.set(k, i); if (_karo.size > 600) _karo.delete(_karo.keys().next().value); } return i; };
+  if (!i) { i = new Image(); i.crossOrigin = "anonymous"; i.onerror = () => { i._yok = true; UY.onKaro && UY.onKaro(); }; i.onload = () => UY.onKaro && UY.onKaro(); i.src = UY.KARO(z, x, y) + "?blankTile=false"; _karo.set(k, i); if (_karo.size > 600) _karo.delete(_karo.keys().next().value); } return i; };
 
 // ---------- kaydırılabilir harita ----------
 UY.Harita = function (cv, ayar) {
@@ -51,7 +51,8 @@ UY.Harita = function (cv, ayar) {
     g.fillStyle = "#1a1f14"; g.fillRect(0, 0, W, Hh);
     const cx = UY.lon2x(H.lon, zi), cy = UY.lat2y(H.lat, zi), ts = 256 * sc * K, x0 = Math.floor((cx - W / 2 / K / sc) / 256), x1 = Math.floor((cx + W / 2 / K / sc) / 256), y0 = Math.floor((cy - Hh / 2 / K / sc) / 256), y1 = Math.floor((cy + Hh / 2 / K / sc) / 256);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { if (y < 0 || y >= Math.pow(2, zi)) continue; const i = UY.karo(zi, x, y), X = W / 2 + (x * 256 - cx) * sc * K, Y = Hh / 2 + (y * 256 - cy) * sc * K;
-      if (i.complete && i.naturalWidth) g.drawImage(i, X, Y, ts + 1, ts + 1); }
+      if (i.complete && i.naturalWidth) g.drawImage(i, X, Y, ts + 1, ts + 1);
+      else if (i._yok) for (let d = 1; d <= 7 && zi - d >= 2; d++) { const u = UY.karo(zi - d, x >> d, y >> d); if (u._yok) continue; if (u.complete && u.naturalWidth) { const p = 256 / (1 << d); g.imageSmoothingQuality = "high"; g.drawImage(u, (x & ((1 << d) - 1)) * p, (y & ((1 << d) - 1)) * p, p, p, X, Y, ts + 1, ts + 1); } break; } }   // s327: bu yakınlıkta fotoğraf yoksa uzaktakini büyüt (service worker olmayan tarayıcıda da)
     for (const f of H.ciz) f(g, K);
     H.ustCizim(); };
   // s290: yalnız üst katman (ölçek, yön yazıları, konum noktası): pusula dönerken bütün harita yeniden boyanmaz
