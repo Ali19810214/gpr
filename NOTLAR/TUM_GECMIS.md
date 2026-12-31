@@ -1416,3 +1416,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı (HP, UYDU TEK 31, 38.849829, 66.583604, 400×400): "çok bulanık", "çok yavaş geliyor".
 - Kaynak: burada en net fotoğraf Bing z19 (≈23 cm/piksel, gerçek ayrıntı daha kaba); Esri daha bulanık. Yapay zekâyla ayrıntı uydurulmadı: netles = Richardson–Lucy + TV, kendi pikselinde, sonra Lanczos. Foto renk'te varsayılan açık; iz arayan süzgeçler (g: "iz") ham fotoğrafta çalışır.
 - Ağaç altı: arşiv z18'den başlar, eksik karede beklemez, 6 çekim birden, aynı resim bir kez, en çok 4 çekim, sonucu beklemeden fotoğraf gösterilir.
+- s345: 16–23 sn'nin çoğu künye (SRC_DATE) sunucusunu beklemekti; tarih artık arkadan yazılır.
