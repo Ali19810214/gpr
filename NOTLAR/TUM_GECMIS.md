@@ -1366,3 +1366,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Karşılıkları: MapBuilder Topo → OpenTopoMap; Hybrid → Bing + Esri yol / isim; Roads → CARTO; TF Outdoors → CyclOSM (Thunderforest anahtar ister); Scanned Topos → Sovyet 1:1 milyon (nakarte.me; daha ayrıntılı paftalar burada 404); Recreation → OSM patikalar; Public Lands → OSM korunan alan; Weather / Wind → Open-Meteo (model, istasyon değil). Eklenen: 🏺 OSM tarihi yerler, binalar, su.
 - Karşılığı OLMAYAN: FSTopo (ABD orman idaresi), Avy Forecast (ABD çığ merkezleri), Parcel Data (ABD tapu), Shared Maps (CalTopo hesabı).
 - Canlı denendi 39.2531 66.9: kabartma, Topo + rüzgâr + hava + dere + tarihi yer (5, içinde "Семь девиц"). Sahte veriyle: 3 program, GPX, resim oturtma.
+
+## 31.12.2026 — s333: 🌈 TERMAL RENK (termal_renk.js, termal_kam.js)
+- Kullanıcı "Thermal scanner" (com.zirodiv.android.ThermalScanner) videosu attı: kilitli renkler dahil hepsi eklensin, nereye tutarsa orayı göstersin, bütün programlarda çalışsın. Videoda ses yok.
+- O uygulama kendi açılışında "INFRARED CAMERA SIMULATOR" yazar: görüntünün parlaklığını boyar, ısı ölçmez. Bizde ayrım adla durur: 🌈 Termal renk (fotoğraf) = parlaklık; 🌡 Termal °C = Landsat ölçümü (~100 m).
+- Paletler: videoda görülenler ekrandan okundu (Thermal, Thermal 2, Mono, Two color, Five color, Heat map; Fire & Ice kısmen). Iron man, Rainbow, Predator, Neon videoda görünmedi; renkleri adına göre kuruldu.
+- "Thermal scan" sürgüsü: renkler kayar, uçta başa döner (videoda beyaz düğmenin siyaha dönmesinden). "Auto"nun orijinaldeki işi videoda denenmedi; bizde Otomatik = %1–%99 aralığı açar.
+- SINANDI (araclar/test/tr1.py): kullanıcının uydu karesi, 9 uydu programı, HEPSİ, sahte kamera, video, mp4 kaydı. SINANMADI: gerçek telefon kamerası ve feneri.

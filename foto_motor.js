@@ -3,12 +3,14 @@
    FMOTOR.uygula(src RGBA, W, H, zincir, ek) → {d, say, secili}   zincir = [{id, p: {…}}] */
 (function (K) {
 "use strict";
+if (typeof document === "undefined" && typeof importScripts === "function" && !K.TRENK) importScripts("termal_renk.js?v=333");
 const kis = (v, a, b) => v < a ? a : v > b ? b : v, LR = .2126, LG = .7152, LB = .0722;
 const hx = s => { s = String(s || "#000000"); return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16) || 0); };
 const M = "Miktar", P = (k, ad, mn, mx, d, tip) => ({k, ad, mn, mx, d, tip}), renk = (k, ad, d) => ({k, ad, d, tip: "renk"}), sec = (k, ad, L, d) => ({k, ad, L, d: d || 0, tip: "sec"});
 // g: grup. dok: haritadan renk / yer seçilir
 const S = [
   {id: "yok", ad: "Orijinal", g: "ayar", p: []},
+  {id: "termal", ad: "🌈 Termal renk", g: "renk", ozel: "termal", p: [P("s", "Tarama", 0, 255, 0), sec("o", "Aralık", ["Otomatik", "Olduğu gibi"]), P("ko", "Kontrast", 50, 400, 100), P("y", "Yumuşat", 0, 20, 0), P("n", "Kademe", 0, 16, 0), sec("ka", "Kaynak", ["Parlaklık", "Kırmızı", "Yeşil", "Mavi", "Kırmızı − mavi"]), sec("t", "Yön", ["Parlak = sıcak renk", "Koyu = sıcak renk"])]},
   {id: "egri", ad: "Eğri", g: "ayar", p: [], ozel: "egri"},
   {id: "duzey", ad: "Düzeyler", g: "ayar", p: [sec("ka", "Kanal", ["RGB", "R", "G", "B"]), P("a", "Giriş karanlık", 0, 254, 0), P("g", "Gama", 10, 400, 100), P("b", "Giriş aydınlık", 1, 255, 255), P("c", "Çıkış karanlık", 0, 255, 0), P("d", "Çıkış aydınlık", 0, 255, 255)]},
   {id: "parlak", ad: "Parlaklık", g: "ayar", p: [P("m", M, -100, 100, 30)]},
@@ -101,6 +103,8 @@ const tonFark = (a, b) => { const q = Math.abs(a - b) % 360; return q > 180 ? 36
 // ---- süzgeçler ----
 const F = {
   yok: d => d,
+  // fotoğrafın parlaklığını termal paletiyle boyar (s: renkleri kaydırır, uçta başa döner — "Thermal scan" gibi)
+  termal: (d, W, H, p) => { const k = +p.ka || 0, n = W * H; let Y; if (!k) Y = parla(d); else if (k < 4) Y = kan(d, k - 1); else { Y = new Float32Array(n); for (let i = 0; i < n; i++) Y[i] = 127.5 + (d[4 * i] - d[4 * i + 2]) / 2; } if (p.y) Y = bul(Y, W, H, p.y); let a = 0, b = 255; if (!+p.o) { const h = new Float64Array(256); let m = 0; for (let i = 0; i < n; i++) if (d[4 * i + 3]) { h[kis(Math.round(Y[i]), 0, 255)]++; m++; } if (m) [a, b] = uclar(h, m, .005, .005); if (b - a < 12) { const o = (a + b) / 2; a = o - 6; b = o + 6; } } const T = K.TRENK.lut(p.S || p.r || "t1", Math.round(p.s), +p.t, Math.round(p.n)), c = p.ko / 100, o = new Uint8ClampedArray(d.length); for (let i = 0; i < n; i++) { const r = T[Math.round(kis(((Y[i] - a) / (b - a) - .5) * c + .5, 0, 1) * 255)], j = 4 * i; o[j] = r[0]; o[j + 1] = r[1]; o[j + 2] = r[2]; o[j + 3] = d[j + 3]; } return o; },
   egri: (d, W, H, p) => { const E = p.e || {}, T = ["w", "r", "g", "b"].map(k => E[k] && E[k].length > 1 ? egriLut(E[k]) : lut(i => i)), b = q => lut(i => q[T[0][i]]); return lut3(d, b(T[1]), b(T[2]), b(T[3])); },
   duzey: (d, W, H, p) => { const a = Math.min(p.a, p.b - 1), t = lut(i => p.c + (p.d - p.c) * Math.pow(kis((i - a) / (p.b - a), 0, 1), 100 / p.g)), e = lut(i => i), k = +p.ka; return lut3(d, k < 2 ? t : e, !k || k === 2 ? t : e, !k || k === 3 ? t : e); },
   parlak: (d, W, H, p) => { const m = p.m / 100, t = lut(i => m >= 0 ? 255 - (255 - i) * (1 - .8 * m) : i * (1 + .8 * m)); return lut3(d, t, t, t); },
