@@ -1318,3 +1318,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 31.12.2026 10:05 — s325: ARAZİ TARAMA'da Termal açılınca harita kayboluyordu
 - Kullanıcı fotoğrafı (Alfa, 40.264270 66.992079): harita bomboş. Sebep: isi.js panelinin kimliği "is", ARAZİ TARAMA'nın harita kutusu da <div id="is">. Panelin biçimi harita kutusuna geçti (s322'den beri). Kimlikler isiP / fotoP oldu.
 - Neden kaçtı: s322–s324 denemeleri JS hatasına ve panel sayılarına bakıyordu, haritanın görünür olup olmadığına bakmıyordu. Yeni sınama: araclar/test/gorunur.py (8 program + FOTO RENK, 3 ekran boyu, Termal ve Foto renk açıkken harita görünür mü).
+
+## 31.12.2026 10:35 — s326: HEPSİ BİR ARADA 2
+- Kullanıcı: "hepsini ayrı ayrı girmeme gerek var mı… yan yana hepsini görebilsem", sonra: "ayrı program yapma, var olanın içine hepsini koy, sadece onu açayım".
+- hepsi.html yeniden: 1/2/4/6/9 pencere, her pencerede program seçimi (uydu, GPR, GR-4, Proton, MAGPRO, toprak direnç), hazır düzenler, tek koordinat, 🔗 Birlikte (SADE / U3O / H bağlayıcıları, 160 ms'de bir okunur). Program pencereleri küçültülerek çizilir (≥0,45). Dosya, bırakılan pencereye gider.
+- foto_renk.html?sade=lidar|lidar2|kenar|renk|iz|esri|bing|isi|far|hep: yalnız harita. Termal en çok zoom 15, sarı kutu öteki pencerelerin gördüğü yer.
+- ARAZİ TARAMA 35: açılışta yakınlaşma sürerken Git boşa gidiyordu (Leaflet _animatingZoom) → animate:false.
+- Sınama: araclar/test/h1.py (sahte karolarla 6 pencere, kaydırma, teker, GPR düzeni, telefon). GPR ve Proton canlı bağlantısı HEPSİ içinden DENENMEDİ.
+- PROTON ölçüm incelemesi (30.12 çekimleri, 4 dosya): LİDAR gerçek ve temiz (dururken ±1 cm, 0–3,2 m, ~20 satır/sn). TERMAL: komşu pikseller arasında ilişki yok (0,05–0,2), değerler ±5 birim (≈0,5°) gürültü; yalnız lidar 5–9 cm iken (el / cisim çok yakın) 4–5 komşu piksel +8° gördü. Yani yakındaki sıcak cismi görüyor, uzaktaki zeminde görüntü gürültü. SIRADA (istek 31.12 09:58): Proton lidarından gerçek yüzey şekli haritası, internetsiz.

@@ -39,7 +39,7 @@ let O = null, ac = false, F = null, no = 0, isN = 0, mesgul = false, kirli = fal
 const PV = {}; // her süzgecin son ayarı
 const par = id => PV[id] || (PV[id] = Object.assign(M.varsay(id), id === "egri" ? {e: {w: DALGA.map(p => p.slice())}} : {}));
 // ---- işçi ----
-let kN = 0; function isci() { if (W) return; try { W = new Worker("foto_motor.js?v=325"); W.onmessage = e => geldi(e.data); W.onerror = () => { W = {yok: 1}; mesgul = false; if (F) { gonder(); kucukler(); } }; } catch (e) { W = {yok: 1}; } }
+let kN = 0; function isci() { if (W) return; try { W = new Worker("foto_motor.js?v=326"); W.onmessage = e => geldi(e.data); W.onerror = () => { W = {yok: 1}; mesgul = false; if (F) { gonder(); kucukler(); } }; } catch (e) { W = {yok: 1}; } }
 function geldi(m) { if (m.hata) { mesgul = false; bil("⚠ " + m.hata); return; } if (m.kid) { if (m.no === kN) kucukCiz(m); return; } mesgul = false; if (m.no === isN && ac) goster(m); if (kirli) { kirli = false; gonder(); } }
 const zincir = () => [...Z, C];
 function gonder() { if (!F) return; if (mesgul) { kirli = true; return; } mesgul = true; const n = ++isN, zz = JSON.parse(JSON.stringify(zincir())); for (const s of zz) if (s.id === "doldur" && s.p.ll) s.p.xy = pikO(s.p.ll); if (!W.yok) return W.postMessage({t: "isle", no: n, Z: zz}); setTimeout(() => { try { const r = M.uygula(F.d, F.W, F.H, zz); geldi({no: n, d: new Uint8ClampedArray(r.d), W: F.W, H: F.H, say: r.say, h: M.histogram(r.d)}); } catch (e) { geldi({hata: e.message}); } }, 0); }
@@ -98,5 +98,5 @@ function kapat() { if (!ac) return; ac = false; no++; clearTimeout(zam); clearIn
 q('[data-i="kap"]').onclick = kapat; q('[data-i="png"]').onclick = png; q('[data-i="kuc"]').onclick = () => { kok.classList.toggle("kc"); if (!kok.classList.contains("kc")) egriCiz(); }; { const b = q('[data-i="oku"]'), g = v => { gizli = v; b.classList.toggle("on", v); if (ac) perdeKoy(); }; b.onpointerdown = e => { b.setPointerCapture(e.pointerId); g(true); }; b.onpointerup = b.onpointercancel = () => g(false); b.oncontextmenu = e => e.preventDefault(); }
 q("#frP").oninput = e => { perde = +e.target.value; e.target.nextElementSibling.textContent = perde ? "%" + perde : "kapalı"; perdeKoy(); }; q("#frO").oninput = e => { op = e.target.value / 100; e.target.nextElementSibling.textContent = e.target.value; perdeKoy(); };
 addEventListener("keydown", e => { if (ac && e.key === "Escape") { if (per.style.display === "block") dokunBit(); else kapat(); } }); addEventListener("resize", dokunBit);
-K.FOTOR = {ac: acil, kapat, acik: () => ac, uygula: uygulaZ, sec, durum: () => ({F, Z, C, son, kat, perde, mesgul})};
+K.FOTOR = {ac: acil, kapat, acik: () => ac, uygula: uygulaZ, hazir: a => { const h = HAZIR.find(x => x[0] === a); if (h) { Z = []; uygulaZ(h[1]); } }, sec, durum: () => ({F, Z, C, son, kat, perde, mesgul})};
 })(window);

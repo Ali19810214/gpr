@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f0b">
-<title>ARAZİ TARAMA · Sürüm 34</title>
+<title>ARAZİ TARAMA · Sürüm 35</title>
 <link rel="manifest" href="arazi.webmanifest">
 <link rel="icon" href="arazi-192.png">
 <link rel="apple-touch-icon" href="arazi-180.png">
@@ -142,7 +142,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 </head>
 <body>
 <div id="ust">
- <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 34</span></div>
+ <div id="logo"><img src="arazi-192.png" alt=""><span>ARAZİ TARAMA</span><span class="surumNo" id="surumB" title="Ne değişti?">Sürüm 35</span></div>
  <div class="grp"><input id="ara" placeholder="Koordinat ya da yer adı"><button id="git">Git</button><button id="gps" title="Konumum">📍</button></div>
  <div class="grp"><label>Alan</label><input id="aW" type="number" min="20" max="2000" step="10" title="en (m)"><span>×</span><input id="aH" type="number" min="20" max="2000" step="10" title="boy (m)"><span>m</span><button id="ekranAl" title="Haritada görünen yeri alan yap">⛶ Ekran</button></div>
  <button class="a" id="basla" title="S">▶ TAM TARAMA</button><button id="ustYil">📚 Gizli iz</button><button id="durB" title="Q" disabled>⏹ Dur</button><button id="ustDaha" title="Diğer düğmeler">⋯</button>
@@ -199,6 +199,7 @@ input[type=checkbox]{accent-color:var(--ac);width:16px;height:16px}
 <div class="pen" id="penS"><div>
  <h2>ARAZİ TARAMA — ne değişti?</h2>
  <ul>
+  <li><b>Sürüm 35 (31.12.2026):</b> Sayfa açılırken Git’e basınca harita eski yerde kalmıyor.</li>
   <li><b>Sürüm 34 (31.12.2026):</b> 🌡 <b>Termal</b> açılınca haritanın kaybolması düzeltildi.</li>
   <li><b>Sürüm 33 (31.12.2026):</b> 🛩 <b>LİDAR kabartma</b> süzgeci; termalde yıl / mevsim / ◀ ▶ tarih; çalışırken kendiliğinden yeniden açılmaz.</li>
   <li><b>Sürüm 32 (31.12.2026):</b> 🎨 <b>Foto renk</b>: haritadaki fotoğrafa eğri, kenar, kabartma, eşik, renk süzgeçleri. 🌡 <b>Termal</b>: sıcak ve soğuk yerler, °C.</li>
@@ -302,7 +303,7 @@ function alanCiz() { const S = alanSinir(); const bb = [[S.g, S.b], [S.k, S.d]];
     merkezM = L.marker([ALAN.lat, ALAN.lon], {draggable: true, icon: L.divIcon({className: "", html: '<div style="width:18px;height:18px;border-radius:50%;border:3px solid #e8b931;background:rgba(232,185,49,.25)"></div>', iconSize: [18, 18], iconAnchor: [9, 9]})}).addTo(har);
     merkezM.on("dragend", () => { const p = merkezM.getLatLng(); merkezYap(p.lat, p.lng, false); }); }
   else { alanR.setBounds(bb); merkezM.setLatLng([ALAN.lat, ALAN.lon]); } }
-function merkezYap(lat, lon, uc) { ALAN.lat = +lat; ALAN.lon = +lon; alanKay(); if (uc) har.fitBounds(L.latLngBounds([[alanSinir().g, alanSinir().b], [alanSinir().k, alanSinir().d]]).pad(0.25)); }
+function merkezYap(lat, lon, uc) { ALAN.lat = +lat; ALAN.lon = +lon; alanKay(); if (uc) har.fitBounds(L.latLngBounds([[alanSinir().g, alanSinir().b], [alanSinir().k, alanSinir().d]]).pad(0.25), {animate: false}); }
 har.on("contextmenu", e => { merkezYap(e.latlng.lat, e.latlng.lng, false); msj("Alan merkezi: " + e.latlng.lat.toFixed(6) + ", " + e.latlng.lng.toFixed(6)); });
 $("aW").onchange = e => { ALAN.w = Math.max(20, Math.min(2000, +e.target.value || 120)); alanKay(); };
 $("aH").onchange = e => { ALAN.h = Math.max(20, Math.min(2000, +e.target.value || 120)); alanKay(); };

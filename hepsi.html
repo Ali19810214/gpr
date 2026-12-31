@@ -3,70 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HEPSİ BİR ARADA · Sürüm 1</title>
+<title>HEPSİ BİR ARADA · Sürüm 2</title>
 <link rel="icon" href="simge-192.png">
 <style>
 :root{--bg:#0b1220;--kart:#131c2c;--cz:#2a3a52;--yazi:#e6edf3;--mut:#8ea2bd;--sari:#f5c518}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--yazi);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
 #ust{flex:none;display:flex;gap:6px;align-items:center;padding:6px 8px;background:#0e1627;border-bottom:1px solid var(--cz);flex-wrap:wrap}
-#ust b{font-size:16px;white-space:nowrap}.s{background:#1f9d55;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
-#sek{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
-.sk{flex:none;border:1px solid var(--cz);background:var(--kart);color:var(--yazi);border-radius:9px;padding:6px 10px;cursor:pointer;font-weight:700;white-space:nowrap;font-size:13px}
-.sk.acik{background:var(--sari);color:#111;border-color:var(--sari)}.sk.yan{outline:2px solid #22d3ee}
-button,select{font:inherit;border-radius:8px;border:1px solid var(--cz);background:var(--kart);color:var(--yazi);padding:6px 9px;cursor:pointer}
+#ust b{font-size:14px;white-space:nowrap}#ust button{padding:6px 7px}.s{background:#1f9d55;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700}
+button,select,input[type=text]{font:inherit;font-weight:700;border-radius:8px;border:1px solid var(--cz);background:var(--kart);color:var(--yazi);padding:6px 9px;min-height:38px;cursor:pointer}
+button.on{background:var(--sari);color:#111;border-color:var(--sari)}#ko{width:185px;color:#ffe27a;cursor:text}.gr{display:flex;gap:4px}
 body{display:flex;flex-direction:column}#govde{position:relative;flex:1;min-height:0}
-#govde iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;background:#0b1220;display:none}#govde iframe.gor{display:block}#ayr{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#22d3ee;display:none;z-index:2}
+#govde iframe{position:absolute;transform-origin:0 0;border:0;background:#0b1220;display:none}#govde iframe.gor{display:block}
+.pb{position:absolute;height:34px;display:none;gap:3px;align-items:center;background:#0e1627;border:1px solid var(--cz);border-bottom:0;padding:1px 3px}.pb.gor{display:flex}.pb.ak{background:#3a3000;border-color:var(--sari)}.pb select{flex:1;min-width:0;border:0;background:transparent;min-height:30px;padding:2px 4px}.pb select option,.pb select optgroup{background:#131c2c;color:#e6edf3}.pb button{min-height:30px;padding:2px 8px}
 #tepsi{display:none;flex:none;max-height:32vh;border-top:1px solid var(--cz);background:#0e1627;padding:6px 8px;overflow:auto}#tepsi.gor{display:block}
 .dz{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--cz);border-radius:8px;padding:3px 8px;margin:3px;font-size:12px;background:var(--kart)}.dz input{margin:0}
 #bilgi{font-size:12px;color:var(--mut);margin-left:6px}
 #perde{position:fixed;inset:0;background:rgba(34,211,238,.12);border:3px dashed #22d3ee;display:none;align-items:center;justify-content:center;font-size:22px;font-weight:800;z-index:50;pointer-events:none}
-
+@media(max-width:820px){#ust b,#ust>.s,#ust>a{display:none}#ust{gap:4px;padding:4px}#ko{flex:1 1 150px;width:auto;min-width:0}#hz{overflow-x:auto;max-width:100%}.gr button,#hz button{white-space:nowrap;flex:none}#hz{order:9}}
 </style>
 </head>
 <body>
-<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 1</span>
- <div id="sek"></div>
- <select id="yanS" title="Yanına ikinci programı aç"><option value="">▥ yan yana: kapalı</option></select>
- <button id="tepsiB" title="Dosya tepsisi: dosyaları bir kez açın, istediğiniz programa gönderin">📂 Dosyalar <span id="dSay">0</span></button>
- <button id="yenile" title="Görünen programı yeniden yükle">⟳</button>
- <a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
-<div id="govde"><div id="ayr"></div></div>
+<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 2</span>
+ <input type="text" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button id="git">Git</button><button id="gps" title="Konumum">📍</button>
+ <div class="gr" id="nS"></div><button id="bag" title="Bir haritayı kaydırınca ötekiler de aynı yere gelir">🔗 Birlikte</button>
+ <div class="gr" id="hz"></div>
+ <button id="tepsiB" title="Dosyaları bir kez aç, istediğin pencereye gönder">📂 Dosya <span id="dSay">0</span></button>
+ <a href="index.html" style="color:var(--mut);font-size:20px;text-decoration:none" title="Menü">⌂</a></div>
+<div id="govde"></div>
 <div id="tepsi"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button id="ekle">+ Dosya ekle (SGY, DZT, TXT, CSV, DAT, GRD, ZIP… hepsi)</button><input type="file" id="dIn" multiple style="display:none">
- <button id="gonder" style="background:#f5c518;color:#111;border-color:#f5c518">➜ Seçilenleri açık programa gönder</button><button id="gonder2">➜ yandakine gönder</button><label style="font-size:12px"><input type="checkbox" id="oto" checked> bırakınca hemen gönder</label><button id="hepsiSec">hepsini seç</button><button id="temizle">tepsiyi boşalt</button><span id="bilgi"></span></div><div id="dLis"></div></div>
-<div id="perde">Dosyaları bırakın → açık programa gönderilir</div>
+ <button id="gonder" class="on">➜ Seçilenleri sarı pencereye gönder</button><label style="font-size:12px"><input type="checkbox" id="oto" checked> bırakınca hemen gönder</label><button id="hepsiSec">hepsini seç</button><button id="temizle">tepsiyi boşalt</button><span id="bilgi"></span></div><div id="dLis"></div></div>
+<div id="perde">Dosyayı istediğin pencerenin üstüne bırak</div>
 <script>
 "use strict";
-const $ = i => document.getElementById(i);
-// Birleştirilen programlar (her biri kendi sayfasında da aynen duruyor; burada hepsi tek pencerede, açık kalır)
-const PROG = [
-  ["kaya", "🪨 KAYA 3D", "kaya3d.html"],
-  ["gpr", "📡 GPR OTOMATİK", "gpr.html"],
-  ["radar", "R+ RADAR+ (Tork)", "tork_birlesik.html"],
-  ["studyo", "🧊 ANALİZ STÜDYOSU+", "studyo.html"],
-  ["tork", "📈 TORK GİBİ", "tork_gibi.html"],
-  ["d4", "🌐 4D PRO", "4D_PRO.html"],
-  ["proton", "🧲 PROTON", "proton.html"],
-  ["gr4", "🎯 GR-4", "gr4.html"]
-];
+const $ = i => document.getElementById(i), bekle = t => new Promise(r => setTimeout(r, t));
 const IF = {}, ls = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem("hepsi_" + k)); localStorage.setItem("hepsi_" + k, JSON.stringify(v)); } catch (e) { return null; } };
-let AKTIF = ls("aktif") || "kaya", YAN = ls("yan") || "";
-function cerceve(id) { let f = IF[id]; const p = PROG.find(q => q[0] === id); if (!p) return null;
-  if (!f) { f = document.createElement("iframe"); f.title = p[1]; f.allow = "serial; geolocation; camera; microphone; bluetooth; fullscreen; clipboard-write"; f.src = p[2]; IF[id] = f; }
-  if (!f.parentElement) $("govde").appendChild(f); return f; }   // iframe hiç taşınmaz (taşınırsa sayfa baştan yüklenir, açık dosya gider)
-function goster() { const dar = innerWidth < 820, yan = YAN && YAN !== AKTIF;
-  for (const f of Object.values(IF)) { f.classList.remove("gor"); }
-  const a = cerceve(AKTIF), y = yan ? cerceve(YAN) : null; a.classList.add("gor");
-  Object.assign(a.style, yan ? (dar ? {left: 0, top: 0, width: "100%", height: "50%"} : {left: 0, top: 0, width: "50%", height: "100%"}) : {left: 0, top: 0, width: "100%", height: "100%"});
-  if (y) { y.classList.add("gor"); Object.assign(y.style, dar ? {left: 0, top: "50%", width: "100%", height: "50%"} : {left: "50%", top: 0, width: "50%", height: "100%"}); }
-  const ay = $("ayr"); ay.style.display = yan ? "block" : "none"; Object.assign(ay.style, dar ? {left: 0, top: "50%", width: "100%", height: "3px", bottom: "auto"} : {left: "50%", top: 0, width: "3px", height: "100%"});
-  document.querySelectorAll(".sk").forEach(b => { b.classList.toggle("acik", b.dataset.id === AKTIF); b.classList.toggle("yan", b.dataset.id === YAN && YAN !== AKTIF); });
-  ls("aktif", AKTIF); ls("yan", YAN); $("yanS").value = YAN; document.title = "HEPSİ · " + PROG.find(q => q[0] === AKTIF)[1].replace(/^\S+\s/, ""); }
+let Y = ls("yer") || [38.849894, 66.583368, 18]; { const q = new URLSearchParams(location.search); if (q.get("lat") && q.get("lon")) Y = [+q.get("lat"), +q.get("lon"), 18]; }
+const kos = () => Y[0].toFixed(6) + ", " + Y[1].toFixed(6), yaz = (w, id, v) => { const e = w.document.getElementById(id); if (e) e.value = v; }, bas = (w, id) => w.document.getElementById(id).click();
+// harita bağlayıcıları: al → [enlem, boylam, yakınlık], koy → oraya götür (bul = program hazır mı)
+const lh = bul => ({bul, al: w => { const h = bul(w), c = h.getCenter(); return [c.lat, c.lng, h.getZoom()]; }, koy: (w, a, b, z) => { const h = bul(w); h.setView([a, b], Math.min(z, h.getMaxZoom()), {animate: false}); }});
+const uh = {bul: w => w.eval("typeof H!=='undefined'&&H.yenile?H:null"), al: w => { const h = uh.bul(w); return [h.lat, h.lon, h.z]; }, koy: (w, a, b, z) => { const h = uh.bul(w); h.lat = a; h.lon = b; h.z = z; h.yenile(); }};
+const sd = {bul: w => w.SADE, al: w => w.SADE.al(), koy: (w, a, b, z) => w.SADE.git(a, b, z)}, u3 = lh(w => w.U3O && w.U3O.har);
+const sade = m => () => `foto_renk.html?sade=${m}&lat=${Y[0]}&lon=${Y[1]}&z=${Y[2]}`;
+// [kimlik, ad, adres, harita, ilk açılışta git]
+const PROG = [
+  ["🛰 Görüntüler (birlikte kayar)"],
+  ["f_esri", "📷 Uydu fotoğrafı · Esri", sade("esri"), sd], ["f_bing", "📷 Uydu fotoğrafı · Bing", sade("bing"), sd], ["f_lidar", "🛩 LİDAR kabartma", sade("lidar"), sd], ["f_lidar2", "🛩 LİDAR güçlü", sade("lidar2"), sd], ["f_kenar", "🧱 Kenar / duvar", sade("kenar"), sd], ["f_renk", "🌈 Renk ayır", sade("renk"), sd], ["f_iz", "👁 Silik iz", sade("iz"), sd], ["f_isi", "🌡 Termal °C", sade("isi"), sd], ["f_far", "± Termal: çevresinden farkı", sade("far"), sd], ["f_hep", "📚 Hep sıcak / soğuk", sade("hep"), sd],
+  ["🛰 Uydu programları"],
+  ["tek", "🎯 UYDU TEK", () => `uydu_tek.html?lat=${Y[0]}&lon=${Y[1]}`, lh(w => w.UTEK && w.UTEK.har), w => w.UTEK.yerKoy(Y[0], Y[1], true)], ["arazi", "📡 ARAZİ TARAMA", () => `arazi_tarama.html?lat=${Y[0]}&lon=${Y[1]}`, u3, w => { yaz(w, "ara", kos()); bas(w, "git"); }], ["orb", "🌐 ORBİTRA", () => "orbitra_gibi.html", uh], ["uan", "📊 UYDU ANALİZ", () => `uydu_analiz_gibi.html?lat=${Y[0]}&lon=${Y[1]}`, uh], ["uiz", "🕘 UYDU İZ", () => "uydu_iz.html", u3], ["uzak", "🛰 UZAKTAN İZ", () => "uzaktan_iz.html", lh(w => w.UCA && w.UCA.durum().AD && w.eval("typeof har!=='undefined'&&har.getZoom?har:null")), w => { yaz(w, "koor", kos()); bas(w, "git"); }], ["surfer", "🗺 SURFER OTO", () => `surfer_oto.html?mod=terra&ko=${Y[0]},${Y[1]}`, lh(w => w.SOTO && w.SOTO.ic && w.SOTO.ic.har), w => w.AT && w.AT.olcu(20, 30, [Y[0], Y[1]])], ["akinci", "⚡ AKINCI", () => "akinci_gibi.html", u3, w => { yaz(w, "ko", kos()); bas(w, "koGit"); }], ["fotor", "🎨 FOTO RENK", () => `foto_renk.html?lat=${Y[0]}&lon=${Y[1]}`, lh(w => w.eval("typeof har!=='undefined'?har:null"))],
+  ["📡 GPR"],
+  ["radar", "📱 RADAR+ (Tork)", "tork_birlesik.html"], ["gpr", "📡 GPR OTOMATİK", "gpr.html"], ["studyo", "🧊 ANALİZ STÜDYOSU+", "studyo.html"], ["d4", "🌐 4D PRO", "4D_PRO.html"], ["kaya", "🪨 KAYA 3D", "kaya3d.html"], ["tork", "📈 TORK GİBİ", "tork_gibi.html"],
+  ["🧲 GR-4 · Proton · MAGPRO"],
+  ["gr4", "🎯 GR-4 ÇEKİM", "gr4.html"], ["dedektor", "🔊 GR-4 DEDEKTÖR", "dedektor.html"], ["portal", "🧲 PORTAL+", "gportal_birlesik.html"], ["proton", "🔮 PROTON", "proton.html"], ["kure", "🔮 KÜRE+ / TEPE GÖZ", "tepegoz_birlesik.html"], ["magpro", "🧲 MAGPRO", "magpro_gibi.html"], ["toprak", "🟫 TOPRAK DİRENÇ", "toprak_direnc.html"]
+].map(p => p.length === 1 ? {gr: p[0]} : {id: p[0], ad: p[1], url: p[2], h: p[3], ilk: p[4]}), PR = Object.fromEntries(PROG.filter(p => p.id).map(p => [p.id, p]));
+const HAZIR = [["🛰 Uydu hepsi", 6, ["f_lidar", "f_isi", "arazi", "orb", "uan", "uiz", "f_bing", "f_kenar", "uzak"]], ["🖼 Görüntüler", 6, ["f_esri", "f_bing", "f_lidar", "f_kenar", "f_isi", "f_far"]], ["📡 GPR", 4, ["radar", "gpr", "studyo", "d4"]], ["🧲 GR-4 + Proton", 4, ["gr4", "dedektor", "proton", "kure"]]];
+let N = ls("n2") || 6, P = ls("pen") || HAZIR[0][2].slice(), AK = 0, TEK = -1, BAG = ls("bag") !== 0; const PB = [];
+P = P.filter(k => PR[k]); { const h = [...HAZIR[0][2], ...Object.keys(PR)]; while (P.length < 9) P.push(h.find(k => !P.includes(k))); }
+const secenek = PROG.map((p, i) => p.gr ? (i ? "</optgroup>" : "") + `<optgroup label="${p.gr}">` : `<option value="${p.id}">${p.ad}</option>`).join("") + "</optgroup>";
+for (let i = 0; i < 9; i++) { const d = document.createElement("div"); d.className = "pb"; d.innerHTML = `<select aria-label="Program">${secenek}</select><button title="Büyüt / küçült">⛶</button><button title="Yeniden aç">⟳</button>`; $("govde").appendChild(d); PB.push(d); const [s, b, y] = d.children;
+  s.onchange = () => { const j = P.indexOf(s.value); if (j >= 0) P[j] = P[i]; P[i] = s.value; AK = i; goster(); }; b.onclick = () => { TEK = TEK === i ? -1 : i; AK = i; goster(); }; y.onclick = () => { const c = IF[P[i]]; if (c) { c.f.remove(); delete IF[P[i]]; } goster(); }; d.addEventListener("pointerdown", () => { AK = i; isaret(); }); }
+const isaret = () => PB.forEach((d, i) => d.classList.toggle("ak", i === AK));
+// iframe hiç taşınmaz (taşınırsa sayfa baştan yüklenir, açık dosya gider); sırayla açılırlar ki bilgisayar takılmasın
+let sira = Promise.resolve();
+function cerceve(id) { const p = PR[id]; let c = IF[id]; if (c) return c; const f = document.createElement("iframe"); f.title = p.ad; f.allow = "serial; geolocation; camera; microphone; bluetooth; fullscreen; clipboard-write; magnetometer; gyroscope; accelerometer"; c = IF[id] = {f, hz: false, no: -1}; $("govde").appendChild(f);
+  c.y = sira = sira.then(() => new Promise(ok => { if (IF[id] !== c) return ok(); const z = setTimeout(ok, 12000); f.onload = () => { clearTimeout(z); hazirla(c, p); setTimeout(ok, 250); }; f.src = typeof p.url === "function" ? p.url() : p.url; })); return c; }
+async function hazirla(c, p) { const w = c.f.contentWindow; try { w.document.querySelectorAll('a[href="index.html"]').forEach(a => a.style.display = "none"); for (const o of ["pointerdown", "wheel", "keydown"]) w.addEventListener(o, () => { const i = P.indexOf(p.id); if (i >= 0 && i !== AK) { AK = i; isaret(); } }, {capture: true, passive: true}); } catch (e) {} if (!p.h) return; for (let t = 0; t < 100; t++) { try { if (p.h.bul(w)) break; } catch (e) {} await bekle(150); if (t === 99) return; } c.hz = true; gonderYer(c, p, true); }
+function gonderYer(c, p, uc) { const w = c.f.contentWindow; try { if (uc && p.ilk) { p.ilk(w); clearTimeout(c.zm); c.zm = setTimeout(() => gonderYer(c, p), 500); } else p.h.koy(w, ...Y); c.son = p.h.al(w); c.ss = performance.now(); } catch (e) { console.warn(p.ad, e); } }
+const gorunen = () => TEK >= 0 ? [TEK] : Array.from({length: N}, (_, i) => i);
+function goster() { const G = gorunen(), dar = innerWidth < 820, n = G.length, kol = n === 1 ? 1 : dar ? (n === 2 ? 1 : 2) : n <= 4 ? 2 : 3, sat = Math.ceil(n / kol), T = new Set(G.map(i => P[i]));
+  for (const [k, c] of Object.entries(IF)) if (!T.has(k)) c.f.classList.remove("gor"); PB.forEach((d, i) => { d.classList.toggle("gor", G.includes(i)); d.children[0].value = P[i]; d.children[1].textContent = TEK === i ? "✕" : "⛶"; });
+  G.forEach((i, m) => { const c = cerceve(P[i]), x = m % kol, y = Math.floor(m / kol), sol = 100 * x / kol + "%", en = 100 / kol + "%"; Object.assign(PB[i].style, {left: sol, width: en, top: 100 * y / sat + "%"}); const R = $("govde"), gw = R.clientWidth / kol, gh = R.clientHeight / sat - 34, s = /^f_/.test(P[i]) || n === 1 ? 1 : Math.min(1, Math.max(.45, Math.min(gw / (dar ? 560 : 980), gh / (dar ? 520 : 500)))); Object.assign(c.f.style, {left: gw * x + "px", top: (gh + 34) * y + 34 + "px", width: gw / s + "px", height: gh / s + "px", transform: s < 1 ? `scale(${s})` : "none"}); c.f.classList.add("gor"); if (c.hz && PR[P[i]].h) setTimeout(() => { try { c.f.contentWindow.dispatchEvent(new Event("resize")); } catch (e) {} if (BAG) gonderYer(c, PR[P[i]]); }, 120); });
+  document.querySelectorAll("#nS button").forEach(b => b.classList.toggle("on", +b.dataset.n === N && TEK < 0)); $("bag").classList.toggle("on", BAG); isaret(); if (TEK < 0) { ls("n2", N); ls("pen", P); } }
 addEventListener("resize", () => goster());
-$("sek").innerHTML = PROG.map(p => `<button class="sk" data-id="${p[0]}" title="${p[2]}">${p[1]}</button>`).join("");
-$("sek").querySelectorAll(".sk").forEach(b => b.onclick = () => { if (b.dataset.id === YAN) YAN = AKTIF; AKTIF = b.dataset.id; goster(); });
-$("yanS").innerHTML += PROG.map(p => `<option value="${p[0]}">▥ yan yana: ${p[1]}</option>`).join(""); $("yanS").value = YAN;
-$("yanS").onchange = () => { YAN = $("yanS").value; goster(); };
-$("yenile").onclick = () => { const f = IF[AKTIF]; if (f) f.src = PROG.find(q => q[0] === AKTIF)[2] + "?_=" + Date.now(); };
+$("nS").innerHTML = [1, 2, 4, 6, 9].map(n => `<button data-n="${n}" title="${n} pencere yan yana">${n === 1 ? "▢" : "▦"}${n}</button>`).join(""); $("nS").querySelectorAll("button").forEach(b => b.onclick = () => { N = +b.dataset.n; TEK = -1; if (AK >= N) { [P[0], P[AK]] = [P[AK], P[0]]; AK = 0; } goster(); });
+$("hz").innerHTML = HAZIR.map((h, i) => `<button data-i="${i}">${h[0]}</button>`).join(""); $("hz").querySelectorAll("button").forEach(b => b.onclick = () => { const h = HAZIR[b.dataset.i]; N = h[1]; TEK = -1; AK = 0; P = [...h[2], ...P.filter(k => !h[2].includes(k))].slice(0, 9); goster(); });
+// ---------- tek koordinat, birlikte kayma ----------
+function yerKoy(a, b, z) { Y = [a, b, z || Math.max(Y[2], 17)]; ls("yer", Y); $("ko").value = kos(); for (const i of gorunen()) { const c = IF[P[i]], p = PR[P[i]]; if (c && c.hz && p.h) gonderYer(c, p, true); } }
+const git = () => { const m = $("ko").value.replace(/(\d),(\d)(?=\d*[\s;]+)/g, "$1.$2").match(/-?\d+(?:\.\d+)?/g); if (!m || m.length < 2 || Math.abs(m[0]) > 85 || Math.abs(m[1]) > 180) return alert("Koordinatı böyle yaz: 38.849894, 66.583368"); yerKoy(+m[0], +m[1]); }; $("git").onclick = git; $("ko").onkeydown = e => { if (e.key === "Enter") git(); }; $("ko").value = kos();
+$("gps").onclick = () => navigator.geolocation.getCurrentPosition(p => yerKoy(p.coords.latitude, p.coords.longitude, 18), () => alert("Konum alınamadı. Konum iznini aç."), {enableHighAccuracy: true, timeout: 20000}); $("bag").onclick = () => { BAG = !BAG; ls("bag", BAG ? 1 : 0); goster(); };
+const ayni = (a, b) => a && b && Math.abs(a[0] - b[0]) < 1.5e-6 && Math.abs(a[1] - b[1]) < 1.5e-6 && Math.abs(a[2] - b[2]) < .05;
+setInterval(() => { if (!BAG || document.hidden) return; for (const i of gorunen()) { const c = IF[P[i]], p = PR[P[i]]; if (!c || !c.hz || !p.h || i !== AK) continue; let v; try { v = p.h.al(c.f.contentWindow); } catch (e) { continue; } if (!v || !isFinite(v[0]) || ayni(v, c.son)) continue; if (performance.now() - (c.ss || 0) < 900) { c.son = v; continue; } c.son = v; Y = v.slice(); ls("yer", Y); if (document.activeElement !== $("ko")) $("ko").value = kos(); for (const j of gorunen()) { const d = IF[P[j]], q = PR[P[j]]; if (j !== i && d && d.hz && q.h) gonderYer(d, q); } break; } }, 160);
 // ---------- dosya tepsisi: dosyalar bir kez açılır, istenen programa gönderilir ----------
 let DOS = [];
 const uz = n => (n.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
@@ -81,22 +96,23 @@ $("temizle").onclick = () => { DOS = []; tepsiYaz(); };
 function kutular(doc) { return [...doc.querySelectorAll('input[type="file"]')].filter(e => !e.webkitdirectory && !e.disabled); }
 function puan(inp, ad) { const a = (inp.getAttribute("accept") || "").toLowerCase(), u = "." + uz(ad); let p = 0;
   if (!a || a.includes("*/*")) p += 2; if (a.split(",").map(s => s.trim()).includes(u)) p += 5; if (/image\/\*/.test(a) && !/^(png|jpe?g|webp|gif|bmp|tif+)$/.test(uz(ad))) p -= 6; if (/^\.json$/.test(a.trim()) && u !== ".json") p -= 6; if (a && !a.includes(u) && !a.includes("*/*") && !a.includes("octet-stream")) p -= 3; if (inp.multiple) p += 1; if (/dosya|acDosya|prDosya|y4gf/i.test(inp.id)) p += 1; return p; }
-async function gonder(id, liste) { const f = IF[id]; if (!liste.length) { durum("Gönderilecek dosya seçilmedi"); return; } if (!f) { durum("Program açık değil"); return; }
+async function gonder(id, liste) { const f = IF[id] && IF[id].f; if (!liste.length) { durum("Gönderilecek dosya seçilmedi"); return; } if (!f) { durum("Program açık değil"); return; }
   let doc; try { doc = f.contentDocument; } catch (e) {} if (!doc || doc.readyState === "loading") { durum("⏳ program yükleniyor, birazdan tekrar deneyin"); return; }
-  const K = kutular(doc); if (!K.length) { durum(`⚠ ${PROG.find(q => q[0] === id)[1]} dosya açmıyor (canlı çekim programı)`); return; }
+  const K = kutular(doc); if (!K.length) { durum(`⚠ ${PR[id].ad} dosya açmıyor (canlı çekim programı)`); return; }
   const grup = new Map(); for (const d of liste) { let en = null, ep = -99; for (const k of K) { const p = puan(k, d.f.name); if (p > ep) { ep = p; en = k; } } if (ep < 0) continue; (grup.get(en) || grup.set(en, []).get(en)).push(d.f); }
   let n = 0, tek = 0; for (const [k, fs] of grup) { const parca = k.multiple ? [fs] : [[fs[0]]]; if (!k.multiple && fs.length > 1) tek += fs.length - 1; for (const p of parca) { const dt = new DataTransfer(); p.forEach(x => dt.items.add(x)); k.files = dt.files; k.dispatchEvent(new Event("change", {bubbles: true})); k.dispatchEvent(new Event("input", {bubbles: true})); n += p.length; if (parca.length > 1) await new Promise(r => setTimeout(r, 700)); } }
-  durum(n ? `✓ ${n} dosya → ${PROG.find(q => q[0] === id)[1]}` + (tek ? ` (bu program bir seferde tek dosya açıyor: ilki gönderildi; ötekiler için tepsiden tek tek seçin)` : "") : `⚠ ${PROG.find(q => q[0] === id)[1]} bu tür dosyayı açmıyor`); }
+  durum(n ? `✓ ${n} dosya → ${PR[id].ad}` + (tek ? ` (bu program bir seferde tek dosya açıyor: ilki gönderildi; ötekiler için tepsiden tek tek seçin)` : "") : `⚠ ${PR[id].ad} bu tür dosyayı açmıyor`); }
 function durum(t) { $("bilgi").textContent = t; if (!$("tepsi").classList.contains("gor")) { $("tepsiB").title = t; $("tepsiB").animate([{background: "#1f6f43"}, {background: "#131c2c"}], 1500); } }
-$("gonder").onclick = () => gonder(AKTIF, DOS.filter(d => d.sec)); $("gonder2").onclick = () => YAN ? gonder(YAN, DOS.filter(d => d.sec)) : durum("Yan yana program açık değil");
+$("gonder").onclick = () => gonder(P[AK], DOS.filter(d => d.sec));
 // sürükle-bırak: pencerenin her yerine (programların üstüne de)
 let say = 0; const pd = $("perde");
-addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { say++; pd.style.display = "flex"; Object.values(IF).forEach(f => f.style.pointerEvents = "none"); } });
-addEventListener("dragleave", () => { if (--say <= 0) { say = 0; pd.style.display = "none"; Object.values(IF).forEach(f => f.style.pointerEvents = ""); } });
+addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { say++; pd.style.display = "flex"; Object.values(IF).forEach(({f}) => f.style.pointerEvents = "none"); } });
+addEventListener("dragleave", () => { if (--say <= 0) { say = 0; pd.style.display = "none"; Object.values(IF).forEach(({f}) => f.style.pointerEvents = ""); } });
 addEventListener("dragover", e => e.preventDefault());
-addEventListener("drop", async e => { e.preventDefault(); say = 0; pd.style.display = "none"; Object.values(IF).forEach(f => f.style.pointerEvents = ""); const y = ekle(e.dataTransfer.files); if ($("oto").checked && y.length) await gonder(AKTIF, y); else { $("tepsi").classList.add("gor"); $("govde").classList.add("dosyaAcik"); } });
+addEventListener("drop", async e => { e.preventDefault(); say = 0; pd.style.display = "none"; Object.values(IF).forEach(({f}) => f.style.pointerEvents = ""); const y = ekle(e.dataTransfer.files); const r = $("govde").getBoundingClientRect(), i = gorunen().find(i => { const b = PB[i].getBoundingClientRect(), f = IF[P[i]].f.getBoundingClientRect(); return e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < f.bottom; }); if (i !== undefined) { AK = i; isaret(); } if ($("oto").checked && y.length) await gonder(P[AK], y); else { $("tepsi").classList.add("gor"); $("govde").classList.add("dosyaAcik"); } });
 tepsiYaz(); goster();
-window.HEPSI = {IF, gonder, DOS: () => DOS, ekle, sec: id => { AKTIF = id; goster(); }};
+window.HEPSI = {IF, gonder, DOS: () => DOS, ekle, PR, yerKoy, yer: () => Y, sec: id => { const j = P.indexOf(id); if (j >= 0) P[j] = P[0]; P[0] = id; AK = 0; goster(); }};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>

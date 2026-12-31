@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s326 (31.12.2026): HEPSİ BİR ARADA 2 — bütün programlar yan yana, tek koordinat, birlikte kayan haritalar.
 // s325 (31.12.2026): ARAZİ TARAMA'da Termal açılınca harita kayboluyordu (aynı kimlik "is") → düzeltildi.
 // s324 (31.12.2026): LİDAR kabartma, termal yıl / mevsim, kendiliğinden yenilenme kaldırıldı.
 // s323 (31.12.2026): isi.js — termal tarihleri yıl yıl istenir (Esri 120 tarihte takılıyordu).
