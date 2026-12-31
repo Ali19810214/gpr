@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s354 (31.12.2026): lidar yakın zoom.
 // s353 (31.12.2026): lazer.js.
 // s352 (31.12.2026): lidar yamaç gölgesi.
 // s351 (31.12.2026): uydu_lidar.js.

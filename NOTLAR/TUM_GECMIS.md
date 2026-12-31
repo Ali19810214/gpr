@@ -1455,3 +1455,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Çalışan yol: OpenAltimetry açık API'si (giriş yok). CORS yok → bağlantı dosyayı indirir (Content-Disposition), 📂 ile açılır. 31.12'de canlı görüldü: ATL08 2025-12-14 iz 1385 → 200, ATL08_2025-12-14_t1385_….csv (dosyanın içi okunamadı).
 - Sütun adları IceSat2R testinden (ATL08); ATL03 için esnek eşleme (lat/lon/height/confidence/beam).
 - SINANDI yapay: 1,2 m tümsek → 1,19–1,26; 0,8 m çukur → 0,79–0,95; yamaçlı düz yerde en çok 0,31 m (araclar/test/lz353.py). SINANMADI: gerçek NASA dosyasıyla açma, gerçek ATL03 sütun adları. GEDI eklenmedi (açık servisi yok).
+
+## 31.12.2026 — s354
+- Lidar görünümü çok yakında (5 m ölçek) piksel arasından kıvrım uyduruyordu → en az 280 m hesaplanır (genis()).
