@@ -1458,3 +1458,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 31.12.2026 — s354
 - Lidar görünümü çok yakında (5 m ölçek) piksel arasından kıvrım uyduruyordu → en az 280 m hesaplanır (genis()).
+
+## 31.12.2026 — s355
+- tekrar(): çekimler arası sapma / ortanca oranıyla, çoğunda aynı yerde durmayan ayrıntı silinir.
