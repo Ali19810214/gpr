@@ -1473,3 +1473,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Işık yönü: arazi ve ince iz ayrı gölgelenir, kenar koyuluğu yönden bağımsız (kullanıcı videosu: ışık dönünce duvarlar siliniyordu).
 - Lazer: ATL03 JSON biçimi gerçek veriyle görüldü (köy, 2026-01-10 iz 417: gt3l, gt2l; satır = [enlem, boylam, yükseklik]). Doğrudan okuma denenir (dogrudan), CORS yoksa indirme yolu kalır.
 - GitHub robotu (Actions ile lazer_veri) kurulmadı: güvenlik ayarı durdurdu, kullanıcının açık izni gerekir.
+
+## 01.01.2027 — s359
+- Telefon (harita ≤ 640 px): sağ üst düğmeler .serS şeridi, kaydırılır (uc_arazi.js diz). Lidar: ikiKat (yakında / telefonda 2 kat), ağaç = yeşil tonlu gerçek fotoğraf, lid katmanı jpeg.
+- NASA OpenAltimetry tarayıcıdan doğrudan OKUNMUYOR, canlı doğrulandı (CORS yok).
