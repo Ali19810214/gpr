@@ -1314,3 +1314,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yedek: ARSIV\YEDEK_2026-12-31. Masaüstü: FOTO RENK.url. Tam arşiv: ARSIV\GPR_ARSIV_324_TAM.zip.
 - Masaüstündeki "PROTON CLAUDE YANGI PROTO YUAZILIM" eski kopya (Proton Cekim / PROTON PRO simgeleri oradan açılır), dokunulmadı.
 - Programlar Alfa'da çalıştırılarak denenmedi (uzaktan komut aracı yoktu).
+
+## 31.12.2026 10:05 — s325: ARAZİ TARAMA'da Termal açılınca harita kayboluyordu
+- Kullanıcı fotoğrafı (Alfa, 40.264270 66.992079): harita bomboş. Sebep: isi.js panelinin kimliği "is", ARAZİ TARAMA'nın harita kutusu da <div id="is">. Panelin biçimi harita kutusuna geçti (s322'den beri). Kimlikler isiP / fotoP oldu.
+- Neden kaçtı: s322–s324 denemeleri JS hatasına ve panel sayılarına bakıyordu, haritanın görünür olup olmadığına bakmıyordu. Yeni sınama: araclar/test/gorunur.py (8 program + FOTO RENK, 3 ekran boyu, Termal ve Foto renk açıkken harita görünür mü).

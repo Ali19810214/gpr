@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>UYDU İZ · Sürüm 2.14</title>
+<title>UYDU İZ · Sürüm 2.15</title>
 <link rel="manifest" href="uyduiz.webmanifest">
 <link rel="icon" href="uyduiz-192.png">
 <link rel="apple-touch-icon" href="uyduiz-180.png">
@@ -62,7 +62,7 @@ a{color:var(--acc)}
  <button id="go">Git</button>
  <button id="gps">Konumum</button>
 </div>
-<div id="ver">UYDU İZ v2.14</div>
+<div id="ver">UYDU İZ v2.15</div>
 <div id="sheet">
  <div id="grip"><button id="kucult">▬ Küçült</button><i></i><button id="gizle">▾ Menüyü gizle</button></div>
  <div id="tabs">
@@ -571,6 +571,6 @@ drawNok();fillSel([]);loadAllRels();
 }
 </script>
 <script src="yeni.js" defer></script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=324"></script><script>UCA.kur(U3O);</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(U3O.har, {git: (la, lo) => { const m = U3O.har, r = m.getContainer().getBoundingClientRect(), z = Math.max(m.getZoom(), 18), e = document.elementFromPoint(r.left + r.width / 2, r.bottom - 6), p = e && !m.getContainer().contains(e) ? e.closest('body > *') : null, ort = p ? Math.max(0, r.bottom - Math.max(r.top + 160, p.getBoundingClientRect().top)) / 2 : 0; m.setView(m.unproject(m.project([la, lo], z).add([0, ort]), z), z); }, dugme: document.getElementById("gps")});</script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=325"></script><script>UCA.kur(U3O);</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(U3O.har, {git: (la, lo) => { const m = U3O.har, r = m.getContainer().getBoundingClientRect(), z = Math.max(m.getZoom(), 18), e = document.elementFromPoint(r.left + r.width / 2, r.bottom - 6), p = e && !m.getContainer().contains(e) ? e.closest('body > *') : null, ort = p ? Math.max(0, r.bottom - Math.max(r.top + 160, p.getBoundingClientRect().top)) / 2 : 0; m.setView(m.unproject(m.project([la, lo], z).add([0, ort]), z), z); }, dugme: document.getElementById("gps")});</script>
 </body>
 </html>
