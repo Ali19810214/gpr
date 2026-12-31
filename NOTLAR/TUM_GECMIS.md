@@ -1481,3 +1481,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 01.01.2027 — s360
 - 🤖 lazer robotu (.github/workflows/lazer.yml, kullanıcı sohbette onayladı): push / haftalık / depo sahibinin "lazer enlem, boylam" başlıklı isteği → lazer_veri/<enlem>_<boylam>.json. Site HAM (raw.githubusercontent) üzerinden okur.
 - lidar_sakla.js: bakılan yerler IndexedDB (son 30), internet yokken hesapla() saklı yeri açar.
+
+## 01.01.2027 — s361
+- Kullanıcı: yeşil ağaçlar lidarın üstünü kapatıyor, bulanık. Artık hafif yeşil + ince çerçeve, düğmeyle kapanır (P.agc). boy() ara değerli; küçük yerde kayma 800 m geniş yerden (net ky).
+- Robotun ilk kullanıcı isteği (issue 1, 40.8449 66.5999) 3 dakikada başarıyla bitti.
