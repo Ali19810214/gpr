@@ -1,0 +1,45 @@
+name: lazer
+on:
+  push:
+    branches: [main]
+    paths: ['araclar/lazer/**', '.github/workflows/lazer.yml']
+  schedule:
+    - cron: '17 3 * * 1'
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  indir:
+    # istek yalnız depo sahibinden kabul edilir
+    if: github.event_name != 'issues' || (github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'lazer '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: NASA'dan indir
+        env:
+          YER: ${{ github.event.issue.title }}
+        run: node araclar/lazer/indir.mjs
+      - name: Siteye yaz
+        run: |
+          git config user.name lazer-robotu
+          git config user.email actions@github.com
+          mkdir /tmp/v && cp lazer_veri/*_*.json /tmp/v/
+          for i in 1 2 3 4 5; do
+            git fetch origin main && git reset --hard origin/main && cp /tmp/v/*.json lazer_veri/ && node araclar/lazer/liste.mjs
+            git add lazer_veri
+            git diff --cached --quiet && exit 0
+            git commit -qm "lazer: NASA verisi" && git push origin HEAD:main && exit 0
+            sleep 6
+          done; exit 1
+      - name: İsteği kapat
+        if: github.event_name == 'issues' && always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NO: ${{ github.event.issue.number }}
+          SONUC: ${{ job.status }}
+        run: gh issue close "$NO" --repo "$GITHUB_REPOSITORY" --comment "Lazer robotu - $SONUC"
