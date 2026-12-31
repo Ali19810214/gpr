@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HEPSİ BİR ARADA · Sürüm 7</title>
+<title>HEPSİ BİR ARADA · Sürüm 8</title>
 <link rel="icon" href="simge-192.png">
 <style>
 :root{--bg:#0b1220;--kart:#131c2c;--cz:#2a3a52;--yazi:#e6edf3;--mut:#8ea2bd;--sari:#f5c518}
@@ -23,7 +23,7 @@ body{display:flex;flex-direction:column}#govde{position:relative;flex:1;min-heig
 </style>
 </head>
 <body>
-<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 7</span>
+<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 8</span>
  <input type="text" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button id="git">Git</button><button id="gps" title="Konumum">📍</button>
  <div class="gr" id="nS"></div><button id="bag" title="Bir haritayı kaydırınca ötekiler de aynı yere gelir">🔗 Birlikte</button>
  <div class="gr" id="hz"></div>
@@ -47,7 +47,7 @@ const sade = m => () => `foto_renk.html?sade=${m}&lat=${Y[0]}&lon=${Y[1]}&z=${Y[
 // [kimlik, ad, adres, harita, ilk açılışta git]
 const PROG = [
   ["🛰 Görüntüler (birlikte kayar)"],
-  ["f_esri", "📷 Uydu fotoğrafı · Esri", sade("esri"), sd], ["f_bing", "📷 Uydu fotoğrafı · Bing", sade("bing"), sd], ["f_yuk", "⛰ Gerçek yükseklik (m)", sade("yuk"), sd], ["f_tepe", "⛰ Tepe / çukur", sade("tepe"), sd], ["f_dtm", "🌳 Ağaçsız yükseklik (çıplak toprak)", sade("dtm"), sd], ["f_dtepe", "🌳 Ağaçsız tepe / çukur", sade("dtepe"), sd], ["f_agsiz", "🌳 Ağaçsız kabartma", sade("agsiz"), sd], ["f_net", "🔍 Yakın net fotoğraf", sade("net"), sd], ["f_lidar", "🛩 Fotoğraf kabartması", sade("lidar"), sd], ["f_kenar", "🧱 Kenar / duvar", sade("kenar"), sd], ["f_renk", "🌈 Renk ayır", sade("renk"), sd], ["f_iz", "👁 Silik iz", sade("iz"), sd], ["f_termal", "🌈 Termal renk (fotoğraf)", sade("termal"), sd], ["f_kam", "📹 Termal renk kamera", "foto_renk.html?kamera=1"], ["f_isi", "🌡 Termal °C", sade("isi"), sd], ["f_far", "± Termal: çevresinden farkı", sade("far"), sd], ["f_hep", "📚 Hep sıcak / soğuk", sade("hep"), sd], ["f_ben", "🧬 Benzer yer (dokun)", sade("ben"), sd], ["f_deg", "🔁 Yıllar arası değişim", sade("deg"), sd], ["f_fark", "❗ Çevresinden farklı", sade("fark"), sd], ["f_s2", "🛰 Sentinel-2 · en yeni", sade("s2"), sd], ["f_ndvi", "🌿 Bitki NDVI", sade("ndvi"), sd], ["f_bugun", "🌡 Günlük sıcaklık (1 km)", sade("bugun"), sd], ["f_bugunf", "🛰 Günlük uydu fotoğrafı", sade("bugunf"), sd], ["f_egim", "📐 Eğim rengi", sade("egim"), sd], ["f_es", "〰 Eş yükselti", sade("es"), sd], ["f_topo", "🗺 Topo harita", sade("topo"), sd], ["f_golge", "🗻 Kabartma (yer şekli)", sade("golge"), sd], ["f_karma", "🏺 Fotoğraf + yol + tarihi yer", sade("karma"), sd],
+  ["f_esri", "📷 Uydu fotoğrafı · Esri", sade("esri"), sd], ["f_bing", "📷 Uydu fotoğrafı · Bing", sade("bing"), sd], ["f_yuk", "⛰ Gerçek yükseklik (m)", sade("yuk"), sd], ["f_tepe", "⛰ Tepe / çukur", sade("tepe"), sd], ["f_dtm", "🌳 Ağaçsız yükseklik (çıplak toprak)", sade("dtm"), sd], ["f_dtepe", "🌳 Ağaçsız tepe / çukur", sade("dtepe"), sd], ["f_agsiz", "🌳 Kabartma · ağacın altı", sade("agsiz"), sd], ["f_net", "🔍 Yakın net fotoğraf", sade("net"), sd], ["f_lidar", "🛩 Fotoğraf kabartması", sade("lidar"), sd], ["f_kenar", "🧱 Kenar / duvar", sade("kenar"), sd], ["f_renk", "🌈 Renk ayır", sade("renk"), sd], ["f_iz", "👁 Silik iz", sade("iz"), sd], ["f_termal", "🌈 Termal renk (fotoğraf)", sade("termal"), sd], ["f_kam", "📹 Termal renk kamera", "foto_renk.html?kamera=1"], ["f_isi", "🌡 Termal °C", sade("isi"), sd], ["f_far", "± Termal: çevresinden farkı", sade("far"), sd], ["f_hep", "📚 Hep sıcak / soğuk", sade("hep"), sd], ["f_ben", "🧬 Benzer yer (dokun)", sade("ben"), sd], ["f_deg", "🔁 Yıllar arası değişim", sade("deg"), sd], ["f_fark", "❗ Çevresinden farklı", sade("fark"), sd], ["f_s2", "🛰 Sentinel-2 · en yeni", sade("s2"), sd], ["f_ndvi", "🌿 Bitki NDVI", sade("ndvi"), sd], ["f_bugun", "🌡 Günlük sıcaklık (1 km)", sade("bugun"), sd], ["f_bugunf", "🛰 Günlük uydu fotoğrafı", sade("bugunf"), sd], ["f_egim", "📐 Eğim rengi", sade("egim"), sd], ["f_es", "〰 Eş yükselti", sade("es"), sd], ["f_topo", "🗺 Topo harita", sade("topo"), sd], ["f_golge", "🗻 Kabartma (yer şekli)", sade("golge"), sd], ["f_karma", "🏺 Fotoğraf + yol + tarihi yer", sade("karma"), sd],
   ["🛰 Uydu programları"],
   ["tek", "🎯 UYDU TEK", () => `uydu_tek.html?lat=${Y[0]}&lon=${Y[1]}`, lh(w => w.UTEK && w.UTEK.har), w => w.UTEK.yerKoy(Y[0], Y[1], true)], ["arazi", "📡 ARAZİ TARAMA", () => `arazi_tarama.html?lat=${Y[0]}&lon=${Y[1]}`, u3, w => { yaz(w, "ara", kos()); bas(w, "git"); }], ["orb", "🌐 ORBİTRA", () => "orbitra_gibi.html", uh], ["uan", "📊 UYDU ANALİZ", () => `uydu_analiz_gibi.html?lat=${Y[0]}&lon=${Y[1]}`, uh], ["uiz", "🕘 UYDU İZ", () => "uydu_iz.html", u3], ["uzak", "🛰 UZAKTAN İZ", () => "uzaktan_iz.html", lh(w => w.UCA && w.UCA.durum().AD && w.eval("typeof har!=='undefined'&&har.getZoom?har:null")), w => { yaz(w, "koor", kos()); bas(w, "git"); }], ["surfer", "🗺 SURFER OTO", () => `surfer_oto.html?mod=terra&ko=${Y[0]},${Y[1]}`, lh(w => w.SOTO && w.SOTO.ic && w.SOTO.ic.har), w => w.AT && w.AT.olcu(20, 30, [Y[0], Y[1]])], ["akinci", "⚡ AKINCI", () => "akinci_gibi.html", u3, w => { yaz(w, "ko", kos()); bas(w, "koGit"); }], ["fotor", "🎨 FOTO RENK", () => `foto_renk.html?lat=${Y[0]}&lon=${Y[1]}`, lh(w => w.eval("typeof har!=='undefined'?har:null"))],
   ["📡 GPR"],

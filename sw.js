@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s334 (31.12.2026): agac.js — bulanık dolgu yerine gerçek eski çekim.
 // s333 (31.12.2026): termal_renk.js + termal_kam.js — ortak termal paletleri, canlı kamera / video.
 // s332 (31.12.2026): arac_harita.js — harita katmanları.
 // s331 (31.12.2026): arac.js — arazi, uydu ve kamera araçları; Sentinel-2 taban düzeltmesi.

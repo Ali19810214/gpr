@@ -1373,3 +1373,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Paletler: videoda görülenler ekrandan okundu (Thermal, Thermal 2, Mono, Two color, Five color, Heat map; Fire & Ice kısmen). Iron man, Rainbow, Predator, Neon videoda görünmedi; renkleri adına göre kuruldu.
 - "Thermal scan" sürgüsü: renkler kayar, uçta başa döner (videoda beyaz düğmenin siyaha dönmesinden). "Auto"nun orijinaldeki işi videoda denenmedi; bizde Otomatik = %1–%99 aralığı açar.
 - SINANDI (araclar/test/tr1.py): kullanıcının uydu karesi, 9 uydu programı, HEPSİ, sahte kamera, video, mp4 kaydı. SINANMADI: gerçek telefon kamerası ve feneri.
+
+## 31.12.2026 — s334: 🌳 Ağacın altına bak (agac.js altGor)
+- Kullanıcı: "ağaçları silmişsin de altında bir şey gözükmüyor". Doğru: s330'daki doldur() çevrenin rengiyle bulandırıyordu, gerçek görüntü değildi. KALDIRILDI, geri konmasın.
+- Yeni: Esri Wayback'te bu yerde değişen en çok 14 sürüm → kayma düzeltme (NCC < 0,2 ise o çekim kullanılmaz) → yeşil olmayan açık yerin gerçek pikseli (sarı), yoksa fotoğraf olduğu gibi (yeşil). Çekim günü künyeden.
+- 38.849055, 66.584626: künyesi okunan 4 çekim 25.08.2018, 13.05.2019, 19.04.2023, 14.04.2025 — hepsi yapraklı mevsim; 7 sürümün künyesi okunamadı.
+- Test: araclar/test/ag1.py (yapay).
