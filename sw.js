@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s356 (31.12.2026): lidar 355 geri alındı.
 // s355 (31.12.2026): lidar tekrar kuralı.
 // s354 (31.12.2026): lidar yakın zoom.
 // s353 (31.12.2026): lazer.js.

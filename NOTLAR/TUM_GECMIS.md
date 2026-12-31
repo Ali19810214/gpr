@@ -1461,3 +1461,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 31.12.2026 — s355
 - tekrar(): çekimler arası sapma / ortanca oranıyla, çoğunda aynı yerde durmayan ayrıntı silinir.
+
+## 31.12.2026 — s356
+- s355 tekrar() GERİ ALINDI: yapay veride iyi, gerçek köyde izlerin kenarına basamak ekledi. Yerine mp < 0,35 iken en ince bant 0,3 ağırlık.
