@@ -1464,3 +1464,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## 31.12.2026 — s356
 - s355 tekrar() GERİ ALINDI: yapay veride iyi, gerçek köyde izlerin kenarına basamak ekledi. Yerine mp < 0,35 iken en ince bant 0,3 ağırlık.
+
+## 01.01.2027 — s357
+- CHMv2 ağaç katmanı Esri fotoğrafından 9 m kayıktı (39.2455, 66.8961). AGAC.net: kayma (±18 m, koyuluk-boy uyumu) + kenar fotoğrafın pikselinden. Uyum < 0,22 ise dokunmaz. Lidar, foto_renk agacSil, arac aga kullanır.
+- Tepe / çukur: çevre 60 m, cevre() ekran dışından da alır; esY çizgileri 2 kat tuval; uçlarda metre. Kaynak yine GEDTM30 30 m.
