@@ -1528,3 +1528,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - yil.js: 📅 yıl yıl pencere. data-yil düğmeleri uc_arazi.js'de dinlenir.
 - s372–s373: büyük resim, doğal renk (sapma atılır), yıl yıl düğmesi Araçlar panelinde durum yazısının üstünde (.yl), sonuç yoksa ekranın ortası.
 - Canlı: 40.2642, 66.9916'da üç kazı 6 ayrı çekimde (14 Eyl 2010 – 27 May 2024) yan yana geldi.
+
+## s374–s376 (01.01.2027) — 🕳 KAZILMIŞ YER: tek düğme
+- İstek: "Ayrıyeten bir şeyler girip öyle böyle yapmam gerek olmaz; sen işaretleyip kırmızı mavi yazmışsın" → tek basışta işaretli harita + renkli numaralar + yakın resimler + altta yıllar (`yil.js` `K.YIL.rapor`).
+- s375: çekim gününü veren sunucu takılınca arama bekliyordu → gün en çok 5 sn beklenir (`gunC`), sonradan gelen gün başlığa ve yazıya işlenir.
+- s376 (`kazi_iz.js`): bitişik hendekler eşik yükseltilip ayrılır; önceki yıl aynı şekil varsa (`benzer` ≥ 0,60) yeni kazı sayılmaz (tarla sınırı, yol); geniş çukur "sonradan açılmış" değil "eski, duruyor" olur; konum en yeni çekime göredir.
+- Gerçek 7 çekimle deneme (40.2643, 66.9921): 🔴 1 (40.26374, 66.99072) · 🟡 5 (büyük çukur, yuvarlak çukur, iki eski çukur, hendekler). Yapay 6 kazısız arşivde 🔴/🔵 yok; yapay 12 çukurdan 4'ü bulundu: küçük ve silik olan kaçabilir.
