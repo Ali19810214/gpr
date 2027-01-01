@@ -14,7 +14,13 @@ def p(e,d=None):
         break
     if j.get("errorCode"): print("USGS cevabı:",e,j["errorCode"],j.get("errorMessage")); return None
     return j.get("data")
-u,t=os.environ.get("M2M_USERNAME","").strip(),os.environ.get("M2M_TOKEN","").strip()
+# Tek kutu yeter: M2M_TOKEN içine e-posta ve anahtar birlikte yazılabilir (sıra ve satır önemli değil)
+def ayir(u,t):
+    p=t.split(); e=[x for x in p if "@" in x]; k=[x for x in p if "@" not in x]
+    return (u.strip() or (e[0] if e else "")),(max(k,key=len) if k else "")
+u,t=ayir(os.environ.get("M2M_USERNAME",""),os.environ.get("M2M_TOKEN",""))
+if t and not u: print("DURUM: anahtar var, e-posta yok"); sys.exit(0)
+if u and not t: print("DURUM: e-posta var, anahtar yok"); sys.exit(0)
 if not u or not t: print("DURUM: anahtar yok (M2M_USERNAME ve M2M_TOKEN GitHub Secrets'a eklenmemiş)"); sys.exit(0)
 A=p("login-token",{"username":u,"token":t})
 if not A: print("DURUM: giriş olmadı"); sys.exit(1)
