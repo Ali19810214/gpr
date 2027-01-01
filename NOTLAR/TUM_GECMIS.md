@@ -1557,3 +1557,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sınama: araclar/test/ust382.py (39.215, 66.7505 gerçek lazer verisi).
 - 39.276966, 66.590235 gözle bakılan yerler: 39.27825, 66.58774 tarlada çukur (2017 çekiminden beri, 2014'te yok, 2026'da duruyor); 39.27492, 66.59106 açık renk toprak atılmış çukur (2022'den beri); 39.27780, 66.58905 ve 39.27773, 66.58949 sürülmeden bırakılmış koyu izler (2014–2022 var, 2023'ten sonra sürülmüş).
 - s383: lazer resmi 7 km genişliğe kadar ekranı kaplar; tarih yazıları ayrı katmanda. Canlı bakıldı: 39.276966, 66.590235 · en yakın lazer çizgisi 420 m doğuda (13.10.2024). Programın 1 (gölet köşesi), 3–4 (bina / yar), 10 (derin yar) işaretleri gözle bakınca kazı değil.
+
+## s384 (01.01.2027) · tarama sonucu görünür
+- Kullanıcı (39.279444, 66.593841; 400×400; Alfa değil HP): "işlem bitti ama neticesi yok, resimleri nereye gizledi". Sebep: "En az 4 yöntem" saklı seçimi 3 ortak yeri gizliyordu; yöntemlerin "6 yer" yazısına dokunulmuyordu; Arazi Tarama 5 dakikada kesilince biten okumalar da kayboluyordu.
+- uydu_tek.html: `enGor` eşik sonuç varsa inmeden boş kalmaz, `TEK` tek yöntemi gösterir, `resimle` yerleri haritaya sığdırıp `UCA.yilAlt` ile yıl fotoğraflarını alta dizer. Sınama: araclar/test/sonuc384.py
