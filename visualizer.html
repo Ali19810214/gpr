@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<title>3D VISUALIZER · Sürüm 1</title>
+<title>3D VISUALIZER · Sürüm 2</title>
 <link rel="icon" href="studyo-192.png">
 <style>
 :root{--bg:#0b1220;--kart:#131c2c;--ust:#0e1627;--cz:#2a3a52;--yazi:#e6edf3;--mut:#9db0c9;--vur:#f5c518;--vy:#111;--sah:#0a1120}
@@ -38,7 +38,7 @@ body.tam{grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"sah
 </style>
 </head>
 <body>
-<div id="ust"><b class="ad">🧊 3D VISUALIZER</b><span class="surumNo">Sürüm 1</span>
+<div id="ust"><b class="ad">🧊 3D VISUALIZER</b><span class="surumNo">Sürüm 2</span>
  <button id="ac">📂 Aç</button><input type="file" id="dosya" multiple style="display:none"><span class="ay"></span>
  <button data-a="sec" title="Seç: imleci koy">✛ Seç</button><button data-a="don" title="Döndür">⟲ Döndür</button><button data-a="kay" title="Kaydır">✥ Kaydır</button><button data-a="olc" title="Büyüt / küçült">⤢ Ölçek</button><span class="ay"></span>
  <button data-b="per">Perspektif</button><button data-b="ust">Üst</button><button data-b="yan">Yan</button><button data-b="on">Ön</button><button id="dort" title="4 pencere (Ctrl+M)">▦ 4’lü</button><button id="sifir" title="Görünümü sıfırla (Ctrl+R)">↺</button><span class="ay"></span>
@@ -59,7 +59,7 @@ body.tam{grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"sah
  <h4>Yüzeye toprak dokusu</h4><input type="range" id="dok" min="0" max="100"><h4>Alan fotoğrafı</h4><div class="s"><button id="fotB">🖼 Fotoğraf koy</button><button id="fotS">Kaldır</button><button id="fotD">⟳ 90°</button></div><input type="file" id="fot" accept="image/*" style="display:none"><input type="range" id="fotO" min="0" max="100"></section>
 <section id="p_duz"><h4>Düzelticiler (üstten alta uygulanır)</h4><div class="s"><button data-m="sin">＋ Sinyal düzelt</button><button data-m="zig">＋ Zigzag düzelt</button><button data-m="int">＋ Yumuşat</button><button data-m="bol">＋ Alt bölme</button></div><div id="mods"></div><div class="s"><button id="modY">↻ Yenile</button><button id="modT">Hepsini geri al</button></div></section>
 <section id="p_top"><div id="yonA"><h4>Derinlik yöntemi</h4><div class="s" id="yon"></div></div><h4>Toprak tipi</h4><div class="tp" id="top"></div><h4>Kendi toprağın</h4><div class="s"><label>Ad<input id="tAd" maxlength="24"></label><label>Renk<input type="color" id="tRe" value="#8b6f4e"></label></div><div class="s"><label>Nem %<input type="number" id="tNe" min="0" max="60" placeholder="—"></label><label>εr (GPR)<input type="number" id="tEp" min="1" max="81" step=".1" value="9"></label><label>Katsayı (G-Portal)<input type="number" id="tKa" min=".5" max="30" step=".5" value="25"></label></div><div class="s"><button id="tEk">＋ Ekle</button><button id="tSi">Seçileni sil</button></div></section>
-<section id="p_hed"><div class="s"><button id="hBul">🎯 Hedefleri bul</button></div><div id="hedL"></div></section>
+<section id="p_hed"><div class="s"><button id="hBul">🎯 Hedefleri bul</button></div><div class="s" id="hKac" title="Resimde kaç hedef görünsün"></div><div id="hedL"></div></section>
 <section id="p_yer"><div class="s"><button id="yEk">🔖 İmlecin yerine ekle</button></div><div id="yerL"></div></section>
 <section id="p_bil"><h4>Ölçü</h4><div class="s" id="olcu"></div><h4>Çekim bilgisi</h4><div class="s"><label>Yer<input data-g="yer"></label><label>Tarih<input data-g="tarih"></label></div><div class="s"><label>Cihaz<input data-g="cihaz"></label><label>Çeken<input data-g="ceken"></label></div><div class="s"><label>Yürüme yönü<input data-g="yon"></label><label>Koordinat<input data-g="koor"></label></div><textarea data-g="not" placeholder="Not"></textarea><div id="ozet"></div></section>
 <section id="p_cik"><div class="s"><button data-c="png">🖼 Resim (PNG)</button><button data-c="jpg">🖼 JPG</button></div><div class="s"><button data-c="pdf">📄 PDF rapor</button><button data-c="csv">CSV</button></div><div class="s"><button data-c="grd">Surfer GRD</button><button data-c="yaz">🖨 Yazdır</button></div><div class="s"><button data-c="kay">💾 Çalışmayı kaydet</button></div><h4>Ekran</h4><div class="s" id="tem"></div><div class="s"><button id="buyB">Büyük düğmeler</button></div><h4>Kısayollar</h4><small style="color:var(--mut);line-height:1.7">Oklar: imleç · PgUp / PgDn: derinlik çizgisi · F2 imleç · F3 tel kafes · F5–F8 renk · F11 tam ekran · Ctrl+F1/F2/F3 perspektif, yan, üst · Ctrl+M 4’lü · Ctrl+R sıfırla · Ctrl+I yumuşat · Ctrl+C sinyal düzelt · Ctrl+P yazdır</small></section>
@@ -67,8 +67,8 @@ body.tam{grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"sah
 <div id="dur"></div><div id="tst"></div>
 <script src="dipol.js?v=330"></script>
 <script src="gpr_oku.js?v=216"></script>
-<script src="viz_hesap.js?v=366"></script>
-<script src="viz_ekran.js?v=366"></script>
+<script src="viz_hesap.js?v=367"></script>
+<script src="viz_ekran.js?v=367"></script>
 <script src="yeni.js" defer></script>
 </body>
 </html>

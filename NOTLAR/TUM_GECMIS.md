@@ -1504,3 +1504,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - SGY doğrudan açılınca: dewow, arka plan, göç (hiperbol toplama), zarf. Hedef: gürültünün 5 katı ve ortanın 2 katı; yan izler elenir.
 - Yapılmadı: OKM cihazlarının kendi dosyası (.v3d / .okm) — örnek dosya yok.
 - Deneme: node araclar/test/viz366.js, araclar/test/viz366.py (tarayıcı).
+
+## 01.01.2027 — s367: VISUALIZER 2, gerçek dosyalarla (HP, DESKTOP-PT9UQ38)
+- Supa yönü GR-4 (metal E6): ilk sürüm KAÇIRDI, köşedeki eğimi (C1) hedef saydı. duzlem() + zayiflar() eklendi: şimdi F3 −4 ve E6 +4 "zayıf" çıkıyor. Zayıf yalnız belirgin hedef yokken listelenir (gr4.html kuralı).
+- 5x5 beton → D1 (123,81), 10x10 → E5 (134,75): KAYITLAR.txt ile aynı.
+- GPR 09.11.2026 y1–y7 (TEST GPR  CEKIM/GPR TEST UCHUN), zigzag: hat 2–5'te y 5,95 / 5,65 / 5,55 / 5,30, d 0,65–0,70 m (hız 0,1): çizgisel iz. Kasım 7 hat kiralık işteki plastik boru olabilir (kazı ~1 m) — kullanıcı doğrulamadı.
+- Proton 16386 noktalı küre: 2° ızgarada boş göz kalıyordu, ≥4 komşudan kapatılır.
+- Tork: hat boyu iz sayısından geldiği için ortancası alınır.

@@ -1,5 +1,5 @@
 # 3D VISUALIZER düğmesi: her program kendi verisini veriyor mu (tarayıcı denemesi)
-exec(open('/home/claude/t/v1.py').read());D='/home/claude/t/'
+exec(open('/home/claude/gpr/araclar/test/viz_ortak.py').read());D='/home/claude/t/'
 BEK="()=>{const w=window.VIZ_AC&&VIZ_AC.pencere();return w&&w.VIZ&&w.VIZ.durum()}"
 OZ="()=>{const w=VIZ_AC.pencere(),S=w.VIZ.durum();return [S.ad,S.tur,S.w+'x'+S.h,w.document.querySelector('#dur').innerText.replace(/\\n/g,' | '),w.VIZ.hedL().slice(0,3).map(h=>[h.X.toFixed(2),h.Y.toFixed(2),h.derin&&h.derin.m.toFixed(2)].join('/')),document.querySelectorAll('.vizB').length]}"
 def dene(ad,u,hz,w=412,h=880,m=True,tik=True):

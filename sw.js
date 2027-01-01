@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s367 (01.01.2027): VISUALIZER 2 — gerçek çekimlerle düzeltmeler.
 // s366 (01.01.2027): 3D VISUALIZER (visualizer.html, viz_hesap.js, viz_ekran.js, viz_ac.js).
 // s365 (31.12.2026): lazerin görmediği tepe düşer.
 // s364 (31.12.2026): lidar tepeleri ölçer.
