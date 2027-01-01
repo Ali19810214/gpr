@@ -1,4 +1,5 @@
 # enlem boylam — çevresindeki 4,4 km'lik kare NASA'dan indirilir (.github/workflows/lazer.yml)
+39.2770 66.5902
 38.857 66.572
 39.244 66.897
 39.215 66.7505
