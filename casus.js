@@ -5,7 +5,7 @@
 (function (K) {
 "use strict";
 const AY = {"1010": [1964, "Eyl"], "1011": [1964, "Eki"], "1023": [1965, "Ağu"], "1043": [1967, "Ağu"], "1109": [1970, "Mar"], "1110": [1970, "May"], "1115": [1971, "Eyl"]}, W = "https://geoserve.cast.uark.edu/geoserver/corona/wms", R = 6378137, X = lo => lo * Math.PI / 180 * R, Y = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) * R;
-let P = null; const liste = () => P || (P = fetch("casus/liste.json?v=385").then(r => { if (!r.ok) throw new Error("liste " + r.status); return r.json(); }).catch(e => { P = null; throw e; }));
+let P = null; const liste = () => P || (P = fetch("casus/liste.json?v=386").then(r => { if (!r.ok) throw new Error("liste " + r.status); return r.json(); }).catch(e => { P = null; throw e; }));
 // maske satırı: başına 1 konmuş onaltılık sayı
 const dolu = (e, la, lo) => { const x = Math.floor((lo - e.b[0]) / (e.b[2] - e.b[0]) * e.w), y = Math.floor((e.b[3] - la) / (e.b[3] - e.b[1]) * e.h); if (x < 0 || y < 0 || x >= e.w || y >= e.h) return false; return ((BigInt("0x" + e.m[y]) >> BigInt(e.w - 1 - x)) & 1n) === 1n; };
 const url = n => (x0, y0, x1, y1, w, h) => `${W}?service=WMS&version=1.1.1&request=GetMap&layers=corona:${n}&styles=&srs=EPSG:3857&bbox=${[x0, y0, x1, y1].map(v => v.toFixed(2)).join()}&width=${w}&height=${h}&format=image/png&transparent=true`;
