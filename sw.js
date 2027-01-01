@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s377 (01.01.2027): sıra çukurlar eklendi.
 // s376 (01.01.2027): kazı seçimi düzeltildi.
 // s375 (01.01.2027): gün beklenmez.
 // s374 (01.01.2027): tek düğme kazı raporu; günü bilinmeyen çekim atılmaz.
