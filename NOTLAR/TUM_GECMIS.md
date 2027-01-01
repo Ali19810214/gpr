@@ -1581,3 +1581,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - ORBİTRA'daki casus kaynağı canlıda bakıldı (Şehrisebz, Ağu 1967), fotoğraf geliyor.
 - Sınama: araclar/test/casus387.py
 - s388: casus penceresi en çok 16. yakınlıkta açılır, sarı kutu yandaki pencerenin yeri (18. yakınlıkta fotoğraf yalnız bulanık kare görünüyordu).
+
+## s389 (01.01.2027) · köy mezarlığı testi, bütün alan taranır (DAL: mezar-pencere, main'e alınmadı)
+- Test (canlı site, bulut tarayıcı, UYDU TEK 73 → Araçlar → 1×1 km, köy 38.862306, 66.569553): 🔎 mezar sırası yok · ◯ açıklık 1: 38.862371, 66.569612 (1. mezarlığa 0,2 m; ama aciklik() bu yerden öğrenilmişti, bağımsız kanıt değil), 2: 38.860198, 66.572888, 3: 38.859492, 66.570173 (ne olduğu bilinmiyor) · 📒 çok benzeyen 0, az benzeyen 1 (köy evlerinde).
+- 2. mezarlık (38.86497, 66.56489) köy koordinatından aranınca ortadaki 700 m kutunun dışındaydı. Ortalanınca da 📒 yok, 🔎 yok, ◯ yok; 🧱 en yakın bölge 38.864160, 66.565306 (~95 m, merkez). Fotoğrafta: çimde açık renkli taş halkalar (~20–25 m) ve uzun açık tümsekler.
+- Düzeltme: yerli.js parca(): mzd / dvr seçilen alanı 2×2 parçaya böler (açıklık, duvar 700 m → 1,4 km; mezar dokusu 420 m → 840 m), kenarda 25–45 m bindirme, sonuçlar birleşir. 1×1 km'de iki nokta da aranan yerin içinde. Süre ~4 kat. Sınama: node parca_test (yalnız parça hesabı; canlı sitede denenmedi, dal yayında değil).
+- Kalan: taş halka / uzun tümsek araması yok. Önceki uzun tümsek denemesi (s347) fotoğraf başına 10–20 yanlış vermişti.
+
