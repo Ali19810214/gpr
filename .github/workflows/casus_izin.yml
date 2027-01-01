@@ -1,0 +1,18 @@
+name: casus-izin
+on:
+  push:
+    branches: [main]
+    paths: ["araclar/casus/usgs_izin.py", ".github/workflows/casus_izin.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  izin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          M2M_USERNAME: ${{ secrets.M2M_USERNAME }}
+          M2M_TOKEN: ${{ secrets.M2M_TOKEN }}
+        run: python araclar/casus/usgs_izin.py
