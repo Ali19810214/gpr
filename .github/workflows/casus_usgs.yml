@@ -1,0 +1,23 @@
+name: casus-usgs
+on:
+  push:
+    branches: [main]
+    paths: ["araclar/casus/usgs.py", ".github/workflows/casus_usgs.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: casus-usgs
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          M2M_USERNAME: ${{ secrets.M2M_USERNAME }}
+          M2M_TOKEN: ${{ secrets.M2M_TOKEN }}
+        run: python araclar/casus/usgs.py
+      - run: |
+          git config user.name casus-robot; git config user.email robot@users.noreply.github.com
+          git add casus; git commit -qm "casus: USGS listesi" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done

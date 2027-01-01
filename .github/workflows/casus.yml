@@ -1,7 +1,7 @@
 name: casus
 on:
   push:
-    paths: ["araclar/casus/**", ".github/workflows/casus.yml"]
+    paths: ["araclar/casus/liste.py", ".github/workflows/casus.yml"]
   workflow_dispatch:
 permissions:
   contents: write
