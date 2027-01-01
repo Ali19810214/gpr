@@ -1580,3 +1580,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - HEPSİ 56: `f_casus` penceresi (foto_renk.html?sade=casus) ve hazır düzen "🕵 Casus 1964–71" (casus + yakın net). Yıl düğmeleri yere göre kendisi çıkar.
 - ORBİTRA'daki casus kaynağı canlıda bakıldı (Şehrisebz, Ağu 1967), fotoğraf geliyor.
 - Sınama: araclar/test/casus387.py
+- s388: casus penceresi en çok 16. yakınlıkta açılır, sarı kutu yandaki pencerenin yeri (18. yakınlıkta fotoğraf yalnız bulanık kare görünüyordu).

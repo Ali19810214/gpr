@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s388 (01.01.2027): foto_renk.html: casus penceresi en çok 16. yakınlık, sarı kutu.
 // s387 (01.01.2027): hepsi.html + foto_renk.html: casus penceresi; uydu_ek.js: eski yıllar listesi yere göre yenilenir.
 // s386 (01.01.2027): casus/liste.json: 1043-1103 eklendi.
 // s385 (01.01.2027): casus.js, yil.js, uydu_ek.js: CORONA 1964–1971.
