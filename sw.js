@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s369 (01.01.2027): kazi_iz.js: küçük çukur, sıkı kapanma şartı.
 // s368 (01.01.2027): kazi_iz.js — kazılmış, kapatılmış yer arşivin bütün günlerinden.
 // s367 (01.01.2027): VISUALIZER 2 — gerçek çekimlerle düzeltmeler.
 // s366 (01.01.2027): 3D VISUALIZER (visualizer.html, viz_hesap.js, viz_ekran.js, viz_ac.js).
