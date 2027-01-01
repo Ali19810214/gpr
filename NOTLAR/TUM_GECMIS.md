@@ -1526,3 +1526,5 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Kullanıcı: "arazi yüksekliği ve fotoğraf iniyor" çok yavaş. Ölçüldü (araclar/test/hiz371.html): geotiff.js GEDTM30 açılırken 2,54 MB fihrist indiriyordu (bulut tarayıcıda 3,5 sn), sonra veri. cog.js yalnız gereken kaydı ve kareyi okur, kareyi Cache "gpr-arazi" içinde saklar. Arşiv karoları "gpr-arsiv" içinde.
 - Lidar: kabartma yüksekliği beklemez, saklı yer önce açılır, ağaç en çok 9 sn beklenir.
 - yil.js: 📅 yıl yıl pencere. data-yil düğmeleri uc_arazi.js'de dinlenir.
+- s372–s373: büyük resim, doğal renk (sapma atılır), yıl yıl düğmesi Araçlar panelinde durum yazısının üstünde (.yl), sonuç yoksa ekranın ortası.
+- Canlı: 40.2642, 66.9916'da üç kazı 6 ayrı çekimde (14 Eyl 2010 – 27 May 2024) yan yana geldi.

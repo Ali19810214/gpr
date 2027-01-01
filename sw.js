@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s373 (01.01.2027): yıl yıl düğmesi görünür yerde.
 // s372 (01.01.2027): yil.js: büyük resim.
 // s371 (01.01.2027): cog.js hızlı yükseklik, yil.js yıl yıl pencere, arşiv karosu saklanır.
 // s370 (01.01.2027): kazi_iz.js: aynı çekimin iki yayını bir sayılır, gölge şartı; eski karşılaştırma yalnız yedek.
