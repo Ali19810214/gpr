@@ -1568,3 +1568,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - casus.js `CASUS.bul`, casus/liste.json (dolu yer maskesi, 0,02°), robot: .github/workflows/casus.yml + araclar/casus/liste.py.
 - Kalan yerler için yol: USGS EarthExplorer / M2M (hesap + belirteç gerekir, taranmamış kare 30 $, konum hatası 1–10 km, elle oturtma gerekir).
 - s386: 1043-1103 (Ağu 1967) bant bant alındı, liste 8 geçiş. Canlı: 38.862306, 66.569553 Ekim 1964 fotoğrafı yerine oturdu (gölet ve köy bugünküyle aynı yerde, gözle kayma az).
+
+## USGS casus arşivi (1 Ocak 2027, sürüm 386 değişmedi)
+- Robotlar: `casus_usgs.yml` (liste → `casus/usgs.json`, 45.906 kare, 2.137 ücretsiz görünen), `casus_izin.yml` (indirme izni denemesi). Anahtar GitHub Secrets `M2M_TOKEN` içinde (e-posta + anahtar birlikte).
+- Giriş çalışıyor, izin yalnız `user`; `download-options` 403. İndirme izni başvurusu 1 Ocak 2027'de gönderildi ("Request Created"), onay bekleniyor.
+- Onaydan sonra: önce 39.279444, 66.593841 (21 kare, 1962–1970), sonra 40.8449, Taşkent, Termiz.
