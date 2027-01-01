@@ -1541,3 +1541,6 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Yıl yıl artık ayrı ekran değil: `K.YIL.alt(har, la, lo)` haritanın altında; koordinat yazınca kendisi başlar (UYDU TEK, HEPSİ). "⛶ Büyük" eski tam ekran.
 - `kazi_iz.js`: aynı çekimin kopyaları hizalamayı bozuyordu; sürülen tarlada benzeri olmayan çekim yerinde kalır; eski tek-gün yöntemi işaret koymaz. 40.237273, 66.996566: yanlış 1 (40.235742, 66.997587 tarla kenarı) gitti, iki gerçek çukur bulundu: 40.23732, 66.99660 ve 40.23767, 66.99641.
 - s379: `cizgi` ölçüsü (13 m çevrede yön birliği ≥ 0,55) tarla kenarını ve yolu eler.
+
+## s380 (01.01.2027) — 🖼 lazerden resim
+- İstek: lazer yalnız kırmızı-mavi çubuk veriyor, çekim sonucu gibi resim olsun → `lazer_resim.js` (`K.LRES.ciz/goster`): 1,6 km'lik renkli harita + 3D (30 m'lik toprak yüksekliği, lazerin ölçtüğü farkla düzeltilir), altında en yakın 3 çizginin kesiti (yalnız ölçülen yerler dolu, arası boş; tümsek/çukur metresi ve koordinatı). Bulutlu parça (haritadan 7 m'den çok ayrılan) atılır. Lidar panelinde kendisi çizilir.

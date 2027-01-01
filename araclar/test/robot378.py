@@ -16,4 +16,4 @@ p.evaluate("()=>UCA.lidar({har:UTEK.har})");p.wait_for_timeout(2500);T="()=>docu
 p.evaluate("()=>{document.querySelector('#ldP .lb').closest('details').open=true}");p.wait_for_timeout(4000);print('1',p.evaluate(T))
 p.evaluate("()=>{const a=document.querySelector('#ldP .rb a');a.addEventListener('click',e=>e.preventDefault());a.click()}");p.wait_for_timeout(33000);print('2',p.evaluate(T))
 AS['n']=2;p.wait_for_timeout(17000);print('3',p.evaluate(T));AS['n']=4;p.wait_for_timeout(16000);print('4',p.evaluate(T));AS['n']=5;p.wait_for_timeout(16000);print('5',p.evaluate(T),p.evaluate("()=>localStorage.getItem('ld_rob')"))
-p.screenshot(path='/home/claude/t/rob.png');print('HATA',p.hata);B.close()
+p.wait_for_timeout(2500);print('6',p.evaluate("()=>document.querySelector('#ldP .lr').innerText+' tuval '+document.querySelectorAll('#ldP .lr canvas').length"));p.evaluate("()=>{const c=document.querySelector('#ldP .lr canvas');c&&c.click()}");p.wait_for_timeout(600);p.screenshot(path='/home/claude/t/rob.png');print('HATA',p.hata);B.close()
