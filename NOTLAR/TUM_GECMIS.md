@@ -1517,3 +1517,7 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Sebep: bütün çekimler tek (son) çekime oturtuluyordu, mevsim değişince uyum düşüyor. kazi_iz.js: en benzeyen çekimden zincirle bağlar (bagla), her günde pürüz ölçer (puruz), zaman çizgisinden ka / ye / es ayırır (hesap). Engebede çekimler yer yer 6–7 m oynar.
 - Gerçek örnek: 40.26378, 66.99069 çevresi, 4–5 m çukur: 2014'te yok, 2017–2022 açık, 2024'te kapanmış. 7 yarık ve iki halka 2014'ten beri duruyor.
 - "es" taş ve çalı da olabilir; kesin kazı denmez. Yapay arşivde (6 gerçek doku) yanlış "ka" çıkmadı.
+
+## 01.01.2027 — s370
+- kazi_iz.js: 2020 ve 2022 yayınları aynı çekimdi, o gün parlayan kayalar "kapatılmış" çıkıyordu (40.264, 66.988 çevresi 15+ sahte). Uyumu ≥ 0,62 olan iki yayın bir sayılır. ka / ye için içi gölgeli çukur şartı (gol ≥ 1).
+- Gerçek çukur 40.26371, 66.99071 kalıyor; kazısız 6 yapay arşivde ka / ye yok; kaya, tarla, bozkıra eklenen 9 çukurdan 6'sı bulundu.

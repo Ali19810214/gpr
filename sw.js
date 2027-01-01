@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s370 (01.01.2027): kazi_iz.js: aynı çekimin iki yayını bir sayılır, gölge şartı; eski karşılaştırma yalnız yedek.
 // s369 (01.01.2027): kazi_iz.js: küçük çukur, sıkı kapanma şartı.
 // s368 (01.01.2027): kazi_iz.js — kazılmış, kapatılmış yer arşivin bütün günlerinden.
 // s367 (01.01.2027): VISUALIZER 2 — gerçek çekimlerle düzeltmeler.
