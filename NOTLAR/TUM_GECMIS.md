@@ -1521,3 +1521,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## 01.01.2027 — s370
 - kazi_iz.js: 2020 ve 2022 yayınları aynı çekimdi, o gün parlayan kayalar "kapatılmış" çıkıyordu (40.264, 66.988 çevresi 15+ sahte). Uyumu ≥ 0,62 olan iki yayın bir sayılır. ka / ye için içi gölgeli çukur şartı (gol ≥ 1).
 - Gerçek çukur 40.26371, 66.99071 kalıyor; kazısız 6 yapay arşivde ka / ye yok; kaya, tarla, bozkıra eklenen 9 çukurdan 6'sı bulundu.
+
+## 01.01.2027 — s371
+- Kullanıcı: "arazi yüksekliği ve fotoğraf iniyor" çok yavaş. Ölçüldü (araclar/test/hiz371.html): geotiff.js GEDTM30 açılırken 2,54 MB fihrist indiriyordu (bulut tarayıcıda 3,5 sn), sonra veri. cog.js yalnız gereken kaydı ve kareyi okur, kareyi Cache "gpr-arazi" içinde saklar. Arşiv karoları "gpr-arsiv" içinde.
+- Lidar: kabartma yüksekliği beklemez, saklı yer önce açılır, ağaç en çok 9 sn beklenir.
+- yil.js: 📅 yıl yıl pencere. data-yil düğmeleri uc_arazi.js'de dinlenir.
