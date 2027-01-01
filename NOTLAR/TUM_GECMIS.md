@@ -1581,3 +1581,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - ORBİTRA'daki casus kaynağı canlıda bakıldı (Şehrisebz, Ağu 1967), fotoğraf geliyor.
 - Sınama: araclar/test/casus387.py
 - s388: casus penceresi en çok 16. yakınlıkta açılır, sarı kutu yandaki pencerenin yeri (18. yakınlıkta fotoğraf yalnız bulanık kare görünüyordu).
+
+## s389 (01.01.2027) · üst üste binen düğmeler
+- Kullanıcı HP ekranının fotoğrafını attı: SURFER OTO (UYDU TEK içinde) haritanın sağında kendi düğmeleri (.ust) ile uc_arazi düğmeleri üst üste.
+- auto_terra.js: `.ust` sola, yakınlaştırmanın altına; 670 px altında ikinci yatay sıra; Izgara düğmeleri geniş ekranda alt ortada.
+- foto_renk.html: süzgeç penceresi açıkken üst çubuk da daralır (Git / Süzgeçler örtülüyordu); foto_renk.js ?v=361 → 377 (öbür sayfalarla aynı).
+- Sınama: araclar/test/cakisma389.py bütün uydu sayfalarında üst üste binen düğmeleri arar (kaydırılan pencere içindekiler yanlış alarm verebilir).
