@@ -1561,3 +1561,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 ## s384 (01.01.2027) · tarama sonucu görünür
 - Kullanıcı (39.279444, 66.593841; 400×400; Alfa değil HP): "işlem bitti ama neticesi yok, resimleri nereye gizledi". Sebep: "En az 4 yöntem" saklı seçimi 3 ortak yeri gizliyordu; yöntemlerin "6 yer" yazısına dokunulmuyordu; Arazi Tarama 5 dakikada kesilince biten okumalar da kayboluyordu.
 - uydu_tek.html: `enGor` eşik sonuç varsa inmeden boş kalmaz, `TEK` tek yöntemi gösterir, `resimle` yerleri haritaya sığdırıp `UCA.yilAlt` ile yıl fotoğraflarını alta dizer. Sınama: araclar/test/sonuc384.py
+
+## s385 (01.01.2027) · casus uydu fotoğrafları (CORONA)
+- Kullanıcı: "Amerika'nın uydu casus fotoğraflarını da ekle, hepsine"; "Özbekistan'ın neresinde koordinat girdiysem orayı açacak olsun".
+- Kaynak: CAST Corona Atlas (Univ. of Arkansas / USGS, CC BY-SA 4.0), WMS https://geoserve.cast.uark.edu/geoserver/corona/wms. Özbekistan'da geçişler: 1010-1055 (Eyl 1964), 1010-2071, 1011-1039 (Eki 1964), 1023-1055 (Ağu 1965), 1043-1103 (Ağu 1967), 1109-1024 (Mar 1970), 1110-1089 (May 1970), 1115-2137 (Eyl 1971). Şerit şerit, aralarında boşluk var: 39.279, 66.594 boşlukta (39,21–39,50 arası, boylam 66,6).
+- casus.js `CASUS.bul`, casus/liste.json (dolu yer maskesi, 0,02°), robot: .github/workflows/casus.yml + araclar/casus/liste.py.
+- Kalan yerler için yol: USGS EarthExplorer / M2M (hesap + belirteç gerekir, taranmamış kare 30 $, konum hatası 1–10 km, elle oturtma gerekir).

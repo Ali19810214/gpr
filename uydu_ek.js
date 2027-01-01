@@ -236,6 +236,7 @@ const GLSB = "https://landsat2.arcgis.com/arcgis/rest/services/LandsatGLS/MS/Ima
 const merc = (z, x, y) => { const R = 20037508.342789244, s = 2 * R / 2 ** z; return [-R + x * s, R - (y + 1) * s, -R + (x + 1) * s, R - y * s]; };
 const glsKaynak = (yil, ds, maxZ, gorsel) => ({id: "gls" + yil + (gorsel || ""), tur: "Landsat", tarih: yil + "-07-01", ad: String(yil), maxZ, minZ: 3, ds,
   url: (z, x, y) => `${GLSB}/exportImage?bbox=${merc(z, x, y).join(",")}&bboxSR=3857&imageSR=3857&size=256,256&format=jpg&f=image&mosaicRule=${encodeURIComponent(JSON.stringify({mosaicMethod: "esriMosaicAttribute", sortField: "Best", sortValue: "0", ascending: true, where: `dataset_id='${ds}'`}))}&renderingRule=${encodeURIComponent(JSON.stringify({rasterFunction: gorsel || "Natural Color"}))}`});
+const casusKaynak = h => ({id: "cas" + h.n, tur: "Casus uydu", tarih: h.t, ad: h.ad, maxZ: 17, minZ: 9, url: (z, x, y) => { const m = merc(z, x, y); return h.url3857(m[0], m[1], m[2], m[3], 256, 256); }});
 const EOXY = [2016, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
 const eoxKaynak = yil => ({id: "eox" + yil, tur: "Sentinel-2", tarih: yil + "-07-01", ad: String(yil), maxZ: 16, minZ: 3, url: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/${yil === 2016 ? "s2cloudless" : "s2cloudless-" + yil}_3857/default/g/${z}/${y}/${x}.jpg`});
 const wbKaynak = (rel, tarih) => ({id: "wb" + rel, tur: "Esri arşiv", tarih, ad: tarih, maxZ: 19, minZ: 3, rel, url: (z, x, y) => `https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${rel}/${z}/${y}/${x}`});
@@ -244,6 +245,7 @@ async function wbYukle() { if (YIL.wb) return YIL.wb; try { const j = await (awa
   YIL.wb = Object.entries(j).map(([rel, v]) => { const m = (v.itemTitle || "").match(/(\d{4}-\d{2}-\d{2})/); return m ? wbKaynak(rel, m[1]) : null; }).filter(Boolean).sort((a, b) => a.tarih.localeCompare(b.tarih)); } catch (e) { YIL.wb = []; } return YIL.wb; }
 function listeKur() { const F = YIL.kaynakF, L = [];
   if (F === "hepsi" || F === "landsat") [[1975, "GLS-1975", 13], [1990, "GLS-1990", 14], [2000, "GLS-2000", 14], [2005, "GLS-2005", 14], [2010, "GLS-2010", 14]].forEach(([y, d, z]) => L.push(glsKaynak(y, d, z)));
+  if (F === "hepsi" || F === "casus") L.push(...(YIL.casus || []));
   if (F === "hepsi" || F === "sentinel") EOXY.forEach(y => L.push(eoxKaynak(y)));
   if (F === "hepsi" || F === "esri") { const W = YIL.farkli || (YIL.wb || []).filter((s, i, A) => !A[i + 1] || A[i + 1].tarih.slice(0, 4) !== s.tarih.slice(0, 4)); L.push(...W); }
   if (F === "esriHepsi") L.push(...(YIL.wb || []));
@@ -251,11 +253,11 @@ function listeKur() { const F = YIL.kaynakF, L = [];
   $e("ekYilS").max = Math.max(0, L.length - 1); $e("ekYilS").value = YIL.i; yilYaz(); }
 function yilYaz() { const s = YIL.L[YIL.i]; if (!s) { $e("ekYilAd").textContent = "—"; return; }
   const gb = s.ds && YIL.glsBilgi[s.ds]; $e("ekYilAd").textContent = s.tur === "Esri arşiv" ? s.tarih : s.ad;
-  $e("ekYilK").textContent = `${s.tur}${gb ? " · çekim " + gb.tarih + " · " + gb.uydu : ""}${s.tur === "Landsat" ? (s.ds === "GLS-1975" ? " · 60 m" : " · 30 m") : s.tur === "Sentinel-2" ? " · 10 m" : ""}`;
+  $e("ekYilK").textContent = `${s.tur}${gb ? " · çekim " + gb.tarih + " · " + gb.uydu : ""}${s.tur === "Landsat" ? (s.ds === "GLS-1975" ? " · 60 m" : " · 30 m") : s.tur === "Sentinel-2" ? " · 10 m" : s.tur === "Casus uydu" ? " · CORONA, 2–3 m" : ""}`;
   $e("ekPerdeY").textContent = (s.tur === "Esri arşiv" ? s.tarih : s.ad) + "  |  bugün"; H.yenile(); }
 async function glsBilgiAl() { try { const j = await (await fetch(`${GLSB}/query?where=Category%3D1&geometry=${H.lon},${H.lat}&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=AcquisitionDate,SensorName,dataset_id,Best&returnGeometry=false&f=json`)).json();
   const B = {}; for (const f of j.features || []) { const a = f.attributes; if (!B[a.dataset_id] || a.Best < B[a.dataset_id].best) B[a.dataset_id] = {tarih: new Date(a.AcquisitionDate).toISOString().slice(0, 10), uydu: (a.SensorName || "").replace("LANDSAT-", "Landsat-"), best: a.Best}; } YIL.glsBilgi = B; yilYaz(); } catch (e) {} }
-async function yilAc() { YIL.aktif = true; $e("ekYil").style.display = "block"; $e("ekYilB").classList.add("ac"); await wbYukle(); listeKur(); $e("ekYilS").value = YIL.i; modUygula(); glsBilgiAl(); yilYaz(); }
+async function yilAc() { YIL.aktif = true; $e("ekYil").style.display = "block"; $e("ekYilB").classList.add("ac"); await wbYukle(); try { if (!window.CASUS) await new Promise((ok, h) => { const s = document.createElement("script"); s.src = "casus.js?v=385"; s.onload = ok; s.onerror = h; document.head.appendChild(s); }); YIL.casus = (await CASUS.bul(H.lat, H.lon)).map(casusKaynak); } catch (e) {} listeKur(); $e("ekYilS").value = YIL.i; modUygula(); glsBilgiAl(); yilYaz(); }
 function yilKapat() { YIL.aktif = false; clearInterval(YIL.oyn); YIL.oyn = 0; $e("ekYil").style.display = "none"; $e("ekPerde").style.display = "none"; $e("ekYilB").classList.remove("ac"); H.yenile(); }
 function modUygula() { const p = $e("ekPerde"); p.style.display = YIL.aktif && YIL.mod === "perde" ? "block" : "none"; p.style.left = (YIL.perde * 100) + "%"; $e("ekYilMod").textContent = {perde: "⇔ Perde", sayd: "◐ Saydam", tam: "▣ Tam"}[YIL.mod]; $e("ekYilSay").style.display = YIL.mod === "sayd" ? "flex" : "none"; $e("ekYilSS").value = AYR.katSay; H.yenile(); }
 $e("ekYilB").onclick = () => { if (YIL.aktif) yilPan(); else yilAc(); };
@@ -272,7 +274,7 @@ $e("ekYilOyn").onclick = () => { if (YIL.oyn) { clearInterval(YIL.oyn); YIL.oyn 
   tut.addEventListener("pointerdown", e => { s = true; tut.setPointerCapture(e.pointerId); e.stopPropagation(); });
   tut.addEventListener("pointermove", e => { if (!s) return; const r = GOV.getBoundingClientRect(); YIL.perde = Math.min(0.98, Math.max(0.02, (e.clientX - r.left) / r.width)); p.style.left = YIL.perde * 100 + "%"; H.yenile(); e.stopPropagation(); });
   tut.addEventListener("pointerup", () => s = false); })();
-function yilPan() { panAc("🕰 Eski yıllar", `<div class="ekKutu"><div class="ekSat">Kaynak: ${[["hepsi", "Hepsi"], ["landsat", "Landsat 1975–2010"], ["sentinel", "Sentinel-2 2016–2024"], ["esri", "Esri yıl yıl"], ["esriHepsi", "Esri tüm sürümler"]].map(([k, a]) => `<button data-yk="${k}" class="${YIL.kaynakF === k ? "ac" : ""}">${a}</button>`).join("")}</div>
+function yilPan() { panAc("🕰 Eski yıllar", `<div class="ekKutu"><div class="ekSat">Kaynak: ${[["hepsi", "Hepsi"], ["casus", "🛰 Casus uydu 1964–1971"], ["landsat", "Landsat 1975–2010"], ["sentinel", "Sentinel-2 2016–2024"], ["esri", "Esri yıl yıl"], ["esriHepsi", "Esri tüm sürümler"]].map(([k, a]) => `<button data-yk="${k}" class="${YIL.kaynakF === k ? "ac" : ""}">${a}</button>`).join("")}</div>
   <div class="ekSat"><button id="ekFark" class="m">🔍 Bu yerde değişen Esri görüntülerini bul</button><span class="ekNot" id="ekFarkY">${YIL.farkli ? YIL.farkli.length + " farklı görüntü" : ""}</span></div>
   <div class="ekSat">Görünüm: <button data-ym="perde" class="${YIL.mod === "perde" ? "ac" : ""}">⇔ Perde</button><button data-ym="sayd" class="${YIL.mod === "sayd" ? "ac" : ""}">◐ Saydam</button><button data-ym="tam" class="${YIL.mod === "tam" ? "ac" : ""}">▣ Tam</button></div>
   <div class="ekSat">Saydamlık <input type="range" id="ekKatS" min="10" max="100" value="${AYR.katSay}"></div>

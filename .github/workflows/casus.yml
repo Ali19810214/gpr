@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q pillow && python araclar/casus/liste.py --resim
+      - run: pip install -q pillow && python araclar/casus/liste.py
       - run: |
           git config user.name casus-robot; git config user.email robot@users.noreply.github.com
           git add casus; git commit -qm "casus: liste" || exit 0
