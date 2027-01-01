@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s387 (01.01.2027): VISUALIZER 3 — OKM V3DS'nin eksikleri (radargram 2D, eksen, sınır kutusu, düz yüzey, mineral testi, yer imi çerçevesi, son açılanlar, BMP).
 // s386 (01.01.2027): casus/liste.json: 1043-1103 eklendi.
 // s385 (01.01.2027): casus.js, yil.js, uydu_ek.js: CORONA 1964–1971.
 // s384 (01.01.2027): uydu_tek.html, yil.js: tarama sonucu kendisi görünür.

@@ -1512,6 +1512,18 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Proton 16386 noktalı küre: 2° ızgarada boş göz kalıyordu, ≥4 komşudan kapatılır.
 - Tork: hat boyu iz sayısından geldiği için ortancası alınır.
 
+## 01.01.2027 — s387: 🧊 VISUALIZER 3, OKM V3DS'nin eksikleri (dal: visualizer-3-okm)
+- Kaynak: OKM'nin kendi V3DS belgesi (Main Menu, Left / Right Sidebar, Shortcut Overview, 3D Analysis: Visualization / Modifiers / Bookmarks / Soil Types, Editions sayfası). 366–367'de olmayanlar eklendi.
+- Radargram 2D (yalnız GPR hacmi): imlecin hattı; dokun = imleç + derinlik çizgisi; PNG/BMP de radargram olarak çıkar.
+- Görünüm: eksenler (kırmızı X, yeşil Y, mavi derinlik / değer), sınır kutusu, düz yüzey (OKM Flat Surface), yüksek çözünürlük, yumuşak / köşeli, imleç saydamlığı, yer imi boyu, nokta boyu, ölçek listesi; görünümü kopyala / yapıştır / fabrika.
+- Renk: anomali eşiği ＋ (aralık zemine doğru %80) / － (%125).
+- Yer imi: renk (OKM gibi noktanın renginin tersi), çerçeve yok / dikdörtgen / daire (hat, nokta), sonraki yer imi, Ctrl+B, Ctrl+Alt+B.
+- 🧪 Mineral testi (OKM Interpolation kuralı): 3 kez yumuşatılır, her hedef yerinde / kaydı / bölündü / kayboldu. viz_hesap.js mineralTest. Deneme: node araclar/test/viz387.js.
+- Toprak: kesitte toprak dokusu, doku ölçeği; kendi toprağına mineral %, homojenlik, μr, not — YALNIZ KAYIT, derinliği değiştirmez (OKM sayıları yayımlamıyor). OKM Standard / USDA / OKM GPR listelerinin sayıları yayımlı değil, eklenmedi.
+- Son açılanlar (IndexedDB viz_son, 8 çekim, cihazda), BMP, sistem bilgisi, Ctrl+O, F9, Alt+tık imleç, Ctrl+sürükle.
+- Hata: kendi toprağını silince arkadaki toprağı seçen başka çekim yanlış toprağa kayıyordu (tSi), düzeldi.
+- Yapılmadı: OKM'nin .v3d dosyası (örnek yok), iki çekim yan yana pencere (Window menüsü; sekmeler var), Örnekler (uydurma veri konmaz).
+
 ## 01.01.2027 — s368: 🕳 kazılmış / kapatılmış yer
 - Kullanıcı: "açılıp kapatılmış, kazılmış, gömülmüş yerleri arıyorum"; 40.26427, 66.99208'de eski arama "çekimler birbirine oturmadı" diyordu.
 - Sebep: bütün çekimler tek (son) çekime oturtuluyordu, mevsim değişince uyum düşüyor. kazi_iz.js: en benzeyen çekimden zincirle bağlar (bagla), her günde pürüz ölçer (puruz), zaman çizgisinden ka / ye / es ayırır (hesap). Engebede çekimler yer yer 6–7 m oynar.

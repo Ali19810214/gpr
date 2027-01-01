@@ -130,6 +130,11 @@ function hedefler(H, o) { const st = istat(H.V), L = [], {w, h, V} = H, gpr = H.
   if (!S.length) for (const z of zy)   /* belirgin hedef yokken (gr4.html ile aynı kural) */ { if (S.length >= 12 || S.filter(s => s.zayif).length >= 5) break; if (S.some(s => Math.hypot(s.x - z.x, s.y - z.y) < 2.1)) continue; S.push({x: z.x, y: z.y, v: V[z.y * w + z.x], fark: z.f, hucre: 1, zayif: true}); }
   return S.map((t, i) => { const d = derinlik(H, t.x, t.y, Object.assign({st}, o)), g = yariGen(H, t.x, t.y, st.zemin); return {no: i + 1, X: H.x0 + t.x * H.dx, Y: H.y0 + t.y * H.dy, x: t.x, y: t.y, v: t.v, fark: t.fark, hucre: t.hucre, zayif: t.zayif, derin: d, bx: g && g.bx, by: g && g.by}; }); }
 
-const M = {med, istat, duzlem, zayiflar, metinOku, grdIkili, yonIzgara, hatlarHacim, hacimHarita, uygula, yumusat, bol, sinyal, zigzag, TOPRAK, hizEps, topp, gpDerin, derinlik, hedefler, yariGen, C0};
+// s387 mineral testi (OKM V3DS "Interpolation"): gerçek cisim tekrar tekrar yumuşatılınca yerini, boyunu ve biçimini korur; kaybolan, bölünen ya da çok kayan iz çoğu zaman mineraldir (OKM'nin kuralı, kesin değil)
+function mineralTest(H, o, kez = 3) { const T0 = hedefler(H, o); if (!T0.length) return {kez, L: []}; const A = [T0]; let G = H; for (let k = 0; k < kez; k++) { G = Object.assign({}, yumusat(G), {tur: H.tur, Zd: H.Zd}); A.push(hedefler(G, o)); }
+  const L = T0.map(t => { const yol = [], s = Math.sign(t.fark) || 1; let kay = 0, bol_ = false, yok = false; for (let k = 1; k <= kez; k++) { const Y = A[k].filter(q => (Math.sign(q.fark) || 1) === s).map(q => ({q, d: Math.hypot(q.x - t.x, q.y - t.y)})).sort((a, b) => a.d - b.d), en = Y[0]; if (!en || en.d > 2.5) { yok = true; yol.push(null); continue; } if (Y.filter(q => q.d <= 2.5).length >= 2) bol_ = true; kay = Math.max(kay, Math.hypot((en.q.x - t.x) * H.dx, (en.q.y - t.y) * H.dy)); yol.push(en.q); }
+    const son = yol[kez - 1], oran = son && t.fark ? son.fark / t.fark : 0, hc = son && t.hucre ? son.hucre / t.hucre : 0, durum = yok ? "kayboldu" : bol_ ? "bölündü" : kay > 1.5 * Math.max(H.dx, H.dy) ? "kaydı" : "yerinde"; return {no: t.no, X: t.X, Y: t.Y, zayif: t.zayif, durum, kay, oran, hc}; });
+  return {kez, L}; }
+const M = {med, istat, mineralTest, duzlem, zayiflar, metinOku, grdIkili, yonIzgara, hatlarHacim, hacimHarita, uygula, yumusat, bol, sinyal, zigzag, TOPRAK, hizEps, topp, gpDerin, derinlik, hedefler, yariGen, C0};
 K.VIZH = M; if (typeof module !== "undefined") module.exports = M;
 })(typeof window !== "undefined" ? window : globalThis);
