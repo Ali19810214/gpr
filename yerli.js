@@ -27,7 +27,7 @@ function orta(X, B, en) { const m = X.metre((B.y0 + B.y1) / 2), cx = (B.x0 + B.x
 const cer = (g, B, C, W, H, kp) => { if (!C.kir) return; const a = kutuR(B, W, H, C.x0, C.y0), b = kutuR(B, W, H, C.x1, C.y1); g.save(); g.setLineDash([9 * kp, 6 * kp]); g.lineWidth = 2 * kp; g.strokeStyle = "#ffd000"; g.strokeRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.restore(); };
 const isaret = (g, x, y, r, renk, kp) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.lineWidth = 6 * kp; g.strokeStyle = "#000a"; g.stroke(); g.lineWidth = 3 * kp; g.strokeStyle = renk; g.stroke(); };
 // ---- ağır hesap: ayrı iş parçacığı (açılmazsa burada) ----
-const SUR = "378", is = {
+const SUR = "379", is = {
   mezar: async (F, W, H, mpp) => { const R = []; for (const f of F) { const r = await K.MEZAR.ara(f.d, W, H, mpp); R.push({ad: f.ad, L: r.L, yo: r.yoAt}); } for (const r of R) for (const l of r.L) l.yom = Math.max(...R.map(q => q.yo(l.x, l.y))); return {R: R.map(r => ({ad: r.ad, L: r.L}))}; },
   aciklik: (D, W, H, mpp) => K.MEZAR.aciklik(D, W, H, mpp),
   duvar: (D, W, H, mpp, ev) => K.MEZAR.duvar(D, W, H, mpp, {ev}),

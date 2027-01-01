@@ -1540,3 +1540,4 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Robot: bütün geçişler bitmeden sonuç vermiyordu → her geçiş yazılır, 30 sn'de bir siteye gider (`bek` = kalan), takılan dosya sona kalır, 6'sı birden iner. Program isteği cihazda saklar (`ld_rob`), 15 sn'de bir sorar, robotun gerçek durumunu yazar. 40.26, 66.99 çevresindeki 8 kare önceden indirilir (`yerler.txt`).
 - Yıl yıl artık ayrı ekran değil: `K.YIL.alt(har, la, lo)` haritanın altında; koordinat yazınca kendisi başlar (UYDU TEK, HEPSİ). "⛶ Büyük" eski tam ekran.
 - `kazi_iz.js`: aynı çekimin kopyaları hizalamayı bozuyordu; sürülen tarlada benzeri olmayan çekim yerinde kalır; eski tek-gün yöntemi işaret koymaz. 40.237273, 66.996566: yanlış 1 (40.235742, 66.997587 tarla kenarı) gitti, iki gerçek çukur bulundu: 40.23732, 66.99660 ve 40.23767, 66.99641.
+- s379: `cizgi` ölçüsü (13 m çevrede yön birliği ≥ 0,55) tarla kenarını ve yolu eler.

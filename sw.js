@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s379 (01.01.2027): çizgi elendi.
 // s378 (01.01.2027): robot izleme.
 // s377 (01.01.2027): sıra çukurlar eklendi.
 // s376 (01.01.2027): kazı seçimi düzeltildi.

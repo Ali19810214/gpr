@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>çekim 376</title><style>body{margin:0;background:#000;color:#0f0;font:12px monospace}canvas{display:block}#b{position:fixed;right:0;bottom:0;padding:8px}</style><canvas id="c" width="1120" height="990"></canvas><button id="b">hazırlanıyor</button><pre id="p"></pre>
-<script>window.K=window;</script><script src="../../agac.js?v=t377"></script><script src="../../kazi_iz.js?v=t377"></script><script src="../../yerli.js?v=t377"></script><script>
+<script>window.K=window;</script><script src="../../agac.js?v=t379"></script><script src="../../kazi_iz.js?v=t379"></script><script src="../../yerli.js?v=t379"></script><script>
 (async()=>{const K=window,Q=new URLSearchParams(location.search),la=+Q.get("lat")||40.26427,lo=+Q.get("lon")||66.992079,b=document.getElementById("b");
 const en=560,boy=495,m=40075016.7*Math.cos(la*Math.PI/180),x=(lo+180)/360,y=.5-Math.log(Math.tan(Math.PI/4+la*Math.PI/360))/(2*Math.PI),C={x0:x-en/2/m,x1:x+en/2/m,y0:y-boy/2/m,y1:y+boy/2/m,m,mp:.5},W=1120,H=990,I=K.AGAC.ic;
 const V=(await K.AGAC.surumler(la,lo)).slice(0,14).reverse(),G=new Map();const GN=await Promise.all(V.map(v=>I.gunC(v[0],la,lo,5000)));V.forEach((v,i)=>{const t=GN[i]||"yayın "+v[1];if(!G.has(t))G.set(t,v)});
