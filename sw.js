@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s383 (01.01.2027): uydu_lidar.js: lazer resmi bütün ekranı kaplar.
 // s382 (01.01.2027): yil.js, uydu_lidar.js, lazer_resim.js: yıl fotoğrafı, lazer resmi ve lazer yolları haritanın üstünde.
 // s381 (01.01.2027): lazer csv.
 // s380 (01.01.2027): lazer resmi.
