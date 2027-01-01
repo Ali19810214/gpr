@@ -1573,3 +1573,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Robotlar: `casus_usgs.yml` (liste → `casus/usgs.json`, 45.906 kare, 2.137 ücretsiz görünen), `casus_izin.yml` (indirme izni denemesi). Anahtar GitHub Secrets `M2M_TOKEN` içinde (e-posta + anahtar birlikte).
 - Giriş çalışıyor, izin yalnız `user`; `download-options` 403. İndirme izni başvurusu 1 Ocak 2027'de gönderildi ("Request Created"), onay bekleniyor.
 - Onaydan sonra: önce 39.279444, 66.593841 (21 kare, 1962–1970), sonra 40.8449, Taşkent, Termiz.
+
+## s387 (01.01.2027) · casus uydu HEPSİ BİR ARADA'da
+- Yeni sohbette devam. USGS indirme izni cevabı henüz yok (bağlı Gmail'de görünmedi; bağlı kutunun alisherdubai7 olup olmadığı belli değil).
+- uydu_ek.js: Eski yıllar açıkken başka koordinata gidilince casus listesi eski yerde kalıyordu → `casusAl` + `H.oynadi` ile 0,5 sn sonra yenilenir; Landsat çekim tarihi de 0,02°'den uzağa gidince yenilenir. Casus yoksa "Bu yerde casus uydu fotoğrafı yok".
+- HEPSİ 56: `f_casus` penceresi (foto_renk.html?sade=casus) ve hazır düzen "🕵 Casus 1964–71" (casus + yakın net). Yıl düğmeleri yere göre kendisi çıkar.
+- ORBİTRA'daki casus kaynağı canlıda bakıldı (Şehrisebz, Ağu 1967), fotoğraf geliyor.
+- Sınama: araclar/test/casus387.py

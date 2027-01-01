@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>FOTO RENK · Sürüm 61</title>
+<title>FOTO RENK · Sürüm 62</title>
 <link rel="icon" href="foto-192.png"><link rel="apple-touch-icon" href="foto-192.png"><link rel="manifest" href="foto.webmanifest"><meta name="theme-color" content="#12161c">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -16,11 +16,11 @@ button.u,input.u,select.u{font:600 14px system-ui;border-radius:8px;border:1px s
 </style>
 </head>
 <body>
-<div id="ust"><b>🎨 FOTO RENK</b><span class="surumNo">Sürüm 61</span><button class="u on" id="mU">🛰 Uydu</button><button class="u" id="mF">🖼 Fotoğraf aç</button><button class="u" id="mK" title="Telefonun canlı kamerası termal renklerle">📹 Kamera</button><button class="u" id="mV" title="Videoyu termal renklerle aç">🎬 Video</button><input class="u yl" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button class="u yl" id="git">Git</button><select class="u yl" id="kay" aria-label="Uydu fotoğrafı"><option value="e">Esri</option><option value="b">Bing</option></select><button class="u" id="pa">🎨 Süzgeçler</button><a href="index.html" style="color:#9fb2ca">⌂ Menü</a></div>
+<div id="ust"><b>🎨 FOTO RENK</b><span class="surumNo">Sürüm 62</span><button class="u on" id="mU">🛰 Uydu</button><button class="u" id="mF">🖼 Fotoğraf aç</button><button class="u" id="mK" title="Telefonun canlı kamerası termal renklerle">📹 Kamera</button><button class="u" id="mV" title="Videoyu termal renklerle aç">🎬 Video</button><input class="u yl" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button class="u yl" id="git">Git</button><select class="u yl" id="kay" aria-label="Uydu fotoğrafı"><option value="e">Esri</option><option value="b">Bing</option></select><button class="u" id="pa">🎨 Süzgeçler</button><a href="index.html" style="color:#9fb2ca">⌂ Menü</a></div>
 <div id="g"><div id="har"></div><div id="foH"></div><div id="bos"><button class="u" id="ac2">🖼 Fotoğraf seç ya da buraya sürükle</button></div></div>
 <input type="file" id="dos" accept="image/*" hidden><input type="file" id="dosV" accept="video/*" hidden>
 <script src="leaflet.js"></script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=386"></script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=387"></script>
 <script src="alan_sec.js?v=332"></script><script src="termal_renk.js?v=333"></script><script src="foto_motor.js?v=344"></script><script src="foto_renk.js?v=361"></script><script src="termal_kam.js?v=333"></script>
 <script>
 "use strict";
@@ -50,6 +50,13 @@ const SD = new URLSearchParams(location.search).get("sade"); const HA = new URLS
   LS.set = () => {}; git2(har.getCenter().lat, har.getCenter().lng, gz); ez = har.getZoom(); setTimeout(() => { if (SD === "ulidar") UCA.lidar({har, foto: U.foto, mod: "lid"}); else if (ar) UCA.arac({har, foto: U.foto, sek: ar[0], kay: ar[1], kat: ar[2], ha: ar[3]}); else if (bz) UCA.benzer({har, mod: bz}); else if (isi && !UCA.isi) setTimeout(() => location.reload(), 5000); else if (isi) UCA.isi({har, foto: U.foto, mod: isi}); else if (n) { if (agS) FOTOR.agac(true); FOTOR.ac({har, foto: U.foto}); FOTOR.hazir(n); } }, 60); }
 // s333: HEPSİ penceresinde palet şeridi (fotoğraf ve °C pencereleri); ?kamera=1 doğrudan canlı kamera
 if (/^(termal|isi|far|hep)$/.test(SD || "")) { const s = document.createElement("div"); s.style.cssText = "position:absolute;left:0;right:0;bottom:0;z-index:950;background:#0b1220cc;padding:4px 6px 0"; $("g").appendChild(s); document.head.insertAdjacentHTML("beforeend", "<style>#har .leaflet-bottom{bottom:88px}</style>"); let t = 0; const z = setInterval(() => { const o = SD === "termal" ? FOTOR : window.ISI; if (!o || !o.acik()) { if (++t > 200) clearInterval(z); return; } clearInterval(z); s.innerHTML = "<div></div>"; TRENK.serit(s.firstChild, SD === "termal" ? FOTOR.termalP() : ISI.palId(), id => SD === "termal" ? FOTOR.termalRenk(id) : ISI.renk(id)); }, 100); }
+// s387: HEPSİ penceresi "Casus uydu": baktığın yerde hangi yıllar varsa düğmesi çıkar, fotoğraf haritanın üstünde durur
+if (SD === "casus") { const s = document.createElement("div"); s.style.cssText = "position:absolute;left:0;right:0;bottom:0;z-index:950;background:#0b1220dd;padding:6px;display:flex;gap:6px;overflow-x:auto;align-items:center;color:#e6edf3;font:13px system-ui"; $("g").appendChild(s); document.head.insertAdjacentHTML("beforeend", "<style>#har .leaflet-bottom{bottom:48px}</style>");
+  har.createPane("casus").style.zIndex = 350; let sec = null, kt2 = null, z = 0, no = 0, imz = null;
+  const koy = (e, L) => { if (kt2) kt2.remove(); kt2 = null; sec = e ? e.n : 0; if (e) kt2 = L_.tileLayer.wms("https://geoserve.cast.uark.edu/geoserver/corona/wms", {layers: "corona:" + e.n, format: "image/png", transparent: true, version: "1.1.1", pane: "casus", tileSize: 512, maxNativeZoom: 16, maxZoom: 21, attribution: "CORONA Atlas, CAST / USGS, CC BY-SA"}).addTo(har); yaz2(L); };
+  const yaz2 = L => { s.innerHTML = ""; if (!L.length) { s.textContent = "Bu yerde casus uydu fotoğrafı yok"; return; } for (const e of [...L, null]) { const b = document.createElement("button"); b.textContent = e ? "🛰 " + e.ad : "📷 Bugün"; b.style.cssText = "flex:none;border:1px solid #2a3a52;border-radius:9px;padding:7px 11px;font:700 13px system-ui;" + ((e ? e.n : 0) === sec ? "background:#f5c518;color:#111" : "background:#131c2c;color:#e6edf3"); b.onclick = () => koy(e, L); s.appendChild(b); } };
+  const L_ = window.L, bak = async () => { const k = ++no, c = har.getCenter(); let l; try { if (!window.CASUS) await new Promise((ok, h) => { const b = document.createElement("script"); b.src = "casus.js?v=387"; b.onload = ok; b.onerror = h; document.head.appendChild(b); }); l = await CASUS.bul(c.lat, c.lng); } catch (e) { if (k === no) { imz = null; s.textContent = "⚠ Casus listesi inmedi, internet gerekli"; } return; } if (k !== no) return; const i = l.map(e => e.n).join(); if (i === imz) return; imz = i; if (sec === 0 && l.length) return yaz2(l); koy(l.find(e => e.n === sec) || l[0] || null, l); if (!l.length) sec = null; };
+  s.textContent = "⏳ Casus uydu aranıyor…"; har.on("moveend", () => { clearTimeout(z); z = setTimeout(bak, 250); }); bak(); }
 if (new URLSearchParams(location.search).get("kamera")) TKAM.ac();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
