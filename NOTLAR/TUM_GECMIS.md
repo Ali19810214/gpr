@@ -1549,3 +1549,10 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - Lazer resmi ekranında: 📄 CSV ölçümler (yalnız lazerin ölçtüğü noktalar: enlem, boylam, x, y, yükseklik, çevreden fark, tarih, ışın), 📄 CSV yüzey (x_m;y_m;deger, 8 m), Surfer GRD. 3D VISUALIZER okuyucusu ikisini de açtı.
 - Lazer yer altını ölçmez; bu CSV'den çıkan "derinlik" yer altı derinliği değildir. STÜDYO'nun G-Portal formülü bu veriye uygulanmamalı.
 - Gölge denemesi (40.2373, 66.9966'daki iki çukur, 23 Eyl 2018): koyu şerit K–G ort. 2,4–2,5 m, güneş ~45–48° → derinlik en çok ~2,5 m; öteki günler tutarsız (koyuluk yalnız gölge değil), kesin ölçü sayılmaz.
+
+## s382 (01.01.2027) · resimler haritanın üstünde
+- Kullanıcı: "39.276966 66.590235 … iyicene işle … lazerin geçtiği yollar resmini at ya da programda göster"; "liderin şeyleri gibi tam üstünden otursun, o resimler de bu ekranda otursun, başka ekran açmasın".
+- yil.js: harita altı penceresinde yıl resmine dokununca `ykKoy` o yılın Wayback fotoğrafını haritaya tam yerine koyar (pane yilkat 360), sarı yazı ya da aynı resim kaldırır. `data-yil` düğmeleri de harita varsa aynı pencereyi açar (`alt(har, la, lo, liste)`). "Büyük" düğmesi kalktı.
+- uydu_lidar.js: yeni katman `laz` (🔴 Lazer resmi, `LRES.kapla`), 🛤 Lazer yolları (`yolHar`; düz = ölçüm, kesik = ışın dönmemiş), `LIDAR.yollar(har, la, lo)` panel açılmadan çizer. Küçük resme dokununca tam ekran yerine haritaya oturur; indirme / CSV / GRD düğmeleri panelde.
+- Sınama: araclar/test/ust382.py (39.215, 66.7505 gerçek lazer verisi).
+- 39.276966, 66.590235 gözle bakılan yerler: 39.27825, 66.58774 tarlada çukur (2017 çekiminden beri, 2014'te yok, 2026'da duruyor); 39.27492, 66.59106 açık renk toprak atılmış çukur (2022'den beri); 39.27780, 66.58905 ve 39.27773, 66.58949 sürülmeden bırakılmış koyu izler (2014–2022 var, 2023'ten sonra sürülmüş).
