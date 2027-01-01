@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>UYDU TEK · Sürüm 63</title>
+<title>UYDU TEK · Sürüm 64</title>
 <link rel="icon" href="uydu-192.png">
 <link rel="stylesheet" href="leaflet.css">
 <style>
@@ -34,7 +34,7 @@ fieldset{border:1px solid var(--cz);border-radius:10px;margin:0 0 10px;padding:8
 </style>
 </head>
 <body>
-<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 63</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
+<div id="ust"><b>🛰 UYDU TEK</b><span class="surumNo">Sürüm 64</span><div id="sek"></div><a href="index.html" style="color:var(--mut)">⌂ Menü</a></div>
 <div id="govde"><div id="ana"><div id="harK"><div id="har"><button id="tb" aria-label="Fotoğrafı değiştir">🗺 Bing</button></div><div id="per"><i>⇔</i></div></div>
 <div id="pan">
 <fieldset><legend>📍 YER</legend><div class="sr"><input id="ko" placeholder="38.769013, 65.793905" aria-label="Enlem, boylam"><button id="git" class="ye">Git</button><button id="gps" aria-label="Bulunduğum yer">📍</button></div></fieldset>
@@ -83,7 +83,7 @@ function yerYaz() { $("ko").value = kos(); $("en").value = yv(Y.en); $("boy").va
 $("ciz").onclick = () => { if (CAL) { dur("Önce tarama bitsin ya da ⏹ DUR'a bas."); return; } AC.basla(cokKoy); }; $("duz").onclick = () => olcu(Y.en, Y.boy);
 function olcu(e, b) { if (CAL) { yerYaz(); return; } Y.cok = null; yerKoy.o = ""; Y.en = kis(yv(+e) || 20, 5, 400); Y.boy = kis(yv(+b) || 30, 5, 400); yerKoy(Y.la, Y.lo, true); dur(`Alan ${Y.en} × ${Y.boy} m`); }
 const koOku = t => { const m = t.match(/@?(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/); if (!m) return null; const a = +m[1].replace(",", "."), b = +m[2].replace(",", "."); return Math.abs(a) <= 85 && Math.abs(b) <= 180 ? [a, b] : null; };
-$("git").onclick = $("ko").onchange = () => { const k = koOku($("ko").value); k ? yerKoy(...k, true) : dur("⚠ Koordinat anlaşılmadı. Örnek: 38.769013, 65.793905"); }; $("gps").onclick = () => { dur("Konum aranıyor…"); navigator.geolocation.getCurrentPosition(p => { yerKoy(p.coords.latitude, p.coords.longitude, true); dur(`Konum bulundu (±${Math.round(p.coords.accuracy)} m)`); }, () => dur("⚠ Konum alınamadı."), {enableHighAccuracy: true, timeout: 15000}); };
+$("git").onclick = $("ko").onchange = () => { const k = koOku($("ko").value); k ? (yerKoy(...k, true), window.UCA && UCA.kazi(...k)) : dur("⚠ Koordinat anlaşılmadı. Örnek: 38.769013, 65.793905"); }; $("gps").onclick = () => { dur("Konum aranıyor…"); navigator.geolocation.getCurrentPosition(p => { yerKoy(p.coords.latitude, p.coords.longitude, true); dur(`Konum bulundu (±${Math.round(p.coords.accuracy)} m)`); }, () => dur("⚠ Konum alınamadı."), {enableHighAccuracy: true, timeout: 15000}); };
 $("ol").querySelectorAll("button").forEach(b => b.onclick = () => olcu(...b.dataset.o.split("x"))); $("en").onchange = $("boy").onchange = () => olcu($("en").value, $("boy").value); $("tak").onclick = () => olcu(Y.boy, Y.en); har.on("click", e => { if (!AC.dokun(e.latlng.lat, e.latlng.lng)) yerKoy(e.latlng.lat, e.latlng.lng); });
 // ---------- yöntemler: hepsi aynı yerde sırayla çalışır, sonuç [{la, lo, w, h, g}] ----------
 const surf = async (y, w) => { const D = w.AT.durum(), A = D.A, e = {yontem: A.yontem, cift: A.cift, dual: A.dual, mod: A.mod}; Object.assign(A, {yontem: y, cift: 0, mod: 1, dual: 0}); try { await w.AT.calistir(true); const {V, S} = w.AT.durum(), d = w.document.getElementById("atD").textContent; if (/⚠/.test(d) || !S.length) throw new Error(d.replace(/^.*⚠\s*/, "") || "veri yok"); return w.AT.lekeler().map(q => ({la: V.la + q.dy / MLA, lo: V.lo + q.dx / mlo(V.la), w: q.en, h: q.bo, g: q.say * 10 + Math.sqrt(q.en * q.bo)})); } finally { Object.assign(A, e); } };
@@ -118,6 +118,6 @@ $("kml").onclick = () => indir(dosya("kml"), `<?xml version="1.0" encoding="UTF-
 { const q = new URLSearchParams(location.search), a = +(q.get("lat") || NaN), b = +(q.get("lon") || NaN); har.setView([Y.la, Y.lo], 19); if (Number.isFinite(a) && Number.isFinite(b)) yerKoy(a, b, true); else yerKoy(Y.la, Y.lo, true); goster("ortak"); }
 window.UTEK = {har, Y, IF, ac, goster, hepsi, SONUC: () => SONUC, ham: () => ham, DR, SECIM, olcu, yerKoy};
 </script>
-<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=377"></script><script>UCA.kur({har, ad: "utek", cevre: 2, alan: () => [Y.la, Y.lo, Y.en, Y.boy], cok: () => Y.cok, once: "▶ HEPSİNİ TARA"});</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(har, {git: (la, lo) => yerKoy(la, lo, true), mesgul: () => CAL, dugme: $("gps")});</script>
+<script src="metre.js?v=282"></script><script src="uc_arazi.js?v=378"></script><script>UCA.kur({har, ad: "utek", cevre: 2, alan: () => [Y.la, Y.lo, Y.en, Y.boy], cok: () => Y.cok, once: "▶ HEPSİNİ TARA"});</script><script src="konum.js?v=288"></script><script>window.KNM = KONUM(har, {git: (la, lo) => yerKoy(la, lo, true), mesgul: () => CAL, dugme: $("gps")});</script>
 </body>
 </html>
