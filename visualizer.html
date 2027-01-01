@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>3D VISUALIZER · Sürüm 1</title>
+<link rel="icon" href="studyo-192.png">
+<style>
+:root{--bg:#0b1220;--kart:#131c2c;--ust:#0e1627;--cz:#2a3a52;--yazi:#e6edf3;--mut:#9db0c9;--vur:#f5c518;--vy:#111;--sah:#0a1120}
+body.acik{--bg:#eef2f6;--kart:#fff;--ust:#fff;--cz:#c3cdd9;--yazi:#16202c;--mut:#4c5d70;--vur:#1463c4;--vy:#fff;--sah:#dfe7ef}
+body.mavi{--bg:#06284a;--kart:#0b3863;--ust:#083056;--cz:#2a628f;--yazi:#f0f8ff;--mut:#a9cdeb;--vur:#37d3ff;--vy:#04243d;--sah:#052039}
+body.kum{--bg:#2a2118;--kart:#3a2e21;--ust:#33281c;--cz:#665239;--yazi:#fbf1e1;--mut:#d2bd9d;--vur:#ffb648;--vy:#2a1b05;--sah:#211910}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--yazi);font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) 340px;grid-template-areas:"ust ust" "sah pan" "kes pan" "dur dur";height:100dvh}
+button,select,input,textarea{font:inherit;color:var(--yazi);background:var(--kart);border:1px solid var(--cz);border-radius:8px;min-height:36px;padding:5px 9px}
+button{font-weight:700;cursor:pointer}button.on{background:var(--vur);color:var(--vy);border-color:var(--vur)}button:disabled{opacity:.4}
+body.buyuk button,body.buyuk select{min-height:50px;font-size:17px}
+input[type=range]{padding:0;min-height:30px;width:100%;accent-color:var(--vur);border:0;background:none}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--vur)}input[type=color]{padding:2px;width:48px}
+#ust{grid-area:ust;display:flex;gap:5px;align-items:center;padding:5px 8px;background:var(--ust);border-bottom:1px solid var(--cz);overflow-x:auto;scrollbar-width:none}#ust>*{flex:none}#ust b{white-space:nowrap}
+.surumNo{background:#1f9d55;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;white-space:nowrap}.ay{width:1px;height:26px;background:var(--cz)}
+#sah{grid-area:sah;position:relative;min-height:0;min-width:0;background:var(--sah);touch-action:none;user-select:none;-webkit-user-select:none}#sah canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#yz{pointer-events:none}
+#bos{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mut)}#bos button{font-size:17px;min-height:52px;padding:8px 20px}
+#tar{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:70%;z-index:3}#tar button{min-height:30px;padding:2px 9px;font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kes{grid-area:kes;height:190px;border-top:1px solid var(--cz);background:var(--ust);display:none}#kes.gor{display:block}#kes canvas{width:100%;height:100%;display:block}
+#pan{grid-area:pan;border-left:1px solid var(--cz);background:var(--ust);display:flex;flex-direction:column;min-height:0}#sek{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px}#sek button{padding:4px 2px;font-size:12px}
+#ic{flex:1;overflow:auto;padding:4px 10px 14px;overscroll-behavior:contain}#ic h4{margin:12px 0 5px;font-size:13px;color:var(--mut)}#ic section{display:none}#ic section.gor{display:block}
+.s{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:5px 0}.s>button,.s>select{flex:1}.s label{flex:1;min-width:110px;font-size:12px;color:var(--mut)}.s label>input,.s label>select{display:block;width:100%;margin-top:2px;color:var(--yazi);font-size:14px}
+.kt{border:1px solid var(--cz);background:var(--kart);border-radius:10px;padding:7px 9px;margin:6px 0;cursor:pointer}.kt.on{border-color:var(--vur);box-shadow:0 0 0 1px var(--vur)}.kt small{color:var(--mut)}.kt .s{margin:4px 0 0}.kt .s button{min-height:32px;padding:2px 6px}
+.tp{display:grid;grid-template-columns:1fr 1fr;gap:5px}.tp button{text-align:left;display:flex;gap:6px;align-items:center;font-size:12px;padding:4px 6px}.tp i{width:22px;height:22px;border-radius:5px;flex:none;border:1px solid var(--cz)}
+.rk{display:block;width:100%;height:20px;border-radius:5px;margin-bottom:3px}.dg{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}.dg b{color:var(--yazi)}
+.ok3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}textarea{width:100%;min-height:64px}
+#dur{grid-area:dur;display:flex;gap:14px;padding:5px 10px calc(5px + env(safe-area-inset-bottom));background:var(--ust);border-top:1px solid var(--cz);font-size:13px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}#dur b{color:var(--vur)}
+#tst{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#111c;color:#fff;padding:9px 15px;border-radius:10px;z-index:60;display:none;max-width:90vw;text-align:center}
+#panB{display:none}
+@media(max-width:820px){body{grid-template:auto minmax(0,1fr) auto auto auto/minmax(0,1fr);grid-template-areas:"ust" "sah" "kes" "dur" "pan"}#pan{border-left:0;border-top:1px solid var(--cz);max-height:42dvh}#sek{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:calc(6px + env(safe-area-inset-bottom))}#sek button{flex:none;padding:4px 10px;font-size:13px}#pan.kapali #ic{display:none}#ust b.ad{display:none}#kes{height:150px}#dur{padding-bottom:5px}}
+body.tam{grid-template:minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"sah" "dur"}body.tam #ust,body.tam #pan,body.tam #kes{display:none}#tamC{display:none;position:absolute;right:8px;top:8px;z-index:4}body.tam #tamC{display:block}
+</style>
+</head>
+<body>
+<div id="ust"><b class="ad">🧊 3D VISUALIZER</b><span class="surumNo">Sürüm 1</span>
+ <button id="ac">📂 Aç</button><input type="file" id="dosya" multiple style="display:none"><span class="ay"></span>
+ <button data-a="sec" title="Seç: imleci koy">✛ Seç</button><button data-a="don" title="Döndür">⟲ Döndür</button><button data-a="kay" title="Kaydır">✥ Kaydır</button><button data-a="olc" title="Büyüt / küçült">⤢ Ölçek</button><span class="ay"></span>
+ <button data-b="per">Perspektif</button><button data-b="ust">Üst</button><button data-b="yan">Yan</button><button data-b="on">Ön</button><button id="dort" title="4 pencere (Ctrl+M)">▦ 4’lü</button><button id="sifir" title="Görünümü sıfırla (Ctrl+R)">↺</button><span class="ay"></span>
+ <button id="kesB">✂ Kesit</button><button id="tamB" title="Tam ekran (F11)">⛶</button><a href="index.html" id="ev" style="color:var(--mut);font-size:22px;text-decoration:none" title="Menü">⌂</a></div>
+<div id="sah"><canvas id="cv"></canvas><canvas id="yz"></canvas><div id="tar"></div><button id="tamC">✕</button>
+ <div id="bos"><div style="font-size:44px">🧊</div><button id="ac2" class="on">📂 Çekim dosyası aç</button><div>GR-4 CSV · Proton DAT · SGY / DZT / DT1 / RD3 hatları · XYZ · GRD</div></div></div>
+<div id="kes"><canvas id="kcv"></canvas></div>
+<div id="pan"><div id="sek"></div><div id="ic">
+<section id="p_gor"><h4>Gösterim</h4><div class="s" id="mod"></div><div id="hacA"><div class="dg"><span>Hacim eşiği</span><b id="hesY"></b></div><input type="range" id="hes" min="0" max="100"></div>
+ <div class="dg"><span>Yükseklik</span><b id="yukY"></b></div><input type="range" id="yuk" min="5" max="300">
+ <div class="s"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="imG" style="width:20px;margin:0">İmleç (F2)</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dcG" style="width:20px;margin:0">Derinlik çizgisi</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="nkG" style="width:20px;margin:0">Ölçülen noktalar</label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="hdG" style="width:20px;margin:0">Hedef numaraları</label></div>
+ <div class="dg"><span>Derinlik çizgisi (PgUp / PgDn)</span><b id="dcY"></b></div><input type="range" id="dc" min="0" max="1000">
+ <h4>İmleç</h4><div class="ok3"><span></span><button data-i="0,1">▲</button><span></span><button data-i="-1,0">◀</button><button id="imT" title="En güçlü noktaya">◎</button><button data-i="1,0">▶</button><span></span><button data-i="0,-1">▼</button><span></span></div>
+ <h4>Döndür</h4><div class="s"><label>Adım °<input type="number" id="dAd" value="15" min="1" max="90"></label></div><div class="s"><button data-r="x,-1">X −</button><button data-r="x,1">X +</button><button data-r="y,-1">Y −</button><button data-r="y,1">Y +</button><button data-r="z,-1">Z −</button><button data-r="z,1">Z +</button></div>
+ <h4>Kaydır · yakınlaştır</h4><div class="s"><button data-k="-1,0">◀</button><button data-k="1,0">▶</button><button data-k="0,1">▲</button><button data-k="0,-1">▼</button><button data-z="1.2">＋</button><button data-z=".8333">－</button></div></section>
+<section id="p_ren"><h4>Renk düzeni</h4><div id="ren"></div><h4>Renk süzgeci</h4><div class="dg"><span>Mavi sınır (F5 / F6)</span><b id="rLoY"></b></div><input type="range" id="rLo" min="0" max="1000"><div class="dg"><span>Kırmızı sınır (F7 / F8)</span><b id="rHiY"></b></div><input type="range" id="rHi" min="0" max="1000"><div class="s"><button id="rOto">Otomatik</button></div>
+ <h4>Hangi renkler görünsün</h4><div class="s" id="gmo"></div><div id="gmA"><input type="range" id="gA" min="0" max="1000"><input type="range" id="gB" min="0" max="1000"><div class="dg"><b id="gAY"></b><b id="gBY"></b></div></div>
+ <h4>Yüzeye toprak dokusu</h4><input type="range" id="dok" min="0" max="100"><h4>Alan fotoğrafı</h4><div class="s"><button id="fotB">🖼 Fotoğraf koy</button><button id="fotS">Kaldır</button><button id="fotD">⟳ 90°</button></div><input type="file" id="fot" accept="image/*" style="display:none"><input type="range" id="fotO" min="0" max="100"></section>
+<section id="p_duz"><h4>Düzelticiler (üstten alta uygulanır)</h4><div class="s"><button data-m="sin">＋ Sinyal düzelt</button><button data-m="zig">＋ Zigzag düzelt</button><button data-m="int">＋ Yumuşat</button><button data-m="bol">＋ Alt bölme</button></div><div id="mods"></div><div class="s"><button id="modY">↻ Yenile</button><button id="modT">Hepsini geri al</button></div></section>
+<section id="p_top"><div id="yonA"><h4>Derinlik yöntemi</h4><div class="s" id="yon"></div></div><h4>Toprak tipi</h4><div class="tp" id="top"></div><h4>Kendi toprağın</h4><div class="s"><label>Ad<input id="tAd" maxlength="24"></label><label>Renk<input type="color" id="tRe" value="#8b6f4e"></label></div><div class="s"><label>Nem %<input type="number" id="tNe" min="0" max="60" placeholder="—"></label><label>εr (GPR)<input type="number" id="tEp" min="1" max="81" step=".1" value="9"></label><label>Katsayı (G-Portal)<input type="number" id="tKa" min=".5" max="30" step=".5" value="25"></label></div><div class="s"><button id="tEk">＋ Ekle</button><button id="tSi">Seçileni sil</button></div></section>
+<section id="p_hed"><div class="s"><button id="hBul">🎯 Hedefleri bul</button></div><div id="hedL"></div></section>
+<section id="p_yer"><div class="s"><button id="yEk">🔖 İmlecin yerine ekle</button></div><div id="yerL"></div></section>
+<section id="p_bil"><h4>Ölçü</h4><div class="s" id="olcu"></div><h4>Çekim bilgisi</h4><div class="s"><label>Yer<input data-g="yer"></label><label>Tarih<input data-g="tarih"></label></div><div class="s"><label>Cihaz<input data-g="cihaz"></label><label>Çeken<input data-g="ceken"></label></div><div class="s"><label>Yürüme yönü<input data-g="yon"></label><label>Koordinat<input data-g="koor"></label></div><textarea data-g="not" placeholder="Not"></textarea><div id="ozet"></div></section>
+<section id="p_cik"><div class="s"><button data-c="png">🖼 Resim (PNG)</button><button data-c="jpg">🖼 JPG</button></div><div class="s"><button data-c="pdf">📄 PDF rapor</button><button data-c="csv">CSV</button></div><div class="s"><button data-c="grd">Surfer GRD</button><button data-c="yaz">🖨 Yazdır</button></div><div class="s"><button data-c="kay">💾 Çalışmayı kaydet</button></div><h4>Ekran</h4><div class="s" id="tem"></div><div class="s"><button id="buyB">Büyük düğmeler</button></div><h4>Kısayollar</h4><small style="color:var(--mut);line-height:1.7">Oklar: imleç · PgUp / PgDn: derinlik çizgisi · F2 imleç · F3 tel kafes · F5–F8 renk · F11 tam ekran · Ctrl+F1/F2/F3 perspektif, yan, üst · Ctrl+M 4’lü · Ctrl+R sıfırla · Ctrl+I yumuşat · Ctrl+C sinyal düzelt · Ctrl+P yazdır</small></section>
+</div></div>
+<div id="dur"></div><div id="tst"></div>
+<script src="dipol.js?v=330"></script>
+<script src="gpr_oku.js?v=216"></script>
+<script src="viz_hesap.js?v=366"></script>
+<script src="viz_ekran.js?v=366"></script>
+<script src="yeni.js" defer></script>
+</body>
+</html>

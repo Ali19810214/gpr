@@ -130,7 +130,7 @@ h3{font-size:16px;margin:20px 0 10px;font-weight:600}
 
 <!-- ===================== ANA SAYFA ===================== -->
 <section class="ekran acik" id="eAna">
-  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 3</span></div>
+  <div class="ust"><div class="logo">PORTAL+ <small>G-Portal + GR-4</small></div><span class="surumNo">Sürüm 4</span></div>
   <h2 id="hosgeldin">Hoş geldiniz</h2>
   <div class="not">G-Portal’ın ekranları + içinde bizim GR-4 (harita, AR, derinlik, analiz). Hesap gerekmez, internetsiz çalışır.</div>
   <div class="kart ipucu">
@@ -312,6 +312,7 @@ const SVC = "9ecadc24-0ee5-a9e0-93f3-a3b50100406e", VERI = "9ecadc24-0ee5-a9e0-9
 const MOD = {DUR: 0, BILGI: 1, AYAR: 2, DOSYA: 3, MFS3D: 4, MFSPIN: 5, MFSCANLI: 6, RESOTO: 7, RESMAN: 8, RESKAL: 9, PI3D: 10, PIGEL: 11, PIPIN: 12};
 const MOD_AD = {0: "Durdu", 1: "Bilgi", 4: "MFS 3D Zemin", 5: "MFS Pin Pointer", 6: "MFS Canlı", 10: "PI 3D", 11: "PI Gelişmiş", 12: "PI Pin Pointer"};
 const C = {cihaz: null, kV: null, kK: null, bagli: false, mod: 0, deger: null, t: 0, btnOnce: 0, btnT: 0, ad: "", seri: "", uretim: "", pil: null, dinle: null, istenenMod: 0, paket: 0, elleKes: false};
+window.VIZ_KAYNAK = {izgara: () => izgara(), T3: () => T3}; // 🧊 3D Visualizer buradan okur
 window.GP_CANLI = {D: {get bagli() { return C.bagli; }, get akis() { return T3.aktif; }, kayit: false}}; // güncelleme bekçisi: tarama sürerken sayfa kendini yenilemez
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 async function yaz(b) { if (!C.kK) throw new Error("bağlı değil"); const a = new Uint8Array(b); if (C.kK.writeValueWithResponse) await C.kK.writeValueWithResponse(a); else await C.kK.writeValue(a); }
@@ -833,12 +834,13 @@ window.PORTAL_ARTI = {C, T3, AY, DB, MOD, paketGeldi, csvCoz, siraliCsv, grd, iz
 (function(){function bas(){var e=document.querySelector('.surumNo,.surum');var v=e&&(e.textContent.match(/(\d+)/)||[])[1];if(!v)return;
   var ad=(document.title||'').replace(/\s+/g,' ').trim(),k='surumGor_'+location.pathname.split('/').pop();
   var once=null;try{once=localStorage.getItem(k);localStorage.setItem(k,v)}catch(x){}
-  var DEG={3:'🛰 Yeni 🛰 Uydu düğmesi (açık taramada ve Dosyalar ⋮ menüsünde): taramanın GPS yeri UYDU ANALİZ GİBİ’de açılır (hedef işaretli; yüzeysel tarama planı, analiz). Menü → 🛰 Uyduda planla: şimdiki konum.',2:'🎬 Açılan taramada yeni 🎬 Stüdyo düğmesi: tarama ANALİZ STÜDYOSU+’da açılır (ISO hacim, 3B yüzey, Derinlik Sineması, yeraltı izometrik). ⛰ G-PORTAL DERİNLİĞİ ORİJİNAL GİBİ: açılan taramada alttaki ⛰ Genel Derinlik → önce “Toprak Tipini Seçin” (G-Portal’ın 15 toprağı ve katsayıları: Nötr 25 · Beton 2 · Alüvyon 5 · Kumlu 3 · Killi 4 · Az Mineral 4 · Çok Mineral 1 · Taşlık 5 · Tatlı Su 10 · Tuzlu Su 15 · Karlı 8 · Donmuş Toprak 6,5 · Kömür 2,5 · Granit 6 · Tuz 7,5). Sonra Toprak Seviyesi (ortalama), en yüksek / en düşük noktanın derinliği ve 5 renk bandının yüzdesi çıkar. ▦ Veri görünümünde bir kareye dokun → “Derinlik: X m”. Formül G-Portal’ın kendisi: derinlik = |değer − ortalama| ÷ (en büyük − en küçük) × toprak katsayısı. Toprak seçilmeden sayı gösterilmez (orijinal gibi), her taramada yeniden sorulur.',1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
+  var DEG={4:'🧊 3D Visualizer düğmesi: ölçtüğün çekim imleç, kesit, 4’lü pencere, düzelticiler, renk süzgeci, toprak tipi, yer imi ve PDF raporla açılır.',3:'🛰 Yeni 🛰 Uydu düğmesi (açık taramada ve Dosyalar ⋮ menüsünde): taramanın GPS yeri UYDU ANALİZ GİBİ’de açılır (hedef işaretli; yüzeysel tarama planı, analiz). Menü → 🛰 Uyduda planla: şimdiki konum.',2:'🎬 Açılan taramada yeni 🎬 Stüdyo düğmesi: tarama ANALİZ STÜDYOSU+’da açılır (ISO hacim, 3B yüzey, Derinlik Sineması, yeraltı izometrik). ⛰ G-PORTAL DERİNLİĞİ ORİJİNAL GİBİ: açılan taramada alttaki ⛰ Genel Derinlik → önce “Toprak Tipini Seçin” (G-Portal’ın 15 toprağı ve katsayıları: Nötr 25 · Beton 2 · Alüvyon 5 · Kumlu 3 · Killi 4 · Az Mineral 4 · Çok Mineral 1 · Taşlık 5 · Tatlı Su 10 · Tuzlu Su 15 · Karlı 8 · Donmuş Toprak 6,5 · Kömür 2,5 · Granit 6 · Tuz 7,5). Sonra Toprak Seviyesi (ortalama), en yüksek / en düşük noktanın derinliği ve 5 renk bandının yüzdesi çıkar. ▦ Veri görünümünde bir kareye dokun → “Derinlik: X m”. Formül G-Portal’ın kendisi: derinlik = |değer − ortalama| ÷ (en büyük − en küçük) × toprak katsayısı. Toprak seçilmeden sayı gösterilmez (orijinal gibi), her taramada yeniden sorulur.',1:'🧲 PORTAL+ İLK SÜRÜM: G-Portal 2.0.3’ün ekranları (Ana Sayfa · Tarama · Dosyalar · Menü; 3D Tarama + Tarama Ayarları Mod/Yön/Yol/Genişlik/Yükseklik, Canlı Tarama, Pin Pointer, Rezistivite, Dedektör) + içinde bizim GR-4 (📏 derinlik, 📊 analiz, 🧊 3D/5D, 📱 AR, 🗺 harita). G-Portal CSV’si açılır, bizim CSV orijinalde açılır. Sesli sayma, GPS, GRD/KML.'};
   if(once&&once!==v){var t=document.createElement('div');t.style.cssText='position:fixed;left:8px;right:8px;top:10px;z-index:2147483200;background:#065f46;color:#fff;font:800 17px system-ui;padding:12px 14px;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.7);max-height:70vh;overflow:auto';
     var L=[];for(var s=+v;s>+once&&s>+v-8;s--)if(DEG[s])L.push('<div style="margin-top:6px;font:600 14px system-ui"><b>Sürüm '+s+':</b> '+DEG[s]+'</div>');
     t.innerHTML='✅ '+ad+' GÜNCELLENDİ<div style="font-size:26px;margin:4px 0">Sürüm '+once+' → <span style="color:#86efac">'+v+'</span></div>'+(L.join('')||'<div style="font:600 14px system-ui">Ayrıntı: Menü → değişiklikler</div>')+'<button style="margin-top:10px;width:100%;background:#fff;color:#065f46;border:0;border-radius:10px;padding:10px;font:800 16px system-ui">TAMAM</button>';
     t.querySelector('button').onclick=function(){t.remove()};document.body.appendChild(t)}}
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',bas);else bas()})();
 </script>
+<script src="viz_ac.js?v=366"></script>
 </body>
 </html>

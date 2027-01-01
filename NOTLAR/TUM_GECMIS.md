@@ -1496,3 +1496,11 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - tepe_olc.js: lidar ekrandaki tepeleri kendisi ölçer (yükseklik, boy × en); lazer geçmişse yükseklik lazerden. Yapay 6,5 m / 95 m → 6,6 m / 103 × 100 m; düz gürültü ve sırtta tepe çıkmaz.
 - Kullanıcı: kapatılmış yeri nereden bulacağım → lidar paneline 🕳 kap ve 🧱 dvr düğmesi (Araçlar haritasını açar). Ağaç çerçevesi varsayılan kapalı.
 - s365: lazer 2+ geçişte < 1,5 m görürse tepe listeden düşer (38.848895, 66.586116 yanlış tepeydi).
+
+## 01.01.2027 — s366: 🧊 3D VISUALIZER
+- Kullanıcı: "OKM'nin 3D Visualizer'ını bizim programlara ekle" (ayrı program değil). Özellikler üreticinin belgesi ve eski kılavuzdan çıkarıldı; ekran, simge ve kod kendimizin.
+- visualizer.html (ekran) + viz_hesap.js (sayı) + viz_ekran.js (3D) + viz_ac.js (programlardaki düğme: ölçülen veriyi iframe'deki VIZ.ekle'ye verir). Programların kendi ekranına dokunulmadı.
+- Derinlik: GPR = süre × toprağın hızı; GR-4 = DIPOL ya da iz genişliği ÷ 1,53 (gr4.html ile aynı), istenirse G-Portal formülü; Proton = KÜRE+ tgDerin (yalnız programdan açılınca). Toprak tipi manyetik izin fizik derinliğini değiştirmez, GPR'ı ve G-Portal formülünü değiştirir.
+- SGY doğrudan açılınca: dewow, arka plan, göç (hiperbol toplama), zarf. Hedef: gürültünün 5 katı ve ortanın 2 katı; yan izler elenir.
+- Yapılmadı: OKM cihazlarının kendi dosyası (.v3d / .okm) — örnek dosya yok.
+- Deneme: node araclar/test/viz366.js, araclar/test/viz366.py (tarayıcı).

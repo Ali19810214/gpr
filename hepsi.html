@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>HEPSİ BİR ARADA · Sürüm 35</title>
+<title>HEPSİ BİR ARADA · Sürüm 36</title>
 <link rel="icon" href="simge-192.png">
 <style>
 :root{--bg:#0b1220;--kart:#131c2c;--cz:#2a3a52;--yazi:#e6edf3;--mut:#8ea2bd;--sari:#f5c518}
@@ -23,7 +23,7 @@ body{display:flex;flex-direction:column}#govde{position:relative;flex:1;min-heig
 </style>
 </head>
 <body>
-<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 35</span>
+<div id="ust"><b>🧩 HEPSİ BİR ARADA</b><span class="s">Sürüm 36</span>
  <input type="text" id="ko" placeholder="38.849894, 66.583368" aria-label="Enlem, boylam"><button id="git">Git</button><button id="gps" title="Konumum">📍</button>
  <div class="gr" id="nS"></div><button id="bag" title="Bir haritayı kaydırınca ötekiler de aynı yere gelir">🔗 Birlikte</button>
  <div class="gr" id="hz"></div>
@@ -51,11 +51,11 @@ const PROG = [
   ["🛰 Uydu programları"],
   ["tek", "🎯 UYDU TEK", () => `uydu_tek.html?lat=${Y[0]}&lon=${Y[1]}`, lh(w => w.UTEK && w.UTEK.har), w => w.UTEK.yerKoy(Y[0], Y[1], true)], ["arazi", "📡 ARAZİ TARAMA", () => `arazi_tarama.html?lat=${Y[0]}&lon=${Y[1]}`, u3, w => { yaz(w, "ara", kos()); bas(w, "git"); }], ["orb", "🌐 ORBİTRA", () => "orbitra_gibi.html", uh], ["uan", "📊 UYDU ANALİZ", () => `uydu_analiz_gibi.html?lat=${Y[0]}&lon=${Y[1]}`, uh], ["uiz", "🕘 UYDU İZ", () => "uydu_iz.html", u3], ["uzak", "🛰 UZAKTAN İZ", () => "uzaktan_iz.html", lh(w => w.UCA && w.UCA.durum().AD && w.eval("typeof har!=='undefined'&&har.getZoom?har:null")), w => { yaz(w, "koor", kos()); bas(w, "git"); }], ["surfer", "🗺 SURFER OTO", () => `surfer_oto.html?mod=terra&ko=${Y[0]},${Y[1]}`, lh(w => w.SOTO && w.SOTO.ic && w.SOTO.ic.har), w => w.AT && w.AT.olcu(20, 30, [Y[0], Y[1]])], ["akinci", "⚡ AKINCI", () => "akinci_gibi.html", u3, w => { yaz(w, "ko", kos()); bas(w, "koGit"); }], ["fotor", "🎨 FOTO RENK", () => `foto_renk.html?lat=${Y[0]}&lon=${Y[1]}`, lh(w => w.eval("typeof har!=='undefined'?har:null"))],
   ["📡 GPR"],
-  ["radar", "📱 RADAR+ (Tork)", "tork_birlesik.html"], ["gpr", "📡 GPR OTOMATİK", "gpr.html"], ["studyo", "🧊 ANALİZ STÜDYOSU+", "studyo.html"], ["d4", "🌐 4D PRO", "4D_PRO.html"], ["kaya", "🪨 KAYA 3D", "kaya3d.html"], ["tork", "📈 TORK GİBİ", "tork_gibi.html"],
+  ["radar", "📱 RADAR+ (Tork)", "tork_birlesik.html"], ["gpr", "📡 GPR OTOMATİK", "gpr.html"], ["viz", "🧊 3D VISUALIZER", "visualizer.html"], ["studyo", "🧊 ANALİZ STÜDYOSU+", "studyo.html"], ["d4", "🌐 4D PRO", "4D_PRO.html"], ["kaya", "🪨 KAYA 3D", "kaya3d.html"], ["tork", "📈 TORK GİBİ", "tork_gibi.html"],
   ["🧲 GR-4 · Proton · MAGPRO"],
   ["gr4", "🎯 GR-4 ÇEKİM", "gr4.html"], ["dedektor", "🔊 GR-4 DEDEKTÖR", "dedektor.html"], ["portal", "🧲 PORTAL+", "gportal_birlesik.html"], ["proton", "🔮 PROTON", "proton.html"], ["kure", "🔮 KÜRE+ / TEPE GÖZ", "tepegoz_birlesik.html"], ["magpro", "🧲 MAGPRO", "magpro_gibi.html"], ["toprak", "🟫 TOPRAK DİRENÇ", "toprak_direnc.html"]
 ].map(p => p.length === 1 ? {gr: p[0]} : {id: p[0], ad: p[1], url: p[2], h: p[3], ilk: p[4]}), PR = Object.fromEntries(PROG.filter(p => p.id).map(p => [p.id, p]));
-const HAZIR = [["🛰 Uydu hepsi", 6, ["f_yuk", "f_isi", "f_net", "arazi", "orb", "uan", "uiz", "f_ulidar", "uzak"]], ["🛩 Lidar", 4, ["f_ulidar", "f_net", "f_dtepe", "f_dvr"]], ["🌡 Termal", 4, ["f_termal", "f_isi", "f_far", "f_kam"]], ["🖼 Görüntüler", 6, ["f_net", "f_dtm", "f_dtepe", "f_agsiz", "f_isi", "f_far", "f_ben", "f_deg", "f_fark"]], ["🗻 Kabartma + harita", 9, ["f_golgef", "f_golgea", "f_golgeg", "f_golger", "f_topo", "f_karma", "f_suk", "f_osm", "f_patika"]], ["🇺🇿 Parsel + orman", 6, ["f_parsel", "f_ortu", "f_orman", "f_kamu", "f_cig", "f_gps"]], ["🛰 NASA + radar", 4, ["f_nisar", "f_nisara", "f_radar1", "f_bugun"]], ["🕵 Gizli yerler", 4, ["f_msp", "f_dvr", "f_mzd", "f_kap"]], ["📡 GPR", 4, ["radar", "gpr", "studyo", "d4"]], ["🧲 GR-4 + Proton", 4, ["gr4", "dedektor", "proton", "kure"]]];
+const HAZIR = [["🛰 Uydu hepsi", 6, ["f_yuk", "f_isi", "f_net", "arazi", "orb", "uan", "uiz", "f_ulidar", "uzak"]], ["🛩 Lidar", 4, ["f_ulidar", "f_net", "f_dtepe", "f_dvr"]], ["🌡 Termal", 4, ["f_termal", "f_isi", "f_far", "f_kam"]], ["🖼 Görüntüler", 6, ["f_net", "f_dtm", "f_dtepe", "f_agsiz", "f_isi", "f_far", "f_ben", "f_deg", "f_fark"]], ["🗻 Kabartma + harita", 9, ["f_golgef", "f_golgea", "f_golgeg", "f_golger", "f_topo", "f_karma", "f_suk", "f_osm", "f_patika"]], ["🇺🇿 Parsel + orman", 6, ["f_parsel", "f_ortu", "f_orman", "f_kamu", "f_cig", "f_gps"]], ["🛰 NASA + radar", 4, ["f_nisar", "f_nisara", "f_radar1", "f_bugun"]], ["🕵 Gizli yerler", 4, ["f_msp", "f_dvr", "f_mzd", "f_kap"]], ["📡 GPR", 4, ["radar", "gpr", "studyo", "d4"]], ["🧊 Visualizer", 2, ["viz", "gr4"]], ["🧲 GR-4 + Proton", 4, ["gr4", "dedektor", "proton", "kure"]]];
 let N = ls("n2") || 6, P = ls("pen3") || HAZIR[0][2].slice(), AK = 0, TEK = -1, BAG = ls("bag") !== 0; const PB = [];
 P = P.filter(k => PR[k]); { const h = [...HAZIR[0][2], ...Object.keys(PR)]; while (P.length < 9) P.push(h.find(k => !P.includes(k))); }
 const secenek = PROG.map((p, i) => p.gr ? (i ? "</optgroup>" : "") + `<optgroup label="${p.gr}">` : `<option value="${p.id}">${p.ad}</option>`).join("") + "</optgroup>";
