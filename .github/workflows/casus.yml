@@ -1,0 +1,19 @@
+name: casus
+on:
+  push:
+    paths: ["araclar/casus/**", ".github/workflows/casus.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: casus
+jobs:
+  liste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow && python araclar/casus/liste.py --resim
+      - run: |
+          git config user.name casus-robot; git config user.email robot@users.noreply.github.com
+          git add casus; git commit -qm "casus: liste" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 5; done
