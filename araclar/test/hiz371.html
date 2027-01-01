@@ -1,4 +1,4 @@
-<meta charset=utf-8><pre id=o style="font:16px monospace"></pre><script src="../../geotiff.js"></script><script src="../../cog.js"></script><script>
+<meta charset=utf-8><pre id=o style="font:16px monospace"></pre><script src="../../geotiff.js"></script><script src="../../cog.js?v=371b"></script><script>
 let BY=0,IS=0;const f0=window.fetch;window.fetch=async(...a)=>{const r=await f0(...a);if(/opengeohub/.test(a[0])){IS++;r.clone().arrayBuffer().then(b=>BY+=b.byteLength).catch(()=>{})}return r};const TP="https://s3.opengeohub.org/global/edtm/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v20250611.tif",y=t=>document.getElementById("o").textContent+=t+"\n",top_=()=>IS+" istek "+(BY/1e6).toFixed(2)+" MB";
 (async()=>{const la=+new URLSearchParams(location.search).get("la")||40.26427,lo=+new URLSearchParams(location.search).get("lo")||66.992079,k=360.0025/1440010,a=Math.floor((lo+180.00125)/k)-20,b=Math.floor((85.00125-la)/k)-20,w=[a,b,a+40,b+40];performance.setResourceTimingBufferSize(5000);
 let t=performance.now(),s=()=>((performance.now()-t)/1000).toFixed(2)+" sn";
