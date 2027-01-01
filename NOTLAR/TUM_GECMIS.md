@@ -1544,3 +1544,8 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 
 ## s380 (01.01.2027) — 🖼 lazerden resim
 - İstek: lazer yalnız kırmızı-mavi çubuk veriyor, çekim sonucu gibi resim olsun → `lazer_resim.js` (`K.LRES.ciz/goster`): 1,6 km'lik renkli harita + 3D (30 m'lik toprak yüksekliği, lazerin ölçtüğü farkla düzeltilir), altında en yakın 3 çizginin kesiti (yalnız ölçülen yerler dolu, arası boş; tümsek/çukur metresi ve koordinatı). Bulutlu parça (haritadan 7 m'den çok ayrılan) atılır. Lidar panelinde kendisi çizilir.
+
+## s381 (01.01.2027) — lazer CSV
+- Lazer resmi ekranında: 📄 CSV ölçümler (yalnız lazerin ölçtüğü noktalar: enlem, boylam, x, y, yükseklik, çevreden fark, tarih, ışın), 📄 CSV yüzey (x_m;y_m;deger, 8 m), Surfer GRD. 3D VISUALIZER okuyucusu ikisini de açtı.
+- Lazer yer altını ölçmez; bu CSV'den çıkan "derinlik" yer altı derinliği değildir. STÜDYO'nun G-Portal formülü bu veriye uygulanmamalı.
+- Gölge denemesi (40.2373, 66.9966'daki iki çukur, 23 Eyl 2018): koyu şerit K–G ort. 2,4–2,5 m, güneş ~45–48° → derinlik en çok ~2,5 m; öteki günler tutarsız (koyuluk yalnız gölge değil), kesin ölçü sayılmaz.

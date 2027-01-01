@@ -1,4 +1,5 @@
 // GPR OTOMATIK - çevrimdışı çalışma + otomatik güncelleme
+// s381 (01.01.2027): lazer csv.
 // s380 (01.01.2027): lazer resmi.
 // s379 (01.01.2027): çizgi elendi.
 // s378 (01.01.2027): robot izleme.
