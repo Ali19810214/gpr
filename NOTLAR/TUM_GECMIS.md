@@ -1511,3 +1511,9 @@ Aranan: demir dışı metal (altın, gümüş, bakır); demir = çöp. Cihazlar�
 - GPR 09.11.2026 y1–y7 (TEST GPR  CEKIM/GPR TEST UCHUN), zigzag: hat 2–5'te y 5,95 / 5,65 / 5,55 / 5,30, d 0,65–0,70 m (hız 0,1): çizgisel iz. Kasım 7 hat kiralık işteki plastik boru olabilir (kazı ~1 m) — kullanıcı doğrulamadı.
 - Proton 16386 noktalı küre: 2° ızgarada boş göz kalıyordu, ≥4 komşudan kapatılır.
 - Tork: hat boyu iz sayısından geldiği için ortancası alınır.
+
+## 01.01.2027 — s368: 🕳 kazılmış / kapatılmış yer
+- Kullanıcı: "açılıp kapatılmış, kazılmış, gömülmüş yerleri arıyorum"; 40.26427, 66.99208'de eski arama "çekimler birbirine oturmadı" diyordu.
+- Sebep: bütün çekimler tek (son) çekime oturtuluyordu, mevsim değişince uyum düşüyor. kazi_iz.js: en benzeyen çekimden zincirle bağlar (bagla), her günde pürüz ölçer (puruz), zaman çizgisinden ka / ye / es ayırır (hesap). Engebede çekimler yer yer 6–7 m oynar.
+- Gerçek örnek: 40.26378, 66.99069 çevresi, 4–5 m çukur: 2014'te yok, 2017–2022 açık, 2024'te kapanmış. 7 yarık ve iki halka 2014'ten beri duruyor.
+- "es" taş ve çalı da olabilir; kesin kazı denmez. Yapay arşivde (6 gerçek doku) yanlış "ka" çıkmadı.
